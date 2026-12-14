@@ -11,18 +11,44 @@ El correo debe terminar en `@udistrital.edu.co`. El apodo debe comenzar con una 
 
 Para asignar el segundo rol base, `ADMINISTRADOR`, configura `ADMIN_EMAIL` con el correo institucional de una cuenta activa existente y ejecuta `pnpm run admin:promote` en un entorno de mantenimiento con acceso a `DATABASE_URL`. La operación actualiza solamente esa cuenta. El registro público nunca permite elegir el rol; las rutas protegidas consultan el rol vigente en la base incluso para tokens ya emitidos.
 
-Para habilitar persistencia, crea una base PostgreSQL vacía y define `DATABASE_URL` como URL de conexión, por ejemplo `postgresql://nexo:clave@localhost:5432/nexo`. Aplica una sola vez la [migración inicial](migrations/0001_create_users.sql) antes de arrancar:
+Para habilitar persistencia, crea una base PostgreSQL vacía y define `DATABASE_URL` como URL de conexión, por ejemplo `postgresql://nexo:clave@localhost:5432/nexo`. Aplica una sola vez, en orden, la [migración inicial](migrations/0001_create_users.sql) y la [migración del planeador](migrations/0002_academic_planner.sql) antes de arrancar:
 
 ```powershell
 $env:DATABASE_URL = 'postgresql://nexo:clave@localhost:5432/nexo'
 $env:JWT_SECRET = 'una-clave-aleatoria-de-al-menos-32-bytes'
 psql $env:DATABASE_URL -v ON_ERROR_STOP=1 -f migrations/0001_create_users.sql
+psql $env:DATABASE_URL -v ON_ERROR_STOP=1 -f migrations/0002_academic_planner.sql
+pnpm run db:seed
 pnpm run start:dev
 ```
 
 TypeORM usa esta conexión, la entidad `User` y `synchronize: false`; los cambios estructurales deben pasar por migraciones SQL. Sin `DATABASE_URL`, `/ping` y Swagger siguen disponibles, y el registro responde `503`. Si la URL está definida pero PostgreSQL no responde, el arranque falla. La lógica de registro depende de interfaces inyectadas para persistencia y derivación de claves.
 
-La prueba `pnpm run test:db` usa una base aislada llamada `nexo_integration_test` indicada en `DATABASE_URL`, con la migración ya aplicada. Registra un usuario, comprueba el hash y el rol en PostgreSQL, inicia sesión, consulta la ruta protegida y elimina el usuario de prueba al terminar.
+La prueba `pnpm run test:db` usa una base aislada llamada `nexo_integration_test` indicada en `DATABASE_URL`, con ambas migraciones ya aplicadas. Registra un usuario, comprueba el hash y el rol en PostgreSQL, inicia sesión y consulta la ruta protegida. También ejecuta peticiones concurrentes contra el planeador para comprobar en PostgreSQL real el límite de 5 horarios, el tope de 21 créditos y el rechazo de cruces. Elimina sus datos de prueba al terminar.
+
+## Planeador académico
+
+`pnpm run db:seed` carga un **catálogo de demostración** idempotente desde [migrations/seed/demo_catalog.sql](migrations/seed/demo_catalog.sql): 10 sedes, 67 planes de estudio, 43 asignaturas, el semestre activo `2027-1` y un semestre histórico `2026-3` con grupos y sesiones. Los nombres de docentes y la oferta son ficticios; no reemplazan la oferta oficial. El archivo se regenera con `pnpm run db:seed:generate`.
+
+Con el servidor activo, la interfaz web está en `http://localhost:3000/app/`. Permite buscar la oferta por nombre, código o docente y filtrar por sede y plan. También permite armar horarios en una cuadrícula semanal y añadir bloques personales que se mueven arrastrándolos. Además se puede cambiar colores, revisar el historial de semestres anteriores en solo lectura y registrar el avance en el plan de estudios. Los horarios se exportan a PNG o PDF (tamaño carta horizontal) o se imprimen. Sin iniciar sesión funciona un modo invitado: el horario se guarda en el navegador y se valida con el servidor.
+
+Reglas que aplica el servidor (respuesta `409` con un `code`):
+
+| Regla | `code` |
+| --- | --- |
+| Máximo 5 horarios por estudiante en el semestre activo | `SCHEDULE_LIMIT_REACHED` |
+| Máximo 21 créditos por horario | `CREDIT_LIMIT_EXCEEDED` |
+| Sin cruces entre grupos ni bloques personales | `SCHEDULE_CONFLICT` |
+| Un solo grupo por asignatura | `SUBJECT_ALREADY_IN_SCHEDULE` |
+| Los horarios de semestres cerrados son de solo lectura | `SEMESTER_CLOSED` |
+| El grupo debe pertenecer al semestre del horario | `GROUP_NOT_IN_SEMESTER` |
+
+Rutas principales (la especificación completa está en `GET /api`):
+
+- Públicas: `GET /catalog/semesters`, `/catalog/campuses`, `/catalog/study-plans`, `/catalog/study-plans/:id/subjects`, `/catalog/subjects?q=&campusId=&studyPlanId=&semesterId=&limit=` y `POST /planner/validate`.
+- Con token: `GET|POST /schedules`, `GET|PATCH|DELETE /schedules/:id`, `POST /schedules/:id/groups`, `PATCH|DELETE /schedules/:id/groups/:groupId`, `POST /schedules/:id/blocks`, `PATCH|DELETE /schedules/:id/blocks/:blockId`, `GET|PUT /me/study-plan`, `PUT /me/approved-subjects` y `GET /me/progress`.
+
+Nexo no es un sistema oficial de la Universidad Distrital: la inscripción se hace en el SGA.
 
 ## Requisitos
 
@@ -116,4 +142,4 @@ pnpm run test:e2e
 pnpm run test:unit
 ```
 
-El comando compila y ejecuta pruebas HTTP con el runner nativo de Node.js. Utiliza puertos dinámicos, comprueba `/ping`, su representación ante `Accept: application/json`, errores de arranque y cierra los servidores al terminar.
+El comando compila y ejecuta pruebas HTTP con el runner nativo de Node.js. Utiliza puertos dinámicos, comprueba `/ping`, su representación ante `Accept: application/json`, errores de arranque y cierra los servidores al terminar. Las pruebas del catálogo, el planeador, el progreso y la interfaz web usan PGlite (PostgreSQL en memoria, sin servidor) con las migraciones y el catálogo de demostración, así que no necesitan `DATABASE_URL`.

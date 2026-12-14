@@ -1,0 +1,304 @@
+{
+  "schema_version": 1,
+  "feature_id": "5-academic-schedule-planner",
+  "slug": "academic-schedule-planner",
+  "description": "Planeador académico de NEXO-UD en la nueva arquitectura: catálogo, horarios con reglas, validación sin sesión, progreso e interfaz navegable.",
+  "git": {
+    "branch": "feature/5-academic-schedule-planner",
+    "base_branch": "develop",
+    "base_sha": "c5c9af3c36b91d25db0a35db6fd8bcbabc7938b5",
+    "created_at": "2026-12-14T23:05:00Z"
+  },
+  "number": 5,
+  "revision": 6,
+  "status": "archived",
+  "created_at": "2026-12-14T23:05:00Z",
+  "updated_at": "2026-12-15T01:45:00Z",
+  "openspec": {
+    "root": "openspec",
+    "change_name": "sdd-5-academic-schedule-planner",
+    "schema_name": "spec-driven",
+    "change_root": "openspec/changes/sdd-5-academic-schedule-planner",
+    "archive_path": "openspec/changes/archive/2026-12-14-sdd-5-academic-schedule-planner",
+    "synced_specs": [
+      {
+        "capability": "academic-catalog",
+        "path": "openspec/specs/academic-catalog/spec.md",
+        "sha256": "f34d0355dd395fa4a91fa86c06ed1db3104ee398e9e99dc50fb7e74def6de327"
+      },
+      {
+        "capability": "academic-progress",
+        "path": "openspec/specs/academic-progress/spec.md",
+        "sha256": "c8191a58dde7db0b1dc0422dc0f3eb44afd003dd8b7fe6fca578d9eb78a4e31e"
+      },
+      {
+        "capability": "planner-web",
+        "path": "openspec/specs/planner-web/spec.md",
+        "sha256": "6c08361198c638b527fb14f2cdb80629086995e418ebba1c4e78776cfc38490d"
+      },
+      {
+        "capability": "schedule-planner",
+        "path": "openspec/specs/schedule-planner/spec.md",
+        "sha256": "fdf7a349b3166ca5ebf72be1b276ea0e41e375bbcc6b5372dd7b07526ae95958"
+      }
+    ]
+  },
+  "artifacts": {
+    "functional": {
+      "path": "functional/functional.md",
+      "path_scope": "feature",
+      "revision": 1,
+      "sha256": "db833995bf531c8e810e89488c9041dca4a19e09f9d61d8d0d1e0ef8b5f05838",
+      "inputs": {
+        "description": "a8efb387b9fd568cd915107382db4423ff40c9999f417d16b6ecb9dd98f0efab"
+      },
+      "valid": true,
+      "requirement_ids": [
+        "R011",
+        "R012",
+        "R013",
+        "R014",
+        "R015",
+        "R016",
+        "R017",
+        "R018",
+        "R019",
+        "R020",
+        "R021",
+        "R022",
+        "R023",
+        "R024",
+        "R025",
+        "R026",
+        "R027",
+        "R028"
+      ]
+    },
+    "proposal": {
+      "path": "openspec/changes/archive/2026-12-14-sdd-5-academic-schedule-planner/proposal.md",
+      "path_scope": "project",
+      "revision": 1,
+      "sha256": "64f18dbb2575a054c92dd6e718ed186529da1ab513784126a0e61873d7e026b8",
+      "inputs": {
+        "functional": "db833995bf531c8e810e89488c9041dca4a19e09f9d61d8d0d1e0ef8b5f05838"
+      },
+      "valid": true,
+      "source_section": "Propuesta OpenSpec"
+    },
+    "specs.academic-catalog": {
+      "path": "openspec/changes/archive/2026-12-14-sdd-5-academic-schedule-planner/specs/academic-catalog/spec.md",
+      "path_scope": "project",
+      "revision": 1,
+      "sha256": "3dc9e9ed9920f96a0921b9e9f2bdd37965a7b73815d27b2ecbca7a08a9ea75c4",
+      "inputs": {
+        "functional": "db833995bf531c8e810e89488c9041dca4a19e09f9d61d8d0d1e0ef8b5f05838"
+      },
+      "valid": true,
+      "source_section": "academic-catalog"
+    },
+    "specs.schedule-planner": {
+      "path": "openspec/changes/archive/2026-12-14-sdd-5-academic-schedule-planner/specs/schedule-planner/spec.md",
+      "path_scope": "project",
+      "revision": 1,
+      "sha256": "09b5f49d3b088d8c3f97a7f320f7311c7880c18c82396889ec2f0ef7f92c20a5",
+      "inputs": {
+        "functional": "db833995bf531c8e810e89488c9041dca4a19e09f9d61d8d0d1e0ef8b5f05838"
+      },
+      "valid": true,
+      "source_section": "schedule-planner"
+    },
+    "specs.academic-progress": {
+      "path": "openspec/changes/archive/2026-12-14-sdd-5-academic-schedule-planner/specs/academic-progress/spec.md",
+      "path_scope": "project",
+      "revision": 1,
+      "sha256": "b3759c0db2a9f65ce60bc2b7e4b53ab5ed0ac5e01c9371ff5022b888d5fe9ec6",
+      "inputs": {
+        "functional": "db833995bf531c8e810e89488c9041dca4a19e09f9d61d8d0d1e0ef8b5f05838"
+      },
+      "valid": true,
+      "source_section": "academic-progress"
+    },
+    "specs.planner-web": {
+      "path": "openspec/changes/archive/2026-12-14-sdd-5-academic-schedule-planner/specs/planner-web/spec.md",
+      "path_scope": "project",
+      "revision": 1,
+      "sha256": "dee7c9d93b10e6397c4aa853bc61c3d934848786082d7bca262f1d1244cbd020",
+      "inputs": {
+        "functional": "db833995bf531c8e810e89488c9041dca4a19e09f9d61d8d0d1e0ef8b5f05838"
+      },
+      "valid": true,
+      "source_section": "planner-web"
+    },
+    "technical": {
+      "path": "technical/technical.md",
+      "path_scope": "feature",
+      "revision": 1,
+      "sha256": "7feb1d1e1799225dcd81c4e927746a16d8b1099c676a9902e0dfaeae7d4d6edd",
+      "inputs": {
+        "functional": "db833995bf531c8e810e89488c9041dca4a19e09f9d61d8d0d1e0ef8b5f05838",
+        "global_technical": "44976feb1191bef6475922526e84b4ee8f2908591d72567ee1ce2db77948ceba"
+      },
+      "valid": true,
+      "decision_ids": [
+        "D001",
+        "D002",
+        "D003",
+        "D004",
+        "D005",
+        "D006",
+        "D007",
+        "D008",
+        "D009",
+        "D010"
+      ]
+    },
+    "design": {
+      "path": "openspec/changes/archive/2026-12-14-sdd-5-academic-schedule-planner/design.md",
+      "path_scope": "project",
+      "revision": 1,
+      "sha256": "7feb1d1e1799225dcd81c4e927746a16d8b1099c676a9902e0dfaeae7d4d6edd",
+      "inputs": {
+        "technical": "7feb1d1e1799225dcd81c4e927746a16d8b1099c676a9902e0dfaeae7d4d6edd"
+      },
+      "valid": true,
+      "source_section": "entire_technical_document"
+    },
+    "plan_metadata": {
+      "path": "plan/metadata.json",
+      "path_scope": "feature",
+      "revision": 1,
+      "sha256": "26c0af3d610527bdad2dd7d3aed7344071f073f9cd3ac2eb5d90537e6ea9e6f5",
+      "inputs": {
+        "functional": "db833995bf531c8e810e89488c9041dca4a19e09f9d61d8d0d1e0ef8b5f05838",
+        "technical": "7feb1d1e1799225dcd81c4e927746a16d8b1099c676a9902e0dfaeae7d4d6edd"
+      },
+      "valid": true
+    },
+    "tasks": {
+      "path": "tasks/tasks.json",
+      "path_scope": "feature",
+      "revision": 2,
+      "sha256": "f7b61a075928c0bd1f3ed15f2142177599695b58d31aec65f58e58d533ab4901",
+      "inputs": {
+        "functional": "db833995bf531c8e810e89488c9041dca4a19e09f9d61d8d0d1e0ef8b5f05838",
+        "technical": "7feb1d1e1799225dcd81c4e927746a16d8b1099c676a9902e0dfaeae7d4d6edd",
+        "plan": "26c0af3d610527bdad2dd7d3aed7344071f073f9cd3ac2eb5d90537e6ea9e6f5"
+      },
+      "valid": true,
+      "openspec_path": "openspec/changes/archive/2026-12-14-sdd-5-academic-schedule-planner/tasks.md",
+      "openspec_sha256": "4bcd61ec106611c41bd88ceb8dc6d8c72831477734aa0ea4da5b185bb81e8c38"
+    }
+  },
+  "approvals": {
+    "functional": {
+      "artifact_sha256": "db833995bf531c8e810e89488c9041dca4a19e09f9d61d8d0d1e0ef8b5f05838",
+      "approved_at": "2026-12-14T23:25:00Z",
+      "source": "sdd_kit.approve_functional 5-academic-schedule-planner (autorización explícita del usuario en la sesión del 2026-12-14 para avanzar todas las etapas SDD)"
+    },
+    "technical": {
+      "artifact_sha256": "7feb1d1e1799225dcd81c4e927746a16d8b1099c676a9902e0dfaeae7d4d6edd",
+      "approved_at": "2026-12-14T23:40:00Z",
+      "source": "sdd_kit.approve_technical 5-academic-schedule-planner (autorización explícita del usuario en la sesión del 2026-12-14 para avanzar todas las etapas SDD)"
+    }
+  },
+  "operation": {
+    "id": "0f7105ad-1dba-4280-9a21-ddcbb024badc",
+    "started_at": "2026-12-15T01:40:00Z",
+    "command": "archive",
+    "phase": "complete",
+    "error": null
+  },
+  "verification": {
+    "status": "pass",
+    "verified_at": "2026-12-15T01:30:00Z",
+    "inputs": [
+      {
+        "kind": "tasks",
+        "sha256": "f7b61a075928c0bd1f3ed15f2142177599695b58d31aec65f58e58d533ab4901"
+      },
+      {
+        "kind": "functional",
+        "sha256": "db833995bf531c8e810e89488c9041dca4a19e09f9d61d8d0d1e0ef8b5f05838"
+      },
+      {
+        "kind": "technical",
+        "sha256": "7feb1d1e1799225dcd81c4e927746a16d8b1099c676a9902e0dfaeae7d4d6edd"
+      }
+    ],
+    "evidence": [
+      "pnpm run build → OK",
+      "pnpm run test:unit → 14/14 pass",
+      "pnpm run test:e2e → 40/40 pass (PGlite, sin DATABASE_URL)",
+      "pnpm run test:db contra PostgreSQL 18 local con 0001+0002 → 2/2 pass (concurrencia real)",
+      "node --test scripts/ci/sdd-policy.test.cjs → 15/15 pass",
+      "pnpm install --frozen-lockfile --strict-peer-dependencies → OK",
+      "openspec validate sdd-5-academic-schedule-planner --strict → valid; openspec validate --specs --strict → 4/4",
+      "Recorrido manual de /app/ con Playwright: invitado, registro, planeación, reglas, arrastre, progreso, historial, PNG e impresión",
+      "Desviación registrada: D006 (repositorios no disponibles sin DATABASE_URL) se implementa con UnavailableSqlExecutor (503) en lugar de un repositorio nulo por módulo."
+    ]
+  },
+  "history": [
+    {
+      "at": "2026-12-14T23:05:00Z",
+      "event": "feature_initialized",
+      "detail": "Identidad 5-academic-schedule-planner reservada (máximo previo 4 en feature/4) en feature/5-academic-schedule-planner desde develop c5c9af3.",
+      "status": "drafting_functional"
+    },
+    {
+      "at": "2026-12-14T23:20:00Z",
+      "event": "init_completed",
+      "detail": "Funcional R011–R028 generado; proposal y 4 delta specs proyectados; openspec validate --strict OK.",
+      "status": "pending_functional_review"
+    },
+    {
+      "at": "2026-12-14T23:25:00Z",
+      "event": "functional_approved",
+      "detail": "Aprobación funcional por autorización explícita del usuario para avanzar todas las etapas.",
+      "status": "pending_functional_review"
+    },
+    {
+      "at": "2026-12-14T23:30:00Z",
+      "event": "technical_generated",
+      "detail": "Técnico D001–D010 y design.md generados.",
+      "status": "pending_technical_review"
+    },
+    {
+      "at": "2026-12-14T23:40:00Z",
+      "event": "technical_approved_and_planned",
+      "detail": "Aprobación técnica; plan solo en metadata; 11 tareas sin ciclos con cobertura R011–R028; tasks.md proyectado.",
+      "status": "ready_for_implementation"
+    },
+    {
+      "at": "2026-12-15T00:00:00Z",
+      "event": "implementation_started",
+      "detail": "Implementación de T001–T011 en feature/5-academic-schedule-planner.",
+      "status": "implementing"
+    },
+    {
+      "at": "2026-12-15T01:30:00Z",
+      "event": "implementation_verified",
+      "detail": "11/11 tareas con evidencia; verificación pass.",
+      "status": "merging_specs"
+    },
+    {
+      "at": "2026-12-15T01:45:00Z",
+      "event": "archived",
+      "detail": "Specs sincronizadas en openspec/specs (4 capacidades, 18 requisitos), specs globales actualizadas y feature movida a sdd/features.",
+      "status": "archived"
+    }
+  ],
+  "receipts": {
+    "implement": {
+      "completed_at": "2026-12-15T01:30:00Z",
+      "tasks_done": 11,
+      "tasks_total": 11
+    },
+    "archive": {
+      "completed_at": "2026-12-15T01:45:00Z",
+      "openspec_archive": "openspec/changes/archive/2026-12-14-sdd-5-academic-schedule-planner",
+      "global_functional_sha256": "0ca05c4cb904a0207be70dc4ed9736971c979b2c5e3987a4afd9b9a59530819d",
+      "global_technical_sha256": "6eb73599205264b0ac0c3ebd1203fff0c529bfd86fe7306f0f08259160546b90",
+      "feature_path": "sdd/features/5-academic-schedule-planner"
+    }
+  }
+}

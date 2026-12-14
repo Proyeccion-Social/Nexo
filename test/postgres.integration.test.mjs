@@ -53,3 +53,71 @@ test('registro, login y token contra PostgreSQL real', async () => {
     await client.end();
   }
 });
+
+test('planeador contra PostgreSQL real: límites con peticiones concurrentes y borrado en cascada', async () => {
+  const url = process.env.DATABASE_URL;
+  assert.equal(new URL(url).pathname, '/nexo_integration_test');
+  process.env.JWT_SECRET = 'integration-test-secret-with-at-least-32-bytes';
+  const client = new pg.Client({ connectionString: url });
+  await client.connect();
+  const app = await createApplication();
+  app.useLogger(false);
+  await app.listen(0, '127.0.0.1');
+  const baseUrl = `http://127.0.0.1:${app.getHttpServer().address().port}`;
+  const suffix = Date.now().toString().slice(-7);
+  const email = `planner${suffix}@udistrital.edu.co`;
+  const prefix = `IT${suffix}`;
+  let token;
+  const call = async (method, path, body) => {
+    const response = await fetch(`${baseUrl}${path}`, { method,
+      headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
+      body: body === undefined ? undefined : JSON.stringify(body) });
+    const text = await response.text();
+    return { status: response.status, body: text ? JSON.parse(text) : null };
+  };
+  try {
+    assert.equal((await call('POST', '/auth/register', { email, nickname: `Planner_${suffix}`,
+      studentCode: '20231515099', password: 'ClaveSegura123' })).status, 201);
+    token = (await call('POST', '/auth/login', { email, password: 'ClaveSegura123' })).body.accessToken;
+
+    // Ocho asignaturas de 3 créditos sin cruces (24 créditos) y dos grupos que se cruzan entre sí.
+    const groups = [];
+    for (let i = 0; i < 10; i++) {
+      const subject = await client.query(`INSERT INTO subjects (internal_code, name, credits)
+        VALUES ($1, $2, 3) RETURNING id`, [`${prefix}-${i}`, `Integración ${i}`]);
+      const group = await client.query(`INSERT INTO course_groups (semester_id, subject_id, code)
+        SELECT id, $1, 'IT-1' FROM semesters WHERE active RETURNING id`, [subject.rows[0].id]);
+      const [day, start] = i < 8 ? [(i % 7) + 1, i < 7 ? 6 : 20] : [7, 14 + (i - 8)];
+      await client.query(`INSERT INTO course_sessions (group_id, day, start_hour, end_hour)
+        VALUES ($1, $2, $3, $4)`, [group.rows[0].id, day, start, start + 2]);
+      groups.push(Number(group.rows[0].id));
+    }
+
+    const created = await Promise.all(Array.from({ length: 7 }, (_, i) => call('POST', '/schedules', { name: `Paralelo ${i}` })));
+    assert.equal(created.filter((r) => r.status === 201).length, 5);
+    assert.ok(created.filter((r) => r.status === 409).every((r) => r.body.code === 'SCHEDULE_LIMIT_REACHED'));
+    const [first, second] = created.filter((r) => r.status === 201).map((r) => r.body.id);
+
+    const credits = await Promise.all(groups.slice(0, 8).map((groupId) => call('POST', `/schedules/${first}/groups`, { groupId })));
+    assert.equal(credits.filter((r) => r.status === 201).length, 7);
+    assert.deepEqual(credits.filter((r) => r.status === 409).map((r) => r.body.code), ['CREDIT_LIMIT_EXCEEDED']);
+    assert.equal((await call('GET', `/schedules/${first}`)).body.totalCredits, 21);
+
+    const overlapping = await Promise.all(groups.slice(8).map((groupId) => call('POST', `/schedules/${second}/groups`, { groupId })));
+    assert.deepEqual(overlapping.map((r) => r.status).sort(), [201, 409]);
+    assert.equal(overlapping.find((r) => r.status === 409).body.code, 'SCHEDULE_CONFLICT');
+
+    const search = await call('GET', `/catalog/subjects?q=${encodeURIComponent('cálculo')}`);
+    assert.ok(search.body.some((s) => s.name === 'Cálculo Diferencial'), 'búsqueda sin tildes en PostgreSQL real');
+
+    await client.query('DELETE FROM users WHERE email = $1', [email]);
+    const left = await client.query(`SELECT count(*)::int AS n FROM schedules s
+      WHERE NOT EXISTS (SELECT 1 FROM users u WHERE u.id = s.user_id)`);
+    assert.equal(left.rows[0].n, 0);
+  } finally {
+    await client.query('DELETE FROM users WHERE email = $1', [email]);
+    await client.query(`DELETE FROM subjects WHERE internal_code LIKE $1`, [`${prefix}-%`]);
+    await app.close();
+    await client.end();
+  }
+});
