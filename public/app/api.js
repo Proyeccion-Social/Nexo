@@ -24,9 +24,10 @@ export function handleUnauthorized(callback) { onUnauthorized = callback; }
 
 async function request(method, path, body) {
   const headers = {};
-  if (body !== undefined) headers['content-type'] = 'application/json';
+  const form = body instanceof FormData; // el navegador pone el boundary
+  if (body !== undefined && !form) headers['content-type'] = 'application/json';
   if (session.token) headers.authorization = `Bearer ${session.token}`;
-  const response = await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  const response = await fetch(path, { method, headers, body: body === undefined || form ? body : JSON.stringify(body) });
   const text = await response.text();
   let data = null;
   try { data = text ? JSON.parse(text) : null; } catch { data = { message: text }; }
@@ -66,6 +67,15 @@ export const api = {
   addBlock: (id, block) => request('POST', `/schedules/${id}/blocks`, block),
   updateBlock: (id, blockId, patch) => request('PATCH', `/schedules/${id}/blocks/${blockId}`, patch),
   removeBlock: (id, blockId) => request('DELETE', `/schedules/${id}/blocks/${blockId}`),
+  // Administración
+  admin: {
+    upload: (formData) => request('POST', '/admin/offer/imports', formData),
+    job: (id) => request('GET', `/admin/offer/imports/${id}`),
+    semesters: () => request('GET', '/admin/offer/semesters'),
+    activate: (id) => request('POST', `/admin/offer/semesters/${id}/activate`),
+    missingCredits: (q) => request('GET', `/admin/subjects/missing-credits?q=${encodeURIComponent(q)}`),
+    setCredits: (items) => request('PUT', '/admin/subjects/credits', { items }),
+  },
   // Progreso
   myPlan: () => request('GET', '/me/study-plan'),
   selectPlan: (studyPlanId) => request('PUT', '/me/study-plan', { studyPlanId }),

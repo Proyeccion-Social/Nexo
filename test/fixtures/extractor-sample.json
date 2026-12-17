@@ -1,0 +1,270 @@
+[
+  {
+    "codigo": "26227",
+    "nombre": "ANATOMIA Y MORFOLOGIA",
+    "facultad": "Ciencias De La Salud",
+    "carrera": "ENFERMERIA",
+    "carrera_codigo": "042",
+    "grupos": [
+      {
+        "grupo": "042-1",
+        "inscritos": 19,
+        "docente": "DOCENTE 1",
+        "horarios": [
+          {
+            "dia": "MARTES",
+            "horaInicio": 9,
+            "horaFin": 10,
+            "ubicacion": "PORVENIR BLOQUE 2 PARA CIENCIAS AULA DE TRABAJO GRUPAL"
+          },
+          {
+            "dia": "MARTES",
+            "horaInicio": 10,
+            "horaFin": 11,
+            "ubicacion": "PORVENIR BLOQUE 2 PARA CIENCIAS AULA DE TRABAJO GRUPAL"
+          },
+          {
+            "dia": "MIERCOLES",
+            "horaInicio": 15,
+            "horaFin": 16,
+            "ubicacion": "PORVENIR BLOQUE 2 PARA CIENCIAS AULA DE TRABAJO GRUPAL"
+          },
+          {
+            "dia": "MIERCOLES",
+            "horaInicio": 16,
+            "horaFin": 17,
+            "ubicacion": "PORVENIR BLOQUE 2 PARA CIENCIAS AULA DE TRABAJO GRUPAL"
+          },
+          {
+            "dia": "VIERNES",
+            "horaInicio": 9,
+            "horaFin": 10,
+            "ubicacion": "PORVENIR _BLOQUE 2 AULA DE TRABAJO GRUPAL"
+          },
+          {
+            "dia": "VIERNES",
+            "horaInicio": 10,
+            "horaFin": 11,
+            "ubicacion": "PORVENIR _BLOQUE 2 AULA DE TRABAJO GRUPAL"
+          }
+        ]
+      },
+      {
+        "grupo": "042-2",
+        "inscritos": 15,
+        "docente": "DOCENTE 1",
+        "horarios": [
+          {
+            "dia": "MIERCOLES",
+            "horaInicio": 13,
+            "horaFin": 14,
+            "ubicacion": "PORVENIR BLOQUE 2 PARA CIENCIAS AULA DE TRABAJO GRUPAL"
+          },
+          {
+            "dia": "MIERCOLES",
+            "horaInicio": 14,
+            "horaFin": 15,
+            "ubicacion": "PORVENIR BLOQUE 2 PARA CIENCIAS AULA DE TRABAJO GRUPAL"
+          },
+          {
+            "dia": "JUEVES",
+            "horaInicio": 10,
+            "horaFin": 11,
+            "ubicacion": "PORVENIR _BLOQUE 2 AULA DE TRABAJO GRUPAL"
+          },
+          {
+            "dia": "JUEVES",
+            "horaInicio": 11,
+            "horaFin": 12,
+            "ubicacion": "PORVENIR _BLOQUE 2 AULA DE TRABAJO GRUPAL"
+          },
+          {
+            "dia": "VIERNES",
+            "horaInicio": 7,
+            "horaFin": 8,
+            "ubicacion": "PORVENIR _BLOQUE 2 AULA DE TRABAJO GRUPAL"
+          },
+          {
+            "dia": "VIERNES",
+            "horaInicio": 8,
+            "horaFin": 9,
+            "ubicacion": "PORVENIR _BLOQUE 2 AULA DE TRABAJO GRUPAL"
+          }
+        ]
+      },
+      {
+        "grupo": "042-3",
+        "inscritos": 19,
+        "docente": "DOCENTE 2",
+        "horarios": [
+          {
+            "dia": "LUNES",
+            "horaInicio": 9,
+            "horaFin": 10,
+            "ubicacion": "PORVENIR _BLOQUE 1 LABORATORIO"
+          },
+          {
+            "dia": "LUNES",
+            "horaInicio": 10,
+            "horaFin": 11,
+            "ubicacion": "PORVENIR _BLOQUE 1 LABORATORIO"
+          },
+          {
+            "dia": "JUEVES",
+            "horaInicio": 14,
+            "horaFin": 15,
+            "ubicacion": "PORVENIR BLOQUE 2 PARA CIENCIAS AULA DE TRABAJO GRUPAL"
+          },
+          {
+            "dia": "JUEVES",
+            "horaInicio": 15,
+            "horaFin": 16,
+            "ubicacion": "PORVENIR BLOQUE 2 PARA CIENCIAS AULA DE TRABAJO GRUPAL"
+          },
+          {
+            "dia": "VIERNES",
+            "horaInicio": 13,
+            "horaFin": 14,
+            "ubicacion": "PORVENIR _BLOQUE 2 AULA DE TRABAJO GRUPAL"
+          },
+          {
+            "dia": "VIERNES",
+            "horaInicio": 14,
+            "horaFin": 15,
+            "ubicacion": "PORVENIR _BLOQUE 2 AULA DE TRABAJO GRUPAL"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "codigo": "26226",
+    "nombre": "MICROBIOLOGIA",
+    "facultad": "Ciencias De La Salud",
+    "carrera": "ENFERMERIA",
+    "carrera_codigo": "042",
+    "grupos": [
+      {
+        "grupo": "IMPL-1",
+        "inscritos": 0,
+        "docente": "DOCENTE 3",
+        "horarios": [
+          {
+            "dia": "JUEVES",
+            "horaInicio": 9,
+            "horaFin": 10,
+            "ubicacion": "PORVENIR _BLOQUE 2 AULA CONVENCIONAL 306"
+          },
+          {
+            "dia": "JUEVES",
+            "horaInicio": 10,
+            "horaFin": 11,
+            "ubicacion": "PORVENIR _BLOQUE 2 AULA CONVENCIONAL 306"
+          },
+          {
+            "dia": "VIERNES",
+            "horaInicio": 11,
+            "horaFin": 12,
+            "ubicacion": "PORVENIR _BLOQUE 1 LABORATORIO"
+          },
+          {
+            "dia": "VIERNES",
+            "horaInicio": 12,
+            "horaFin": 13,
+            "ubicacion": "PORVENIR _BLOQUE 1 LABORATORIO"
+          }
+        ]
+      },
+      {
+        "grupo": "042-2",
+        "inscritos": 18,
+        "docente": "DOCENTE 3",
+        "horarios": [
+          {
+            "dia": "MIERCOLES",
+            "horaInicio": 9,
+            "horaFin": 10,
+            "ubicacion": "PORVENIR BLOQUE 2 PARA CIENCIAS AULA DE TRABAJO GRUPAL"
+          },
+          {
+            "dia": "MIERCOLES",
+            "horaInicio": 10,
+            "horaFin": 11,
+            "ubicacion": "PORVENIR BLOQUE 2 PARA CIENCIAS AULA DE TRABAJO GRUPAL"
+          },
+          {
+            "dia": "VIERNES",
+            "horaInicio": 13,
+            "horaFin": 14,
+            "ubicacion": "PORVENIR _BLOQUE 1 LABORATORIO"
+          },
+          {
+            "dia": "VIERNES",
+            "horaInicio": 14,
+            "horaFin": 15,
+            "ubicacion": "PORVENIR _BLOQUE 1 LABORATORIO"
+          }
+        ]
+      },
+      {
+        "grupo": "042-3",
+        "inscritos": 14,
+        "docente": "DOCENTE 3",
+        "horarios": [
+          {
+            "dia": "LUNES",
+            "horaInicio": 7,
+            "horaFin": 8,
+            "ubicacion": "PORVENIR _BLOQUE 2 AULA DE TRABAJO GRUPAL"
+          },
+          {
+            "dia": "LUNES",
+            "horaInicio": 8,
+            "horaFin": 9,
+            "ubicacion": "PORVENIR _BLOQUE 2 AULA DE TRABAJO GRUPAL"
+          },
+          {
+            "dia": "VIERNES",
+            "horaInicio": 15,
+            "horaFin": 16,
+            "ubicacion": "PORVENIR _BLOQUE 1 LABORATORIO"
+          },
+          {
+            "dia": "VIERNES",
+            "horaInicio": 16,
+            "horaFin": 17,
+            "ubicacion": "PORVENIR _BLOQUE 1 LABORATORIO"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "codigo": "26225",
+    "nombre": "CATEDRA FRANCISCO JOSE DE CALDAS",
+    "facultad": "Ciencias De La Salud",
+    "carrera": "ENFERMERIA",
+    "carrera_codigo": "042",
+    "grupos": [
+      {
+        "grupo": "042-1",
+        "inscritos": 0,
+        "docente": "DOCENTE 4",
+        "horarios": [
+          {
+            "dia": "MIERCOLES",
+            "horaInicio": 12,
+            "horaFin": 13,
+            "ubicacion": "POR ASIGNAR POR ASIGNAR POR ASIGNAR"
+          },
+          {
+            "dia": "MIERCOLES",
+            "horaInicio": 13,
+            "horaFin": 14,
+            "ubicacion": "POR ASIGNAR POR ASIGNAR POR ASIGNAR"
+          }
+        ]
+      }
+    ]
+  }
+]

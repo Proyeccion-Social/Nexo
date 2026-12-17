@@ -4,17 +4,19 @@ import { AppModule } from '../../dist/app.module.js';
 import { configureApplication } from '../../dist/app.js';
 import { SQL_EXECUTOR } from '../../dist/database/sql-executor.js';
 import { USER_REPOSITORY } from '../../dist/auth/user.repository.js';
+import { OFFER_EXTRACTOR } from '../../dist/offer/extractor.js';
 import { sqlUsers } from './database.mjs';
 
 export const JWT_SECRET = 'test-secret-with-at-least-thirty-two-bytes-123';
 
-/** Arranca la aplicación con la configuración real y la base de prueba. */
-export async function startApp(executor) {
+/** Arranca la aplicación con la configuración real y la base de prueba; extractor sustituye a OfferExtractor. */
+export async function startApp(executor, { extractor } = {}) {
   process.env.JWT_SECRET = JWT_SECRET;
-  const module = await Test.createTestingModule({ imports: [AppModule] })
+  let builder = Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(SQL_EXECUTOR).useValue(executor)
-    .overrideProvider(USER_REPOSITORY).useValue(sqlUsers(executor))
-    .compile();
+    .overrideProvider(USER_REPOSITORY).useValue(sqlUsers(executor));
+  if (extractor) builder = builder.overrideProvider(OFFER_EXTRACTOR).useValue(extractor);
+  const module = await builder.compile();
   const app = configureApplication(module.createNestApplication());
   app.useLogger(false);
   await app.listen(0, '127.0.0.1');

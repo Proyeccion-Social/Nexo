@@ -16,7 +16,8 @@
     "test:unit": "pnpm run build && node --test test/*.unit.test.mjs",
     "test:db": "pnpm run build && node --test test/postgres.integration.test.mjs",
     "admin:promote": "node scripts/promote-admin.mjs",
-    "db:seed": "node scripts/seed-demo.mjs",
+    "db:seed": "node scripts/seed-reference.mjs",
+    "db:import-offer": "pnpm run build && node scripts/import-offer.mjs",
     "db:seed:generate": "node scripts/generate-demo-seed.mjs"
   },
   "dependencies": {

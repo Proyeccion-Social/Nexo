@@ -2,8 +2,9 @@
 import { api, handleUnauthorized, session } from './api.js';
 import { renderGrid } from './grid.js';
 import { exportPng, printSchedule } from './export.js';
+import { renderAdmin } from './admin.js';
 import {
-  clear, DAYS, electiveBadge, errorMessage, field, h, hourOptions, hours, openDialog, PALETTE, sessionText, toast,
+  BLOCK_COLOR, clear, creditsText, DAYS, electiveBadge, errorMessage, field, h, highlight, hourOptions, hours, openDialog, PALETTE, sessionText, swatch, toast,
 } from './ui.js';
 
 const GUEST_KEY = 'nexo.guest';
@@ -35,7 +36,7 @@ function applyTheme(theme) {
 }
 function initTheme() {
   const saved = localStorage.getItem(THEME_KEY);
-  applyTheme(saved ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  applyTheme(saved ?? 'light');
   document.getElementById('theme-toggle').addEventListener('click', () => {
     const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
     localStorage.setItem(THEME_KEY, next);
@@ -60,11 +61,13 @@ async function loadSession() {
 
 function renderSessionArea() {
   const area = document.getElementById('session-area');
+  document.getElementById('nav-admin').hidden = state.user?.role !== 'ADMINISTRADOR';
   if (state.user) {
     clear(area, h('span', { class: 'user-chip', title: state.user.email }, state.user.nickname),
       h('button', { class: 'button ghost', type: 'button', onclick: logout }, 'Salir'));
   } else {
-    clear(area, h('button', { class: 'button primary', type: 'button', onclick: () => openAuth('login') }, 'Ingresar'));
+    clear(area, h('button', { class: 'button primary', type: 'button', onclick: () => openAuth('login') }, 'Ingresar'),
+      h('button', { class: 'button cta', type: 'button', onclick: () => openAuth('register') }, 'Crear cuenta'));
   }
 }
 
@@ -157,6 +160,12 @@ async function afterLogin(dialog) {
 async function loadCatalog() {
   [state.semesters, state.campuses, state.plans] = await Promise.all([api.semesters(), api.campuses(), api.studyPlans()]);
   state.activeSemester = state.semesters.find((s) => s.active) ?? null;
+}
+
+/** Tras una carga o un cambio de semestre activo. */
+async function reloadOffer() {
+  await loadCatalog();
+  await refreshSchedules();
 }
 
 async function refreshSchedules() {
@@ -293,7 +302,7 @@ async function run(operation, success) {
     if (success) toast(success, 'success');
     return true;
   } catch (error) {
-    toast(errorMessage(error), 'error');
+    toast(errorMessage(error), ['CREDIT_LIMIT_EXCEEDED', 'SCHEDULE_LIMIT_REACHED'].includes(error?.code) ? 'warning' : 'error');
     return false;
   }
 }
@@ -362,15 +371,15 @@ function renderSearchResults() {
   const inSchedule = new Map((model?.entries ?? []).map((e) => [e.subject.id, e.group.code]));
   // Conserva las tarjetas abiertas entre re-renderizados.
   const open = new Set([...container.querySelectorAll('details[open]')].map((d) => d.dataset.subject));
-  clear(container, results.map((subject) => h('details', { class: 'subject-card', open: open.has(String(subject.id)),
+  clear(container, results.map((subject) => h('details', { class: `subject-card type-${(subject.electiveType ?? 'obligatoria').toLowerCase()}`, open: open.has(String(subject.id)),
     dataset: { subject: subject.id } },
     h('summary', {},
-      h('span', { class: 'subject-name' }, subject.name),
-      h('span', { class: 'subject-meta' }, `Cód. ${subject.internalCode} · SNIES ${subject.sniesCode ?? '—'} · ${subject.credits} créditos`),
+      h('span', { class: 'subject-name' }, highlight(subject.name, state.search.q)),
+      h('span', { class: 'subject-meta' }, `Cód. ${subject.internalCode}${subject.sniesCode ? ` · SNIES ${subject.sniesCode}` : ''} · ${creditsText(subject.credits)}`),
       electiveBadge(subject.electiveType),
       inSchedule.has(subject.id) ? h('span', { class: 'badge badge-in' }, `En el horario (${inSchedule.get(subject.id)})`) : null),
     h('ul', { class: 'groups' }, subject.groups.map((group) => h('li', { class: 'group' },
-      h('div', {}, h('strong', {}, `Grupo ${group.code}`), ` · ${group.teacher}`,
+      h('div', {}, h('strong', {}, `Grupo ${group.code}`), ' · ', highlight(group.teacher, state.search.q),
         h('ul', { class: 'sessions' }, group.sessions.map((s) => h('li', {}, sessionText(s))))),
       h('button', { class: 'button small', type: 'button', disabled: !model || model.readOnly || inSchedule.has(subject.id),
         'aria-label': `Agregar ${subject.name} grupo ${group.code}`,
@@ -385,11 +394,12 @@ function renderPlannerMain() {
   if (state.user && !model) {
     clear(container, h('div', { class: 'empty-state' },
       h('h2', {}, 'Aún no tienes horarios en este semestre'),
+      h('p', { class: 'hand' }, '¡Arma el primero!'),
       h('p', {}, `Puedes guardar hasta ${MAX_SCHEDULES} horarios por semestre.`),
       h('button', { class: 'button primary', type: 'button', onclick: createScheduleDialog }, 'Crear mi primer horario')));
     return;
   }
-  clear(container, renderToolbar(model), renderCreditMeter(model),
+  clear(container, h('h1', { class: 'page-title' }, model.name), renderToolbar(model), renderCreditMeter(model),
     h('div', { id: 'printable', class: 'printable' },
       h('div', { class: 'print-title' }, h('h2', {}, model.name), h('p', {}, `Semestre ${model.semester?.code ?? ''} · ${model.totalCredits} créditos`)),
       h('div', { class: 'grid-scroll' }, renderGrid(model, {
@@ -406,8 +416,8 @@ function renderToolbar(model) {
   const bar = h('div', { class: 'toolbar' });
   if (model.guest) {
     bar.append(h('div', { class: 'guest-banner', role: 'note' },
-      h('strong', {}, 'Modo invitado. '), 'Tu horario se guarda solo en este navegador y se valida con las mismas reglas. ',
-      h('button', { class: 'link-button', type: 'button', onclick: () => openAuth('login') }, 'Ingresa para guardar hasta 5 horarios.')));
+      h('span', {}, h('strong', {}, 'Modo invitado. '), 'Tu horario se guarda solo en este navegador y se valida con las mismas reglas.'),
+      h('button', { class: 'button cta small', type: 'button', onclick: () => openAuth('login') }, 'Guardar horario')));
   } else {
     const select = h('select', { 'aria-label': 'Horario actual', onchange: async (e) => {
       localStorage.setItem(CURRENT_KEY, e.target.value);
@@ -439,6 +449,8 @@ function renderCreditMeter(model) {
       h('div', { class: 'bar', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': model.maxCredits, 'aria-valuenow': model.totalCredits,
         'aria-label': 'Créditos inscritos en el horario' },
       h('div', { class: `bar-fill${model.totalCredits >= model.maxCredits ? ' full' : ''}`, style: { width: `${percent}%` } }))));
+  const unknown = model.entries.filter((e) => !e.subject.credits).length;
+  if (unknown) meter.firstChild.append(h('span', { class: 'muted' }, `⚠ ${unknown} asignatura(s) sin créditos registrados: verifica el límite en el SGA.`));
   const progress = state.progress;
   if (progress?.studyPlan && progress.totalCredits > 0) {
     const projected = Math.min(100, ((progress.approvedCredits + model.totalCredits) / progress.totalCredits) * 100);
@@ -469,7 +481,7 @@ function renderEntriesTable(model) {
         h('td', {}, `${entry.subject.internalCode} / SNIES ${entry.subject.sniesCode ?? '—'}`),
         h('td', {}, `${entry.group.code} · ${entry.group.teacher}`),
         h('td', {}, entry.group.sessions.map((s) => h('div', {}, sessionText(s)))),
-        h('td', { class: 'num' }, entry.subject.credits),
+        h('td', { class: 'num' }, entry.subject.credits || 'Sin registrar'),
         h('td', { class: 'no-print' }, model.readOnly ? null : h('button', { class: 'button small danger', type: 'button',
           'aria-label': `Quitar ${entry.subject.name}`, onclick: () => run(() => ops.removeGroup(entry.groupId), 'Asignatura quitada.') }, 'Quitar')))),
       model.blocks.map((block) => h('tr', {},
@@ -485,7 +497,7 @@ function renderEntriesTable(model) {
 }
 
 function colorInput(value, label, disabled, onChange) {
-  return h('input', { type: 'color', value, 'aria-label': label, disabled, onchange: (e) => onChange(e.target.value.toUpperCase()) });
+  return h('input', { type: 'color', value: swatch(value).background.toLowerCase(), 'aria-label': label, disabled, onchange: (e) => onChange(e.target.value.toUpperCase()) });
 }
 
 function renderNotes(model) {
@@ -549,7 +561,7 @@ function blockDialog(block, defaults = { day: 1, startHour: 7, endHour: 9 }) {
   const day = h('select', {}, DAYS.map((d, i) => h('option', { value: i + 1, selected: i + 1 === source.day }, d)));
   const start = h('select', {}, hourOptions(0, 23, source.startHour));
   const end = h('select', {}, hourOptions(1, 24, source.endHour));
-  const color = h('input', { type: 'color', value: block?.color ?? '#9E9E9E' });
+  const color = h('input', { type: 'color', value: swatch(block?.color ?? BLOCK_COLOR).background.toLowerCase() });
   const status = h('p', { class: 'form-error', role: 'alert' });
   const values = () => ({ label: label.value.trim(), day: Number(day.value), startHour: Number(start.value), endHour: Number(end.value), color: color.value.toUpperCase() });
   const dialog = openDialog(block ? 'Editar bloque personal' : 'Nuevo bloque personal', h('form', { class: 'form', onsubmit: async (event) => {
@@ -577,7 +589,7 @@ function blockDialog(block, defaults = { day: 1, startHour: 7, endHour: 9 }) {
 function entryDialog(entry) {
   const body = h('div', { class: 'entry-detail' },
     h('p', {}, h('strong', {}, entry.subject.name), ' ', electiveBadge(entry.subject.electiveType)),
-    h('p', {}, `Código interno ${entry.subject.internalCode} · SNIES ${entry.subject.sniesCode ?? '—'} · ${entry.subject.credits} créditos`),
+    h('p', {}, `Código interno ${entry.subject.internalCode} · SNIES ${entry.subject.sniesCode ?? '—'} · ${creditsText(entry.subject.credits)}`),
     h('p', {}, `Grupo ${entry.group.code} · ${entry.group.teacher}`),
     h('ul', {}, entry.group.sessions.map((s) => h('li', {}, sessionText(s)))),
     h('p', { class: 'muted' }, 'El horario de un grupo es oficial y no se puede mover; solo los bloques personales se arrastran.'));
@@ -674,7 +686,7 @@ async function renderProgress() {
     } },
     [...byLevel].map(([level, list]) => h('fieldset', {}, h('legend', {}, level), list.map((s) => h('label', { class: 'check' },
       h('input', { type: 'checkbox', value: s.id, checked: approved.has(s.id) }),
-      ` ${s.name} `, h('span', { class: 'muted' }, `(${s.internalCode} · ${s.credits} cr.)`), ' ', electiveBadge(s.electiveType))))),
+      ` ${s.name} `, h('span', { class: 'muted' }, `(${s.internalCode} · ${s.credits || '?'} cr.)`), ' ', electiveBadge(s.electiveType))))),
     h('button', { class: 'button primary', type: 'submit' }, 'Guardar aprobadas'));
     page.append(h('p', { class: 'muted' }, 'El total del plan se calcula sumando los créditos de su pensum.'), form);
   }
@@ -715,6 +727,7 @@ async function route() {
     else if (hash.startsWith('#/schedules')) await renderSchedules();
     else if (hash.startsWith('#/progress')) await renderProgress();
     else if (hash.startsWith('#/guide')) renderGuide();
+    else if (hash.startsWith('#/admin') && state.user?.role === 'ADMINISTRADOR') await renderAdmin(main(), { onOfferChange: reloadOffer });
     else { await loadCurrentModel(); renderPlanner(); }
   } catch (error) {
     clear(main(), h('section', { class: 'page' }, h('p', { class: 'form-error' }, errorMessage(error))));

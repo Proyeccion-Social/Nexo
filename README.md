@@ -19,6 +19,7 @@ $env:JWT_SECRET = 'una-clave-aleatoria-de-al-menos-32-bytes'
 psql $env:DATABASE_URL -v ON_ERROR_STOP=1 -f migrations/0001_create_users.sql
 psql $env:DATABASE_URL -v ON_ERROR_STOP=1 -f migrations/0002_academic_planner.sql
 pnpm run db:seed
+# La oferta se carga desde los PDF (ver "Cargar la oferta").
 pnpm run start:dev
 ```
 
@@ -28,7 +29,23 @@ La prueba `pnpm run test:db` usa una base aislada llamada `nexo_integration_test
 
 ## Planeador académico
 
-`pnpm run db:seed` carga un **catálogo de demostración** idempotente desde [migrations/seed/demo_catalog.sql](migrations/seed/demo_catalog.sql): 10 sedes, 67 planes de estudio, 43 asignaturas, el semestre activo `2027-1` y un semestre histórico `2026-3` con grupos y sesiones. Los nombres de docentes y la oferta son ficticios; no reemplazan la oferta oficial. El archivo se regenera con `pnpm run db:seed:generate`.
+`pnpm run db:seed` carga solo datos de referencia: sedes y planes de estudio ([migrations/seed/reference.sql](migrations/seed/reference.sql)). Las materias, grupos y horarios salen de los PDF de horarios.
+
+### Cargar la oferta
+
+El extractor [scripts/pdf-extractor](scripts/pdf-extractor/extractor_horarios.py) (tomado de NEXO-UD) necesita Python 3 con `pdfplumber`:
+
+```powershell
+py -m venv scripts/pdf-extractor/.venv
+scripts/pdf-extractor/.venv/Scripts/pip install -r scripts/pdf-extractor/requirements.txt
+```
+
+El servidor usa `PYTHON_BIN` si está definida; si no, ese entorno virtual y, por último, el Python del sistema. Hay dos formas de cargar:
+
+- **Interfaz:** una cuenta con rol `ADMINISTRADOR` (ver `admin:promote`) tiene la pestaña **Administrar**: sube hasta 10 PDF, elige el semestre, lo activa y registra créditos.
+- **Consola:** `pnpm run db:import-offer 2026-1 --activate ruta/a/los/pdfs`.
+
+Recargar es idempotente y conserva los créditos. Los grupos que desaparecieron solo se retiran con la opción correspondiente (`--prune`), y nunca si están en el horario de alguien. **Los PDF no traen créditos**: las asignaturas entran con 0 («sin registrar») y el límite de 21 no se verifica para ellas hasta que el administrador los registre.
 
 Con el servidor activo, la interfaz web está en `http://localhost:3000/app/`. Permite buscar la oferta por nombre, código o docente y filtrar por sede y plan. También permite armar horarios en una cuadrícula semanal y añadir bloques personales que se mueven arrastrándolos. Además se puede cambiar colores, revisar el historial de semestres anteriores en solo lectura y registrar el avance en el plan de estudios. Los horarios se exportan a PNG o PDF (tamaño carta horizontal) o se imprimen. Sin iniciar sesión funciona un modo invitado: el horario se guarda en el navegador y se valida con el servidor.
 
