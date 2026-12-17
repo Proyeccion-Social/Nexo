@@ -15,7 +15,9 @@
     "test:e2e": "pnpm run build && node --test test/*.e2e.test.mjs",
     "test:unit": "pnpm run build && node --test test/*.unit.test.mjs",
     "test:db": "pnpm run build && node --test test/postgres.integration.test.mjs",
-    "admin:promote": "node scripts/promote-admin.mjs"
+    "admin:promote": "node scripts/promote-admin.mjs",
+    "db:seed": "node scripts/seed-demo.mjs",
+    "db:seed:generate": "node scripts/generate-demo-seed.mjs"
   },
   "dependencies": {
     "@nestjs/common": "12.1.2",
@@ -32,6 +34,7 @@
     "typeorm": "1.1.2"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
     "@nestjs/cli": "12.0.8",
     "@nestjs/testing": "12.1.2",
     "@types/bcrypt": "6.0.0",

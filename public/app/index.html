@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Nexo: planeador de horarios académicos hecho por estudiantes. No es un sistema oficial.">
+  <meta name="color-scheme" content="light dark">
+  <title>Nexo · Planeador académico</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+  <header class="app-header">
+    <a class="brand" href="#/planner" aria-label="Nexo, ir al planeador">
+      <span class="brand-mark" aria-hidden="true">N</span>
+      <span class="brand-name">Nexo</span>
+      <span class="brand-tag">Planeador académico</span>
+    </a>
+    <nav aria-label="Principal">
+      <a href="#/planner">Planeador</a>
+      <a href="#/schedules">Mis horarios</a>
+      <a href="#/progress">Progreso</a>
+      <a href="#/guide">Guía SGA</a>
+    </nav>
+    <div class="header-actions">
+      <button id="theme-toggle" class="button ghost small" type="button" aria-pressed="false">☾ Modo oscuro</button>
+      <div id="session-area"></div>
+    </div>
+  </header>
+  <p class="unofficial-banner" role="note">
+    Nexo es una herramienta estudiantil y <strong>no es un sistema oficial</strong> de la universidad. Verifica siempre la información en el SGA.
+  </p>
+  <main id="main" tabindex="-1">
+    <p class="empty">Cargando…</p>
+  </main>
+  <div id="toast" class="toast-region" aria-live="polite"></div>
+  <footer class="app-footer">
+    <p>Nexo no es un sistema oficial ni usa símbolos institucionales. La información presentada puede contener errores u omisiones y no reemplaza al Sistema de Gestión Académica.</p>
+    <p>La oferta cargada en esta instalación puede ser de demostración. Uso gratuito y sin publicidad.</p>
+  </footer>
+</body>
+</html>

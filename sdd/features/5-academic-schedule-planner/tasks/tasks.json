@@ -1,0 +1,322 @@
+{
+  "schema_version": 1,
+  "revision": 2,
+  "plan_revision": 1,
+  "tasks": [
+    {
+      "id": "T001",
+      "title": "Módulo de base de datos compartido y SqlExecutor",
+      "description": "Extraer el DataSource de AuthModule a un DatabaseModule global, con cierre ordenado, y definir SqlExecutor (query y transaction) con implementación TypeORM y otra no disponible (503).",
+      "requirement_ids": [],
+      "depends_on": [],
+      "acceptance_criteria": [
+        "AuthModule usa el DataSource exportado por DatabaseModule sin cambiar su contrato HTTP.",
+        "SqlExecutor ejecuta cada transacción en un QueryRunner propio y hace rollback ante error.",
+        "pnpm run test:e2e y pnpm run test:unit siguen pasando."
+      ],
+      "status": "done",
+      "evidence": [
+        "pnpm run test:e2e → 11/11 y pnpm run test:unit → 5/5 tras extraer DatabaseModule (antes de añadir los nuevos módulos).",
+        "src/database/sql-executor.ts: TypeOrmSqlExecutor usa un QueryRunner por transacción con rollback y release; UnavailableSqlExecutor responde 503 sin DATABASE_URL (cubierto en test/web.e2e.test.mjs)."
+      ],
+      "history": [
+        {
+          "at": "2026-12-15T01:30:00Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T002",
+      "title": "PGlite para pruebas con SQL real",
+      "description": "Agregar @electric-sql/pglite 0.6.3 como dependencia de desarrollo y un helper de pruebas que cree una base en memoria, aplique migraciones y seed y exponga un SqlExecutor.",
+      "requirement_ids": [],
+      "depends_on": [
+        "T001"
+      ],
+      "acceptance_criteria": [
+        "pnpm install --frozen-lockfile --strict-peer-dependencies termina sin errores con el lockfile actualizado.",
+        "El helper ejecuta transacciones con rollback ante error."
+      ],
+      "status": "done",
+      "evidence": [
+        "pnpm install --frozen-lockfile --strict-peer-dependencies → OK con @electric-sql/pglite 0.6.3.",
+        "test/support/database.mjs crea PGlite con migraciones y seed; el rollback se ejercita en las pruebas e2e de conflictos del planeador."
+      ],
+      "history": [
+        {
+          "at": "2026-12-15T01:30:00Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T003",
+      "title": "Migración 0002, seed de demostración y documentación de preparación",
+      "description": "Crear migrations/0002_academic_planner.sql según D002, migrations/seed/demo_catalog.sql idempotente según D008, el script pnpm run db:seed y la sección de README para aplicar migración y seed.",
+      "requirement_ids": [
+        "R011",
+        "R014",
+        "R015",
+        "R022",
+        "R023"
+      ],
+      "depends_on": [
+        "T002"
+      ],
+      "acceptance_criteria": [
+        "0001, 0002 y el seed se aplican sobre PGlite; el seed se puede ejecutar dos veces sin duplicar filas.",
+        "Las restricciones rechazan dos semestres activos, códigos de plan repetidos en la misma versión, horas inválidas y colores inválidos.",
+        "Borrar un usuario elimina sus horarios, plan y aprobadas.",
+        "README documenta migración, seed y su carácter ilustrativo."
+      ],
+      "status": "done",
+      "evidence": [
+        "0001 + 0002 + seed aplicados dos veces en PGlite y en PostgreSQL 18 con conteos estables: 67 planes, 43 asignaturas, 99 grupos, 176 sesiones.",
+        "Restricciones de semestre activo único, plan único, horas y colores cubiertas en test/catalog.e2e.test.mjs y test/planner.e2e.test.mjs; borrado en cascada comprobado en test/postgres.integration.test.mjs.",
+        "README: sección \"Planeador académico\" con migración, pnpm run db:seed y aviso de datos ilustrativos."
+      ],
+      "history": [
+        {
+          "at": "2026-12-15T01:30:00Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T004",
+      "title": "Reglas puras del planeador",
+      "description": "Implementar src/planner/planner-rules.ts con límites, detección de cruces por día con intervalos semiabiertos y evaluate() con sus códigos de violación; cubrir con pruebas unitarias.",
+      "requirement_ids": [
+        "R017",
+        "R018",
+        "R019",
+        "R024",
+        "R025"
+      ],
+      "depends_on": [],
+      "acceptance_criteria": [
+        "Pruebas unitarias cubren cruces, contigüidad, otro día, 21 y 22 créditos, asignatura repetida, semestre distinto y ausencia de reglas de prerrequisitos.",
+        "pnpm run test:unit pasa."
+      ],
+      "status": "done",
+      "evidence": [
+        "test/planner-rules.unit.test.mjs: 9 pruebas; pnpm run test:unit → 14/14."
+      ],
+      "history": [
+        {
+          "at": "2026-12-15T01:30:00Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T005",
+      "title": "Catálogo académico público",
+      "description": "CatalogModule con repositorio SQL y controlador público para semestres, sedes, planes, asignaturas de un plan y búsqueda de oferta con filtros, límite y tipo de electiva.",
+      "requirement_ids": [
+        "R011",
+        "R012",
+        "R013",
+        "R014",
+        "R015"
+      ],
+      "depends_on": [
+        "T001",
+        "T003"
+      ],
+      "acceptance_criteria": [
+        "Pruebas e2e sobre PGlite validan los escenarios de R011–R015, incluida la búsqueda sin tildes y los filtros por sede y plan.",
+        "Los parámetros inválidos responden 400 y las rutas no exigen token."
+      ],
+      "status": "done",
+      "evidence": [
+        "test/catalog.e2e.test.mjs: 8/8 (búsqueda sin tildes, filtros por sede y plan, electivas, 404 de semestre y plan)."
+      ],
+      "history": [
+        {
+          "at": "2026-12-15T01:30:00Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T006",
+      "title": "Horarios persistentes con reglas",
+      "description": "PlannerModule con repositorio SQL transaccional y bloqueos (D004), y endpoints de horarios, grupos y bloques manuales con límites, cruces, créditos, asignatura única, colores, notas, histórico de solo lectura y propiedad.",
+      "requirement_ids": [
+        "R016",
+        "R017",
+        "R018",
+        "R019",
+        "R020",
+        "R021",
+        "R022",
+        "R023",
+        "R025"
+      ],
+      "depends_on": [
+        "T004",
+        "T005"
+      ],
+      "acceptance_criteria": [
+        "Pruebas e2e sobre PGlite validan los escenarios de R016–R023 y R025 con los códigos 409 definidos.",
+        "Un horario ajeno responde 404 y sin token 401.",
+        "Las violaciones de unicidad concurrentes se traducen a 409."
+      ],
+      "status": "done",
+      "evidence": [
+        "test/planner.e2e.test.mjs: 12/12 cubre R016–R025 (límite 5, 21 créditos, cruces, asignatura repetida, solo lectura, bloques, colores, propiedad)."
+      ],
+      "history": [
+        {
+          "at": "2026-12-15T01:30:00Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T007",
+      "title": "Validación pública para visitantes",
+      "description": "POST /planner/validate público que evalúa grupos y bloques manuales con las mismas reglas y devuelve créditos, conflictos y todas las violaciones sin persistir.",
+      "requirement_ids": [
+        "R024"
+      ],
+      "depends_on": [
+        "T004",
+        "T005"
+      ],
+      "acceptance_criteria": [
+        "Prueba e2e del escenario de R024 sin token y comprobación de que no se crean filas.",
+        "Grupos inexistentes responden 400."
+      ],
+      "status": "done",
+      "evidence": [
+        "POST /planner/validate público cubierto en test/planner.e2e.test.mjs (válido, cruce, créditos y grupo inexistente → 400); usado por el modo invitado de /app/."
+      ],
+      "history": [
+        {
+          "at": "2026-12-15T01:30:00Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T008",
+      "title": "Progreso académico",
+      "description": "Endpoints /me/study-plan, /me/approved-subjects y /me/progress con total calculado como suma de créditos del plan.",
+      "requirement_ids": [
+        "R026"
+      ],
+      "depends_on": [
+        "T005"
+      ],
+      "acceptance_criteria": [
+        "Prueba e2e de ambos escenarios de R026, incluido el 400 para asignaturas fuera del plan.",
+        "Cambiar de plan descarta aprobadas que no pertenezcan al nuevo plan."
+      ],
+      "status": "done",
+      "evidence": [
+        "test/progress.e2e.test.mjs: 5/5 (plan, aprobadas fuera de plan → 400, cambio de plan limpia aprobadas, porcentaje)."
+      ],
+      "history": [
+        {
+          "at": "2026-12-15T01:30:00Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T009",
+      "title": "Interfaz web navegable",
+      "description": "Servir public/app en /app/ y construir las vistas de planeador semanal, histórico, progreso, guía SGA, sesión, modo invitado, modo oscuro y avisos; documentar uso y rutas en README.",
+      "requirement_ids": [
+        "R027"
+      ],
+      "depends_on": [
+        "T006",
+        "T007",
+        "T008"
+      ],
+      "acceptance_criteria": [
+        "Prueba e2e: GET /app/ devuelve HTML y GET / sigue respondiendo 404.",
+        "Recorrido en navegador: registro, login, crear horario, buscar, filtrar, agregar grupo, ver choque y límite de créditos, bloque manual arrastrado, color, notas, histórico, progreso, modo oscuro y modo invitado.",
+        "README describe la interfaz y las rutas nuevas."
+      ],
+      "status": "done",
+      "evidence": [
+        "test/web.e2e.test.mjs: 4/4 (/app/ sirve HTML, JS y CSS; 404 fuera de /app/).",
+        "Recorrido manual con Playwright contra PostgreSQL local: invitado, registro e inicio de sesión, búsqueda, añadir grupos, rechazo de cruce y de 22 créditos, bloque por doble clic y arrastre, progreso 14/93 créditos, historial de solo lectura y tema oscuro."
+      ],
+      "history": [
+        {
+          "at": "2026-12-15T01:30:00Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T010",
+      "title": "Exportación e impresión",
+      "description": "Exportar PNG dibujando la grilla en canvas y PDF/impresión mediante window.print con @page letter landscape y estilos de impresión.",
+      "requirement_ids": [
+        "R028"
+      ],
+      "depends_on": [
+        "T009"
+      ],
+      "acceptance_criteria": [
+        "En navegador, la exportación descarga un PNG con la grilla y sus entradas.",
+        "La hoja de estilos de impresión declara letter landscape y oculta todo salvo el horario."
+      ],
+      "status": "done",
+      "evidence": [
+        "PNG generado en canvas 1600×1042 comprobado visualmente; vista de impresión con @page carta horizontal solo muestra #printable sobre fondo blanco, también en tema oscuro."
+      ],
+      "history": [
+        {
+          "at": "2026-12-15T01:30:00Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T011",
+      "title": "Integración contra PostgreSQL real",
+      "description": "Ampliar test/postgres.integration.test.mjs para aplicar el planeador sobre PostgreSQL real con peticiones paralelas que no superen 5 horarios ni 21 créditos, y ejecutarlo en un clúster temporal.",
+      "requirement_ids": [
+        "R016",
+        "R018",
+        "R023"
+      ],
+      "depends_on": [
+        "T006"
+      ],
+      "acceptance_criteria": [
+        "pnpm run test:db pasa contra nexo_integration_test con 0001, 0002 y seed aplicados.",
+        "Peticiones paralelas dejan exactamente 5 horarios y como máximo 21 créditos."
+      ],
+      "status": "done",
+      "evidence": [
+        "DATABASE_URL=postgresql://nexo@127.0.0.1:55432/nexo_integration_test pnpm run test:db → 2/2: 7 creaciones concurrentes dan 5×201 + 409 SCHEDULE_LIMIT_REACHED; 8 grupos concurrentes de 3 créditos dan 7×201 + 1 CREDIT_LIMIT_EXCEEDED; cruce concurrente da [201, 409 SCHEDULE_CONFLICT]."
+      ],
+      "history": [
+        {
+          "at": "2026-12-15T01:30:00Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    }
+  ]
+}
