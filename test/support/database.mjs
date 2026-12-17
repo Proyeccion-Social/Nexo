@@ -1,13 +1,13 @@
-// Base PostgreSQL en memoria (PGlite) con las migraciones reales y el seed de demostración.
+// Base PostgreSQL en memoria (PGlite) con las migraciones reales y el catálogo de prueba.
 import { readFile } from 'node:fs/promises';
 import { PGlite } from '@electric-sql/pglite';
 
-const migration = (name) => readFile(new URL(`../../migrations/${name}`, import.meta.url), 'utf8');
+const sqlFile = (path) => readFile(new URL(`../../${path}`, import.meta.url), 'utf8');
 
 export async function createTestDatabase({ seed = true } = {}) {
   const db = new PGlite();
-  for (const name of ['0001_create_users.sql', '0002_academic_planner.sql', ...(seed ? ['seed/demo_catalog.sql'] : [])]) {
-    await db.exec(await migration(name));
+  for (const path of ['migrations/0001_create_users.sql', 'migrations/0002_academic_planner.sql', ...(seed ? ['test/fixtures/demo_catalog.sql'] : [])]) {
+    await db.exec(await sqlFile(path));
   }
   const executor = {
     async query(sql, params = []) { return (await db.query(sql, params)).rows; },

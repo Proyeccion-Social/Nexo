@@ -102,6 +102,28 @@ test('R017: rechaza grupos que se cruzan y acepta sesiones contiguas', async () 
   assert.equal(adjacent.body.totalCredits, 6);
 });
 
+test('R072: agregar una materia sin créditos a 21 créditos', async () => {
+  const { api } = await student();
+  const schedule = await newSchedule(api, 'Con créditos sin registrar');
+  for (const [day, credits] of [[1, 7], [2, 7], [3, 7]]) {
+    assert.equal((await api.post(`/schedules/${schedule}/groups`, { groupId: (await offer(credits, [[day, 14, 16]])).groupId })).status, 201);
+  }
+  const unregistered = await offer(0, [[4, 14, 16]]);
+  const added = await api.post(`/schedules/${schedule}/groups`, { groupId: unregistered.groupId });
+  assert.equal(added.status, 201, JSON.stringify(added.body));
+  assert.equal(added.body.totalCredits, 21);
+
+  // El administrador registra los créditos después: el total se recalcula y puede pasar de 21 (aviso en R040).
+  const adminId = await insertStudent(sql);
+  await sql.query("UPDATE users SET role = 'ADMINISTRADOR' WHERE id = $1", [adminId]);
+  const registered = await ctx.client(await tokenFor(adminId)).put('/admin/subjects/credits',
+    { items: [{ internalCode: unregistered.code, credits: 3 }] });
+  assert.deepEqual(registered.body, { updated: 1, notFound: [] });
+  const after = await api.get(`/schedules/${schedule}`);
+  assert.equal(after.status, 200);
+  assert.equal(after.body.totalCredits, 24);
+});
+
 test('R018: 18 + 3 créditos es válido; superar 21 se rechaza sin cambiar el horario', async () => {
   const { api } = await student();
   const schedule = await newSchedule(api);

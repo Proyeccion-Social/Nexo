@@ -1,4 +1,5 @@
-// Genera migrations/seed/demo_catalog.sql de forma determinista.
+// Genera de forma determinista migrations/seed/reference.sql (sedes y planes, para la app)
+// y test/fixtures/demo_catalog.sql (catálogo inventado, solo para las pruebas).
 // Uso: node scripts/generate-demo-seed.mjs
 // Los planes y sedes provienen de NEXO-UD (V6 y V7). El pensum, los créditos, los
 // códigos SNIES, los grupos y los horarios son DATOS DE DEMOSTRACIÓN, no oficiales.
@@ -220,7 +221,12 @@ LEFT JOIN campuses c ON c.name = d.campus;
 COMMIT;
 `);
 
-const target = fileURLToPath(new URL('../migrations/seed/demo_catalog.sql', import.meta.url));
-mkdirSync(fileURLToPath(new URL('../migrations/seed/', import.meta.url)), { recursive: true });
+const target = fileURLToPath(new URL('../test/fixtures/demo_catalog.sql', import.meta.url));
+mkdirSync(fileURLToPath(new URL('../test/fixtures/', import.meta.url)), { recursive: true });
 writeFileSync(target, lines.join('\n'), 'utf8');
+
+const reference = fileURLToPath(new URL('../migrations/seed/reference.sql', import.meta.url));
+mkdirSync(fileURLToPath(new URL('../migrations/seed/', import.meta.url)), { recursive: true });
+writeFileSync(reference, ['-- Sedes y planes de estudio de NEXO-UD. Generado por scripts/generate-demo-seed.mjs; idempotente.\nBEGIN;\n',
+  ...lines.filter((line) => /^INSERT INTO (campuses|study_plans) /.test(line)), 'COMMIT;\n'].join('\n'), 'utf8');
 console.log(`Seed escrito en ${target}: ${subjects.length} asignaturas, ${sessions.length} sesiones.`);

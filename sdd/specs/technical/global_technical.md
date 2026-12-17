@@ -29,8 +29,31 @@ Decisiones técnicas vigentes consolidadas de la feature inicial. Los detalles y
 ## Persistencia y planeador académico
 
 - `DatabaseModule` global provee el `DataSource` de TypeORM y un `SqlExecutor` (consultas y transacciones con un QueryRunner propio); sin `DATABASE_URL`, las rutas que dependen de la base responden 503.
-- Los cambios de esquema se hacen solo con migraciones SQL numeradas (`migrations/0002_academic_planner.sql` para catálogo, horarios y progreso); el catálogo de demostración se carga de forma idempotente con `pnpm run db:seed`.
+- Los cambios de esquema se hacen solo con migraciones SQL numeradas (`migrations/0002_academic_planner.sql` para catálogo, horarios y progreso); `pnpm run db:seed` carga de forma idempotente solo los datos de referencia (sedes y planes, `migrations/seed/reference.sql`). El catálogo de demostración existe únicamente como fixture de pruebas (`test/fixtures/demo_catalog.sql`). D011 de la feature 6 sustituye a D008 de la feature 5.
 - Las reglas del planeador son funciones puras (`planner-rules.ts`); las mutaciones bloquean con `SELECT … FOR UPDATE` la fila del usuario o del horario y las violaciones responden 409 con un `code` estable.
-- Las pruebas de catálogo, planeador, progreso y web usan PGlite con las migraciones reales; `pnpm run test:db` comprueba la concurrencia contra PostgreSQL.
+- Las pruebas de catálogo, planeador, progreso, oferta y web usan PGlite con las migraciones reales y el fixture de demostración; `pnpm run test:db` comprueba la concurrencia contra PostgreSQL.
 - La interfaz web es estática (módulos ES sin build), se sirve en `/app/` y no inserta datos con `innerHTML`.
 - Decisiones de origen: [5-academic-schedule-planner](../../features/5-academic-schedule-planner/technical/technical.md).
+
+## Oferta oficial y administración
+
+- El módulo `offer` depende solo de la interfaz `OfferExtractor` (`extract(files: {name, content: Buffer}[])`), inyectada con `OFFER_EXTRACTOR`. Todo adaptador devuelve el JSON `RawSubject[]` del parser de NEXO-UD, con campos en español. La fuente de verdad es `test/offer-contract.unit.test.mjs` sobre `test/fixtures/extractor-sample.json`.
+- `normalizeOffer` es una función pura:
+  - une las horas seguidas del mismo salón;
+  - deduce la sede o deja `null`;
+  - da códigos estables a los grupos sin número (`<carrera>-S<sha6>`).
+- `importOffer` corre en una sola transacción y es idempotente:
+  - conserva los créditos ya registrados;
+  - reemplaza las sesiones de los grupos cargados;
+  - retira grupos solo si se pide, dentro de las asignaturas y carreras cargadas, y nunca si `schedule_groups` los referencia;
+  - activa el semestre con `SELECT … FOR UPDATE`, dejando uno solo activo.
+- Las rutas `/admin/*` exigen el rol `ADMINISTRADOR` leído de la base por el guard JWT. La carga simultánea responde 409 con `code: 'IMPORT_IN_PROGRESS'`.
+- Los créditos sin registrar se guardan como 0, que no es un valor válido de créditos (1–30). Suman 0 al tope de 21.
+- Decisiones **PROVISIONALES**, válidas solo para correr en local:
+  - D018: extractor como subproceso Python con `PYTHON_BIN`. Lo reemplaza la feature 14 con una función Python aparte y `HttpExtractor`, un PDF de hasta 4,5 MB por solicitud y el mismo contrato.
+  - D019: estado de la carga en memoria y respuesta 202. Lo reemplaza la feature 14 con una tabla `import_jobs` en Postgres.
+  - D020: una sola carga a la vez, controlada en memoria. Lo reemplaza la feature 14 con `pg_try_advisory_xact_lock` y un índice único parcial.
+  - D021: PDF de hasta 10 MB y 10 archivos por solicitud. Lo reemplaza la feature 14 con un PDF de hasta 4,5 MB por solicitud.
+  - D022: identidad visual de Atlas (fuentes por CDN, Open Sauce Two, Cabinet Grotesk, Caveat, píldora y firma). La reemplaza la feature 11 con un sistema de diseño propio que conserva solo la paleta, con tipografía self-hosted (R056, R060).
+- Problema conocido: la prueba «el arranque rechaza PORT inválido» de `ping.e2e` es intermitente. Tarda unos 10 s con el límite de 10 s por `spawnSync` bajo carga paralela. Queda para la feature 7.
+- Decisiones de origen: [6-official-offer-import](../../features/6-official-offer-import/technical/technical.md) (D011–D023).

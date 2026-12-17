@@ -1,0 +1,376 @@
+{
+  "schema_version": 1,
+  "feature_id": "6-official-offer-import",
+  "slug": "official-offer-import",
+  "description": "6-official-offer-import: formalizar el trabajo sin commit hecho después de archivar la feature 5: la carga de la oferta oficial desde los PDF (módulo src/offer, rutas /admin con rol ADMINISTRADOR, pestaña Administrar, script db:import-offer, catálogo de demostración movido a test/fixtures) y la identidad visual provisional.",
+  "git": {
+    "branch": "feature/6-official-offer-import",
+    "base_branch": "feature/5-academic-schedule-planner",
+    "base_sha": "16b4363ceb39804261b9ffe09f6cdb8181b2205c",
+    "created_at": "2026-12-17T04:01:27Z",
+    "base_note": "Apilada sobre feature/5 por decisión del usuario (16-dic-2026): develop aún no contiene la feature 5 (PR #6 sin fusionar). Rebasar sobre develop cuando se fusione la PR #6."
+  },
+  "number": 6,
+  "revision": 2,
+  "status": "archived",
+  "created_at": "2026-12-17T04:01:27Z",
+  "updated_at": "2026-12-17T04:49:44Z",
+  "openspec": {
+    "root": "openspec",
+    "change_name": "sdd-6-official-offer-import",
+    "schema_name": "spec-driven",
+    "change_root": "openspec/changes/sdd-6-official-offer-import",
+    "archive_path": "openspec/changes/archive/2026-12-16-sdd-6-official-offer-import",
+    "synced_specs": [
+      {
+        "capability": "academic-catalog",
+        "path": "openspec/specs/academic-catalog/spec.md",
+        "sha256": "6d86407a9697728e44c359e6fabd68c79825717a027a18feb089958ab31a7a2f"
+      },
+      {
+        "capability": "offer-administration",
+        "path": "openspec/specs/offer-administration/spec.md",
+        "sha256": "9a1683e9123255b083b8870c4c0302dfddbdacfadcb196f55a4b9283904cd1fc"
+      },
+      {
+        "capability": "schedule-planner",
+        "path": "openspec/specs/schedule-planner/spec.md",
+        "sha256": "356e2d21926e1b925896ea2d3616d0cd1aaac81fc8c9e72f41e451f73e203c95"
+      }
+    ]
+  },
+  "artifacts": {
+    "functional": {
+      "path": "functional/functional.md",
+      "path_scope": "feature",
+      "revision": 1,
+      "sha256": "b38b1cd73f032e837727579dd7d039df0c6fb77e20b8ddf02bfd7250d45d1c42",
+      "inputs": {
+        "description": "018dde3bb40cf60605df647c9c25ac3f7e4842f0afaa270530af61e61cdef317"
+      },
+      "valid": true,
+      "requirement_ids": [
+        "R065",
+        "R066",
+        "R067",
+        "R068",
+        "R069",
+        "R070",
+        "R071",
+        "R072",
+        "R073"
+      ]
+    },
+    "proposal": {
+      "path": "openspec/changes/archive/2026-12-16-sdd-6-official-offer-import/proposal.md",
+      "path_scope": "project",
+      "revision": 1,
+      "sha256": "6b393d08a10ba4bfee544d34e263ac532d1f558a330a72670eb4f41e531a08ee",
+      "inputs": {
+        "functional": "b38b1cd73f032e837727579dd7d039df0c6fb77e20b8ddf02bfd7250d45d1c42"
+      },
+      "valid": true,
+      "source_section": "Propuesta OpenSpec"
+    },
+    "specs.offer-administration": {
+      "path": "openspec/changes/archive/2026-12-16-sdd-6-official-offer-import/specs/offer-administration/spec.md",
+      "path_scope": "project",
+      "revision": 1,
+      "sha256": "b994667e70c74b3e75708fa34bc3ec00722327e5482cf2be0a9459aa22c4525e",
+      "inputs": {
+        "functional": "b38b1cd73f032e837727579dd7d039df0c6fb77e20b8ddf02bfd7250d45d1c42"
+      },
+      "valid": true,
+      "source_section": "offer-administration"
+    },
+    "specs.academic-catalog": {
+      "path": "openspec/changes/archive/2026-12-16-sdd-6-official-offer-import/specs/academic-catalog/spec.md",
+      "path_scope": "project",
+      "revision": 1,
+      "sha256": "f26d536e3294599a90347fc3f3136d9c10c4a8f0c77d8c524d04a7df3353eb94",
+      "inputs": {
+        "functional": "b38b1cd73f032e837727579dd7d039df0c6fb77e20b8ddf02bfd7250d45d1c42"
+      },
+      "valid": true,
+      "source_section": "academic-catalog"
+    },
+    "specs.schedule-planner": {
+      "path": "openspec/changes/archive/2026-12-16-sdd-6-official-offer-import/specs/schedule-planner/spec.md",
+      "path_scope": "project",
+      "revision": 1,
+      "sha256": "be6023671c86b67115746fbab8a6e8d2601e99a224de83110143cfd4cbeefccf",
+      "inputs": {
+        "functional": "b38b1cd73f032e837727579dd7d039df0c6fb77e20b8ddf02bfd7250d45d1c42"
+      },
+      "valid": true,
+      "source_section": "schedule-planner"
+    },
+    "technical": {
+      "path": "technical/technical.md",
+      "path_scope": "feature",
+      "revision": 2,
+      "sha256": "a2b36b2fdbb26f8cf9f8d674a23106aa0285ab80b755354c0b5347d9efc309ba",
+      "inputs": {
+        "functional": "b38b1cd73f032e837727579dd7d039df0c6fb77e20b8ddf02bfd7250d45d1c42"
+      },
+      "valid": true,
+      "decision_ids": [
+        "D011",
+        "D012",
+        "D013",
+        "D014",
+        "D015",
+        "D016",
+        "D017",
+        "D018",
+        "D019",
+        "D020",
+        "D021",
+        "D022",
+        "D023"
+      ],
+      "provisional": [
+        "D018",
+        "D019",
+        "D020",
+        "D021",
+        "D022"
+      ],
+      "supersedes": {
+        "D008": "D011"
+      }
+    },
+    "design": {
+      "path": "openspec/changes/archive/2026-12-16-sdd-6-official-offer-import/design.md",
+      "path_scope": "project",
+      "revision": 2,
+      "sha256": "a2b36b2fdbb26f8cf9f8d674a23106aa0285ab80b755354c0b5347d9efc309ba",
+      "inputs": {
+        "technical": "a2b36b2fdbb26f8cf9f8d674a23106aa0285ab80b755354c0b5347d9efc309ba"
+      },
+      "valid": true,
+      "source_section": "technical"
+    },
+    "plan": {
+      "path": "plan/metadata.json",
+      "path_scope": "feature",
+      "revision": 2,
+      "sha256": "6b11c2be0080b8188fb11a51dc76aa2d7ea17597bb8f54a91644fb82bb6b1b0e",
+      "inputs": {
+        "functional": "b38b1cd73f032e837727579dd7d039df0c6fb77e20b8ddf02bfd7250d45d1c42",
+        "technical": "a2b36b2fdbb26f8cf9f8d674a23106aa0285ab80b755354c0b5347d9efc309ba"
+      },
+      "valid": true
+    },
+    "tasks": {
+      "path": "tasks/tasks.json",
+      "path_scope": "feature",
+      "revision": 1,
+      "sha256": "14851288ca8c1790c8beca70f6023a7b44f37d91ca24b2701ffdbc17b81f729e",
+      "inputs": {
+        "functional": "b38b1cd73f032e837727579dd7d039df0c6fb77e20b8ddf02bfd7250d45d1c42",
+        "technical": "a2b36b2fdbb26f8cf9f8d674a23106aa0285ab80b755354c0b5347d9efc309ba"
+      },
+      "valid": true,
+      "task_ids": [
+        "T001",
+        "T002",
+        "T003",
+        "T004",
+        "T005",
+        "T006",
+        "T007",
+        "T008",
+        "T009",
+        "T010"
+      ]
+    },
+    "tasks_md": {
+      "path": "openspec/changes/archive/2026-12-16-sdd-6-official-offer-import/tasks.md",
+      "path_scope": "project",
+      "revision": 1,
+      "sha256": "9cff56a8b12924f34d5e5940c760a4f44e1582812fe7ff072cf4a498e7129339",
+      "inputs": {
+        "tasks": "14851288ca8c1790c8beca70f6023a7b44f37d91ca24b2701ffdbc17b81f729e"
+      },
+      "valid": true
+    }
+  },
+  "approvals": {
+    "functional": {
+      "artifact_sha256": "b38b1cd73f032e837727579dd7d039df0c6fb77e20b8ddf02bfd7250d45d1c42",
+      "approved_at": "2026-12-17T04:14:13Z",
+      "source": "sdd_kit.approve_functional 6-official-offer-import (mensaje del usuario: \"Apruebo el funcional tal como está\")"
+    },
+    "technical": {
+      "artifact_sha256": "a2b36b2fdbb26f8cf9f8d674a23106aa0285ab80b755354c0b5347d9efc309ba",
+      "approved_at": "2026-12-17T04:48:11Z",
+      "source": "sdd_kit.approve_technical 6-official-offer-import (mensaje del usuario: \"Apruebo el técnico corregido. No reabras T002\")"
+    }
+  },
+  "operation": {
+    "id": "ab6c1cbd-3562-429a-b367-449dd073847c",
+    "command": "archive",
+    "phase": "complete",
+    "started_at": "2026-12-17T04:49:00Z",
+    "input_hashes": {
+      "functional": "b38b1cd73f032e837727579dd7d039df0c6fb77e20b8ddf02bfd7250d45d1c42",
+      "technical": "a2b36b2fdbb26f8cf9f8d674a23106aa0285ab80b755354c0b5347d9efc309ba",
+      "tasks": "14851288ca8c1790c8beca70f6023a7b44f37d91ca24b2701ffdbc17b81f729e"
+    },
+    "receipts": [
+      {
+        "action": "openspec_archive",
+        "at": "2026-12-17T04:49:44Z",
+        "command": "openspec archive sdd-6-official-offer-import --yes",
+        "result": "+9 requisitos (academic-catalog +1, offer-administration +7 nueva, schedule-planner +1); openspec validate --specs --strict 5/5",
+        "output": "openspec/changes/archive/2026-12-16-sdd-6-official-offer-import"
+      },
+      {
+        "action": "global_specs",
+        "at": "2026-12-17T04:49:44Z",
+        "global_functional_sha256": "3347da4a6c45bbd30a95ff5187ba968cf3f1c4b898218630d18f53e3dbf94c70",
+        "global_technical_sha256": "fc27ebdeb60f665a3a599f08516fc1e4954781deb3f9f1765121635b1d5494d5",
+        "detail": "offer-administration agregada; R072/R073 en sus capacidades; línea db:seed corregida (D011 sustituye D008); sección Oferta oficial y administración con D018–D022 provisionales."
+      },
+      {
+        "action": "move_feature",
+        "at": "2026-12-17T04:49:44Z",
+        "from": "sdd/wip/6-official-offer-import",
+        "to": "sdd/features/6-official-offer-import"
+      }
+    ],
+    "error": null,
+    "completed_at": "2026-12-17T04:49:44Z"
+  },
+  "verification": {
+    "status": "pass",
+    "verified_at": "2026-12-17T04:48:49Z",
+    "inputs": {
+      "src/offer/extractor.ts": "1351d33b8f46636d0dd5e29d0f65ee108e5ce49851d57f91435edb19e25017d1",
+      "src/offer/offer.module.ts": "a5e3faf513106097896e31c8eaea1b0dbcf519f639f53503d2dd8e39db4b7a66",
+      "scripts/import-offer.mjs": "31227b81bb1730af0ddb854091bd4a21b8f2d5382e30c579a429961d417794d9",
+      "test/offer.e2e.test.mjs": "677a3d58e43e036adb98b68d689e95c00aa2054b35aacdc4dc5118b840a58dd7",
+      "test/offer-contract.unit.test.mjs": "084fb9e9724a46bf14bb238ed6c672609fb250aac8a32a7a7bb7267f7b2d9273",
+      "test/web-ui.unit.test.mjs": "19626c06cac674fef74ff40f3ec1da0b1ed0058670884f21253b4a00100679ed",
+      "test/planner-rules.unit.test.mjs": "f9998296ce2d7bdcd76eefd67464a23179de8c0fc7e7fa65973f208f1dbea50d",
+      "test/planner.e2e.test.mjs": "94d60881bed6dc17efa6cf955f5bf5b70ce88233f526ae1f02b8168323774c01",
+      "test/support/app.mjs": "d3f56dc6123f4e632c57b092e5b72f84024137fca429f546541e90d18ef9c4b9",
+      "test/fixtures/extractor-sample.json": "c558004f2c124507b5118cf4191668df487189d58ca6bb28b77a2677e7e529d0"
+    },
+    "evidence": [
+      "test:e2e 52/52",
+      "test:unit 17/17",
+      "sdd-policy 15/15",
+      "test:db 2/2 (nexo_integration_test local)",
+      "carga real 8 PDF: 54/2325/6043/11944, idempotente",
+      "styles.css e index.html sin cambios",
+      "Reverificación tras la revisión de D012 (sin cambios de código; hashes de entrada iguales): test:unit 17/17 incluida offer-contract.unit.test.mjs; test:e2e 52/52."
+    ],
+    "task_hashes": {
+      "tasks": "14851288ca8c1790c8beca70f6023a7b44f37d91ca24b2701ffdbc17b81f729e",
+      "functional": "b38b1cd73f032e837727579dd7d039df0c6fb77e20b8ddf02bfd7250d45d1c42",
+      "technical": "a2b36b2fdbb26f8cf9f8d674a23106aa0285ab80b755354c0b5347d9efc309ba"
+    }
+  },
+  "history": [
+    {
+      "at": "2026-12-17T04:01:27Z",
+      "event": "feature_initialized",
+      "status": "drafting_functional",
+      "detail": "Identidad 6-official-offer-import reservada (máximo previo 5) en feature/6-official-offer-import desde feature/5-academic-schedule-planner 16b4363, con el trabajo sin commit posterior al archivo de la feature 5."
+    },
+    {
+      "at": "2026-12-17T04:04:14Z",
+      "event": "init_completed",
+      "status": "pending_functional_review",
+      "detail": "Funcional R065–R073 generado (ADMIN-01, ADMIN-05, ADMIN-04 parcial, HOR-03); proposal y 3 delta specs proyectados; openspec validate --strict OK."
+    },
+    {
+      "at": "2026-12-17T04:14:13Z",
+      "event": "functional_approved",
+      "status": "pending_functional_review",
+      "detail": "Aprobación explícita del usuario sobre el funcional b38b1cd73f03."
+    },
+    {
+      "at": "2026-12-17T04:14:13Z",
+      "event": "technical_generated",
+      "status": "pending_technical_review",
+      "detail": "Técnico D011–D023 (D011 reemplaza D008; D018–D022 PROVISIONALES) y design.md proyectado; openspec validate --strict OK."
+    },
+    {
+      "at": "2026-12-17T04:24:29Z",
+      "event": "technical_approved",
+      "status": "pending_technical_review",
+      "detail": "Aprobación explícita del usuario sobre el técnico a8aeaa9ca598."
+    },
+    {
+      "at": "2026-12-17T04:24:29Z",
+      "event": "tasks_generated",
+      "status": "ready_for_implementation",
+      "detail": "T001–T010 con cobertura R065–R073, sin ciclos; tasks.md proyectado; openspec validate --strict OK. Implementación en espera de aprobación del usuario."
+    },
+    {
+      "at": "2026-12-17T04:29:10Z",
+      "event": "implementation_started",
+      "status": "implementing",
+      "detail": "Aprobación del usuario del plan T001–T010."
+    },
+    {
+      "at": "2026-12-17T04:39:26Z",
+      "event": "implementation_completed",
+      "status": "merging_specs",
+      "detail": "T001–T010 done con evidencia; verificación pass. Operación 93b78fef-f321-40b1-9ed6-58a718ffab4b."
+    },
+    {
+      "at": "2026-12-17T04:46:45Z",
+      "event": "technical_approval_invalidated",
+      "status": "pending_technical_review",
+      "detail": "sdd_kit.review: corrección de D012 (campos reales del JSON del extractor), D018 y comprobación 11. Cambio solo técnico; aprobación previa a8aeaa9ca598 del 2026-12-17T04:24:29Z queda invalidada."
+    },
+    {
+      "at": "2026-12-17T04:46:45Z",
+      "event": "review_applied",
+      "status": "pending_technical_review",
+      "detail": "Tareas T001–T010 y su evidencia conservadas sin reabrir: el contrato documentado coincide con el código y la prueba existentes. El plan y las tareas se reconcilian con el nuevo hash técnico en approve_technical."
+    },
+    {
+      "at": "2026-12-17T04:48:11Z",
+      "event": "technical_approved",
+      "status": "pending_technical_review",
+      "detail": "Aprobación explícita del técnico corregido a2b36b2fdbb2."
+    },
+    {
+      "at": "2026-12-17T04:48:11Z",
+      "event": "tasks_reconciled",
+      "status": "ready_for_implementation",
+      "detail": "Plan revisión 2 con el nuevo hash técnico; T001–T010 conservadas con su evidencia (ninguna reabierta)."
+    },
+    {
+      "at": "2026-12-17T04:48:17Z",
+      "event": "implementation_started",
+      "status": "implementing",
+      "detail": "Solo verificación tras la revisión técnica de D012; sin cambios de código."
+    },
+    {
+      "at": "2026-12-17T04:48:49Z",
+      "event": "implementation_verified",
+      "status": "merging_specs",
+      "detail": "Solo verificación: 10/10 tareas done, test:unit 17/17, test:e2e 52/52. Operación 290e303f-092b-4d4f-99f4-606eab3e0288."
+    },
+    {
+      "at": "2026-12-17T04:49:44Z",
+      "event": "archived",
+      "status": "archived",
+      "detail": "Specs sincronizadas en openspec/specs (3 capacidades, 9 requisitos), specs globales actualizadas y feature movida a sdd/features."
+    }
+  ],
+  "visual_baseline": {
+    "note": "D022: la identidad visual no cambia en esta feature (instrucción del usuario al aprobar el técnico).",
+    "at": "2026-12-17T04:24:29Z",
+    "files": {
+      "public/app/styles.css": "8968609052d494ddf9a96897bf4537b4a7c5514975ef8ae2e6061b38b33831e3",
+      "public/app/index.html": "be5bd8b79c1e52382d2d0491e2aa5f2cb814d2f030c39d319fab845d0d0b5ba7"
+    }
+  }
+}

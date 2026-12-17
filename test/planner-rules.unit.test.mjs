@@ -44,6 +44,14 @@ test('21 créditos son válidos y 22 exceden el límite', () => {
   assert.deepEqual(exceeded.violations.map((v) => v.code), ['CREDIT_LIMIT_EXCEEDED']);
 });
 
+test('R072: 0 créditos no cuentan para el tope', () => {
+  const seven = [group(1, 1, 7, [[1, 7, 8]]), group(2, 2, 7, [[1, 8, 9]]), group(3, 3, 7, [[1, 9, 10]])];
+  const result = evaluate([...seven, group(4, 4, 0, [[2, 7, 8]])], [], 1);
+  assert.equal(result.valid, true);
+  assert.equal(result.totalCredits, 21);
+  assert.deepEqual(result.violations, []);
+});
+
 test('una asignatura solo puede aparecer una vez', () => {
   const result = evaluate([group(1, 9, 3, [[1, 7, 9]]), group(2, 9, 3, [[2, 7, 9]])], [], 1);
   assert.deepEqual(result.violations.map((v) => v.code), ['SUBJECT_ALREADY_IN_SCHEDULE']);

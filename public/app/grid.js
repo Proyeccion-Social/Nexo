@@ -1,5 +1,5 @@
 // Grilla semanal de 7 días (RF-50). Solo los bloques manuales son arrastrables (RF-36).
-import { DAYS, DAYS_SHORT, h, hours, textColorFor } from './ui.js';
+import { DAYS, DAYS_SHORT, h, hours, swatch } from './ui.js';
 
 export const ROW_HEIGHT = 44;
 const LABEL_WIDTH = 56;
@@ -62,11 +62,12 @@ export function renderGrid(model, handlers = {}) {
 
 function renderItem(item, model, grid, range, handlers) {
   const movable = item.kind === 'block' && !model.readOnly && Boolean(handlers.onBlockMove);
+  const paint = swatch(item.color);
   const el = h('button', {
     type: 'button',
     class: `grid-item grid-item-${item.kind}${movable ? ' movable' : ''}`,
     style: { gridColumn: item.day + 1, gridRow: `${item.startHour - range.min + 2} / span ${item.endHour - item.startHour}`,
-      background: item.color, color: textColorFor(item.color) },
+      background: paint.background, color: paint.text, borderLeftColor: paint.edge },
     'aria-label': `${item.title}, ${item.subtitle}, ${DAYS[item.day - 1]} ${hours(item.startHour, item.endHour)}${item.detail ? `, ${item.detail}` : ''}`,
   },
   h('strong', {}, item.title),

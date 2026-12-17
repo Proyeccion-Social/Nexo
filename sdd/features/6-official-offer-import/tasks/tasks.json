@@ -1,0 +1,320 @@
+{
+  "schema_version": 1,
+  "revision": 1,
+  "plan_revision": 2,
+  "tasks": [
+    {
+      "id": "T001",
+      "title": "OfferExtractor como interfaz que recibe el contenido de los PDF (D012, D018)",
+      "description": "Convertir OfferExtractor en interfaz extract(files: {name, content: Buffer}[]): Promise<RawSubject[]>. Implementarla con la clase PythonProcessExtractor, que crea y borra sus propios archivos temporales con nombres elegidos por el servidor. ImportJobs pasa los buffers sin escribir en disco. scripts/import-offer.mjs lee los PDF y usa la misma clase. normalizeOffer e importOffer no cambian. Sin cambios de estilos.",
+      "requirement_ids": [
+        "R066",
+        "R071"
+      ],
+      "depends_on": [],
+      "acceptance_criteria": [
+        "pnpm run build compila sin errores.",
+        "grep \"writeFile\\|mkdtemp\" src/offer/offer.module.ts no encuentra nada: los temporales viven solo en el adaptador.",
+        "git diff src/offer/offer-normalize.ts src/offer/offer-import.ts muestra 0 líneas cambiadas.",
+        "node --test test/offer.e2e.test.mjs pasa con las 3 pruebas existentes."
+      ],
+      "status": "done",
+      "evidence": [
+        "pnpm run build → OK.",
+        "grep -c 'writeFile|mkdtemp' src/offer/offer.module.ts → 0; los temporales solo están en PythonProcessExtractor (src/offer/extractor.ts).",
+        "offer-normalize.ts y offer-import.ts sin cambios (mtime 2026-12-14 20:22, anterior a la implementación; son archivos sin seguimiento, por eso no aplica git diff).",
+        "node --test test/offer.e2e.test.mjs → 3/3 pass.",
+        "scripts/import-offer.mjs lee los PDF y usa new PythonProcessExtractor().extract(...)."
+      ],
+      "history": [
+        {
+          "at": "2026-12-17T04:30:01Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T002",
+      "title": "Contrato del JSON del extractor fijado con un fixture (D012)",
+      "description": "Guardar en test/fixtures/extractor-sample.json un extracto real y pequeño del JSON de extractor_horarios.py, de 2 o 3 asignaturas de un PDF de NEXO-UD, incluido un grupo IMPL sin número. Agregar una prueba unitaria que lo pase por normalizeOffer y fije los campos de los que depende el contrato.",
+      "requirement_ids": [
+        "R067"
+      ],
+      "depends_on": [
+        "T001"
+      ],
+      "acceptance_criteria": [
+        "pnpm run test:unit pasa, con la nueva prueba \"el JSON del extractor cumple el contrato de normalizeOffer\".",
+        "La prueba verifica códigos de grupo estables, horas seguidas unidas en una sesión y sede null cuando no se reconoce."
+      ],
+      "status": "done",
+      "evidence": [
+        "test/fixtures/extractor-sample.json: 3 asignaturas reales de horarios_20261_Facultad_Ciencias_Salud.pdf (26227, 26226 con IMPL-1, 26225 con ubicación POR ASIGNAR), docentes anonimizados como DOCENTE n.",
+        "pnpm run test:unit → 15/15 pass, incluida 'el JSON del extractor cumple el contrato de normalizeOffer' (test/offer-contract.unit.test.mjs): código IMPL estable, martes 9–11 unido y sede null para POR ASIGNAR."
+      ],
+      "history": [
+        {
+          "at": "2026-12-17T04:30:53Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        },
+        {
+          "at": "2026-12-17T04:48:11Z",
+          "event": "kept",
+          "detail": "Revisión de D012: el usuario decide no reabrir; el contrato fija las claves que Nexo necesita e inscritos queda opcional."
+        }
+      ]
+    },
+    {
+      "id": "T003",
+      "title": "Carga simultánea: 409 con code IMPORT_IN_PROGRESS (D016, D020)",
+      "description": "Reemplazar el ConflictException sin código de ImportJobs.start por un error 409 con el mismo formato que PlannerRuleException: {statusCode: 409, error: \"Conflict\", code: \"IMPORT_IN_PROGRESS\", message}. Anotar la respuesta 409 en Swagger. El control sigue en memoria (D020, provisional).",
+      "requirement_ids": [
+        "R066"
+      ],
+      "depends_on": [
+        "T001"
+      ],
+      "acceptance_criteria": [
+        "pnpm run build compila sin errores.",
+        "Lo cierra la prueba de T006: la segunda carga responde 409 con body.code === \"IMPORT_IN_PROGRESS\"."
+      ],
+      "status": "done",
+      "evidence": [
+        "src/offer/offer.module.ts: ImportInProgressException → 409 {statusCode, error, code: 'IMPORT_IN_PROGRESS', message}; @ApiConflictResponse en POST offer/imports. pnpm run build OK.",
+        "Cerrada por la prueba de T006: body.code === 'IMPORT_IN_PROGRESS' → pass."
+      ],
+      "history": [
+        {
+          "at": "2026-12-17T04:33:27Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T004",
+      "title": "Prueba R068: el retiro nunca toca grupos que estén en un horario",
+      "description": "En test/offer.e2e.test.mjs: cargar 2026-1 con dos grupos A y B de una asignatura; un estudiante guarda un horario con A; recargar con prune sin A ni B. Además, una recarga parcial sin prune no retira nada.",
+      "requirement_ids": [
+        "R068"
+      ],
+      "depends_on": [
+        "T001"
+      ],
+      "acceptance_criteria": [
+        "node --test test/offer.e2e.test.mjs pasa la prueba \"R068: el retiro conserva los grupos que están en un horario\".",
+        "Resultado esperado: B retirado (removedGroups = 1), A presente con sus sesiones y GET del horario 200 con A; la recarga sin prune da removedGroups = 0."
+      ],
+      "status": "done",
+      "evidence": [
+        "node --test test/offer.e2e.test.mjs → 'R068: el retiro conserva los grupos que están en un horario' pass: recarga sin prune removedGroups 0; con prune removedGroups 1, B ausente, A con 1 sesión y GET /schedules/:id 200 con entries = [A].",
+        "Prueba de mutación: sin 'NOT EXISTS schedule_groups' en dist/offer/offer-import.js la prueba falla (0 pass / 1 fail); dist recompilado después."
+      ],
+      "history": [
+        {
+          "at": "2026-12-17T04:33:27Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T005",
+      "title": "Prueba R067: una carga que falla a mitad no cambia nada",
+      "description": "Primera parte: crear un SqlExecutor de prueba que delega en PGlite y lanza un error en la N-ésima consulta de la transacción, después de insertar asignaturas y grupos. Comparar los conteos de semestres, asignaturas, grupos y sesiones, los créditos registrados y el semestre activo antes y después de importOffer. Segunda parte: por HTTP, un OfferExtractor falso que falla deja la carga en failed con mensaje.",
+      "requirement_ids": [
+        "R067"
+      ],
+      "depends_on": [
+        "T001"
+      ],
+      "acceptance_criteria": [
+        "node --test test/offer.e2e.test.mjs pasa \"R067: un error a mitad de la transacción no cambia la oferta\" y \"R067: un extractor que falla deja la carga en failed\".",
+        "Resultado esperado: la instantánea antes y después es idéntica (deepEqual); GET offer/imports/:id da status \"failed\" con error no vacío."
+      ],
+      "status": "done",
+      "evidence": [
+        "node --test test/offer.e2e.test.mjs → 'R067: un error a mitad de la transacción no cambia la oferta' pass: SqlExecutor que delega en PGlite y falla en INSERT INTO course_sessions; la foto (semestres, planes, asignaturas, plan_subjects, grupos, sesiones, suma de créditos, semestre activo) es idéntica.",
+        "'R067: un extractor que falla deja la carga en failed' pass: 202 → failed con error /PDF/ y foto idéntica."
+      ],
+      "history": [
+        {
+          "at": "2026-12-17T04:33:27Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T006",
+      "title": "Prueba R066: ciclo de la carga y 409 de carga simultánea",
+      "description": "Con un OfferExtractor falso que espera una promesa controlada por la prueba: un POST válido responde 202 processing; un segundo POST mientras el primero espera responde 409 IMPORT_IN_PROGRESS; al liberar la promesa, la carga termina en done con el informe. Se conserva la prueba existente de archivo no PDF → 400.",
+      "requirement_ids": [
+        "R065",
+        "R066"
+      ],
+      "depends_on": [
+        "T001",
+        "T003"
+      ],
+      "acceptance_criteria": [
+        "node --test test/offer.e2e.test.mjs pasa \"R066: una sola carga a la vez responde 409 IMPORT_IN_PROGRESS\".",
+        "Resultado esperado: 202 → 409 con code \"IMPORT_IN_PROGRESS\" → done con report.groups > 0; la prueba de acceso 401/403/200 sigue pasando."
+      ],
+      "status": "done",
+      "evidence": [
+        "node --test test/offer.e2e.test.mjs → 'R066: una sola carga a la vez responde 409 IMPORT_IN_PROGRESS' pass: 202 processing → 409 code IMPORT_IN_PROGRESS → done con report.groups > 0; el extractor recibe Buffer con %PDF-; una carga posterior vuelve a responder 202.",
+        "La prueba de acceso 401/403/200 y no-PDF → 400 sigue pasando. test/support/app.mjs acepta { extractor } para sustituir OFFER_EXTRACTOR."
+      ],
+      "history": [
+        {
+          "at": "2026-12-17T04:33:27Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T007",
+      "title": "Prueba R072: las materias con 0 créditos no cuentan para el tope de 21",
+      "description": "Prueba unitaria en planner-rules: grupos que suman 21 créditos más un grupo de 0 créditos. Prueba e2e en planner: agregar ese grupo a un horario de 21 créditos y luego registrar 3 créditos por /admin/subjects/credits. Prueba unitaria de presentación: importar public/app/ui.js y comprobar creditsText(0). No se toca CSS.",
+      "requirement_ids": [
+        "R072"
+      ],
+      "depends_on": [],
+      "acceptance_criteria": [
+        "pnpm run test:unit pasa \"R072: 0 créditos no cuentan para el tope\": valid true, totalCredits 21, sin CREDIT_LIMIT_EXCEEDED.",
+        "pnpm run test:e2e pasa \"R072: agregar una materia sin créditos a 21 créditos\": POST responde 201 y, tras registrar 3 créditos, el total leído es 24.",
+        "creditsText(0) devuelve \"créditos sin registrar\"."
+      ],
+      "status": "done",
+      "evidence": [
+        "test/planner-rules.unit.test.mjs 'R072: 0 créditos no cuentan para el tope' pass: valid true, totalCredits 21, violations [].",
+        "test/planner.e2e.test.mjs 'R072: agregar una materia sin créditos a 21 créditos' pass: POST 201 con totalCredits 21; PUT /admin/subjects/credits {3} → {updated 1}; GET del horario → totalCredits 24.",
+        "test/web-ui.unit.test.mjs: creditsText(0) = 'créditos sin registrar' → pass. Sin cambios en CSS ni HTML.",
+        "Comportamiento esperado, anotado a pedido del usuario: un horario puede superar 21 créditos si el administrador registra créditos después; no se borra nada automáticamente y el aviso de 'excedido' llega con R040 (feature 12)."
+      ],
+      "history": [
+        {
+          "at": "2026-12-17T04:33:50Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T008",
+      "title": "Pruebas de R069, R070, R071 y R073",
+      "description": "R069: activar otro semestre deja exactamente uno activo, y modificar un horario del anterior responde SEMESTER_CLOSED. R070: 0 o 31 créditos responden 400 sin cambios; un código inexistente aparece en notFound (se amplía la prueba actual). R071: node scripts/import-offer.mjs sin DATABASE_URL ni argumentos sale con código distinto de 0 y muestra el uso. R073: aplicar migraciones más migrations/seed/reference.sql sobre PGlite vacío deja sedes y planes y 0 semestres, asignaturas y grupos.",
+      "requirement_ids": [
+        "R069",
+        "R070",
+        "R071",
+        "R073"
+      ],
+      "depends_on": [
+        "T001"
+      ],
+      "acceptance_criteria": [
+        "node --test test/offer.e2e.test.mjs pasa las pruebas R069, R070, R071 y R073.",
+        "Resultado esperado: count(active) = 1 y 409 SEMESTER_CLOSED; 400 sin cambios en credits; exit code ≠ 0 con \"Uso\"; conteos 0 de semestres, asignaturas y grupos y > 0 de sedes y planes."
+      ],
+      "status": "done",
+      "evidence": [
+        "node --test test/offer.e2e.test.mjs → 11/11 pass.",
+        "R069: un solo semestre activo (2028-1) y PATCH del horario de 2029-1 → 409 SEMESTER_CLOSED.",
+        "R070: 0 y 31 créditos → 400 y foto idéntica (tampoco se aplicó el ítem válido del mismo lote); missing-credits?q=900068 lo lista.",
+        "R071: node scripts/import-offer.mjs sin DATABASE_URL → código ≠ 0 y stderr con 'Uso: pnpm run db:import-offer'.",
+        "R073: migraciones + reference.sql en PGlite vacío → sedes y planes > 0; semestres, asignaturas y grupos = 0."
+      ],
+      "history": [
+        {
+          "at": "2026-12-17T04:33:27Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T009",
+      "title": "Carga real con el adaptador local (evidencia manual)",
+      "description": "Repetir la carga de los 8 PDF de 2026-1 con pnpm run db:import-offer 2026-1 --activate <carpeta> contra la base local de pruebas (PostgreSQL temporal en 127.0.0.1:55432, base nexo_oferta) para comprobar PythonProcessExtractor tras T001. Si la base no está disponible, levantarla o dejar la tarea bloqueada con el motivo.",
+      "requirement_ids": [
+        "R066",
+        "R067",
+        "R071"
+      ],
+      "depends_on": [
+        "T001"
+      ],
+      "acceptance_criteria": [
+        "El comando termina con código 0 e imprime un informe con 54 planes, 2325 asignaturas, 6043 grupos y 11944 sesiones (los mismos conteos que antes de T001).",
+        "Repetirlo deja los mismos conteos."
+      ],
+      "status": "done",
+      "evidence": [
+        "PostgreSQL 18 temporal (127.0.0.1:55432, base nexo_oferta) reiniciado con pg_ctl desde el scratchpad.",
+        "DATABASE_URL=… node scripts/import-offer.mjs 2026-1 --activate <8 PDF de NEXO-UD> → exit 0 en 110 s: plans 54, subjects 2325, groups 6043, sessions 11944, removedGroups 0, subjectsWithoutCredits 2325.",
+        "Segunda ejecución idéntica (exit 0, 110 s, mismos conteos); en la base: 2325 asignaturas, 6043 grupos de 2026-1, 11944 sesiones y 2026-1 como único semestre activo."
+      ],
+      "history": [
+        {
+          "at": "2026-12-17T04:38:00Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T010",
+      "title": "Verificación final",
+      "description": "Volver a correr las suites y reportar los resultados exactos, incluido el estado de la prueba intermitente del PORT inválido (problema conocido). Comprobar git diff --stat sobre public/app/styles.css e index.html frente al estado aprobado: no debe haber cambios visuales (D022).",
+      "requirement_ids": [
+        "R065",
+        "R066",
+        "R067",
+        "R068",
+        "R069",
+        "R070",
+        "R071",
+        "R072",
+        "R073"
+      ],
+      "depends_on": [
+        "T002",
+        "T003",
+        "T004",
+        "T005",
+        "T006",
+        "T007",
+        "T008",
+        "T009"
+      ],
+      "acceptance_criteria": [
+        "pnpm run test:e2e: todas pasan (antes 43/43, más las nuevas).",
+        "pnpm run test:unit: todas pasan (antes 14/14, más las nuevas).",
+        "node --test scripts/ci/sdd-policy.test.cjs: 15/15.",
+        "pnpm run test:db: pasa si DATABASE_URL está definida; si no, se reporta como no ejecutada, sin contarla como pass.",
+        "Los hashes de public/app/styles.css e index.html no cambian respecto a la aprobación del técnico."
+      ],
+      "status": "done",
+      "evidence": [
+        "pnpm run test:e2e → 52/52 pass (antes 43/43; +8 en offer.e2e y +1 R072 en planner.e2e).",
+        "pnpm run test:unit → 17/17 pass (antes 14/14; +contrato del extractor, +R072 en planner-rules, +creditsText).",
+        "node --test scripts/ci/sdd-policy.test.cjs → 15/15 pass.",
+        "DATABASE_URL no estaba definida en el entorno; se apuntó a la base aislada nexo_integration_test del PostgreSQL 18 temporal (127.0.0.1:55432): pnpm run test:db → 2/2 pass.",
+        "Problema conocido (PORT inválido): pasó, pero tardó 9962 ms con un timeout de 10000 ms por cada spawnSync en ping.e2e (tres arranques). Respalda la hipótesis de timeout bajo carga paralela; queda para la feature 7.",
+        "styles.css e index.html: sha256 igual a la línea base registrada al aprobar el técnico (D022 sin cambios)."
+      ],
+      "history": [
+        {
+          "at": "2026-12-17T04:39:26Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    }
+  ]
+}

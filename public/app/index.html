@@ -4,8 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Nexo: planeador de horarios académicos hecho por estudiantes. No es un sistema oficial.">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="light">
   <title>Nexo · Planeador académico</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/open-sauce-two@5/400.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/open-sauce-two@5/600.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/open-sauce-two@5/700.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/open-sauce-two@5/800.css">
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@1&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&amp;display=swap">
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="app.js"></script>
 </head>
@@ -14,14 +21,17 @@
   <header class="app-header">
     <a class="brand" href="#/planner" aria-label="Nexo, ir al planeador">
       <span class="brand-mark" aria-hidden="true">N</span>
-      <span class="brand-name">Nexo</span>
-      <span class="brand-tag">Planeador académico</span>
+      <span class="brand-text">
+        <span class="brand-name">Nexo</span>
+        <span class="brand-by">By: Proyección Social</span>
+      </span>
     </a>
     <nav aria-label="Principal">
-      <a href="#/planner">Planeador</a>
-      <a href="#/schedules">Mis horarios</a>
-      <a href="#/progress">Progreso</a>
-      <a href="#/guide">Guía SGA</a>
+      <a href="#/planner"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg>Planeador</a>
+      <a href="#/schedules"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Mis horarios</a>
+      <a href="#/progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Progreso</a>
+      <a href="#/guide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h9a4 4 0 014 4v12H9a4 4 0 01-4-4zM9 9h5M9 13h5"/></svg>Guía SGA</a>
+      <a href="#/admin" id="nav-admin" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/></svg>Administrar</a>
     </nav>
     <div class="header-actions">
       <button id="theme-toggle" class="button ghost small" type="button" aria-pressed="false">☾ Modo oscuro</button>

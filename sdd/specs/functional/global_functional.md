@@ -22,19 +22,19 @@ Comprobación pública de liveness mediante GET /ping, con respuesta HTTP 200 y 
 
 ### academic-catalog
 
-Catálogo público de semestres, sedes, planes de estudio, asignaturas, grupos y sesiones, con búsqueda por palabras sin tildes y filtros por sede y plan.
+Catálogo público de semestres, sedes, planes de estudio, asignaturas, grupos y sesiones, con búsqueda por palabras sin tildes y filtros por sede y plan. La aplicación no trae datos inventados: los datos de referencia solo cargan sedes y planes, y la oferta sale de las cargas.
 
-- Requisitos: R011 — catálogo de referencia; R012 — búsqueda por palabras; R013 — filtros de oferta; R014 — códigos y tipo de electiva; R015 — sesiones de grupo.
+- Requisitos: R011 — catálogo de referencia; R012 — búsqueda por palabras; R013 — filtros de oferta; R014 — códigos y tipo de electiva; R015 — sesiones de grupo; R073 — catálogo sin datos inventados.
 - Especificación: [academic-catalog](../../../openspec/specs/academic-catalog/spec.md).
-- Feature de origen: [5-academic-schedule-planner](../../features/5-academic-schedule-planner/functional/functional.md).
+- Features de origen: [5-academic-schedule-planner](../../features/5-academic-schedule-planner/functional/functional.md) (R011–R015) y [6-official-offer-import](../../features/6-official-offer-import/functional/functional.md) (R073).
 
 ### schedule-planner
 
-Horarios propios por semestre con límite de 5 en el semestre activo, sin cruces, con un máximo de 21 créditos y un grupo por asignatura. Incluye bloques personales movibles, colores, historial de solo lectura y validación pública para visitantes.
+Horarios propios por semestre con límite de 5 en el semestre activo, sin cruces, con un máximo de 21 créditos y un grupo por asignatura. Incluye bloques personales movibles, colores, historial de solo lectura y validación pública para visitantes. Las asignaturas sin créditos registrados (0) no cuentan para el tope y la interfaz lo advierte.
 
-- Requisitos: R016 — límite de horarios; R017 — sin cruces; R018 — límite de créditos; R019 — un grupo por asignatura; R020 — solo bloques manuales movibles; R021 — colores; R022 — historial; R023 — propiedad; R024 — validación de visitantes; R025 — prerrequisitos verificados manualmente.
+- Requisitos: R016 — límite de horarios; R017 — sin cruces; R018 — límite de créditos; R019 — un grupo por asignatura; R020 — solo bloques manuales movibles; R021 — colores; R022 — historial; R023 — propiedad; R024 — validación de visitantes; R025 — prerrequisitos verificados manualmente; R072 — asignaturas sin créditos registrados.
 - Especificación: [schedule-planner](../../../openspec/specs/schedule-planner/spec.md).
-- Feature de origen: [5-academic-schedule-planner](../../features/5-academic-schedule-planner/functional/functional.md).
+- Features de origen: [5-academic-schedule-planner](../../features/5-academic-schedule-planner/functional/functional.md) (R016–R025) y [6-official-offer-import](../../features/6-official-offer-import/functional/functional.md) (R072).
 
 ### academic-progress
 
@@ -51,3 +51,11 @@ Interfaz web navegable en /app/ para buscar, planear, mover bloques, consultar e
 - Requisitos: R027 — interfaz navegable; R028 — exportación e impresión.
 - Especificación: [planner-web](../../../openspec/specs/planner-web/spec.md).
 - Feature de origen: [5-academic-schedule-planner](../../features/5-academic-schedule-planner/functional/functional.md).
+
+### offer-administration
+
+Carga de la oferta oficial del semestre desde los PDF de horarios, gestión del semestre activo y registro de créditos por asignatura, reservada a cuentas con rol ADMINISTRADOR (ADMIN-01, ADMIN-05 y parte adelantada de ADMIN-04). La carga es atómica y repetible, y el retiro de grupos es opcional y nunca toca grupos que estén en un horario.
+
+- Requisitos: R065 — acceso de administración; R066 — carga de PDF de horarios; R067 — carga atómica y repetible; R068 — retiro opcional de grupos ausentes; R069 — semestre activo; R070 — registro de créditos; R071 — carga por consola.
+- Especificación: [offer-administration](../../../openspec/specs/offer-administration/spec.md).
+- Feature de origen: [6-official-offer-import](../../features/6-official-offer-import/functional/functional.md).
