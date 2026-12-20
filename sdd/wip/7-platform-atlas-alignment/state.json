@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "feature_id": "7-platform-atlas-alignment",
+  "slug": "platform-atlas-alignment",
+  "description": "7-platform-atlas-alignment: alinear Nexo con la infraestructura de Atlas para que pueda desplegarse en Vercel + Neon bajo proysocial.org. Fuentes: la sección 'Arquitectura y despliegue' de documentacion/nexo-1.0.md y ../Atlas como referencia de solo lectura (src/config/env.config.ts, src/main.ts, .github/workflows/*, docker-compose.yml).",
+  "git": {
+    "branch": "feature/7-platform-atlas-alignment",
+    "base_branch": "develop",
+    "base_sha": "2e8bffa813e1e2430cd463e16d6ce1a6dded1f9e",
+    "created_at": "2026-12-17T05:05:42Z"
+  },
+  "number": 7,
+  "revision": 1,
+  "status": "pending_technical_review",
+  "created_at": "2026-12-17T05:05:42Z",
+  "updated_at": "2026-12-17T05:14:25Z",
+  "openspec": {
+    "root": "openspec",
+    "change_name": "sdd-7-platform-atlas-alignment",
+    "schema_name": "spec-driven",
+    "change_root": "openspec/changes/sdd-7-platform-atlas-alignment",
+    "archive_path": null
+  },
+  "artifacts": {
+    "functional": {
+      "path": "functional/functional.md",
+      "path_scope": "feature",
+      "revision": 2,
+      "sha256": "ebcd3bb717cb3db6e12d9d71276fcf84a3eef50ae899d0401124bba5fb32e1c5",
+      "inputs": {
+        "description": "6530ecb2aee4d27b495685e7b973a9d5983165cfa2fb3c0fee8b74ef0c0bb5bf"
+      },
+      "valid": true,
+      "requirement_ids": [
+        "R074",
+        "R075",
+        "R076",
+        "R077",
+        "R078",
+        "R079",
+        "R080"
+      ]
+    },
+    "proposal": {
+      "path": "openspec/changes/sdd-7-platform-atlas-alignment/proposal.md",
+      "path_scope": "project",
+      "revision": 2,
+      "sha256": "9c9ae72f1ab200d579bb818d7a5c9b617e39f540bc864b644272b4b2769a0216",
+      "inputs": {
+        "functional": "ebcd3bb717cb3db6e12d9d71276fcf84a3eef50ae899d0401124bba5fb32e1c5"
+      },
+      "valid": true,
+      "source_section": "Propuesta OpenSpec"
+    },
+    "specs.deployment-platform": {
+      "path": "openspec/changes/sdd-7-platform-atlas-alignment/specs/deployment-platform/spec.md",
+      "path_scope": "project",
+      "revision": 2,
+      "sha256": "07f8b34b745e2c68dcef0d61b405508ad97b8dbbf5964a3c1b99c2d54d7468bd",
+      "inputs": {
+        "functional": "ebcd3bb717cb3db6e12d9d71276fcf84a3eef50ae899d0401124bba5fb32e1c5"
+      },
+      "valid": true,
+      "source_section": "deployment-platform"
+    },
+    "specs.offer-administration": {
+      "path": "openspec/changes/sdd-7-platform-atlas-alignment/specs/offer-administration/spec.md",
+      "path_scope": "project",
+      "revision": 2,
+      "sha256": "09a1da9ab9ad45357b7e8e782ab3cd191dfd5c528e9f7cae8cd334afeed07590",
+      "inputs": {
+        "functional": "ebcd3bb717cb3db6e12d9d71276fcf84a3eef50ae899d0401124bba5fb32e1c5"
+      },
+      "valid": true,
+      "source_section": "offer-administration"
+    },
+    "technical": {
+      "path": "technical/technical.md",
+      "path_scope": "feature",
+      "revision": 1,
+      "sha256": "263c803a98ce24fd84de0ccf156ce88d5fd309f9e039939698d662c1d9b415ce",
+      "inputs": {
+        "functional": "ebcd3bb717cb3db6e12d9d71276fcf84a3eef50ae899d0401124bba5fb32e1c5"
+      },
+      "valid": true,
+      "decision_ids": [
+        "D024",
+        "D025",
+        "D026",
+        "D027",
+        "D028",
+        "D029",
+        "D030",
+        "D031",
+        "D032",
+        "D033",
+        "D034"
+      ]
+    },
+    "design": {
+      "path": "openspec/changes/sdd-7-platform-atlas-alignment/design.md",
+      "path_scope": "project",
+      "revision": 1,
+      "sha256": "263c803a98ce24fd84de0ccf156ce88d5fd309f9e039939698d662c1d9b415ce",
+      "inputs": {
+        "technical": "263c803a98ce24fd84de0ccf156ce88d5fd309f9e039939698d662c1d9b415ce"
+      },
+      "valid": true,
+      "source_section": "technical"
+    }
+  },
+  "approvals": {
+    "functional": {
+      "artifact_sha256": "ebcd3bb717cb3db6e12d9d71276fcf84a3eef50ae899d0401124bba5fb32e1c5",
+      "approved_at": "2026-12-17T05:13:46Z",
+      "source": "sdd_kit.approve_functional 7-platform-atlas-alignment (aprobado \"con estas precisiones\", incorporadas en la revisión 2)"
+    },
+    "technical": null
+  },
+  "operation": null,
+  "verification": {
+    "status": "pending",
+    "inputs": [],
+    "evidence": []
+  },
+  "history": [
+    {
+      "at": "2026-12-17T05:05:42Z",
+      "event": "feature_initialized",
+      "status": "drafting_functional",
+      "detail": "Identidad 7-platform-atlas-alignment reservada (máximo previo 6) desde develop 2e8bffa, con documentacion/ y CLAUDE.md sin seguimiento, que forman parte de esta feature."
+    },
+    {
+      "at": "2026-12-17T05:06:23Z",
+      "event": "init_completed",
+      "status": "pending_functional_review",
+      "detail": "Funcional R074–R080 generado; proposal y 2 delta specs proyectados; openspec validate --strict OK."
+    },
+    {
+      "at": "2026-12-17T05:13:46Z",
+      "event": "functional_approved",
+      "status": "pending_functional_review",
+      "detail": "Aprobación explícita con precisiones: R062/R063 fuera (9 y 15), DATABASE_URL obligatoria solo en production, engines >=24.15.0 <25, documentos sin cambios, marcado manual documentado. Revisión 2 ebcd3bb717cb."
+    },
+    {
+      "at": "2026-12-17T05:14:25Z",
+      "event": "technical_generated",
+      "status": "pending_technical_review",
+      "detail": "Técnico D024–D034 y design.md; openspec validate --strict OK."
+    }
+  ]
+}
