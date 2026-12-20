@@ -11,12 +11,13 @@ Estado que condiciona el diseño:
 - `main.ts` lee `PORT`; `database.module.ts` lee `DATABASE_URL`; `login.service.ts` lee `JWT_SECRET`. No hay validación central.
 - Las migraciones `0001` y `0002` abren con `BEGIN;`, cierran con `COMMIT;` y no se pueden repetir.
 - El checkout en Windows usa `core.autocrlf=true`; en GitHub Actions los archivos tienen LF.
-- `.gitignore` no excluye `.env`.
+- `.gitignore` no excluye `.env`. El repositorio es público y el código no se publica como software de código abierto (RNF-16).
 - Atlas (`../Atlas`, `0335c82`) es referencia de lectura: no se copian archivos.
 
 Límites externos, consultados el 17-dic-2026:
 
-- [Vercel Hobby no despliega por integración Git un repositorio privado de una organización](https://vercel.com/docs/git). La misma página pide que el autor del commit sea el dueño de la cuenta.
+- [Vercel Hobby no despliega por integración Git un repositorio privado de una organización](https://vercel.com/docs/git). Con el repositorio **público** la integración sí aplica, pero en Hobby el autor del commit debe ser el dueño de la cuenta de Vercel.
+- En GitHub Free para organizaciones la protección de ramas solo aplica a repositorios públicos. Por estos dos límites el repositorio **se queda público** (decisión del usuario, 20-dic-2026).
 - Vercel [elige pnpm por el lockfile](https://vercel.com/docs/package-managers); para respetar `packageManager` hay que definir `ENABLE_EXPERIMENTAL_COREPACK=1`.
 - Vercel [solo permite elegir la versión mayor de Node](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions) y [detecta `src/main.ts`](https://vercel.com/docs/frameworks/backend/nestjs), que debe conservar `app.listen()`.
 
@@ -120,7 +121,7 @@ pnpm run db:migrate -- --mark-applied 0002
 
 - Disparadores: `workflow_dispatch` y `push` a `develop` cuando cambian `migrations/*.sql` o el ejecutor. **No** usa `pull_request` ni `pull_request_target`.
 - `permissions: contents: read`, `concurrency` de un solo trabajo sin cancelar el que corre, Node 24 y pnpm 11.25.0.
-- El secreto `DATABASE_URL` llega solo como variable de entorno del paso que migra. Si está vacío, el paso lo informa y termina con éxito sin aplicar nada.
+- `DATABASE_URL` se lee **únicamente** de `${{ secrets.DATABASE_URL }}` de GitHub y llega solo como variable de entorno del paso que migra: no se toma de `vars`, de `inputs` de `workflow_dispatch`, de argumentos ni de archivos del repositorio. Si el secreto está vacío, el paso lo informa y termina con éxito sin aplicar nada.
 - No imprime la cadena de conexión; los errores del cliente se muestran sin ella.
 - Una sola base por ahora (la de integración). La de producción se define en la feature 15.
 
@@ -132,9 +133,9 @@ pnpm run db:migrate -- --mark-applied 0002
 
 - `engines.node` queda en `>=24.15.0 <25`. En el proyecto de Vercel se elige además Node 24.x, y el Preview se comprueba con la versión que informa el registro de build.
 - Variables del proyecto: `DATABASE_URL`, `JWT_SECRET` y `ENABLE_EXPERIMENTAL_COREPACK=1`. `NODE_ENV=production` lo pone la plataforma.
-- Sin `vercel.json`, como Atlas.
-- `.vercelignore` excluye `.env*`, `documentacion/`, `test/`, `sdd/`, `openspec/`, `.agents/`, `scripts/pdf-extractor/.venv` y `node_modules`. Importa porque el despliegue por CLI sube los archivos del equipo.
-- **Despliegue del Preview con la CLI (`vercel deploy`)** desde una copia local, porque el repositorio pasará a privado. Lo ejecuta el usuario con su cuenta; los pasos quedan en el README.
+- Sin `vercel.json` mientras no haga falta. Si el build de Vercel exige configuración, se agrega entonces la mínima necesaria.
+- `.vercelignore` excluye `.env*`, `documentacion/`, `test/`, `sdd/`, `openspec/`, `.agents/`, `scripts/pdf-extractor/.venv` y `node_modules`. Importa sobre todo para la CLI, que sube los archivos del equipo.
+- **Preview por la integración de Git de Vercel**, porque el repositorio es público: cada PR genera su Preview. En Hobby solo se despliegan los commits cuyo autor es el dueño de la cuenta de Vercel; los de otras personas no. El despliegue con la CLI (`vercel deploy`) queda como alternativa documentada en el README, con sus pasos.
 - Evidencia de R080: URL del Preview, respuesta de `GET /ping` y versión de Node del build. Sin ella, la tarea queda bloqueada y la verificación de la feature no se da por completa.
 
 ### D033 — Prueba del PORT inválido
@@ -143,9 +144,12 @@ pnpm run db:migrate -- --mark-applied 0002
 
 ### D034 — Documentación versionada
 
-`documentacion/` y `CLAUDE.md` entran **sin cambios de contenido**. Solo se renombra el archivo de nexo-1.0 a `documentacion/nexo-1.0.md`. El README cubre perfiles y variables, rutas, `db:migrate` y el marcado manual, Docker y el Preview.
+`documentacion/` y `CLAUDE.md` entran **sin cambios de contenido**. Solo se renombra el archivo de nexo-1.0 a `documentacion/nexo-1.0.md`.
 
-**Antes del primer push de esta rama el repositorio debe ser privado** (RNF-16). Hoy es público.
+El README cubre perfiles y variables, rutas, `db:migrate` y el marcado manual con su ejemplo, Docker y el Preview de Vercel (Git y CLI), y agrega dos secciones:
+
+- **«Licencia»**, con este texto: «Todos los derechos reservados. Este repositorio es visible, pero no es software de código abierto (RNF-16).» **No se agrega archivo `LICENSE`.**
+- **«Colaborar»**: quien tiene permiso de escritura trabaja en una rama `feature/<id>` y quien no, en un fork; el número de la feature se reserva con un issue **antes** de `sdd_kit.init`; y la rama se sube **justo después** de `init`.
 
 ## Comprobaciones
 
@@ -153,31 +157,30 @@ pnpm run db:migrate -- --mark-applied 0002
 2. **R075:** unitarias de `validateEnv` por perfil. Con procesos reales: `production` sin `DATABASE_URL` y sin `JWT_SECRET` salen con código distinto de cero nombrando la variable; un secreto corto no aparece en la salida; `local` sin `DATABASE_URL` arranca y responde 503.
 3. **R076:** unitarias de `connectionOptions` (Neon con TLS, local sin TLS, `poolSize` 5); `test:db` contra PostgreSQL real, incluida la concurrencia; comprobación manual contra la URL con pooler de Neon.
 4. **R077:** con PGlite, base vacía, segunda ejecución, migración que falla, base creada a mano, marcado y checksum alterado. La ejecución simultánea se prueba en `test:db`.
-5. **R078:** revisión estática del workflow (sin `pull_request`, permisos de lectura, secreto solo en el paso) y ejecución manual sin secreto una vez fusionado.
+5. **R078:** prueba estática del archivo del workflow: sin `pull_request` ni `pull_request_target`, permisos de solo lectura, `DATABASE_URL` únicamente como `secrets.DATABASE_URL` (sin `vars` ni `inputs`) y asignada solo en el paso que migra. Ejecución manual sin secreto una vez fusionado.
 6. **R079:** manual, porque este equipo no tiene Docker: `docker compose up`, `db:migrate` y `/ping`.
-7. **R080:** manual, según D032.
-8. **R065:** las pruebas de acceso 401, 403 y 200 sobre `/api/v1/admin`.
-9. **D033:** `test:e2e` completo tres veces seguidas sin fallos.
-10. `sdd-policy`, `test:unit`, `test:e2e` y `test:db` al final.
+7. **R080:** manual, según D032: URL del Preview, `GET /ping` y versión de Node del registro de build.
+8. **README:** las secciones «Licencia» (con el texto exacto) y «Colaborar», el ejemplo de `--mark-applied`, y que no existe archivo `LICENSE`.
+9. **R065:** las pruebas de acceso 401, 403 y 200 sobre `/api/v1/admin`.
+10. **D033:** `test:e2e` completo tres veces seguidas sin fallos.
+11. `sdd-policy`, `test:unit`, `test:e2e` y `test:db` al final.
 
 ## Risks / Trade-offs
 
 - **[Vercel detecta otro punto de entrada]** (`src/app.ts` también está en su lista) → comprobarlo en el registro de build; si ocurre, renombrar `app.ts` sin cambiar su contenido.
 - **[El build de Vercel no emite metadatos de decoradores o no resuelve ESM con extensiones `.js`]** → solo se confirma con el Preview; por eso R080 exige evidencia.
-- **[CLI de Vercel en Hobby]** La documentación leída no dice expresamente que se permita con un repositorio privado de organización → si falla, el criterio queda como verificación manual documentada hasta tener el equipo de Proyección Social.
-- **[Repositorio privado en GitHub Free]** Las restricciones de rama pueden dejar de aplicarse, y con ellas el `sdd-gate` obligatorio → confirmar el plan de la organización antes de cambiar la visibilidad.
-- **[Ya fue público]** Lo publicado hasta hoy puede haber sido copiado. `documentacion/` aún no se ha subido.
+- **[Repositorio público sin licencia]** Sin `LICENSE`, la ley deja los derechos reservados, pero el repositorio es visible → la sección «Licencia» del README lo declara y RNF-16 lo respalda.
+- **[Preview solo para commits del dueño de la cuenta Hobby]** Las PR de otras personas no tendrán Preview hasta contar con el equipo de Proyección Social → usar la CLI desde una copia local mientras tanto.
 - **[Roto para clientes de rutas antiguas]** → el único cliente es `/app/`. La PR #5, abierta sobre autenticación, tendría que rebasarse.
 - **[Arranque en frío contra Neon]** Si Neon tarda en despertar, el arranque espera hasta 10 s y `/ping` depende de él → aceptable en Preview.
 - **[Carga de PDF en Vercel]** No funciona (D018); lo resuelve la feature 14.
 
 ## Migration Plan
 
-1. Hacer privado el repositorio (usuario).
-2. En cada base existente: `pnpm run db:migrate -- --mark-applied 0002` una vez.
-3. Definir `JWT_SECRET` (y `DATABASE_URL` si se usa base) en el `.env` local.
-4. Para el Preview: base Neon gratuita, `db:migrate` con la URL directa, variables en Vercel con la URL del pooler y `vercel deploy`.
-5. **Rollback:** volver a `develop` anterior. La tabla `schema_migrations` no afecta a la versión previa.
+1. En cada base existente: `pnpm run db:migrate -- --mark-applied 0002` una vez.
+2. Definir `JWT_SECRET` (y `DATABASE_URL` si se usa base) en el `.env` local.
+3. Para el Preview: base Neon gratuita, `db:migrate` con la URL directa, variables en Vercel con la URL del pooler y despliegue por la integración de Git (o `vercel deploy`).
+4. **Rollback:** volver a `develop` anterior. La tabla `schema_migrations` no afecta a la versión previa.
 
 ## Open Questions
 

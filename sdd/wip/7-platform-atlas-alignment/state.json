@@ -11,9 +11,9 @@
   },
   "number": 7,
   "revision": 1,
-  "status": "pending_technical_review",
+  "status": "ready_for_implementation",
   "created_at": "2026-12-17T05:05:42Z",
-  "updated_at": "2026-12-17T05:14:25Z",
+  "updated_at": "2026-12-20T22:22:09Z",
   "openspec": {
     "root": "openspec",
     "change_name": "sdd-7-platform-atlas-alignment",
@@ -77,8 +77,8 @@
     "technical": {
       "path": "technical/technical.md",
       "path_scope": "feature",
-      "revision": 1,
-      "sha256": "263c803a98ce24fd84de0ccf156ce88d5fd309f9e039939698d662c1d9b415ce",
+      "revision": 2,
+      "sha256": "4c91a7577264119d65c7460aefa8256279b10df1c066cf3848df4b405491f6ef",
       "inputs": {
         "functional": "ebcd3bb717cb3db6e12d9d71276fcf84a3eef50ae899d0401124bba5fb32e1c5"
       },
@@ -100,13 +100,62 @@
     "design": {
       "path": "openspec/changes/sdd-7-platform-atlas-alignment/design.md",
       "path_scope": "project",
-      "revision": 1,
-      "sha256": "263c803a98ce24fd84de0ccf156ce88d5fd309f9e039939698d662c1d9b415ce",
+      "revision": 2,
+      "sha256": "4c91a7577264119d65c7460aefa8256279b10df1c066cf3848df4b405491f6ef",
       "inputs": {
-        "technical": "263c803a98ce24fd84de0ccf156ce88d5fd309f9e039939698d662c1d9b415ce"
+        "technical": "4c91a7577264119d65c7460aefa8256279b10df1c066cf3848df4b405491f6ef"
       },
       "valid": true,
       "source_section": "technical"
+    },
+    "plan": {
+      "path": "plan/metadata.json",
+      "path_scope": "feature",
+      "revision": 1,
+      "sha256": "eb1ce11ee280ae700d5be039aeabdf560741b730e45198ea3f36b23cc2a350ed",
+      "inputs": {
+        "functional": "ebcd3bb717cb3db6e12d9d71276fcf84a3eef50ae899d0401124bba5fb32e1c5",
+        "technical": "4c91a7577264119d65c7460aefa8256279b10df1c066cf3848df4b405491f6ef"
+      },
+      "valid": true
+    },
+    "tasks": {
+      "path": "tasks/tasks.json",
+      "path_scope": "feature",
+      "revision": 1,
+      "sha256": "cd7628bcf2868362d49c8d2b533963f394b55adb0c19b23cf39eba36d61a37a1",
+      "inputs": {
+        "functional": "ebcd3bb717cb3db6e12d9d71276fcf84a3eef50ae899d0401124bba5fb32e1c5",
+        "technical": "4c91a7577264119d65c7460aefa8256279b10df1c066cf3848df4b405491f6ef"
+      },
+      "valid": true,
+      "task_ids": [
+        "T001",
+        "T002",
+        "T003",
+        "T004",
+        "T005",
+        "T006",
+        "T007",
+        "T008",
+        "T009",
+        "T010",
+        "T011",
+        "T012",
+        "T013",
+        "T014",
+        "T015"
+      ]
+    },
+    "tasks_md": {
+      "path": "openspec/changes/sdd-7-platform-atlas-alignment/tasks.md",
+      "path_scope": "project",
+      "revision": 1,
+      "sha256": "4c9ed356c7237e6cfddb47fad37482a1700297ec8ad58fd424c685b0c5208455",
+      "inputs": {
+        "tasks": "cd7628bcf2868362d49c8d2b533963f394b55adb0c19b23cf39eba36d61a37a1"
+      },
+      "valid": true
     }
   },
   "approvals": {
@@ -115,7 +164,11 @@
       "approved_at": "2026-12-17T05:13:46Z",
       "source": "sdd_kit.approve_functional 7-platform-atlas-alignment (aprobado \"con estas precisiones\", incorporadas en la revisión 2)"
     },
-    "technical": null
+    "technical": {
+      "artifact_sha256": "4c91a7577264119d65c7460aefa8256279b10df1c066cf3848df4b405491f6ef",
+      "approved_at": "2026-12-20T22:22:09Z",
+      "source": "sdd_kit.approve_technical 7-platform-atlas-alignment (aprobado \"con estos ajustes\": sin LICENSE, Preview por Git con CLI alternativa, secreto DATABASE_URL, secciones Licencia y Colaborar)"
+    }
   },
   "operation": null,
   "verification": {
@@ -147,6 +200,32 @@
       "event": "technical_generated",
       "status": "pending_technical_review",
       "detail": "Técnico D024–D034 y design.md; openspec validate --strict OK."
+    },
+    {
+      "at": "2026-12-20T22:22:09Z",
+      "event": "technical_revised",
+      "status": "pending_technical_review",
+      "detail": "Ajustes del usuario al aprobar: sin LICENSE, Preview por Git (CLI alternativa), DATABASE_URL solo de secreto, secciones Licencia y Colaborar; repositorio se queda público."
+    },
+    {
+      "at": "2026-12-20T22:22:09Z",
+      "event": "technical_approved",
+      "status": "pending_technical_review",
+      "detail": "Aprobación explícita del técnico revisión 2 4c91a7577264."
+    },
+    {
+      "at": "2026-12-20T22:22:09Z",
+      "event": "tasks_generated",
+      "status": "ready_for_implementation",
+      "detail": "T001–T015 con cobertura R065 y R074–R080, sin ciclos. T013 y T014 son verificaciones manuales que pueden quedar bloqueadas."
     }
-  ]
+  ],
+  "visual_baseline": {
+    "note": "La interfaz visual no cambia en esta feature; api.js solo agrega el prefijo.",
+    "at": "2026-12-20T22:22:09Z",
+    "files": {
+      "public/app/styles.css": "75b15eb6aeeca3e2b475775c5e0a056a2c5c1f682ea085e6ba2c673704ad648b",
+      "public/app/index.html": "6563fb2f821bf9507667909813f0e17ff225414517468afd6fa2e235e770cbfb"
+    }
+  }
 }
