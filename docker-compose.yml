@@ -1,0 +1,22 @@
+# PostgreSQL 16 local para desarrollo (R079). Uso: docker compose up -d
+# DATABASE_URL=postgres://nexo:nexo@localhost:5432/nexo   (cambia el puerto con NEXO_DB_PORT)
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: nexo
+      POSTGRES_PASSWORD: nexo
+      POSTGRES_DB: nexo
+    ports:
+      - '${NEXO_DB_PORT:-5432}:5432'
+    volumes:
+      - nexo-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U nexo -d nexo']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  nexo-db-data:

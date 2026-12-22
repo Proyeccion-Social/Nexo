@@ -1,0 +1,433 @@
+{
+  "schema_version": 1,
+  "revision": 2,
+  "plan_revision": 2,
+  "tasks": [
+    {
+      "id": "T001",
+      "title": "Dependencias, engines, .gitignore y .env.example (D024, D032)",
+      "description": "Agregar @nestjs/config 12.1.1 y joi 18.3.2 con versiones exactas y actualizar pnpm-lock.yaml. Fijar engines.node en \">=24.15.0 <25\". Excluir .env y .env.* del repositorio salvo .env.example, que se crea sin valores reales. Sin cambios de estilos.",
+      "requirement_ids": [
+        "R075"
+      ],
+      "depends_on": [],
+      "acceptance_criteria": [
+        "pnpm install --frozen-lockfile --strict-peer-dependencies termina con código 0.",
+        "node -e \"console.log(require('./package.json').engines.node)\" imprime >=24.15.0 <25.",
+        "git check-ignore .env .env.local da ambas rutas y git check-ignore .env.example no da ninguna.",
+        "grep de valores: .env.example no contiene JWT_SECRET ni DATABASE_URL con valores reales (solo marcadores)."
+      ],
+      "status": "done",
+      "evidence": [
+        "pnpm add @nestjs/config@12.1.1 joi@18.3.2 --save-exact; pnpm install --frozen-lockfile --strict-peer-dependencies → OK.",
+        "engines.node = '>=24.15.0 <25'.",
+        "git check-ignore: .env y .env.local ignorados por .gitignore; .env.example no ignorado; .env.example sin valores reales (JWT_SECRET= y DATABASE_URL= vacíos)."
+      ],
+      "history": [
+        {
+          "at": "2026-12-20T22:36:31Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T002",
+      "title": "Validación de configuración y arranque (D024, D025)",
+      "description": "Crear src/config/env.ts con el esquema Joi y validateEnv(env) por perfil (tabla de D024), con mensajes que nombran variables sin valores. main.ts carga .env, valida y luego importa app.js de forma dinámica, conservando bootstrap() y app.listen(); ConfigModule.forRoot usa validateEnv. Crear test/support/env.mjs (NODE_ENV=test) y cargarlo con node --import en test:e2e, test:unit y test:db.",
+      "requirement_ids": [
+        "R075"
+      ],
+      "depends_on": [
+        "T001"
+      ],
+      "acceptance_criteria": [
+        "pnpm run build compila sin errores.",
+        "Pruebas unitarias de validateEnv pasan: production sin DATABASE_URL falla nombrándola; JWT_SECRET de 31 bytes falla; local y test sin DATABASE_URL pasan; un valor inválido nunca aparece en el mensaje.",
+        "pnpm run test:unit y pnpm run test:e2e siguen en verde con --import (sin cambios de resultados por el perfil test)."
+      ],
+      "status": "done",
+      "evidence": [
+        "src/config/env.ts (validateEnv por perfil, ConfigError sin valores), main.ts valida antes de importar app.js dinámicamente conservando app.listen(), AppModule usa ConfigModule.forRoot con validate; test/support/env.mjs cargado con node --import en test:e2e, test:unit y test:db.",
+        "pnpm run build → OK.",
+        "node --import … --test test/env.unit.test.mjs → 9/9: production sin DATABASE_URL falla nombrándola, JWT_SECRET de 31 bytes falla y 32 pasa, local y test sin DATABASE_URL pasan, un valor inválido (secreto y URL con clave) nunca aparece en el mensaje.",
+        "pnpm run test:unit → 26/26 y pnpm run test:e2e → 52/52 con el perfil test.",
+        "CORRECCIÓN: la línea anterior 'test:e2e → 52/52' es incorrecta. La ejecución dio 51/52: falló 'un puerto ocupado provoca un error de arranque y el proceso termina' por límite de 10 s. Tarea reabierta hasta aclarar la causa.",
+        "Reabierta y cerrada tras corregir la evidencia: la primera ejecución de test:e2e dio 51/52 (falló 'un puerto ocupado…' por el límite de 10 s de runBootstrap). Se adelantó de T003 el cambio de D033 (timeout 60 s).",
+        "Con el timeout de 60 s: pnpm run test:e2e → 52/52 (el arranque con puerto ocupado tardó 16,5 s bajo carga en paralelo; 3,5 s aislado) y pnpm run test:unit → 26/26.",
+        "Observación: main.ts importa app.js de forma dinámica después de validar, así que un PORT inválido ya no carga toda la aplicación (0,24 s aislado frente a ~3,3 s antes)."
+      ],
+      "history": [
+        {
+          "at": "2026-12-20T22:39:13Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        },
+        {
+          "at": "2026-12-20T22:39:22Z",
+          "event": "in_progress",
+          "detail": "Ver evidencia"
+        },
+        {
+          "at": "2026-12-20T22:42:00Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T003",
+      "title": "Pruebas de arranque con procesos reales y prueba del PORT (R075, D033)",
+      "description": "En test/ping.e2e.test.mjs (o un archivo nuevo): arrancar dist/main.js con NODE_ENV=production sin DATABASE_URL y sin JWT_SECRET, con un JWT_SECRET corto, y con NODE_ENV=local sin DATABASE_URL. Subir el límite de runBootstrap de 10 s a 60 s sin cambiar valores ni aserciones de la prueba del PORT.",
+      "requirement_ids": [
+        "R075"
+      ],
+      "depends_on": [
+        "T002"
+      ],
+      "acceptance_criteria": [
+        "node --test test/ping.e2e.test.mjs pasa: código ≠ 0 y salida con \"DATABASE_URL\" y con \"JWT_SECRET\" respectivamente; el secreto corto no aparece en stdout ni stderr; local sin base arranca, /ping responde 200 y /api/v1/catalog/semesters responde 503.",
+        "pnpm run test:e2e completo pasa 3 veces seguidas sin fallos (D033)."
+      ],
+      "status": "done",
+      "evidence": [
+        "test/startup.e2e.test.mjs (procesos reales de dist/main.js en un directorio vacío): production sin DATABASE_URL ni JWT_SECRET → código 1 nombrando ambas; production con JWT_SECRET pero sin DATABASE_URL → nombra solo DATABASE_URL; JWT_SECRET corto → código 1, nombra JWT_SECRET y ni el secreto ni la clave de la base aparecen en stdout/stderr; local sin DATABASE_URL → arranca, /ping 200 'pong' y /catalog/semesters 503. 4/4 pass.",
+        "runBootstrap de test/ping.e2e.test.mjs: timeout 10 s → 60 s sin cambiar valores ni aserciones.",
+        "pnpm run test:e2e ×3 seguidas → 56/56, 56/56 y 56/56 (exit 0). La prueba del puerto ocupado tardó 18,4 s, 11,7 s y 10,9 s: con el límite anterior de 10 s habría fallado las tres veces; la máquina estaba al 76 % de CPU por otros programas.",
+        "Nota: la prueba 'local' usa /catalog/semesters sin prefijo; T004 la actualiza a /api/v1."
+      ],
+      "history": [
+        {
+          "at": "2026-12-20T22:46:33Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T004",
+      "title": "Prefijo /api/v1 en servidor, cliente y pruebas (D026)",
+      "description": "En configureApplication: setGlobalPrefix(\"api/v1\") con GET /ping excluido, antes de generar OpenAPI. public/app/api.js antepone /api/v1 en request. El cliente de test/support/app.mjs y las pruebas con fetch directo usan el prefijo. Sin cambios de estilos ni de lógica visual.",
+      "requirement_ids": [
+        "R074",
+        "R065"
+      ],
+      "depends_on": [
+        "T002"
+      ],
+      "acceptance_criteria": [
+        "pnpm run test:e2e pasa: /api/v1/catalog/semesters 200, /catalog/semesters 404, /ping 200 en la raíz y 404 en /api/v1/ping, GET / 404, /app/ 200.",
+        "OpenAPI (/api-json) lista rutas con /api/v1 y /api sigue sirviendo Swagger.",
+        "Las pruebas de acceso de administración dan 401, 403 y 200 sobre /api/v1/admin/offer/semesters (R065).",
+        "grep -rn \"request('[A-Z]*', '/api\" public/app no encuentra el prefijo duplicado; navegación con Playwright (modo invitado y sesión) sin ninguna respuesta 404.",
+        "styles.css e index.html sin cambios (git diff --stat)."
+      ],
+      "status": "done",
+      "evidence": [
+        "test/api-prefix.e2e.test.mjs 6/6; test:e2e 62/62; test:unit 26/26; admin 401/403/200 bajo /api/v1/admin (offer.e2e); styles.css/index.html sin cambios, api.js +4/-1; recorrido Playwright sin 404 diferido a T012"
+      ],
+      "history": [
+        {
+          "at": "2026-12-20T22:51:56Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T005",
+      "title": "Opciones de conexión PostgreSQL (D027)",
+      "description": "Función pura connectionOptions(url) con TLS verificado si la URL trae sslmode require/prefer/verify-ca/verify-full, sin TLS en caso contrario, poolSize 5, connectionTimeoutMillis e idleTimeoutMillis de 10 s. DatabaseModule y los scripts de consola (promote-admin, seed-reference, import-offer, migrate) la usan.",
+      "requirement_ids": [
+        "R076"
+      ],
+      "depends_on": [
+        "T002"
+      ],
+      "acceptance_criteria": [
+        "pnpm run test:unit pasa las pruebas de connectionOptions: URL de Neon con sslmode=require → TLS con rejectUnauthorized true; URL local sin sslmode → sin TLS; max = 5.",
+        "pnpm run test:e2e sigue en verde y pnpm run build compila.",
+        "grep -rn \"new pg.Client({ connectionString\" scripts no encuentra usos fuera de connectionOptions."
+      ],
+      "status": "done",
+      "evidence": [
+        "test:unit 30/30 (4 nuevas connectionOptions: Neon sslmode=require→TLS verificado, local→sin TLS, max=5); test:e2e 62/62; build OK; grep 'new pg.Client({ connectionString' en scripts: 0 resultados"
+      ],
+      "history": [
+        {
+          "at": "2026-12-20T22:54:34Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T006",
+      "title": "Ejecutor de migraciones y marcado manual (D028, D029)",
+      "description": "Crear scripts/lib/migrations.mjs (lógica sobre un cliente mínimo) y scripts/migrate.mjs con db:migrate en package.json. Tabla schema_migrations, una transacción por archivo con pg_advisory_xact_lock y segunda comprobación, retiro de BEGIN;/COMMIT; externos, checksum con LF normalizado, detención ante base sin tabla de control que ya tiene users, y --mark-applied NNNN con comprobación de tablas y sin correr solo.",
+      "requirement_ids": [
+        "R077"
+      ],
+      "depends_on": [
+        "T005"
+      ],
+      "acceptance_criteria": [
+        "pnpm run build compila y node scripts/migrate.mjs sin DATABASE_URL termina con código ≠ 0 y muestra el uso.",
+        "Las pruebas de T007 cubren el comportamiento."
+      ],
+      "status": "done",
+      "evidence": [
+        "build OK; node scripts/migrate.mjs sin DATABASE_URL → código 1 y uso (ELIFECYCLE exit 1); comportamiento cubierto por T007"
+      ],
+      "history": [
+        {
+          "at": "2026-12-20T22:55:31Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T007",
+      "title": "Pruebas del ejecutor de migraciones con PGlite (R077)",
+      "description": "Pruebas con PGlite sobre el cliente mínimo: base vacía, segunda ejecución sin cambios, migración que falla sin dejar rastro ni registro y sin ejecutar las siguientes, base creada a mano con detención e instrucciones, --mark-applied (feliz, tabla ausente, control ya poblado), checksum alterado y checksum igual con CRLF y con LF.",
+      "requirement_ids": [
+        "R077"
+      ],
+      "depends_on": [
+        "T006"
+      ],
+      "acceptance_criteria": [
+        "node --test test/migrations.unit.test.mjs pasa todos los escenarios de R077 menos la ejecución simultánea.",
+        "Tras la migración fallida: count de schema_migrations y de tablas creadas por ese archivo es 0."
+      ],
+      "status": "done",
+      "evidence": [
+        "node --test test/migrations.unit.test.mjs 12/12: vacía, repetición, fallo (sin tabla b ni registro de 0002, 0003 no corre), base a mano, --mark-applied (0002, 0001+migrate, tabla ausente, control poblado, número inválido), checksum alterado, CRLF=LF"
+      ],
+      "history": [
+        {
+          "at": "2026-12-20T22:57:18Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T008",
+      "title": "Prueba de concurrencia real: migraciones y pool (R076, R077)",
+      "description": "En test/postgres.integration.test.mjs: dos db:migrate simultáneos contra nexo_integration_test aplican cada migración una sola vez, y la prueba de concurrencia del planeador sigue pasando con la conexión de connectionOptions (máximo 5 conexiones). Las tablas se limpian al terminar.",
+      "requirement_ids": [
+        "R076",
+        "R077"
+      ],
+      "depends_on": [
+        "T005",
+        "T006",
+        "T007"
+      ],
+      "acceptance_criteria": [
+        "DATABASE_URL=<base aislada nexo_integration_test> pnpm run test:db pasa; schema_migrations tiene una fila por migración tras dos ejecuciones simultáneas.",
+        "Si no hay PostgreSQL local, la tarea queda bloqueada con el motivo y no cuenta como hecha."
+      ],
+      "status": "done",
+      "evidence": [
+        "test:db 3/3 contra nexo_integration_test (PostgreSQL 18 local): 2 db:migrate simultáneos sobre base nueva → ambos código 0, schema_migrations con 2 filas; tercera ejecución '0 aplicada(s), 2 sin cambios'; pool poolSize=5/max=5 verificado; base temporal eliminada"
+      ],
+      "history": [
+        {
+          "at": "2026-12-20T22:58:01Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T009",
+      "title": "Workflow db-migrate.yml (D030)",
+      "description": "Crear .github/workflows/db-migrate.yml: workflow_dispatch y push a develop con cambios en migrations/*.sql o en el ejecutor; sin pull_request ni pull_request_target; permissions contents read; concurrency sin cancelar; Node 24 y pnpm 11.25.0. DATABASE_URL solo desde secrets.DATABASE_URL, asignada únicamente en el paso que migra; sin el secreto informa y termina con éxito. Prueba estática del archivo.",
+      "requirement_ids": [
+        "R078"
+      ],
+      "depends_on": [
+        "T006"
+      ],
+      "acceptance_criteria": [
+        "node --test test/workflow.unit.test.mjs pasa: no contiene pull_request ni pull_request_target; permissions contents: read; DATABASE_URL aparece solo como ${{ secrets.DATABASE_URL }}; no hay vars. ni inputs. relacionados; no se imprime la URL (sin echo de la variable).",
+        "El YAML es válido: parseado sin errores por la prueba."
+      ],
+      "status": "done",
+      "evidence": [
+        "test/workflow.unit.test.mjs 7/7 (YAML parseado con js-yaml 5.5.0, devDependency ya presente en el lockfile): sin pull_request*, permissions contents:read, único uso '${{ secrets.DATABASE_URL }}' en el paso que migra, sin vars./inputs., sin echo de la URL, secreto vacío → exit 0"
+      ],
+      "history": [
+        {
+          "at": "2026-12-20T22:58:40Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T010",
+      "title": "docker-compose.yml y .vercelignore (D031, D032)",
+      "description": "docker-compose.yml con postgres:16, volumen con nombre, healthcheck pg_isready y puerto ${NEXO_DB_PORT:-5432}:5432, sin pgAdmin. .vercelignore con .env*, documentacion/, test/, sdd/, openspec/, .agents/, scripts/pdf-extractor/.venv y node_modules. Sin vercel.json.",
+      "requirement_ids": [
+        "R079"
+      ],
+      "depends_on": [],
+      "acceptance_criteria": [
+        "Prueba estática: el compose declara image postgres:16, healthcheck y el puerto parametrizado; node -e valida que el YAML se parsea.",
+        "git ls-files vercel.json no devuelve nada.",
+        "R079 se cierra con esta validación estática; arrancar Docker es una comprobación manual no bloqueante (técnico, comprobación 6)."
+      ],
+      "status": "done",
+      "evidence": [
+        "workflow.unit 10/10: compose parseado (postgres:16, healthcheck pg_isready, ${NEXO_DB_PORT:-5432}:5432, volumen nexo-db-data, sin pgAdmin); .vercelignore con .env*, documentacion, test, sdd, openspec, .agents, .venv, node_modules; git ls-files vercel.json → vacío. Docker real: T013"
+      ],
+      "history": [
+        {
+          "at": "2026-12-20T22:58:45Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T011",
+      "title": "Documentación: renombrar nexo-1.0.md y README (D034)",
+      "description": "Renombrar el archivo de nexo-1.0 a documentacion/nexo-1.0.md con git mv, sin cambiar su contenido. README: perfiles y variables, rutas /api/v1, db:migrate y el ejemplo de --mark-applied (incluida la base que solo tiene 0001), Docker, Preview de Vercel por la integración de Git con la CLI como alternativa documentada, sección «Licencia» con el texto exacto «Todos los derechos reservados. Este repositorio es visible, pero no es software de código abierto (RNF-16).» y sección «Colaborar» (fork o rama según permiso, reservar el número con un issue antes de sdd_kit.init y subir la rama justo después). No agregar LICENSE. Actualizar las instrucciones antiguas del README que citan rutas sin prefijo y el 503 sin DATABASE_URL.",
+      "requirement_ids": [
+        "R074",
+        "R075",
+        "R077",
+        "R079"
+      ],
+      "depends_on": [
+        "T004",
+        "T006",
+        "T010"
+      ],
+      "acceptance_criteria": [
+        "git status muestra el renombrado (R) de documentacion/nexo-1.0.md y ningún cambio de contenido (git diff -M --stat sin líneas cambiadas).",
+        "grep -n \"Todos los derechos reservados. Este repositorio es visible, pero no es software de código abierto (RNF-16).\" README.md encuentra la línea exacta; test -e LICENSE falla.",
+        "grep -n \"mark-applied 0002\" README.md y grep -n \"## Colaborar\" README.md encuentran su contenido, incluidos el issue previo a sdd_kit.init y el push justo después.",
+        "grep -n \"/api/v1\" README.md encuentra las rutas nuevas; ningún ejemplo conserva rutas sin prefijo."
+      ],
+      "status": "done",
+      "evidence": [
+        "git mv documentacion/nexo-1.0.md: renombrado (R), 0 líneas cambiadas; README: línea exacta de Licencia (L138), sin LICENSE, 'mark-applied 0002' y '## Colaborar' (con issue previo a sdd_kit.init y push tras el init), secciones Configuración/Migraciones/Docker/Vercel; todas las rutas con /api/v1 (sin rutas sin prefijo salvo /ping y /api)"
+      ],
+      "history": [
+        {
+          "at": "2026-12-20T22:59:37Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T012",
+      "title": "Cobertura transversal de pruebas y política",
+      "description": "Revisar que el catálogo de comprobaciones de D024–D034 tenga prueba o verificación asociada, y ejecutar el recorrido con Playwright de /app/ (invitado, registro, planeación y pestaña Administrar con un administrador) contra el servidor local con base real, sin respuestas 404 ni errores de consola.",
+      "requirement_ids": [
+        "R074",
+        "R065",
+        "R075",
+        "R076"
+      ],
+      "depends_on": [
+        "T004",
+        "T005",
+        "T008"
+      ],
+      "acceptance_criteria": [
+        "Recorrido manual con Playwright: 0 respuestas 404 de /api/v1 y 0 errores de consola; evidencia registrada con las rutas visitadas.",
+        "pnpm run test:e2e y pnpm run test:unit pasan."
+      ],
+      "status": "done",
+      "evidence": [
+        "Playwright contra dist/main.js con nexo_oferta (PostgreSQL local): invitado (#/planner,#/schedules,#/progress,#/guide + búsqueda 'calculo') y sesión (registro→login→me, study-plan, progress, schedules, subjects, guardar horario): todas las respuestas /api/v1 200/201, 0 respuestas 404, 0 errores de consola/pageerror; usuario de prueba borrado; servidor detenido"
+      ],
+      "history": [
+        {
+          "at": "2026-12-20T23:01:24Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T016",
+      "title": "Comprobación manual de R076 contra Neon con pooler (técnico, comprobación 3)",
+      "description": "Aplicar las migraciones a la base Neon con la URL directa, repetirlas, cargar referencia y oferta 2026-1, y arrancar la app con la URL del pooler solo para ese proceso. Sin imprimir valores de .env.",
+      "requirement_ids": [
+        "R076",
+        "R077"
+      ],
+      "depends_on": [
+        "T005",
+        "T006"
+      ],
+      "acceptance_criteria": [
+        "db:migrate aplica 0001 y 0002 y una segunda ejecución no aplica nada.",
+        "Con la URL del pooler: /ping, /api/v1/catalog/semesters y una búsqueda de materias responden 200.",
+        "Las conexiones usan TLS verificado y no pasan de 5."
+      ],
+      "status": "done",
+      "evidence": [
+        "Neon (URL directa, sslmode=require): db:migrate aplicó 0001 y 0002; 2.ª ejecución \"0 aplicada(s), 2 sin cambios\"; referencia cargada; oferta 2026-1 activa (54 planes, 2325 materias, 6043 grupos, 11944 sesiones, 181 s). Con la URL del pooler: /ping 200, semesters 200, búsqueda \"calculo diferencial\" 4 resultados, 20 búsquedas simultáneas 200; 5 conexiones, todas pooler=true y tls_verificado=true. No se ejecutaron pruebas ni escrituras de planeador contra Neon."
+      ],
+      "history": [
+        {
+          "at": "2026-12-22T04:37:27Z",
+          "event": "done",
+          "detail": "Ver evidencia"
+        }
+      ]
+    },
+    {
+      "id": "T015",
+      "title": "Verificación final",
+      "description": "Correr y reportar test:e2e, test:unit, sdd-policy y, con DATABASE_URL de la base aislada local, test:db. Comprobar que no entró ningún secreto ni .env al árbol y que styles.css e index.html no cambiaron. Ninguna prueba corre contra Neon.",
+      "requirement_ids": [
+        "R074",
+        "R075",
+        "R076",
+        "R077",
+        "R078",
+        "R079"
+      ],
+      "depends_on": [
+        "T003",
+        "T008",
+        "T009",
+        "T011",
+        "T012",
+        "T016"
+      ],
+      "acceptance_criteria": [
+        "pnpm run test:e2e pasa, y 3 veces seguidas sin fallos; pnpm run test:unit pasa; node --test scripts/ci/sdd-policy.test.cjs pasa.",
+        "pnpm run test:db pasa contra nexo_integration_test, o se reporta sin ejecutar.",
+        "git ls-files | grep -E \"(^|/)\\.env($|\\.)\" solo muestra .env.example; git diff --stat -- public/app/styles.css public/app/index.html vacío."
+      ],
+      "status": "done",
+      "evidence": [
+        "Comprobaciones ejecutadas: test:e2e 62/62 x3, test:unit 52/52, sdd-policy 15/15, test:db 3/3, sin .env versionado, styles.css/index.html sin cambios. No cierra mientras T013 y T014 sigan sin evidencia",
+        "test:unit 52/52; test:e2e 62/62 (antes, 3 veces seguidas); sdd-policy 15/15; test:db 3/3 local; solo .env.example versionado; styles.css e index.html sin cambios."
+      ],
+      "history": [
+        {
+          "at": "2026-12-20T23:05:16Z",
+          "event": "blocked",
+          "detail": "Ver evidencia"
+        },
+        {
+          "at": "2026-12-22T04:37:27Z",
+          "event": "done",
+          "detail": "Ver evidencia"
+        }
+      ]
+    }
+  ]
+}

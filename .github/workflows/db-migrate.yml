@@ -1,0 +1,46 @@
+name: DB migrate
+
+# Aplica las migraciones SQL pendientes a la base de Neon (R078).
+# La cadena de conexión viene SOLO del secreto de repositorio DATABASE_URL (URL directa,
+# sin pooler). Solo se dispara por push a develop o a mano: el código de un fork no recibe el secreto.
+on:
+  workflow_dispatch:
+  push:
+    branches: [develop]
+    paths:
+      - 'migrations/*.sql'
+      - 'scripts/migrate.mjs'
+      - 'scripts/lib/migrations.mjs'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-migrate
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    name: Apply pending migrations
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Install pnpm
+        run: npm install --global pnpm@11.25.0
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --strict-peer-dependencies
+      - name: Apply migrations
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "El secreto DATABASE_URL no está configurado: no se aplicó ninguna migración."
+            exit 0
+          fi
+          pnpm run db:migrate

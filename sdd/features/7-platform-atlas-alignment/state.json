@@ -1,0 +1,413 @@
+{
+  "schema_version": 1,
+  "feature_id": "7-platform-atlas-alignment",
+  "slug": "platform-atlas-alignment",
+  "description": "7-platform-atlas-alignment: alinear Nexo con la infraestructura de Atlas para que pueda desplegarse en Vercel + Neon bajo proysocial.org. Fuentes: la sección 'Arquitectura y despliegue' de documentacion/nexo-1.0.md y ../Atlas como referencia de solo lectura (src/config/env.config.ts, src/main.ts, .github/workflows/*, docker-compose.yml).",
+  "git": {
+    "branch": "feature/7-platform-atlas-alignment",
+    "base_branch": "develop",
+    "base_sha": "2e8bffa813e1e2430cd463e16d6ce1a6dded1f9e",
+    "created_at": "2026-12-17T05:05:42Z"
+  },
+  "number": 7,
+  "revision": 4,
+  "status": "archived",
+  "created_at": "2026-12-17T05:05:42Z",
+  "updated_at": "2026-12-22T04:37:55Z",
+  "openspec": {
+    "root": "openspec",
+    "change_name": "sdd-7-platform-atlas-alignment",
+    "schema_name": "spec-driven",
+    "change_root": "openspec/changes/archive/2026-12-21-sdd-7-platform-atlas-alignment",
+    "archive_path": "openspec/changes/archive/2026-12-21-sdd-7-platform-atlas-alignment",
+    "synced_specs": [
+      {
+        "capability": "deployment-platform",
+        "path": "openspec/specs/deployment-platform/spec.md",
+        "sha256": "4530f278f9a9f558b5aca7875aa5052964cfa47905c050e7aa17101716bc0427"
+      },
+      {
+        "capability": "offer-administration",
+        "path": "openspec/specs/offer-administration/spec.md",
+        "sha256": "ecd681bc3c206e70570cd940e9f318925aeab9e52131ea5b8865baae6f35dc44"
+      }
+    ]
+  },
+  "artifacts": {
+    "functional": {
+      "path": "functional/functional.md",
+      "path_scope": "feature",
+      "revision": 3,
+      "sha256": "d7d28b71dbedd464e39251f27db9dd15e20489f45c4f43675f2fd8146af24e04",
+      "inputs": {
+        "description": "6530ecb2aee4d27b495685e7b973a9d5983165cfa2fb3c0fee8b74ef0c0bb5bf"
+      },
+      "valid": true,
+      "requirement_ids": [
+        "R074",
+        "R075",
+        "R076",
+        "R077",
+        "R078",
+        "R079"
+      ]
+    },
+    "proposal": {
+      "path": "openspec/changes/archive/2026-12-21-sdd-7-platform-atlas-alignment/proposal.md",
+      "path_scope": "project",
+      "revision": 3,
+      "sha256": "a08bc3c22d76eafe16c3617ca7b0e75d22680a94682e6c04f276fb1ba44f883c",
+      "inputs": {
+        "functional": "d7d28b71dbedd464e39251f27db9dd15e20489f45c4f43675f2fd8146af24e04"
+      },
+      "valid": true,
+      "source_section": "Propuesta OpenSpec"
+    },
+    "specs.deployment-platform": {
+      "path": "openspec/changes/archive/2026-12-21-sdd-7-platform-atlas-alignment/specs/deployment-platform/spec.md",
+      "path_scope": "project",
+      "revision": 3,
+      "sha256": "17499e9ec05a9af162da3873c2d4bf31ec89f307b3184a528e5e8151c4c2341c",
+      "inputs": {
+        "functional": "d7d28b71dbedd464e39251f27db9dd15e20489f45c4f43675f2fd8146af24e04"
+      },
+      "valid": true,
+      "source_section": "deployment-platform"
+    },
+    "specs.offer-administration": {
+      "path": "openspec/changes/archive/2026-12-21-sdd-7-platform-atlas-alignment/specs/offer-administration/spec.md",
+      "path_scope": "project",
+      "revision": 2,
+      "sha256": "09a1da9ab9ad45357b7e8e782ab3cd191dfd5c528e9f7cae8cd334afeed07590",
+      "inputs": {
+        "functional": "d7d28b71dbedd464e39251f27db9dd15e20489f45c4f43675f2fd8146af24e04"
+      },
+      "valid": true,
+      "source_section": "offer-administration"
+    },
+    "technical": {
+      "path": "technical/technical.md",
+      "path_scope": "feature",
+      "revision": 3,
+      "sha256": "893dfbaec99effccd61ec6a567f56ab7ab1405d4d2316e15bcc560f514b71db4",
+      "inputs": {
+        "functional": "d7d28b71dbedd464e39251f27db9dd15e20489f45c4f43675f2fd8146af24e04"
+      },
+      "valid": true,
+      "decision_ids": [
+        "D024",
+        "D025",
+        "D026",
+        "D027",
+        "D028",
+        "D029",
+        "D030",
+        "D031",
+        "D032",
+        "D033",
+        "D034"
+      ]
+    },
+    "design": {
+      "path": "openspec/changes/archive/2026-12-21-sdd-7-platform-atlas-alignment/design.md",
+      "path_scope": "project",
+      "revision": 3,
+      "sha256": "893dfbaec99effccd61ec6a567f56ab7ab1405d4d2316e15bcc560f514b71db4",
+      "inputs": {
+        "technical": "893dfbaec99effccd61ec6a567f56ab7ab1405d4d2316e15bcc560f514b71db4"
+      },
+      "valid": true,
+      "source_section": "technical"
+    },
+    "plan": {
+      "path": "plan/metadata.json",
+      "path_scope": "feature",
+      "revision": 2,
+      "sha256": "711df703410cb490ad6f73d76f099073534fc315970979717cc43ed0f331514b",
+      "inputs": {
+        "functional": "d7d28b71dbedd464e39251f27db9dd15e20489f45c4f43675f2fd8146af24e04",
+        "technical": "893dfbaec99effccd61ec6a567f56ab7ab1405d4d2316e15bcc560f514b71db4"
+      },
+      "valid": true
+    },
+    "tasks": {
+      "path": "tasks/tasks.json",
+      "path_scope": "feature",
+      "revision": 2,
+      "sha256": "758db5c87ec90b817b807b5b50a92ba0becfa0b45fdb2cefeacf8dc7a6e4998c",
+      "inputs": {
+        "functional": "d7d28b71dbedd464e39251f27db9dd15e20489f45c4f43675f2fd8146af24e04",
+        "technical": "893dfbaec99effccd61ec6a567f56ab7ab1405d4d2316e15bcc560f514b71db4"
+      },
+      "valid": true,
+      "task_ids": [
+        "T001",
+        "T002",
+        "T003",
+        "T004",
+        "T005",
+        "T006",
+        "T007",
+        "T008",
+        "T009",
+        "T010",
+        "T011",
+        "T012",
+        "T016",
+        "T015"
+      ]
+    },
+    "tasks_md": {
+      "path": "openspec/changes/archive/2026-12-21-sdd-7-platform-atlas-alignment/tasks.md",
+      "path_scope": "project",
+      "revision": 2,
+      "sha256": "0e1cb20f18e30227e6e687ade01ee70940e0b6fcbfb397f9c254cae85ff167d6",
+      "inputs": {
+        "tasks": "758db5c87ec90b817b807b5b50a92ba0becfa0b45fdb2cefeacf8dc7a6e4998c"
+      },
+      "valid": true
+    }
+  },
+  "approvals": {
+    "functional": {
+      "artifact_sha256": "d7d28b71dbedd464e39251f27db9dd15e20489f45c4f43675f2fd8146af24e04",
+      "approved_at": "2026-12-22T04:37:27Z",
+      "source": "sdd_kit.approve_functional 7-platform-atlas-alignment (mensaje del 21-dic: \"Apruebo la revisión 3… vale como sdd_kit.approve_functional y sdd_kit.approve_technical\", con la decisión 8 corregida y la prueba del pooler de Neon dentro de la feature)"
+    },
+    "technical": {
+      "artifact_sha256": "893dfbaec99effccd61ec6a567f56ab7ab1405d4d2316e15bcc560f514b71db4",
+      "approved_at": "2026-12-22T04:37:27Z",
+      "source": "sdd_kit.approve_technical 7-platform-atlas-alignment (mensaje del 21-dic: \"Apruebo la revisión 3… vale como sdd_kit.approve_functional y sdd_kit.approve_technical\", con la decisión 8 corregida y la prueba del pooler de Neon dentro de la feature)"
+    }
+  },
+  "operation": {
+    "id": "33b7b76a-c199-4821-b068-4a3e761c72c0",
+    "command": "archive",
+    "phase": "complete",
+    "started_at": "2026-12-22T04:37:55Z",
+    "input_hashes": {
+      "tasks": "758db5c87ec90b817b807b5b50a92ba0becfa0b45fdb2cefeacf8dc7a6e4998c",
+      "functional": "d7d28b71dbedd464e39251f27db9dd15e20489f45c4f43675f2fd8146af24e04",
+      "technical": "893dfbaec99effccd61ec6a567f56ab7ab1405d4d2316e15bcc560f514b71db4"
+    },
+    "receipts": [
+      {
+        "action": "openspec_archive",
+        "at": "2026-12-22T04:37:55Z",
+        "command": "openspec archive sdd-7-platform-atlas-alignment --yes",
+        "result": "+6 requisitos en deployment-platform (nueva), R065 modificado; openspec validate --specs --strict 6/6",
+        "output": "openspec/changes/archive/2026-12-21-sdd-7-platform-atlas-alignment"
+      },
+      {
+        "action": "global_specs",
+        "at": "2026-12-22T04:37:55Z",
+        "global_functional_sha256": "d50d04dd8e8e724080c71744da7c6004936b2f31015b08fa564421ae663c14ae",
+        "global_technical_sha256": "54f730777dc875321d204dffaaf8a9a92db67c68f450dc6020a19727572aa14f",
+        "detail": "Capacidad deployment-platform y sección Plataforma y despliegue; rutas admin bajo /api/v1; retirado el problema conocido del PORT."
+      },
+      {
+        "action": "move_feature",
+        "at": "2026-12-22T04:37:55Z",
+        "from": "sdd/wip/7-platform-atlas-alignment",
+        "to": "sdd/features/7-platform-atlas-alignment"
+      }
+    ],
+    "error": null,
+    "completed_at": "2026-12-22T04:37:55Z"
+  },
+  "verification": {
+    "status": "pass",
+    "verified_at": "2026-12-22T04:37:27Z",
+    "inputs": {
+      ".github/workflows/db-migrate.yml": "804ab0ba410d373ae1c26421faed42b61393a09cb36df8cd1c8b048e9a7fb235",
+      ".vercelignore": "8cfa67cabf4a27327b471580a26b97559871c934772de87f7093f3d74121f198",
+      "docker-compose.yml": "a54ef38f03a58b394fb762d3a0bdb87719076db6fac58d5d70f456d0aafedbfe",
+      "migrations/0001_create_users.sql": "438e3b2e7fe09b7edda48907cc06dd603d7cc9c95de0ecbe23d8824f0dbd123b",
+      "migrations/0002_academic_planner.sql": "bf22c39262f8cd203bf15a3a0524332f594da369fb71ad00b8388cd5fd088698",
+      "migrations/seed/reference.sql": "e73c42dceb54b070886f97d8e0f92876e86129b2df70459c61d6b8bf3389fc79",
+      "package.json": "d9ad88bd0f4f01ed29d7df8530dfd8dafda1798ce98d6dcfa7813394232d1775",
+      "pnpm-lock.yaml": "c7245fa31368911407652875b8cd30a5fa33de43c85afa6f7caa7b8b15622fbc",
+      "public/app/api.js": "805c9a46ae3a8c9890df374b485b0871a4851ac925c0f6ed0dfb13e26c1fec29",
+      "scripts/ci/sdd-policy.cjs": "fd8b2c59ba04c5928cebc45266212dd6dfdafb9b16154afac9d7868a8adcf681",
+      "scripts/ci/sdd-policy.test.cjs": "770ac427079398f53c9cb61dbdd0dc701f6fb69180fcf94613c4201aad7341a8",
+      "scripts/generate-demo-seed.mjs": "a198a4d5620a9d89fccf4c55b7c3e3c325f1b05b4b6e214e151146c21c8f352a",
+      "scripts/import-offer.mjs": "ce89367d98381a56cc03bf5dddf75e96b047de08bf561f970698e056f1aac01a",
+      "scripts/lib/migrations.mjs": "7dda10dc44825cb483e5f488bab9e13341c8af0dbfbdc231447a69ef9f6f618a",
+      "scripts/migrate.mjs": "f304b3fb224ab16167af77308f23b2351dd87c21faa6dd49afcd0d927b2717a1",
+      "scripts/pdf-extractor/extractor_horarios.py": "23e0fc9943a7d96874cfee5074145ac0c039c8a8407372dd17d791c92c60e225",
+      "scripts/pdf-extractor/requirements.txt": "065fb5251031d1ca16f9d687491e1164bec6be58f289aab53038cd062a54b785",
+      "scripts/promote-admin.mjs": "9d83e2bfd22d6384449b8aa97c158b739a7389be5c3f2b06febb89ae78a6c620",
+      "scripts/seed-reference.mjs": "3d2c505cfa84fd50d4ca23fba38eea8822174d4b6aef228b3314e18368a6ae61",
+      "src/app.module.ts": "6fa121afa347907a37e157e54f87c58683d820d5174690b8389f27e45ac62538",
+      "src/app.ts": "a908624766b7a1c81b8e0831619389b4a7b21d9af861963b563b1cbfd1770bd9",
+      "src/auth/auth.controller.ts": "8f90018dac16432aee450178c60b762101ea519b7440c178e5c69ca5b14ea74f",
+      "src/auth/auth.module.ts": "5eb384d038c1dec732c51ff3079f795d8db3122f0df98ace5e574e1d85e411dc",
+      "src/auth/jwt-auth.guard.ts": "2b18a8c00461bc65276dbfc29b80e1a934c53bba61648fef8021a202ae84fb05",
+      "src/auth/login.dto.ts": "fff8fd9b60f6597f418c3a40548ba2b261ad4e886dc9cd21237e8a2c86d1ecc9",
+      "src/auth/login.service.ts": "ba876d66488d8acf0d36bdd22fc4ce45d6fd2bf68ac5307b74339f47d44d6ce5",
+      "src/auth/max-password-bytes.decorator.ts": "45cb4c42398897ce37f765bf16fb95a8fa17c7a1233602495d2227e358ef4881",
+      "src/auth/password-hasher.ts": "5480baf64e5e896224461c2e9910d3f7bd30733ae2f3f7a25d24232ecaf05210",
+      "src/auth/public.decorator.ts": "326ca9cbb46d7b4007b392de2347856b1f0ccbbce519b0db460292e7b33fcb39",
+      "src/auth/register.dto.ts": "0df8d9ef17fbb82f66793038017f41945cb73ce05ed30b2b12f939cc2ab44277",
+      "src/auth/register.service.ts": "bcc7b819e4081fc3f2a7ae46eda22ed845989bebb4363e839583d1f102dd9d1a",
+      "src/auth/typeorm-user.repository.ts": "b99c832c9db2d39ee0ef72697c46bc776f0e5766b2cb86e1153973740d3fa101",
+      "src/auth/user.entity.ts": "8b88de3d1d0f3d28bf4932931a093ff9781348bdc67373b961ae4e02c838c990",
+      "src/auth/user.repository.ts": "c65c8ab0f40dc7d296446fb41a6fbdc891a4b979613000abe17374369a87f15a",
+      "src/catalog/catalog.controller.ts": "677c381504e62ee373ed172d5e2519b8935fa471daa4b8264974a93f2ff5d011",
+      "src/catalog/catalog.module.ts": "d3d92b525dd32578fb14dd84aa1435f49695c452dc1d3bf83e7dad6a7e203b52",
+      "src/catalog/catalog.repository.ts": "d79003e0ffef04a2d7e51962c5669841cca0fadbc18479bbc674f32aac805f12",
+      "src/catalog/catalog.types.ts": "7cef0ac7899bc26ea4ea044b345e934bf20735da036331a5bf72a030cb114f6f",
+      "src/config/env.ts": "a26edf452388c2315892b2142efca3fbfb9a5ba07d3348b4ef869e23222c5512",
+      "src/database/connection-options.ts": "03047b15a46cb9b360ad1cf3e1b6cab948b829f8c1262934024283cc6b7a8504",
+      "src/database/database.module.ts": "52f02a2801ac949851591103e589eec3643c758cde68714132d565810dd6690e",
+      "src/database/sql-executor.ts": "072723066c3324d0f7a4d46928f6701fa322d76e197fc54dcbe23bd89b119b0f",
+      "src/health/health.controller.ts": "0835e2e0f57886b600f06680bb30ec6973cceef3d88bf227ceea2177ef9bfca4",
+      "src/health/health.module.ts": "5bc8742bc8e878475c5dd7f6bf868648fd628bff59203839ae8f94b8621f97fd",
+      "src/main.ts": "b5e1b2d29cdfdcb7d3730cd92ee4e1946fc5dc41b08284414fc2745cfde670b7",
+      "src/offer/extractor.ts": "0d9ad8bbccee3de4b2f205ea06e69db3558434fa0f3e24b2eb11d75585f0fc2b",
+      "src/offer/offer-import.ts": "284be208a80f22170593ae26ac481fc1f59b08915243c7b447e4664ecf9740a8",
+      "src/offer/offer-normalize.ts": "3bf15498c8f318d22e1895e0348e7c28a462f91a0c04023213a3846e2932b0f9",
+      "src/offer/offer.module.ts": "d6087da3d16264838c17107995bc50e198f4bea627a389c005c8859285d63c09",
+      "src/planner/planner-rules.ts": "72a04c7ab88a062d1cb133bf2d89e45fdd15a6cc93e22c7d6510635fa273249e",
+      "src/planner/planner.controller.ts": "aa2d5ca113ed6bd8fcfdd284344b67dbd96bb3cd20cd863d1d082dd0ea30cca2",
+      "src/planner/planner.dto.ts": "d5be5a1a777e6f1e7b791856ea5b23211a9fbca08517df9f465a7327cb740282",
+      "src/planner/planner.errors.ts": "6fbed5b6b374dd2f080bbbe15862d4df139df887a69867e72e45df49fbba9ec1",
+      "src/planner/planner.module.ts": "c7e8398d29f337226688bc6e7d3c0490227429b38bb2bde87eb68e35d407ba2a",
+      "src/planner/planner.service.ts": "3a8ffd9da4ce408b8db65186f36cd85a16db8dc6b02a55e8f82d3c4cd1065065",
+      "src/progress/progress.controller.ts": "7b89d4e7a9ba00b62acb8983e099686d0ebe2fed094c4ea03a4d7ac504441aad",
+      "test/api-prefix.e2e.test.mjs": "79c0ea56c24bcaf4528169783db6114e447c401368654873954dc37c34d692e1",
+      "test/catalog.e2e.test.mjs": "10d3e367beee10ceee2fb446360d3ccfe221e8fb7ed9a91b529f13569a4533e7",
+      "test/connection-options.unit.test.mjs": "2d4292788333e941f1ad35d1f471f40f23b2971a5f0993a6a5484c97eaaf1ae2",
+      "test/env.unit.test.mjs": "3b76018615a90113ecc5c43676b0702df506839c5ec9ffb0c1366d127b88d0a4",
+      "test/fixtures/demo_catalog.sql": "56949947d4be07aa88dddfc141d36803b921bc7878d632a9c57195de994ffb21",
+      "test/fixtures/extractor-sample.json": "58e44d1a9a310c6da97479b3cab02cdfa1eafec1664f86369137cfa87b2c94fd",
+      "test/login.unit.test.mjs": "b44883f16a945b8bb6e65d9177d7d79673746a8d8ec199095aa6d9a1c3d5b445",
+      "test/migrations.unit.test.mjs": "e7b6c3a608be36f50c520cd474f789d7e038809ff036bebe4e0d9171d5b43fb6",
+      "test/offer-contract.unit.test.mjs": "9904ead8a3d3a0d1b9978ba9f604b3c63a04af82f08a3f88996705f67c97d979",
+      "test/offer.e2e.test.mjs": "2d67cb8f8490aa19aa9c1c8109ca339cf7a32e95255f7b9ce4ce35f75abb1247",
+      "test/ping.e2e.test.mjs": "aeef94b5e03e1ac84940ca665b8fa7cad953d37e324bf3dcddfb0bc859110622",
+      "test/planner-rules.unit.test.mjs": "77c9469514eff3438b18dca095dfbe931b2ec49ca5ac1203c936337ca3e9a8b3",
+      "test/planner.e2e.test.mjs": "dd24dfad25a6665a538c09f59ba9c450d0885b128ab3324fd9e1df7ce757381b",
+      "test/postgres.integration.test.mjs": "fd273c21ae30614c47f86778a9eae07b42b504dbbf75a1ea80cb4c5fbef49561",
+      "test/progress.e2e.test.mjs": "7b1f996f46217bd5e3e6f7244f8b7b77f123b6a7959392b694e7f7afae724a0c",
+      "test/register.e2e.test.mjs": "9d5a38dc3f89b3a61338e451c3bb0321cde28ff7aefed8b5bbf92a2917479d42",
+      "test/register.unit.test.mjs": "ccb46d1834561eb33589e8e77f05d085076a1cfa1fb2e957d8e7d5d78084aee7",
+      "test/startup.e2e.test.mjs": "c2c756b944e6ec1b1af6ab2c24d60392bda5fae207774b33abc05fde8f1c80ba",
+      "test/support/app.mjs": "f5ff99cedc508fbb27286b5199d9894597371642a7edefd2a9644f70068b05c2",
+      "test/support/database.mjs": "8f90d4499afff4c243bc481587c2cf0392e7b0fde2eecff4a005bbc5fd87fb8b",
+      "test/support/env.mjs": "46157d553187492d1f73e20022e078e10e86ef40069493dd152b12c0d721e179",
+      "test/web-ui.unit.test.mjs": "328c06b2a3d3e59d69120a2922692b64df3129ddaf70b2c336fcd67967b6f79e",
+      "test/web.e2e.test.mjs": "e0a8995b0a969fad7fc37dc11bb9af8d153e27d27704310c2426de5858a417c3",
+      "test/workflow.unit.test.mjs": "80248407cb504ddbcc1c368d442821438cacd964036c80d46e4c03aa3b4c0b2f"
+    },
+    "evidence": [
+      "test:unit 52/52",
+      "test:e2e 62/62",
+      "sdd-policy 15/15",
+      "test:db 3/3 (nexo_integration_test local)",
+      "R076/R077 comprobados contra Neon (T016)",
+      "R079: validación estática; arranque con Docker pendiente, no bloqueante",
+      "R078: prueba estática; la ejecución manual del workflow sin secreto es posterior al merge",
+      "R080 movido a la feature 15"
+    ],
+    "task_hashes": {
+      "tasks": "758db5c87ec90b817b807b5b50a92ba0becfa0b45fdb2cefeacf8dc7a6e4998c",
+      "functional": "d7d28b71dbedd464e39251f27db9dd15e20489f45c4f43675f2fd8146af24e04",
+      "technical": "893dfbaec99effccd61ec6a567f56ab7ab1405d4d2316e15bcc560f514b71db4"
+    }
+  },
+  "history": [
+    {
+      "at": "2026-12-17T05:05:42Z",
+      "event": "feature_initialized",
+      "status": "drafting_functional",
+      "detail": "Identidad 7-platform-atlas-alignment reservada (máximo previo 6) desde develop 2e8bffa, con documentacion/ y CLAUDE.md sin seguimiento, que forman parte de esta feature."
+    },
+    {
+      "at": "2026-12-17T05:06:23Z",
+      "event": "init_completed",
+      "status": "pending_functional_review",
+      "detail": "Funcional R074–R080 generado; proposal y 2 delta specs proyectados; openspec validate --strict OK."
+    },
+    {
+      "at": "2026-12-17T05:13:46Z",
+      "event": "functional_approved",
+      "status": "pending_functional_review",
+      "detail": "Aprobación explícita con precisiones: R062/R063 fuera (9 y 15), DATABASE_URL obligatoria solo en production, engines >=24.15.0 <25, documentos sin cambios, marcado manual documentado. Revisión 2 ebcd3bb717cb."
+    },
+    {
+      "at": "2026-12-17T05:14:25Z",
+      "event": "technical_generated",
+      "status": "pending_technical_review",
+      "detail": "Técnico D024–D034 y design.md; openspec validate --strict OK."
+    },
+    {
+      "at": "2026-12-20T22:22:09Z",
+      "event": "technical_revised",
+      "status": "pending_technical_review",
+      "detail": "Ajustes del usuario al aprobar: sin LICENSE, Preview por Git (CLI alternativa), DATABASE_URL solo de secreto, secciones Licencia y Colaborar; repositorio se queda público."
+    },
+    {
+      "at": "2026-12-20T22:22:09Z",
+      "event": "technical_approved",
+      "status": "pending_technical_review",
+      "detail": "Aprobación explícita del técnico revisión 2 4c91a7577264."
+    },
+    {
+      "at": "2026-12-20T22:22:09Z",
+      "event": "tasks_generated",
+      "status": "ready_for_implementation",
+      "detail": "T001–T015 con cobertura R065 y R074–R080, sin ciclos. T013 y T014 son verificaciones manuales que pueden quedar bloqueadas."
+    },
+    {
+      "at": "2026-12-20T22:36:01Z",
+      "event": "implementation_started",
+      "status": "implementing",
+      "detail": "Aprobación del plan T001–T015; T013 y T014 quedan bloqueadas hasta contar con Docker y Vercel+Neon."
+    },
+    {
+      "at": "2026-12-22T04:21:46Z",
+      "event": "review_applied",
+      "status": "pending_functional_review",
+      "detail": "R080 y T014 pasan a la feature 15; R079 se cierra con validación estática y T013 queda como comprobación manual no bloqueante. Invalida las aprobaciones funcional (17-dic) y técnica (20-dic), el plan y las tareas, que se regeneran en approve_technical."
+    },
+    {
+      "at": "2026-12-22T04:37:27Z",
+      "event": "functional_approved",
+      "status": "pending_technical_review",
+      "detail": "Revisión 3 con la decisión 8 corregida. El técnico no cambia."
+    },
+    {
+      "at": "2026-12-22T04:37:27Z",
+      "event": "technical_approved",
+      "status": "ready_for_implementation",
+      "detail": "Tareas revisión 2: T013 sale (comprobación manual no bloqueante), T014 pasa a la feature 15, T016 nueva para la comprobación de R076 con Neon."
+    },
+    {
+      "at": "2026-12-22T04:37:27Z",
+      "event": "implementation_started",
+      "status": "implementing",
+      "detail": "Solo verificación; sin cambios de código de la aplicación desde ac19766."
+    },
+    {
+      "at": "2026-12-22T04:37:27Z",
+      "event": "implementation_verified",
+      "status": "merging_specs",
+      "detail": "14/14 tareas done."
+    },
+    {
+      "at": "2026-12-22T04:37:55Z",
+      "event": "archived",
+      "status": "archived",
+      "detail": "Specs sincronizadas, specs globales actualizadas y feature movida a sdd/features."
+    }
+  ],
+  "visual_baseline": {
+    "note": "La interfaz visual no cambia en esta feature; api.js solo agrega el prefijo.",
+    "at": "2026-12-20T22:22:09Z",
+    "files": {
+      "public/app/styles.css": "75b15eb6aeeca3e2b475775c5e0a056a2c5c1f682ea085e6ba2c673704ad648b",
+      "public/app/index.html": "6563fb2f821bf9507667909813f0e17ff225414517468afd6fa2e235e770cbfb"
+    }
+  }
+}

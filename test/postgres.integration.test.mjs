@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import pg from 'pg';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
+import { DataSource } from 'typeorm';
 import { createApplication } from '../dist/app.js';
 
 test('registro, login y token contra PostgreSQL real', async () => {
@@ -21,7 +22,7 @@ test('registro, login y token contra PostgreSQL real', async () => {
   const nickname = `Integracion_${suffix}`;
   const studentCode = '20231515042';
   const password = 'ClaveSegura123';
-  const post = (path, body) => fetch(`${baseUrl}${path}`, { method: 'POST',
+  const post = (path, body) => fetch(`${baseUrl}/api/v1${path}`, { method: 'POST',
     headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
   try {
     const registration = await post('/auth/register', { email, nickname, studentCode, password });
@@ -35,7 +36,7 @@ test('registro, login y token contra PostgreSQL real', async () => {
     const login = await post('/auth/login', { email, password });
     assert.equal(login.status, 200);
     const token = (await login.json()).accessToken;
-    const me = await fetch(`${baseUrl}/auth/me`, { headers: { authorization: `Bearer ${token}` } });
+    const me = await fetch(`${baseUrl}/api/v1/auth/me`, { headers: { authorization: `Bearer ${token}` } });
     assert.equal(me.status, 200);
     assert.equal((await me.json()).email, email);
     const promotion = spawnSync(process.execPath, ['scripts/promote-admin.mjs'], {
@@ -45,7 +46,7 @@ test('registro, login y token contra PostgreSQL real', async () => {
     assert.equal(promotion.status, 0, promotion.stderr);
     const promoted = await client.query('SELECT role FROM users WHERE email = $1', [email]);
     assert.equal(promoted.rows[0].role, 'ADMINISTRADOR');
-    const asAdmin = await fetch(`${baseUrl}/auth/me`, { headers: { authorization: `Bearer ${token}` } });
+    const asAdmin = await fetch(`${baseUrl}/api/v1/auth/me`, { headers: { authorization: `Bearer ${token}` } });
     assert.equal((await asAdmin.json()).role, 'ADMINISTRADOR');
   } finally {
     await client.query('DELETE FROM users WHERE email = $1', [email]);
@@ -69,7 +70,7 @@ test('planeador contra PostgreSQL real: límites con peticiones concurrentes y b
   const prefix = `IT${suffix}`;
   let token;
   const call = async (method, path, body) => {
-    const response = await fetch(`${baseUrl}${path}`, { method,
+    const response = await fetch(`${baseUrl}/api/v1${path}`, { method,
       headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
       body: body === undefined ? undefined : JSON.stringify(body) });
     const text = await response.text();
@@ -92,6 +93,10 @@ test('planeador contra PostgreSQL real: límites con peticiones concurrentes y b
         VALUES ($1, $2, $3, $4)`, [group.rows[0].id, day, start, start + 2]);
       groups.push(Number(group.rows[0].id));
     }
+
+    const options = app.get(DataSource).options;
+    assert.equal(options.poolSize, 5);
+    assert.equal(options.extra.max, 5);
 
     const created = await Promise.all(Array.from({ length: 7 }, (_, i) => call('POST', '/schedules', { name: `Paralelo ${i}` })));
     assert.equal(created.filter((r) => r.status === 201).length, 5);
@@ -119,5 +124,39 @@ test('planeador contra PostgreSQL real: límites con peticiones concurrentes y b
     await client.query(`DELETE FROM subjects WHERE internal_code LIKE $1`, [`${prefix}-%`]);
     await app.close();
     await client.end();
+  }
+});
+
+test('dos db:migrate simultáneos aplican cada migración una sola vez', async () => {
+  const url = new URL(process.env.DATABASE_URL);
+  assert.equal(url.pathname, '/nexo_integration_test');
+  const scratch = `nexo_migrate_${Date.now().toString(36)}`;
+  const admin = new pg.Client({ connectionString: url.href });
+  await admin.connect();
+  await admin.query(`CREATE DATABASE ${scratch}`);
+  const scratchUrl = new URL(url.href);
+  scratchUrl.pathname = `/${scratch}`;
+  const run = () => new Promise((resolve) => {
+    const child = spawn(process.execPath, ['scripts/migrate.mjs'], { cwd: process.cwd(), windowsHide: true,
+      env: { ...process.env, DATABASE_URL: scratchUrl.href } });
+    let output = '';
+    child.stdout.on('data', (chunk) => { output += chunk; });
+    child.stderr.on('data', (chunk) => { output += chunk; });
+    child.on('exit', (code) => resolve({ code, output }));
+  });
+  const client = new pg.Client({ connectionString: scratchUrl.href });
+  try {
+    const results = await Promise.all([run(), run()]);
+    assert.deepEqual(results.map((r) => r.code), [0, 0], results.map((r) => r.output).join('\n'));
+    await client.connect();
+    const rows = await client.query('SELECT filename FROM schema_migrations ORDER BY filename');
+    assert.deepEqual(rows.rows.map((r) => r.filename), ['0001_create_users.sql', '0002_academic_planner.sql']);
+    const again = await run();
+    assert.equal(again.code, 0, again.output);
+    assert.match(again.output, /0 aplicada\(s\), 2 sin cambios/);
+  } finally {
+    await client.end().catch(() => {});
+    await admin.query(`DROP DATABASE IF EXISTS ${scratch} WITH (FORCE)`);
+    await admin.end();
   }
 });

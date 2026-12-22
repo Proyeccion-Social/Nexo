@@ -52,11 +52,11 @@ test('GET /ping conserva texto plano cuando Accept solicita JSON', async () => {
   assert.equal(await response.text(), 'pong');
 });
 
-test('OpenAPI publica el contrato de entrada de POST /auth/register', async () => {
+test('OpenAPI publica el contrato de entrada de POST /api/v1/auth/register', async () => {
   const response = await fetch(`${baseUrl}/api-json`);
   assert.equal(response.status, 200);
   const document = await response.json();
-  const operation = document.paths['/auth/register'].post;
+  const operation = document.paths['/api/v1/auth/register'].post;
   assert.equal(operation.requestBody.content['application/json'].schema.$ref, '#/components/schemas/RegisterDto');
   assert.deepEqual(document.components.schemas.RegisterDto.required.sort(),
     ['email', 'nickname', 'password', 'studentCode'].sort());
@@ -67,7 +67,7 @@ function runBootstrap(port) {
     cwd: projectRoot,
     env: { ...process.env, PORT: port },
     encoding: 'utf8',
-    timeout: 10000,
+    timeout: 60000,
     windowsHide: true,
   });
   assert.ifError(result.error);

@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+.git
+.github
+.agents
+documentacion
+openspec
+sdd
+test
+scripts/pdf-extractor/.venv
+node_modules

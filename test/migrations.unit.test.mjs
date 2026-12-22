@@ -1,0 +1,127 @@
+import assert from 'node:assert/strict';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import test from 'node:test';
+import { PGlite } from '@electric-sql/pglite';
+import {
+  checksumOf, loadMigrations, markApplied, migrate, MigrationError, stripOuterTransaction,
+} from '../scripts/lib/migrations.mjs';
+
+const REAL_DIR = new URL('../migrations/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+
+async function withDir(files, run) {
+  const dir = await mkdtemp(join(tmpdir(), 'nexo-mig-'));
+  try {
+    for (const [name, sql] of Object.entries(files)) await writeFile(join(dir, name), sql);
+    return await run(dir);
+  } finally { await rm(dir, { recursive: true, force: true }); }
+}
+const tables = async (db) => (await db.query(
+  "SELECT table_name FROM information_schema.tables WHERE table_schema='public' ORDER BY 1")).rows.map((r) => r.table_name);
+const count = async (db) => (await db.query('SELECT count(*)::int AS n FROM schema_migrations')).rows[0].n;
+
+test('base vacía: aplica 0001 y 0002 y registra ambas', async () => {
+  const db = new PGlite();
+  const result = await migrate(db, await loadMigrations(REAL_DIR));
+  assert.deepEqual(result.applied, ['0001_create_users.sql', '0002_academic_planner.sql']);
+  assert.equal(await count(db), 2);
+  assert.ok((await tables(db)).includes('schedules'));
+});
+
+test('segunda ejecución: no aplica nada y no cambia la base', async () => {
+  const db = new PGlite();
+  const migrations = await loadMigrations(REAL_DIR);
+  await migrate(db, migrations);
+  const second = await migrate(db, migrations);
+  assert.deepEqual(second, { applied: [], unchanged: 2 });
+  assert.equal(await count(db), 2);
+});
+
+test('una migración que falla se revierte por completo y no ejecuta las siguientes', async () => {
+  await withDir({
+    '0001_ok.sql': 'BEGIN;\nCREATE TABLE a (id INT);\nCOMMIT;\n',
+    '0002_mala.sql': 'CREATE TABLE b (id INT);\nINSERT INTO tabla_inexistente VALUES (1);\n',
+    '0003_nunca.sql': 'CREATE TABLE c (id INT);\n',
+  }, async (dir) => {
+    const db = new PGlite();
+    await assert.rejects(migrate(db, await loadMigrations(dir)), /0002_mala\.sql falló y se revirtió/);
+    assert.deepEqual(await tables(db), ['a', 'schema_migrations']);
+    assert.equal(await count(db), 1);
+  });
+});
+
+test('base creada a mano: se detiene con instrucciones y no cambia nada', async () => {
+  const db = new PGlite();
+  await db.exec('CREATE TABLE users (id INT)');
+  await assert.rejects(migrate(db, await loadMigrations(REAL_DIR)),
+    (error) => error instanceof MigrationError && /--mark-applied 0002/.test(error.message));
+  assert.deepEqual(await tables(db), ['users']);
+});
+
+test('--mark-applied registra sin ejecutar y luego migrate no repite nada', async () => {
+  const db = new PGlite();
+  const migrations = await loadMigrations(REAL_DIR);
+  for (const migration of migrations) await db.exec(migration.body); // base creada a mano
+  assert.deepEqual(await markApplied(db, migrations, '0002'), ['0001_create_users.sql', '0002_academic_planner.sql']);
+  assert.equal(await count(db), 2);
+  assert.deepEqual((await migrate(db, migrations)).applied, []);
+});
+
+test('--mark-applied 0001 marca solo la primera y luego migrate aplica la 0002', async () => {
+  const db = new PGlite();
+  const migrations = await loadMigrations(REAL_DIR);
+  await db.exec(migrations[0].body);
+  assert.deepEqual(await markApplied(db, migrations, '0001'), ['0001_create_users.sql']);
+  assert.deepEqual((await migrate(db, migrations)).applied, ['0002_academic_planner.sql']);
+});
+
+test('--mark-applied con una tabla ausente no marca nada', async () => {
+  const db = new PGlite();
+  const migrations = await loadMigrations(REAL_DIR);
+  await db.exec(migrations[0].body); // existe users, falta schedules
+  await assert.rejects(markApplied(db, migrations, '0002'), /Falta la tabla schedules/);
+  assert.equal((await db.query("SELECT to_regclass('public.schema_migrations') IS NOT NULL AS ok")).rows[0].ok, false);
+});
+
+test('--mark-applied se rechaza si la tabla de control ya tiene registros', async () => {
+  const db = new PGlite();
+  const migrations = await loadMigrations(REAL_DIR);
+  await migrate(db, migrations);
+  await assert.rejects(markApplied(db, migrations, '0002'), /ya tiene 2 registro/);
+  assert.equal(await count(db), 2);
+});
+
+test('--mark-applied exige un número válido y existente', async () => {
+  const db = new PGlite();
+  const migrations = await loadMigrations(REAL_DIR);
+  await assert.rejects(markApplied(db, migrations, undefined), /número de migración/);
+  await assert.rejects(markApplied(db, migrations, '0099'), /No existe la migración 0099/);
+});
+
+test('un archivo aplicado que cambió detiene el comando', async () => {
+  await withDir({ '0001_a.sql': 'CREATE TABLE a (id INT);\n' }, async (dir) => {
+    const db = new PGlite();
+    await migrate(db, await loadMigrations(dir));
+    await writeFile(join(dir, '0001_a.sql'), 'CREATE TABLE a (id INT, extra INT);\n');
+    await assert.rejects(migrate(db, await loadMigrations(dir)), /0001_a\.sql cambió después de aplicarse/);
+  });
+});
+
+test('el checksum es igual con CRLF y con LF, y distinto si cambia el contenido', async () => {
+  const lf = 'CREATE TABLE a (id INT);\nSELECT 1;\n';
+  assert.equal(checksumOf(lf), checksumOf(lf.replace(/\n/g, '\r\n')));
+  assert.notEqual(checksumOf(lf), checksumOf(`${lf}SELECT 2;\n`));
+  await withDir({ '0001_a.sql': lf }, async (dir) => {
+    const db = new PGlite();
+    await migrate(db, await loadMigrations(dir));
+    await writeFile(join(dir, '0001_a.sql'), lf.replace(/\n/g, '\r\n'));
+    assert.deepEqual((await migrate(db, await loadMigrations(dir))).applied, []);
+  });
+});
+
+test('retira BEGIN/COMMIT externos y rechaza otros controles de transacción', () => {
+  assert.equal(stripOuterTransaction('x.sql', '-- c\nBEGIN;\nSELECT 1;\nCOMMIT;\n').trim(), '-- c\nSELECT 1;');
+  assert.throws(() => stripOuterTransaction('x.sql', 'BEGIN;\nSELECT 1;\nCOMMIT;\nBEGIN;\nSELECT 2;\nCOMMIT;\n'),
+    /control de transacción interno/);
+});
