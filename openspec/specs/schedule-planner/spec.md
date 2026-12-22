@@ -1,0 +1,116 @@
+# schedule-planner Specification
+
+## Purpose
+
+Let authenticated students build, validate and keep weekly schedules for the active semester while enforcing the academic planning rules, and let visitors validate a schedule without saving it.
+
+## Requirements
+
+### Requirement: R016 - Owned schedules with a limit
+An authenticated student SHALL create named schedules with optional general notes for the active semester, with at most five schedules per student in that semester.
+
+#### Scenario: Create a schedule
+- **WHEN** an authenticated student creates a schedule with a name and notes
+- **THEN** the response is 201 with the schedule of the active semester, its notes, zero credits and no entries
+
+#### Scenario: Sixth schedule rejected
+- **WHEN** a student who already has five schedules in the active semester creates another one
+- **THEN** the response is 409 with code SCHEDULE_LIMIT_REACHED and no schedule is created
+
+### Requirement: R017 - No time conflicts
+Adding a group or a manual block, or moving a manual block, SHALL be rejected when any of its sessions overlaps a session or manual block already in the same schedule on the same day.
+
+#### Scenario: Overlapping group
+- **WHEN** a student adds a group with a Monday 7-9 session to a schedule having a Monday 8-10 session
+- **THEN** the response is 409 with code SCHEDULE_CONFLICT describing both sides and the schedule is unchanged
+
+#### Scenario: Adjacent sessions
+- **WHEN** a student adds a group with a Monday 9-11 session to a schedule having a Monday 7-9 session
+- **THEN** the group is added
+
+### Requirement: R018 - Credit limit
+Adding a group SHALL be rejected when the credits of the subjects in the schedule would exceed 21.
+
+#### Scenario: Exceed 21 credits
+- **WHEN** a schedule has 19 credits and a student adds a group of a 3-credit subject
+- **THEN** the response is 409 with code CREDIT_LIMIT_EXCEEDED and the schedule keeps 19 credits
+
+#### Scenario: Exactly 21 credits
+- **WHEN** a schedule has 18 credits and a student adds a group of a 3-credit subject without conflicts
+- **THEN** the group is added and the schedule reports 21 credits
+
+### Requirement: R019 - One group per subject across curricular projects
+A schedule SHALL contain at most one group of each subject, and SHALL accept subjects of different study plans.
+
+#### Scenario: Second group of the same subject
+- **WHEN** a student adds a group of a subject already present in the schedule
+- **THEN** the response is 409 with code SUBJECT_ALREADY_IN_SCHEDULE
+
+#### Scenario: Subjects of two plans
+- **WHEN** a student adds groups of subjects that belong to different study plans and respect the other rules
+- **THEN** both groups are kept in the schedule
+
+### Requirement: R020 - Movable manual blocks only
+A student SHALL add manual blocks with label, day and integer hours, and SHALL change the day and hours only of manual blocks; offered group sessions SHALL keep their official times.
+
+#### Scenario: Move a manual block
+- **WHEN** a student moves a manual block to a free day and time
+- **THEN** the block keeps its identifier with the new day and hours
+
+#### Scenario: Group sessions are fixed
+- **WHEN** a student updates a group in a schedule
+- **THEN** only its color can change
+
+### Requirement: R021 - Custom colors
+A student SHALL assign a hexadecimal color to each subject group and manual block in a schedule.
+
+#### Scenario: Change a group color
+- **WHEN** a student sets color #1E88E5 on a group of the schedule
+- **THEN** the schedule returns that color for the group
+
+### Requirement: R022 - Semester history
+Schedules SHALL remain stored per semester; schedules of non-active semesters SHALL be listed as read-only history and any change to them SHALL be rejected.
+
+#### Scenario: List history
+- **WHEN** a student lists schedules
+- **THEN** schedules of every semester are returned with their semester and a read-only flag for non-active semesters
+
+#### Scenario: Change a past schedule
+- **WHEN** a student modifies a schedule of a non-active semester
+- **THEN** the response is 409 with code SEMESTER_CLOSED
+
+### Requirement: R023 - Schedule ownership
+Schedule operations SHALL require authentication and only reach schedules of the authenticated student; schedules SHALL be deleted with their owner account.
+
+#### Scenario: Another student's schedule
+- **WHEN** a student requests a schedule owned by another student
+- **THEN** the response is 404
+
+#### Scenario: No token
+- **WHEN** a caller without a valid token requests the schedules
+- **THEN** the response is 401
+
+### Requirement: R024 - Guest validation
+The application SHALL publicly validate a set of groups and manual blocks with the conflict, credit, duplicate-subject and semester rules, returning credits and every violation without storing anything.
+
+#### Scenario: Validate an invalid combination
+- **WHEN** a visitor validates two overlapping groups whose credits exceed 21
+- **THEN** the response is 200 with valid false, the total credits, the conflicts and a CREDIT_LIMIT_EXCEEDED violation
+
+### Requirement: R025 - Manual prerequisite verification
+Adding a group SHALL NOT be rejected because of prerequisites; prerequisite verification remains manual against the official study plan.
+
+#### Scenario: Subject without approved prerequisites
+- **WHEN** a student adds a group of an advanced subject without having approved its prerequisites
+- **THEN** the group is added if the other rules are satisfied
+
+### Requirement: R072 - Subjects without registered credits
+A subject whose credits are not registered (0) SHALL add 0 credits to a schedule and therefore SHALL NOT count toward the 21-credit limit. The interface SHALL show it as credits not registered and warn in the credit counter how many subjects of the schedule are in that situation.
+
+#### Scenario: Add a subject without credits
+- **WHEN** a student adds a group of a subject with 0 credits to a schedule with 21 credits
+- **THEN** the group is added, the schedule keeps 21 credits and the counter warns that one subject has no registered credits
+
+#### Scenario: Credits registered later
+- **WHEN** an administrator registers 3 credits for that subject
+- **THEN** the schedule total includes those 3 credits from then on

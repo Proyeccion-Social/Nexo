@@ -1,4 +1,5 @@
-import { createApplication } from './app.js';
+import { existsSync } from 'node:fs';
+import { validateEnv } from './config/env.js';
 
 function readPort(): number {
   const value = process.env.PORT ?? '3000';
@@ -12,7 +13,12 @@ function readPort(): number {
 }
 
 async function bootstrap(): Promise<void> {
+  // El .env solo se usa fuera de las pruebas y nunca pisa variables ya definidas.
+  if (process.env.NODE_ENV !== 'test' && existsSync('.env')) process.loadEnvFile('.env');
+  // La configuración se valida antes de cargar la aplicación para fallar con un mensaje claro (D024).
+  validateEnv(process.env);
   const port = readPort();
+  const { createApplication } = await import('./app.js');
   const app = await createApplication();
 
   try {

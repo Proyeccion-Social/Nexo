@@ -1,5 +1,6 @@
 import { Global, Injectable, Module, OnApplicationShutdown } from '@nestjs/common';
 import { DataSource } from 'typeorm';
+import { connectionOptions } from './connection-options.js';
 import { User } from '../auth/user.entity.js';
 import { SQL_EXECUTOR, TypeOrmSqlExecutor, UnavailableSqlExecutor } from './sql-executor.js';
 
@@ -24,7 +25,7 @@ class DatabaseShutdown implements OnApplicationShutdown {
       provide: DataSource,
       useFactory: async () => {
         if (!process.env.DATABASE_URL) return null;
-        return new DataSource({ type: 'postgres', url: process.env.DATABASE_URL,
+        return new DataSource({ ...connectionOptions(process.env.DATABASE_URL),
           entities: [User], synchronize: false, logging: false }).initialize();
       },
     },

@@ -3,6 +3,7 @@
 // o pnpm run db:import-offer).
 import { readFile } from 'node:fs/promises';
 import pg from 'pg';
+import { clientOptions } from '../dist/database/connection-options.js';
 
 const url = process.env.DATABASE_URL;
 if (!url) {
@@ -10,7 +11,7 @@ if (!url) {
   process.exitCode = 1;
 } else {
   const sql = await readFile(new URL('../migrations/seed/reference.sql', import.meta.url), 'utf8');
-  const client = new pg.Client({ connectionString: url });
+  const client = new pg.Client(clientOptions(url));
   try {
     await client.connect();
     await client.query(sql);

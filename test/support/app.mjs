@@ -30,7 +30,7 @@ export function tokenFor(userId) {
 
 function client(baseUrl, token) {
   const call = async (method, path, body) => {
-    const response = await fetch(`${baseUrl}${path}`, {
+    const response = await fetch(`${baseUrl}/api/v1${path}`, {
       method,
       headers: { ...(body === undefined ? {} : { 'content-type': 'application/json' }),
         ...(token ? { authorization: `Bearer ${token}` } : {}) },

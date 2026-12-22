@@ -35,7 +35,7 @@ before(async () => {
 });
 after(async () => { await app?.app.close(); await database?.db.close(); });
 
-const call = async (userId, path, init = {}) => fetch(`${app.baseUrl}${path}`, {
+const call = async (userId, path, init = {}) => fetch(`${app.baseUrl}/api/v1${path}`, {
   ...init, headers: { ...(userId ? { authorization: `Bearer ${await tokenFor(userId)}` } : {}), ...init.headers } });
 
 function pdfForm(semester, { activate = 'false', prune = 'false' } = {}) {

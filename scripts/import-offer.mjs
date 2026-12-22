@@ -6,6 +6,7 @@ import { basename, join, resolve } from 'node:path';
 import pg from 'pg';
 import { PythonProcessExtractor } from '../dist/offer/extractor.js';
 import { importOffer } from '../dist/offer/offer-import.js';
+import { clientOptions } from '../dist/database/connection-options.js';
 
 const args = process.argv.slice(2);
 const activate = args.includes('--activate');
@@ -23,7 +24,7 @@ if (!url || !/^\d{4}-[13]$/.test(semester ?? '') || inputs.length === 0) {
   console.error('Define DATABASE_URL. Uso: pnpm run db:import-offer 2026-1 [--activate] <pdf o carpeta>...');
   process.exitCode = 1;
 } else {
-  const client = new pg.Client({ connectionString: url });
+  const client = new pg.Client(clientOptions(url));
   const query = async (sql, params = []) => (await client.query(sql, params)).rows;
   const executor = {
     query,

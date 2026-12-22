@@ -41,6 +41,6 @@ test('R028: la hoja de estilos de impresión usa carta horizontal', async () => 
 });
 
 test('sin DATABASE_URL el catálogo responde 503 y la interfaz sigue disponible', async () => {
-  assert.equal((await fetch(`${baseUrl}/catalog/semesters`)).status, 503);
+  assert.equal((await fetch(`${baseUrl}/api/v1/catalog/semesters`)).status, 503);
   assert.equal((await fetch(`${baseUrl}/ping`)).status, 200);
 });

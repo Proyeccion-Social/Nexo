@@ -22,12 +22,15 @@ export const session = {
 let onUnauthorized = () => {};
 export function handleUnauthorized(callback) { onUnauthorized = callback; }
 
+// Toda la API cuelga de /api/v1 (D026); aquí es el único lugar donde se escribe el prefijo.
+const API_PREFIX = '/api/v1';
+
 async function request(method, path, body) {
   const headers = {};
   const form = body instanceof FormData; // el navegador pone el boundary
   if (body !== undefined && !form) headers['content-type'] = 'application/json';
   if (session.token) headers.authorization = `Bearer ${session.token}`;
-  const response = await fetch(path, { method, headers, body: body === undefined || form ? body : JSON.stringify(body) });
+  const response = await fetch(`${API_PREFIX}${path}`, { method, headers, body: body === undefined || form ? body : JSON.stringify(body) });
   const text = await response.text();
   let data = null;
   try { data = text ? JSON.parse(text) : null; } catch { data = { message: text }; }

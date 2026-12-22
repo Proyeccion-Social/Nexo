@@ -3,7 +3,7 @@ import { after, before, test } from 'node:test';
 import { Test } from '@nestjs/testing';
 import { JwtService } from '@nestjs/jwt';
 import { compare } from 'bcrypt';
-import { ValidationPipe } from '@nestjs/common';
+import { configureApplication } from '../dist/app.js';
 import { AppModule } from '../dist/app.module.js';
 import { USER_REPOSITORY } from '../dist/auth/user.repository.js';
 
@@ -27,9 +27,8 @@ before(async () => {
   process.env.JWT_SECRET = 'test-secret-with-at-least-thirty-two-bytes-123';
   const module = await Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(USER_REPOSITORY).useValue(users).compile();
-  app = module.createNestApplication();
+  app = configureApplication(module.createNestApplication());
   app.useLogger(false);
-  app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
   await app.listen(0, '127.0.0.1');
   baseUrl = `http://127.0.0.1:${app.getHttpServer().address().port}`;
 });
@@ -40,7 +39,7 @@ const valid = { email: 'ALUMNO@udistrital.edu.co', nickname: 'Alumno_1',
   password: 'ClaveSegura123', studentCode: '20231515042' };
 
 async function post(path, body) {
-  return fetch(`${baseUrl}${path}`, { method: 'POST',
+  return fetch(`${baseUrl}/api/v1${path}`, { method: 'POST',
     headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
 }
 
@@ -76,27 +75,27 @@ test('rechaza identidades duplicadas', async () => {
 });
 
 test('login emite un token y /auth/me exige firma válida y cuenta activa', async () => {
-  assert.equal((await fetch(`${baseUrl}/auth/me`)).status, 401);
-  assert.equal((await fetch(`${baseUrl}/auth/me`, { headers: { authorization: 'Bearer incorrecto' } })).status, 401);
+  assert.equal((await fetch(`${baseUrl}/api/v1/auth/me`)).status, 401);
+  assert.equal((await fetch(`${baseUrl}/api/v1/auth/me`, { headers: { authorization: 'Bearer incorrecto' } })).status, 401);
   const login = await post('/auth/login', { email: valid.email, password: valid.password });
   assert.equal(login.status, 200);
   const { accessToken, tokenType, expiresIn } = await login.json();
   assert.equal(tokenType, 'Bearer');
   assert.equal(expiresIn, 3600);
-  const identity = await fetch(`${baseUrl}/auth/me`, { headers: { authorization: `Bearer ${accessToken}` } });
+  const identity = await fetch(`${baseUrl}/api/v1/auth/me`, { headers: { authorization: `Bearer ${accessToken}` } });
   assert.equal(identity.status, 200);
   assert.deepEqual(await identity.json(), { id: '1', email: 'alumno@udistrital.edu.co',
     nickname: 'Alumno_1', role: 'ESTUDIANTE' });
-  assert.equal((await fetch(`${baseUrl}/auth/me`,
+  assert.equal((await fetch(`${baseUrl}/api/v1/auth/me`,
     { headers: { authorization: `Bearer ${accessToken}x` } })).status, 401);
   assert.equal((await post('/auth/login', { email: valid.email, password: 'claveIncorrecta' })).status, 401);
   saved[0].active = false;
-  assert.equal((await fetch(`${baseUrl}/auth/me`,
+  assert.equal((await fetch(`${baseUrl}/api/v1/auth/me`,
     { headers: { authorization: `Bearer ${accessToken}` } })).status, 401);
   saved[0].active = true;
   const expired = await new JwtService().signAsync({ sub: '1' },
     { secret: process.env.JWT_SECRET, expiresIn: -1 });
-  assert.equal((await fetch(`${baseUrl}/auth/me`,
+  assert.equal((await fetch(`${baseUrl}/api/v1/auth/me`,
     { headers: { authorization: `Bearer ${expired}` } })).status, 401);
 });
 
