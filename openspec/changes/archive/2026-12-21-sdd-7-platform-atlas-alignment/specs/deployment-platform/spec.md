@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Let Nexo run on Vercel with a managed PostgreSQL database, with validated configuration, a versioned API, controlled migrations and a reproducible local environment.
+Let Nexo run with a managed PostgreSQL database, ready for a later deployment, with validated configuration, a versioned API, controlled migrations and a reproducible local environment.
 
 ## ADDED Requirements
 
@@ -99,10 +99,3 @@ The repository SHALL include a docker-compose file that starts a PostgreSQL 16 s
 #### Scenario: Start the database
 - **WHEN** a developer starts the compose file and runs the migration command with its connection string
 - **THEN** the application works against that server
-
-### Requirement: R080 - Deployment as a Vercel function
-The application SHALL start as a single Vercel function on Node 24 without changing its local start commands.
-
-#### Scenario: Preview health check
-- **WHEN** a Preview deployment with its environment variables configured receives GET /ping
-- **THEN** the response is 200 with body pong

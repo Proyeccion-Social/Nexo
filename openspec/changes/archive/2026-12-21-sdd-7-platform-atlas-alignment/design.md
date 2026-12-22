@@ -2,7 +2,7 @@
 
 ## Context
 
-Feature 7-platform-atlas-alignment. El funcional aprobado (revisión 2) define R074–R080 y modifica R065; están en `functional/functional.md`, `proposal.md` y los delta specs `deployment-platform` y `offer-administration`.
+Feature 7-platform-atlas-alignment. El funcional (revisión 3) define R074–R079 y modifica R065; R080 pasa a la feature 15; están en `functional/functional.md`, `proposal.md` y los delta specs `deployment-platform` y `offer-administration`.
 
 Base: `develop` en `2e8bffa`. Siguen vigentes D001–D007, D009–D023, con las provisionales D018–D022 sin cambios. D009 (interfaz servida por Nest en `/app/`) se mantiene hasta la feature 11.
 
@@ -25,7 +25,7 @@ Límites externos, consultados el 17-dic-2026:
 
 **Goals:**
 
-- Que la misma compilación arranque en local, en las pruebas y como función de Vercel, con la configuración comprobada antes de abrir el puerto.
+- Que la misma compilación arranque en local y en las pruebas, quede lista para Vercel y compruebe la configuración antes de abrir el puerto.
 - Migraciones repetibles y sin estados a medias, con la misma herramienta en local y en Actions.
 - No cambiar reglas académicas, contratos de cuerpo ni la interfaz visual.
 
@@ -131,12 +131,14 @@ pnpm run db:migrate -- --mark-applied 0002
 
 ### D032 — Vercel
 
+Queda como preparación. El despliegue y su comprobación (R080) pasan a la feature 15.
+
 - `engines.node` queda en `>=24.15.0 <25`. En el proyecto de Vercel se elige además Node 24.x, y el Preview se comprueba con la versión que informa el registro de build.
 - Variables del proyecto: `DATABASE_URL`, `JWT_SECRET` y `ENABLE_EXPERIMENTAL_COREPACK=1`. `NODE_ENV=production` lo pone la plataforma.
 - Sin `vercel.json` mientras no haga falta. Si el build de Vercel exige configuración, se agrega entonces la mínima necesaria.
 - `.vercelignore` excluye `.env*`, `documentacion/`, `test/`, `sdd/`, `openspec/`, `.agents/`, `scripts/pdf-extractor/.venv` y `node_modules`. Importa sobre todo para la CLI, que sube los archivos del equipo.
 - **Preview por la integración de Git de Vercel**, porque el repositorio es público: cada PR genera su Preview. En Hobby solo se despliegan los commits cuyo autor es el dueño de la cuenta de Vercel; los de otras personas no. El despliegue con la CLI (`vercel deploy`) queda como alternativa documentada en el README, con sus pasos.
-- Evidencia de R080: URL del Preview, respuesta de `GET /ping` y versión de Node del build. Sin ella, la tarea queda bloqueada y la verificación de la feature no se da por completa.
+- La evidencia de R080 (URL del Preview, `GET /ping` y versión de Node del build) se exige en la feature 15.
 
 ### D033 — Prueba del PORT inválido
 
@@ -158,8 +160,8 @@ El README cubre perfiles y variables, rutas, `db:migrate` y el marcado manual co
 3. **R076:** unitarias de `connectionOptions` (Neon con TLS, local sin TLS, `poolSize` 5); `test:db` contra PostgreSQL real, incluida la concurrencia; comprobación manual contra la URL con pooler de Neon.
 4. **R077:** con PGlite, base vacía, segunda ejecución, migración que falla, base creada a mano, marcado y checksum alterado. La ejecución simultánea se prueba en `test:db`.
 5. **R078:** prueba estática del archivo del workflow: sin `pull_request` ni `pull_request_target`, permisos de solo lectura, `DATABASE_URL` únicamente como `secrets.DATABASE_URL` (sin `vars` ni `inputs`) y asignada solo en el paso que migra. Ejecución manual sin secreto una vez fusionado.
-6. **R079:** manual, porque este equipo no tiene Docker: `docker compose up`, `db:migrate` y `/ping`.
-7. **R080:** manual, según D032: URL del Preview, `GET /ping` y versión de Node del registro de build.
+6. **R079:** validación estática de `docker-compose.yml` (imagen, `healthcheck`, volumen y puerto). Comprobación manual **no bloqueante**, para quien tenga Docker: `docker compose up -d`, `db:migrate` dos veces y `/ping`.
+7. **R080:** pasa a la feature 15.
 8. **README:** las secciones «Licencia» (con el texto exacto) y «Colaborar», el ejemplo de `--mark-applied`, y que no existe archivo `LICENSE`.
 9. **R065:** las pruebas de acceso 401, 403 y 200 sobre `/api/v1/admin`.
 10. **D033:** `test:e2e` completo tres veces seguidas sin fallos.
@@ -179,7 +181,7 @@ El README cubre perfiles y variables, rutas, `db:migrate` y el marcado manual co
 
 1. En cada base existente: `pnpm run db:migrate -- --mark-applied 0002` una vez.
 2. Definir `JWT_SECRET` (y `DATABASE_URL` si se usa base) en el `.env` local.
-3. Para el Preview: base Neon gratuita, `db:migrate` con la URL directa, variables en Vercel con la URL del pooler y despliegue por la integración de Git (o `vercel deploy`).
+3. Para el Preview (feature 15): base Neon gratuita, `db:migrate` con la URL directa, variables en Vercel con la URL del pooler y despliegue por la integración de Git (o `vercel deploy`).
 4. **Rollback:** volver a `develop` anterior. La tabla `schema_migrations` no afecta a la versión previa.
 
 ## Open Questions

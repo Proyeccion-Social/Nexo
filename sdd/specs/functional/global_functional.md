@@ -59,3 +59,11 @@ Carga de la oferta oficial del semestre desde los PDF de horarios, gestión del 
 - Requisitos: R065 — acceso de administración; R066 — carga de PDF de horarios; R067 — carga atómica y repetible; R068 — retiro opcional de grupos ausentes; R069 — semestre activo; R070 — registro de créditos; R071 — carga por consola.
 - Especificación: [offer-administration](../../../openspec/specs/offer-administration/spec.md).
 - Feature de origen: [6-official-offer-import](../../features/6-official-offer-import/functional/functional.md).
+
+### deployment-platform
+
+Base de despliegue: API bajo `/api/v1` con `/ping` en la raíz, configuración validada por perfil, conexión a PostgreSQL gestionado (Neon), migraciones SQL controladas y aplicables desde GitHub Actions, y PostgreSQL local con Docker. El despliegue en Vercel (R080) queda para la feature 15.
+
+- Requisitos: R074 — prefijo de la API; R075 — configuración validada; R076 — conexión gestionada; R077 — migraciones controladas; R078 — migraciones desde GitHub Actions; R079 — base local de desarrollo.
+- Especificación: [deployment-platform](../../../openspec/specs/deployment-platform/spec.md).
+- Feature de origen: [7-platform-atlas-alignment](../../features/7-platform-atlas-alignment/functional/functional.md).

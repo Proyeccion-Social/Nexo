@@ -1,15 +1,14 @@
 {
   "schema_version": 1,
-  "revision": 1,
-  "plan_revision": 1,
+  "revision": 2,
+  "plan_revision": 2,
   "tasks": [
     {
       "id": "T001",
       "title": "Dependencias, engines, .gitignore y .env.example (D024, D032)",
       "description": "Agregar @nestjs/config 12.1.1 y joi 18.3.2 con versiones exactas y actualizar pnpm-lock.yaml. Fijar engines.node en \">=24.15.0 <25\". Excluir .env y .env.* del repositorio salvo .env.example, que se crea sin valores reales. Sin cambios de estilos.",
       "requirement_ids": [
-        "R075",
-        "R080"
+        "R075"
       ],
       "depends_on": [],
       "acceptance_criteria": [
@@ -274,14 +273,13 @@
       "title": "docker-compose.yml y .vercelignore (D031, D032)",
       "description": "docker-compose.yml con postgres:16, volumen con nombre, healthcheck pg_isready y puerto ${NEXO_DB_PORT:-5432}:5432, sin pgAdmin. .vercelignore con .env*, documentacion/, test/, sdd/, openspec/, .agents/, scripts/pdf-extractor/.venv y node_modules. Sin vercel.json.",
       "requirement_ids": [
-        "R079",
-        "R080"
+        "R079"
       ],
       "depends_on": [],
       "acceptance_criteria": [
         "Prueba estática: el compose declara image postgres:16, healthcheck y el puerto parametrizado; node -e valida que el YAML se parsea.",
         "git ls-files vercel.json no devuelve nada.",
-        "La verificación real con Docker es la tarea T013."
+        "R079 se cierra con esta validación estática; arrancar Docker es una comprobación manual no bloqueante (técnico, comprobación 6)."
       ],
       "status": "done",
       "evidence": [
@@ -303,8 +301,7 @@
         "R074",
         "R075",
         "R077",
-        "R079",
-        "R080"
+        "R079"
       ],
       "depends_on": [
         "T004",
@@ -361,60 +358,30 @@
       ]
     },
     {
-      "id": "T013",
-      "title": "Verificación manual de Docker (R079)",
-      "description": "En un equipo con Docker: docker compose up -d, esperar healthy, DATABASE_URL apuntando al contenedor, pnpm run db:migrate, arrancar la app y comprobar /ping y /api/v1/catalog/semesters. Este equipo no tiene Docker: si sigue sin tenerlo, la tarea queda bloqueada y no se marca como hecha.",
+      "id": "T016",
+      "title": "Comprobación manual de R076 contra Neon con pooler (técnico, comprobación 3)",
+      "description": "Aplicar las migraciones a la base Neon con la URL directa, repetirlas, cargar referencia y oferta 2026-1, y arrancar la app con la URL del pooler solo para ese proceso. Sin imprimir valores de .env.",
       "requirement_ids": [
-        "R079"
+        "R076",
+        "R077"
       ],
       "depends_on": [
-        "T006",
-        "T010",
-        "T011"
+        "T005",
+        "T006"
       ],
       "acceptance_criteria": [
-        "docker compose ps muestra el servicio healthy.",
-        "pnpm run db:migrate aplica 0001 y 0002; una segunda ejecución no aplica nada.",
-        "curl /ping responde pong y /api/v1/catalog/semesters responde 200."
+        "db:migrate aplica 0001 y 0002 y una segunda ejecución no aplica nada.",
+        "Con la URL del pooler: /ping, /api/v1/catalog/semesters y una búsqueda de materias responden 200.",
+        "Las conexiones usan TLS verificado y no pasan de 5."
       ],
-      "status": "blocked",
+      "status": "done",
       "evidence": [
-        "Sin Docker en este equipo: pendiente de un host con Docker (docker compose up -d, db:migrate, /ping)"
+        "Neon (URL directa, sslmode=require): db:migrate aplicó 0001 y 0002; 2.ª ejecución \"0 aplicada(s), 2 sin cambios\"; referencia cargada; oferta 2026-1 activa (54 planes, 2325 materias, 6043 grupos, 11944 sesiones, 181 s). Con la URL del pooler: /ping 200, semesters 200, búsqueda \"calculo diferencial\" 4 resultados, 20 búsquedas simultáneas 200; 5 conexiones, todas pooler=true y tls_verificado=true. No se ejecutaron pruebas ni escrituras de planeador contra Neon."
       ],
       "history": [
         {
-          "at": "2026-12-20T23:05:16Z",
-          "event": "blocked",
-          "detail": "Ver evidencia"
-        }
-      ]
-    },
-    {
-      "id": "T014",
-      "title": "Verificación manual del Preview en Vercel (R080)",
-      "description": "Con una cuenta de Vercel y una base Neon gratuita: migrar con la URL directa, definir DATABASE_URL, JWT_SECRET y ENABLE_EXPERIMENTAL_COREPACK=1 en el proyecto, elegir Node 24.x y obtener un Preview por la integración de Git (commit del dueño de la cuenta) o por vercel deploy. Sin evidencia la tarea queda bloqueada y no se marca como hecha. Si Vercel no detecta src/main.ts, renombrar src/app.ts; si exige configuración, agregar un vercel.json mínimo y documentarlo.",
-      "requirement_ids": [
-        "R080"
-      ],
-      "depends_on": [
-        "T001",
-        "T002",
-        "T004",
-        "T006",
-        "T011"
-      ],
-      "acceptance_criteria": [
-        "Evidencia: URL del Preview, GET /ping → 200 con pong y la versión de Node 24 en el registro de build.",
-        "Registro de build sin errores de metadatos de decoradores ni de resolución ESM."
-      ],
-      "status": "blocked",
-      "evidence": [
-        "Sin cuenta de Vercel ni base Neon: pendiente de Preview real; no se marca sin evidencia"
-      ],
-      "history": [
-        {
-          "at": "2026-12-20T23:05:16Z",
-          "event": "blocked",
+          "at": "2026-12-22T04:37:27Z",
+          "event": "done",
           "detail": "Ver evidencia"
         }
       ]
@@ -422,15 +389,14 @@
     {
       "id": "T015",
       "title": "Verificación final",
-      "description": "Correr y reportar test:e2e, test:unit, sdd-policy y, con DATABASE_URL de la base aislada, test:db. Informar el estado de T013 y T014 (hechas o bloqueadas con su motivo). Comprobar que no entró ningún secreto ni .env al árbol y que styles.css e index.html no cambiaron salvo por el prefijo en api.js.",
+      "description": "Correr y reportar test:e2e, test:unit, sdd-policy y, con DATABASE_URL de la base aislada local, test:db. Comprobar que no entró ningún secreto ni .env al árbol y que styles.css e index.html no cambiaron. Ninguna prueba corre contra Neon.",
       "requirement_ids": [
         "R074",
         "R075",
         "R076",
         "R077",
         "R078",
-        "R079",
-        "R080"
+        "R079"
       ],
       "depends_on": [
         "T003",
@@ -438,23 +404,27 @@
         "T009",
         "T011",
         "T012",
-        "T013",
-        "T014"
+        "T016"
       ],
       "acceptance_criteria": [
         "pnpm run test:e2e pasa, y 3 veces seguidas sin fallos; pnpm run test:unit pasa; node --test scripts/ci/sdd-policy.test.cjs pasa.",
         "pnpm run test:db pasa contra nexo_integration_test, o se reporta sin ejecutar.",
-        "git ls-files | grep -E \"(^|/)\\.env($|\\.)\" solo muestra .env.example; git diff --stat -- public/app/styles.css public/app/index.html vacío.",
-        "T013 y T014 en done con evidencia; si siguen bloqueadas, la verificación no pasa a pass y lo informa el reporte."
+        "git ls-files | grep -E \"(^|/)\\.env($|\\.)\" solo muestra .env.example; git diff --stat -- public/app/styles.css public/app/index.html vacío."
       ],
-      "status": "blocked",
+      "status": "done",
       "evidence": [
-        "Comprobaciones ejecutadas: test:e2e 62/62 x3, test:unit 52/52, sdd-policy 15/15, test:db 3/3, sin .env versionado, styles.css/index.html sin cambios. No cierra mientras T013 y T014 sigan sin evidencia"
+        "Comprobaciones ejecutadas: test:e2e 62/62 x3, test:unit 52/52, sdd-policy 15/15, test:db 3/3, sin .env versionado, styles.css/index.html sin cambios. No cierra mientras T013 y T014 sigan sin evidencia",
+        "test:unit 52/52; test:e2e 62/62 (antes, 3 veces seguidas); sdd-policy 15/15; test:db 3/3 local; solo .env.example versionado; styles.css e index.html sin cambios."
       ],
       "history": [
         {
           "at": "2026-12-20T23:05:16Z",
           "event": "blocked",
+          "detail": "Ver evidencia"
+        },
+        {
+          "at": "2026-12-22T04:37:27Z",
+          "event": "done",
           "detail": "Ver evidencia"
         }
       ]

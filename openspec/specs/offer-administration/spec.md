@@ -7,14 +7,14 @@ Let administrators load the official semester course offer from the published PD
 ## Requirements
 
 ### Requirement: R065 - Administration access
-The application SHALL reserve the administration interface and every /admin route to accounts whose current role in the database is ADMINISTRADOR.
+The application SHALL reserve the administration interface and every /api/v1/admin route to accounts whose current role in the database is ADMINISTRADOR.
 
 #### Scenario: Request without token
-- **WHEN** a caller requests an /admin route without a bearer token
+- **WHEN** a caller requests an /api/v1/admin route without a bearer token
 - **THEN** the response is 401
 
 #### Scenario: Student account
-- **WHEN** an authenticated account with role ESTUDIANTE requests an /admin route
+- **WHEN** an authenticated account with role ESTUDIANTE requests an /api/v1/admin route
 - **THEN** the response is 403 and the interface does not show the Administrar tab
 
 #### Scenario: Administrator account

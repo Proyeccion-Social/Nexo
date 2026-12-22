@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Alinear Nexo con la infraestructura de Atlas para que pueda desplegarse en Vercel con PostgreSQL en Neon, bajo `proysocial.org`. La feature deja la configuración validada, la API versionada, las migraciones automatizadas y un entorno local de desarrollo, sin cambiar las reglas académicas ni la interfaz.
+Alinear Nexo con la infraestructura de Atlas para que pueda desplegarse en Vercel con PostgreSQL en Neon, bajo `proysocial.org`. La feature deja la configuración validada, la API versionada, las migraciones automatizadas y un entorno local de desarrollo, sin cambiar las reglas académicas ni la interfaz. El despliegue en Vercel y su comprobación pasan a la feature 15: por ahora se hará una muestra local.
 
 ## Contexto observado
 
@@ -40,7 +40,6 @@ El Modelo Funcional no tiene casos de uso de despliegue: cada requisito cita el 
 | R077 | Las migraciones SQL pendientes se aplican en orden, cada una una sola vez, con una tabla de control. Repetir el proceso no cambia nada y una migración que falla no queda a medias. | RNF-2 |
 | R078 | Un workflow de GitHub Actions aplica las migraciones pendientes a la base configurada. Nunca se ejecuta con código de una PR. | RNF-2 |
 | R079 | `docker-compose.yml` levanta un PostgreSQL 16 para desarrollo. | Despliegue (como Atlas) |
-| R080 | La aplicación arranca como función de Vercel sobre Node 24 y un Preview responde `GET /ping`. | RNF-2, RNF-7 (HTTPS lo da Vercel) |
 
 Entregables de soporte, sin requisito nuevo:
 
@@ -58,17 +57,17 @@ Se vuelven confirmadas al aprobar este documento.
 4. **`DATABASE_URL` y no `NEON_DATABASE_URL`.** Se mantiene el nombre que Nexo ya usa, como pide el alcance, aunque Atlas y la tabla de `nexo-1.0` usen el otro.
 5. **Node 24.** **No se amplía `engines` a 22.** Se fija `>=24.15.0 <25`, igual que la especificación técnica global, y Vercel usa 24.
 6. **Bases ya creadas a mano.** Para una base que ya tiene `0001` y `0002` sin tabla de control, el operador las marca como aplicadas con un comando explícito, documentado en el README con un ejemplo. El comando nunca corre solo: ni al arrancar, ni desde el workflow, ni como parte de la migración normal.
-8. **Documentos sin cambios.** `documentacion/` y `CLAUDE.md` entran tal como están. El repositorio pasará a privado por RNF-16 (`requerimientos_estado`: el código no se publica como software de código abierto).
-7. **Preview sin equipo de Proyección Social.** El criterio se cumple con una cuenta personal de Vercel y una base Neon gratuita. Los pasos los ejecuta el usuario, y R080 no se da por hecho sin la evidencia (URL del Preview y respuesta de `/ping`).
+8. **Documentos sin cambios.** `documentacion/` y `CLAUDE.md` entran tal como están. El repositorio se queda público; RNF-16 (`requerimientos_estado`: el código no se publica como software de código abierto) se cumple sin licencia de código abierto.
+7. **Sin despliegue en esta feature.** R080 (Preview en Vercel) pasa a la feature 15. Se hace una muestra local y los organizadores ayudarán con el despliegue después.
 
 ## Suposiciones registradas
 
 - El perfil sale de `NODE_ENV`: `production` es `production`, `test` es `test`, y cualquier otro caso permitido (`development` o ausente) es `local`. En Vercel, los Preview usan `production`.
 - Las pruebas fijan el perfil `test` por sí mismas, sin depender del entorno del equipo.
-- En el Preview solo se exige `/ping`. La interfaz `/app/` en Vercel se resuelve en la feature 11.
+- La interfaz `/app/` en Vercel se resuelve en la feature 11.
 - En Vercel la carga de PDF por la pestaña Administrar **no funciona**: depende del subproceso provisional de Python (D018). Lo resuelve la feature 14.
 - El workflow de migraciones usa el secreto `DATABASE_URL` del repositorio. Mientras no exista, el workflow lo informa y no aplica nada.
-- La verificación de `docker-compose.yml` queda manual en este equipo, porque no hay Docker.
+- R079 se cierra con la validación estática de `docker-compose.yml`. Arrancarlo con Docker es una comprobación manual no bloqueante, que puede hacer otra persona del equipo, porque este equipo no tiene Docker.
 
 ## Exclusiones
 
@@ -76,6 +75,7 @@ Se vuelven confirmadas al aprobar este documento.
 - Correo y SQS (feature 9).
 - Extractor de PDF como función aparte (feature 14).
 - Dominio de producción y acceso al equipo de Vercel (feature 15).
+- **R080**, el despliegue como función de Vercel con su Preview (feature 15).
 - **R062 y R063.** La tabla de `nexo-1.0` los asigna a la feature 7, pero quedan fuera: la limitación de intentos de R062 va en la feature 9; las cabeceras CSP y HSTS y los respaldos (R063) van en la 15.
 - Sesiones de refresh, `audit_log` y los demás cambios de autenticación (feature 9).
 
@@ -98,7 +98,7 @@ Nexo debe desplegarse como Atlas, en Vercel con PostgreSQL en Neon, para que el 
 - Conexión a Neon con TLS y un pool de máximo 5 conexiones.
 - Migraciones con tabla de control, aplicables desde GitHub Actions.
 - PostgreSQL 16 con docker-compose para desarrollo.
-- Despliegue como función de Vercel sobre Node 24.
+- Preparación para Vercel sobre Node 24.
 - documentacion/ y CLAUDE.md quedan versionados y se corrige la prueba intermitente del PORT.
 
 ## Capabilities
@@ -114,7 +114,7 @@ Nexo debe desplegarse como Atlas, en Vercel con PostgreSQL en Neon, para que el 
 ## Impact
 
 - src/ (arranque, configuración, base de datos), public/app/api.js, pruebas HTTP, scripts de migración, .github/workflows, docker-compose.yml, package.json y README.
-- Fuera de alcance: separar la interfaz, correo y SQS, extractor como función, dominio de producción, R062 y R063.
+- Fuera de alcance: separar la interfaz, correo y SQS, extractor como función, dominio de producción, despliegue en Vercel (R080), R062 y R063.
 ```
 
 ## Contratos por capacidad
@@ -126,7 +126,7 @@ Nexo debe desplegarse como Atlas, en Vercel con PostgreSQL en Neon, para que el 
 
 ## Purpose
 
-Let Nexo run on Vercel with a managed PostgreSQL database, with validated configuration, a versioned API, controlled migrations and a reproducible local environment.
+Let Nexo run with a managed PostgreSQL database, ready for a later deployment, with validated configuration, a versioned API, controlled migrations and a reproducible local environment.
 
 ## ADDED Requirements
 
@@ -223,13 +223,6 @@ The repository SHALL include a docker-compose file that starts a PostgreSQL 16 s
 #### Scenario: Start the database
 - **WHEN** a developer starts the compose file and runs the migration command with its connection string
 - **THEN** the application works against that server
-
-### Requirement: R080 - Deployment as a Vercel function
-The application SHALL start as a single Vercel function on Node 24 without changing its local start commands.
-
-#### Scenario: Preview health check
-- **WHEN** a Preview deployment with its environment variables configured receives GET /ping
-- **THEN** the response is 200 with body pong
 ```
 
 ### offer-administration
@@ -258,3 +251,5 @@ The application SHALL reserve the administration interface and every /api/v1/adm
 ## Revisión requerida
 
 Aprobado por el usuario con las precisiones sobre R062/R063, `DATABASE_URL` por perfil, Node 24, documentación sin cambios y el comando de marcado manual, ya incorporadas arriba.
+
+**Revisión 3:** R080 pasa a la feature 15, R079 se cierra con la validación estática y se corrige la decisión 8.

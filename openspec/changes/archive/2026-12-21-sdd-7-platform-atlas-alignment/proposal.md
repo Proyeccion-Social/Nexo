@@ -12,7 +12,7 @@ Nexo debe desplegarse como Atlas, en Vercel con PostgreSQL en Neon, para que el 
 - Conexión a Neon con TLS y un pool de máximo 5 conexiones.
 - Migraciones con tabla de control, aplicables desde GitHub Actions.
 - PostgreSQL 16 con docker-compose para desarrollo.
-- Despliegue como función de Vercel sobre Node 24.
+- Preparación para Vercel sobre Node 24.
 - documentacion/ y CLAUDE.md quedan versionados y se corrige la prueba intermitente del PORT.
 
 ## Capabilities
@@ -28,4 +28,4 @@ Nexo debe desplegarse como Atlas, en Vercel con PostgreSQL en Neon, para que el 
 ## Impact
 
 - src/ (arranque, configuración, base de datos), public/app/api.js, pruebas HTTP, scripts de migración, .github/workflows, docker-compose.yml, package.json y README.
-- Fuera de alcance: separar la interfaz, correo y SQS, extractor como función, dominio de producción, R062 y R063.
+- Fuera de alcance: separar la interfaz, correo y SQS, extractor como función, dominio de producción, despliegue en Vercel (R080), R062 y R063.
