@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { SQL_EXECUTOR, type SqlExecutor, type SqlQuery } from '../database/sql-executor.js';
 import type {
-  CampusView, ElectiveType, GroupDetail, GroupView, OfferSearch, OfferedSubject, PlanVersion, SemesterView,
+  CampusView, ElectiveType, GroupDetail, GroupView, PlanVersion, SemesterView,
   StudyPlanView, SubjectInfo,
 } from './catalog.types.js';
 
@@ -90,46 +90,6 @@ export class CatalogRepository {
       FROM plan_subjects ps JOIN subjects s ON s.id = ps.subject_id
       WHERE ps.study_plan_id = $1 ORDER BY ps.level NULLS LAST, s.name`, [studyPlanId]);
     return rows.map(subjectFrom);
-  }
-
-  /** Asignaturas con grupos en el semestre, por palabras clave, sede y plan (RF-39, RF-48). */
-  async searchOffer(search: OfferSearch): Promise<OfferedSubject[]> {
-    const params: unknown[] = [search.semesterId, search.campusId ?? null, search.studyPlanId ?? null];
-    const keywordFilters = searchTerms(search.q).map((term) => {
-      params.push(term);
-      const p = `$${params.length}`;
-      return `AND (s.name_search LIKE ${p} OR lower(s.internal_code) LIKE ${p} OR lower(coalesce(s.snies_code, '')) LIKE ${p})`;
-    });
-    params.push(search.limit);
-    const campusFilter = `($2::bigint IS NULL OR EXISTS (SELECT 1 FROM course_sessions fcs
-      WHERE fcs.group_id = g.id AND fcs.campus_id = $2::bigint))`;
-    const subjects = await this.sql.query<Row>(`SELECT ${SUBJECT_COLUMNS}, ps.elective_type, ps.level
-      FROM subjects s
-      LEFT JOIN plan_subjects ps ON ps.subject_id = s.id AND ps.study_plan_id = $3::bigint
-      WHERE ($3::bigint IS NULL OR ps.study_plan_id IS NOT NULL)
-        ${keywordFilters.join('\n        ')}
-        AND EXISTS (SELECT 1 FROM course_groups g WHERE g.subject_id = s.id AND g.semester_id = $1::bigint
-          AND ${campusFilter})
-      ORDER BY s.name, s.internal_code
-      LIMIT $${params.length}`, params);
-    if (subjects.length === 0) return [];
-    const ids = subjects.map((r) => num(r.subject_id));
-    const groupRows = await this.sql.query<Row>(`SELECT ${GROUP_COLUMNS}
-      FROM course_groups g ${GROUP_JOINS}
-      WHERE g.semester_id = $1::bigint AND g.subject_id = ANY($3::bigint[]) AND ${campusFilter}
-      ORDER BY g.code, cs.day, cs.start_hour`, [search.semesterId, search.campusId ?? null, ids]);
-    const bySubject = new Map<number, GroupView[]>();
-    for (const row of groupRows) {
-      const subjectId = num(row.subject_id);
-      if (!bySubject.has(subjectId)) bySubject.set(subjectId, []);
-    }
-    const groups = groupsFrom(groupRows);
-    for (const row of groupRows) {
-      const list = bySubject.get(num(row.subject_id))!;
-      const group = groups.get(num(row.group_id))!;
-      if (!list.includes(group)) list.push(group);
-    }
-    return subjects.map((row) => ({ ...subjectFrom(row), groups: bySubject.get(num(row.subject_id)) ?? [] }));
   }
 
   /** Grupos con su asignatura; el tipo de electiva se resuelve respecto de studyPlanId. */

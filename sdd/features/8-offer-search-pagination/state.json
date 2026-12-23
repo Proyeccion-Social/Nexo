@@ -1,0 +1,319 @@
+{
+  "schema_version": 1,
+  "feature_id": "8-offer-search-pagination",
+  "slug": "offer-search-pagination",
+  "description": "8-offer-search-pagination: HOR-02, R029–R034 y R061. Búsqueda de oferta con cursor y total de materias y grupos; filtros combinables por sede, plan, días, franja, docente, tipo y compatibilidad con el horario; proyecto curricular visible para distinguir homónimas; sesiones en otra sede señaladas.",
+  "git": {
+    "branch": "feature/8-offer-search-pagination",
+    "base_branch": "develop",
+    "base_sha": "6fd237736acda75db0647b5d74218d0b475a73fc",
+    "created_at": "2026-12-22T04:52:58Z"
+  },
+  "number": 8,
+  "revision": 10,
+  "status": "archived",
+  "created_at": "2026-12-22T04:52:58Z",
+  "updated_at": "2026-12-23T18:37:09Z",
+  "openspec": {
+    "root": "openspec",
+    "change_name": "sdd-8-offer-search-pagination",
+    "schema_name": "spec-driven",
+    "change_root": "openspec/changes/archive/2026-12-23-sdd-8-offer-search-pagination",
+    "archive_path": "openspec/changes/archive/2026-12-23-sdd-8-offer-search-pagination",
+    "synced_specs": [
+      {
+        "capability": "academic-catalog",
+        "path": "openspec/specs/academic-catalog/spec.md",
+        "sha256": "5f32cf3628072e180eccc46597396a81cee9480658be590c928ec22f01da0253"
+      }
+    ]
+  },
+  "artifacts": {
+    "functional": {
+      "path": "functional/functional.md",
+      "path_scope": "feature",
+      "revision": 4,
+      "sha256": "bd78a0a8f1869f2143d570e84fffffa3a048ecfc049653b0c88d544bba5d41b5",
+      "inputs": {
+        "description": "2a4d9bc5c486c422e10fc1ed8807c76ab1a6a38645416774e916e98ef85aeaa6"
+      },
+      "valid": true,
+      "requirement_ids": [
+        "R029",
+        "R030",
+        "R031",
+        "R033",
+        "R034",
+        "R061",
+        "R014"
+      ]
+    },
+    "proposal": {
+      "path": "openspec/changes/archive/2026-12-23-sdd-8-offer-search-pagination/proposal.md",
+      "path_scope": "project",
+      "revision": 1,
+      "sha256": "2d5927281a13549ee6954a966f215693bcf9ac2e2a91dd2477489defae383f5f",
+      "inputs": {
+        "functional": "bd78a0a8f1869f2143d570e84fffffa3a048ecfc049653b0c88d544bba5d41b5"
+      },
+      "valid": true
+    },
+    "specs.academic-catalog": {
+      "path": "openspec/changes/archive/2026-12-23-sdd-8-offer-search-pagination/specs/academic-catalog/spec.md",
+      "path_scope": "project",
+      "revision": 2,
+      "sha256": "efce358755ac2f80f494c28638c71d519f1f8707c7678410694dc834a1f52888",
+      "inputs": {
+        "functional": "bd78a0a8f1869f2143d570e84fffffa3a048ecfc049653b0c88d544bba5d41b5"
+      },
+      "valid": true
+    },
+    "technical": {
+      "path": "technical/technical.md",
+      "path_scope": "feature",
+      "revision": 4,
+      "sha256": "6a77b69de75b5b34532f65de70db805ccf04527d59180ce31d0c9a7df090cad7",
+      "inputs": {
+        "functional": "bd78a0a8f1869f2143d570e84fffffa3a048ecfc049653b0c88d544bba5d41b5"
+      },
+      "valid": true
+    },
+    "design": {
+      "path": "openspec/changes/archive/2026-12-23-sdd-8-offer-search-pagination/design.md",
+      "path_scope": "project",
+      "revision": 4,
+      "sha256": "6a77b69de75b5b34532f65de70db805ccf04527d59180ce31d0c9a7df090cad7",
+      "inputs": {
+        "technical": "6a77b69de75b5b34532f65de70db805ccf04527d59180ce31d0c9a7df090cad7"
+      },
+      "valid": true
+    },
+    "plan": {
+      "path": "plan/metadata.json",
+      "path_scope": "feature",
+      "revision": 2,
+      "sha256": "258b160e2e945b3e3db974232c88eee5c764bf89fdc99e6d9295adfb1d2917dd",
+      "inputs": {
+        "functional": "bd78a0a8f1869f2143d570e84fffffa3a048ecfc049653b0c88d544bba5d41b5",
+        "technical": "6a77b69de75b5b34532f65de70db805ccf04527d59180ce31d0c9a7df090cad7"
+      },
+      "valid": true
+    },
+    "tasks": {
+      "path": "tasks/tasks.json",
+      "path_scope": "feature",
+      "revision": 2,
+      "sha256": "1468ff5a54669293fa54c6863231eed7ae3dd109b4440b9ae07835dd914e905d",
+      "inputs": {
+        "functional": "bd78a0a8f1869f2143d570e84fffffa3a048ecfc049653b0c88d544bba5d41b5",
+        "technical": "6a77b69de75b5b34532f65de70db805ccf04527d59180ce31d0c9a7df090cad7"
+      },
+      "valid": true,
+      "task_ids": [
+        "T001",
+        "T002",
+        "T003",
+        "T004",
+        "T005",
+        "T006",
+        "T007",
+        "T008",
+        "T009",
+        "T010",
+        "T011",
+        "T012",
+        "T013",
+        "T014"
+      ]
+    },
+    "tasks_md": {
+      "path": "openspec/changes/archive/2026-12-23-sdd-8-offer-search-pagination/tasks.md",
+      "path_scope": "project",
+      "revision": 2,
+      "sha256": "49b48e94447129fbf59696db0313de7ba04d8054013a7bdf159f93562510427f",
+      "inputs": {
+        "tasks": "1468ff5a54669293fa54c6863231eed7ae3dd109b4440b9ae07835dd914e905d"
+      },
+      "valid": true
+    }
+  },
+  "approvals": {
+    "functional": {
+      "artifact_sha256": "bd78a0a8f1869f2143d570e84fffffa3a048ecfc049653b0c88d544bba5d41b5",
+      "approved_at": "2026-12-23T04:43:32Z",
+      "source": "Mensaje del usuario: \"Apruebo el funcional, el técnico y las 14 tareas actualizados… Las diferencias de choques de D060 se quedan como están. Registra las aprobaciones con sdd_kit y sigue con sdd_kit.implement\". Autoriza descargar navegadores de Playwright (T011) y T014 en Neon según D066 solo si T013 pasa."
+    },
+    "technical": {
+      "artifact_sha256": "6a77b69de75b5b34532f65de70db805ccf04527d59180ce31d0c9a7df090cad7",
+      "approved_at": "2026-12-23T05:21:54Z",
+      "source": "Mensaje del usuario: \"Autorizo cambiar esa línea en web/test/unit/planner.test.mjs y corregir el comentario desactualizado de searchQuery… Nada más en web/. Añade ambos a D064 y, si eso anula aprobaciones, valen para ese texto.\""
+    }
+  },
+  "operation": {
+    "id": "2bd40661-f52a-4bce-bf26-a84cbe39c388",
+    "command": "archive",
+    "phase": "complete",
+    "started_at": "2026-12-23T18:37:09Z",
+    "input_hashes": [
+      {
+        "name": "tasks",
+        "sha256": "1468ff5a54669293fa54c6863231eed7ae3dd109b4440b9ae07835dd914e905d"
+      },
+      {
+        "name": "functional",
+        "sha256": "bd78a0a8f1869f2143d570e84fffffa3a048ecfc049653b0c88d544bba5d41b5"
+      },
+      {
+        "name": "technical",
+        "sha256": "6a77b69de75b5b34532f65de70db805ccf04527d59180ce31d0c9a7df090cad7"
+      }
+    ],
+    "receipts": [
+      {
+        "action": "openspec_archive",
+        "at": "2026-12-23T18:37:09Z",
+        "command": "openspec archive sdd-8-offer-search-pagination --yes",
+        "result": "+6 requisitos y R014 modificado en academic-catalog; openspec validate --specs --strict 7/7",
+        "output": "openspec/changes/archive/2026-12-23-sdd-8-offer-search-pagination"
+      },
+      {
+        "action": "global_specs",
+        "at": "2026-12-23T18:37:09Z",
+        "global_functional_sha256": "811adde9b80c982a2b382358316ca309ca4e435ee1a7700928d0cff600f734a8",
+        "global_technical_sha256": "e19b61439e14161fe8484f368cb43c0fc391fee8a65e46f458cddc7664c82d23",
+        "detail": "academic-catalog ampliada y sección Búsqueda de la oferta."
+      },
+      {
+        "action": "move_feature",
+        "at": "2026-12-23T18:37:09Z",
+        "from": "sdd/wip/8-offer-search-pagination",
+        "to": "sdd/features/8-offer-search-pagination"
+      }
+    ],
+    "error": null,
+    "completed_at": "2026-12-23T18:37:09Z"
+  },
+  "verification": {
+    "status": "pass",
+    "inputs": [
+      {
+        "name": "tasks",
+        "sha256": "1468ff5a54669293fa54c6863231eed7ae3dd109b4440b9ae07835dd914e905d"
+      },
+      {
+        "name": "functional",
+        "sha256": "bd78a0a8f1869f2143d570e84fffffa3a048ecfc049653b0c88d544bba5d41b5"
+      },
+      {
+        "name": "technical",
+        "sha256": "6a77b69de75b5b34532f65de70db805ccf04527d59180ce31d0c9a7df090cad7"
+      }
+    ],
+    "evidence": [
+      "T013: unit 72, e2e 94, db 3, web 37, navegador 116, sdd-policy 15, openspec strict",
+      "R061 en nexo_oferta (PostgreSQL 18.1): p95 35,1 ms",
+      "T014 Neon develop: datos iguales; p95 419,6 ms desde el equipo local, informativo",
+      "Revisión en el navegador y aprobación del usuario",
+      "En Neon (rama develop), medido el 23-dic-2026 desde el equipo local en solo lectura, el p95 global fue de 420 ms: cada consulta cuesta unos 76 ms de ida y vuelta y una búsqueda hace hasta cinco seguidas. R061 se cumple en PostgreSQL local (p95 35 ms). Hay que volver a medirlo con la API desplegada (feature 15). Reducir las consultas por búsqueda queda como mejora posible."
+    ],
+    "verified_at": "2026-12-23T18:37:09Z"
+  },
+  "history": [
+    {
+      "at": "2026-12-22T04:52:58Z",
+      "event": "feature_initialized",
+      "status": "drafting_functional",
+      "detail": "Identidad reservada (máximo previo 7) desde develop 6fd2377."
+    },
+    {
+      "at": "2026-12-22T04:54:03Z",
+      "event": "init_completed",
+      "status": "pending_functional_review",
+      "detail": "Funcional generado y proyectado; openspec validate --strict OK."
+    },
+    {
+      "at": "2026-12-22T06:04:21Z",
+      "event": "functional_approved",
+      "status": "pending_functional_review",
+      "detail": "Revisión 2: grupos sin sesiones, nueva importación sin perder grupos, permisos sobre Neon. Pendiente: la versión nueva de documentacion/nexo-1.0.md no está en el repositorio."
+    },
+    {
+      "at": "2026-12-22T06:04:21Z",
+      "event": "technical_drafted",
+      "status": "pending_technical_review",
+      "detail": "Técnico D035-D046 proyectado a design.md; consulta comprobada en una copia local de la oferta completa."
+    },
+    {
+      "at": "2026-12-22T06:10:26Z",
+      "event": "technical_approved",
+      "status": "pending_technical_review",
+      "detail": "Incluida la versión nueva de documentacion/nexo-1.0.md (SHA-256 66282dce8e2b); funcional revisión 3 y técnico revisión 2, solo con las notas corregidas."
+    },
+    {
+      "at": "2026-12-22T06:10:26Z",
+      "event": "tasks_generated",
+      "status": "ready_for_implementation",
+      "detail": "T001-T014. El usuario pidió revisar las tareas antes de sdd_kit.implement."
+    },
+    {
+      "at": "2026-12-23T04:03:51Z",
+      "event": "base_updated",
+      "status": "ready_for_implementation",
+      "detail": "Fast-forward a develop d0332e2 (PR #9, feature 11), sin commits propios."
+    },
+    {
+      "at": "2026-12-23T04:03:51Z",
+      "event": "review_revised",
+      "status": "pending_functional_review",
+      "detail": "Funcional revisión 4, técnico revisión 3 (D055-D066) y tareas revisión 2 según el código de la feature 11. Comportamiento y migración 0003 sin cambios. Aprobaciones anteriores invalidadas."
+    },
+    {
+      "at": "2026-12-23T04:43:32Z",
+      "event": "functional_approved",
+      "status": "pending_technical_review",
+      "detail": "Revisión 4."
+    },
+    {
+      "at": "2026-12-23T04:43:32Z",
+      "event": "technical_approved",
+      "status": "ready_for_implementation",
+      "detail": "Técnico revisión 3 y tareas revisión 2."
+    },
+    {
+      "at": "2026-12-23T04:43:32Z",
+      "event": "implementation_started",
+      "status": "implementing",
+      "detail": "T001-T014."
+    },
+    {
+      "at": "2026-12-23T05:13:46Z",
+      "event": "implementation_blocked",
+      "status": "implementing",
+      "detail": "T001-T010 y T012 hechas. T011 y T013 esperan permiso para web/test/unit/planner.test.mjs (fuera de D064). T014 (Neon) no se ejecutó."
+    },
+    {
+      "at": "2026-12-23T05:21:54Z",
+      "event": "technical_approved",
+      "status": "implementing",
+      "detail": "D064 amplía los archivos de web/ (antes 259087000029); aprobado por adelantado por el usuario."
+    },
+    {
+      "at": "2026-12-23T05:34:51Z",
+      "event": "implementation_completed",
+      "status": "implementing",
+      "detail": "T001-T014 hechas. Sin archivar ni commit: el usuario revisa antes en el navegador."
+    },
+    {
+      "at": "2026-12-23T18:37:09Z",
+      "event": "user_accepted",
+      "status": "archived",
+      "detail": "El usuario revisó la feature en el navegador y la aprobó."
+    },
+    {
+      "at": "2026-12-23T18:37:09Z",
+      "event": "archived",
+      "status": "archived",
+      "detail": "Specs sincronizadas, specs globales actualizadas y feature movida a sdd/features. En Neon (rama develop), medido el 23-dic-2026 desde el equipo local en solo lectura, el p95 global fue de 420 ms: cada consulta cuesta unos 76 ms de ida y vuelta y una búsqueda hace hasta cinco seguidas. R061 se cumple en PostgreSQL local (p95 35 ms). Hay que volver a medirlo con la API desplegada (feature 15). Reducir las consultas por búsqueda queda como mejora posible."
+    }
+  ]
+}

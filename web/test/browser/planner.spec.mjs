@@ -33,7 +33,7 @@ test('busca por nombre, código y SNIES, con resaltado; filtra por sede y plan',
   await campus.pressSequentially('macarena a');
   let answer = page.waitForResponse((response) => response.url().includes('campusId='));
   await page.getByRole('option', { name: 'Sede Macarena A' }).click();
-  await expect(page.getByRole('article')).toHaveCount((await (await answer).json()).length);
+  await expect(page.getByRole('article')).toHaveCount((await (await answer).json()).items.length);
   await expect(page.getByRole('article').filter({ hasText: 'Contabilidad General' })).toBeVisible();
   await expect(page.getByRole('article').filter({ hasText: 'Análisis de Sistemas' })).toHaveCount(0);
   const plan = page.getByRole('combobox', { name: 'Plan de estudios' });
@@ -41,7 +41,7 @@ test('busca por nombre, código y SNIES, con resaltado; filtra por sede y plan',
   await plan.pressSequentially('020');
   answer = page.waitForResponse((response) => response.url().includes('studyPlanId='));
   await page.getByRole('option').first().click();
-  await expect(page.getByRole('article')).toHaveCount((await (await answer).json()).length);
+  await expect(page.getByRole('article')).toHaveCount((await (await answer).json()).items.length);
 });
 
 for (const mode of MODES) {
@@ -153,7 +153,8 @@ for (const mode of MODES) {
 test('R072: una materia sin créditos avisa que hay que confirmar el límite', async ({ page, request }) => {
   await page.route('**/catalog/subjects?*', async (route) => {
     const response = await route.fetch();
-    await route.fulfill({ response, json: (await response.json()).map((subject) => ({ ...subject, credits: 0 })) });
+    const body = await response.json();
+    await route.fulfill({ response, json: { ...body, items: body.items.map((subject) => ({ ...subject, credits: 0 })) } });
   });
   await openPlanner(page, request, 'invitado');
   await expect(page.getByRole('article').first()).toContainText('Créditos sin registrar');

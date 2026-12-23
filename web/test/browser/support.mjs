@@ -36,7 +36,7 @@ class Account {
 }
 
 const catalog = async (request, path) => (await request.get(`${API}/catalog/${path}`)).json();
-const subjectNamed = async (request, name) => (await catalog(request, `subjects?${new URLSearchParams({ q: name })}`)).find((subject) => subject.name === name);
+const subjectNamed = async (request, name) => (await catalog(request, `subjects?${new URLSearchParams({ q: name })}`)).items.find((subject) => subject.name === name);
 async function groupId(request, subject, code) {
   return (await subjectNamed(request, subject)).groups.find((group) => group.code === code).id;
 }

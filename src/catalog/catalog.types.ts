@@ -49,19 +49,7 @@ export interface GroupView {
   sessions: SessionView[];
 }
 
-export interface OfferedSubject extends SubjectInfo {
-  groups: GroupView[];
-}
-
 export interface GroupDetail {
   group: GroupView;
   subject: SubjectInfo;
-}
-
-export interface OfferSearch {
-  semesterId: number;
-  q?: string;
-  campusId?: number;
-  studyPlanId?: number;
-  limit: number;
 }

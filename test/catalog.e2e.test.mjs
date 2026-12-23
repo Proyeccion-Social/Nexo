@@ -48,45 +48,45 @@ test('R011: la base rechaza un segundo semestre activo y un plan repetido en la 
 test('R012: búsqueda por palabras clave sin tildes ni mayúsculas, por código interno y por SNIES', async () => {
   const byName = await api.get('/catalog/subjects?q=CALCULO');
   assert.equal(byName.status, 200);
-  const names = byName.body.map((s) => s.name);
+  const names = byName.body.items.map((s) => s.name);
   assert.ok(names.includes('Cálculo Diferencial') && names.includes('Cálculo Integral'), names.join());
-  assert.ok(byName.body.every((s) => s.groups.length > 0));
+  assert.ok(byName.body.items.every((s) => s.groups.length > 0));
   const twoWords = await api.get(`/catalog/subjects?q=${encodeURIComponent('álgebra LINEAL')}`);
-  assert.deepEqual(twoWords.body.map((s) => s.internalCode), ['1012']);
-  assert.deepEqual((await api.get('/catalog/subjects?q=1033')).body.map((s) => s.name), ['Bases de Datos I']);
-  assert.deepEqual((await api.get('/catalog/subjects?q=90001033')).body.map((s) => s.internalCode), ['1033']);
-  assert.deepEqual((await api.get('/catalog/subjects?q=%25')).body, [], 'los comodines se escapan');
+  assert.deepEqual(twoWords.body.items.map((s) => s.internalCode), ['1012']);
+  assert.deepEqual((await api.get('/catalog/subjects?q=1033')).body.items.map((s) => s.name), ['Bases de Datos I']);
+  assert.deepEqual((await api.get('/catalog/subjects?q=90001033')).body.items.map((s) => s.internalCode), ['1033']);
+  assert.deepEqual((await api.get('/catalog/subjects?q=%25')).body.items, [], 'los comodines se escapan');
 });
 
 test('R012: el pensum antiguo sin oferta no aparece en la búsqueda del semestre activo', async () => {
   const result = await api.get('/catalog/subjects?q=pensum%20antiguo');
-  assert.deepEqual(result.body, []);
+  assert.deepEqual(result.body.items, []);
 });
 
 test('R013: filtra por sede y por plan', async () => {
   const byCampus = await api.get(`/catalog/subjects?campusId=${ids.porvenir}&limit=50`);
   assert.equal(byCampus.status, 200);
-  assert.ok(byCampus.body.length > 0);
-  for (const subject of byCampus.body) {
+  assert.ok(byCampus.body.items.length > 0);
+  for (const subject of byCampus.body.items) {
     for (const group of subject.groups) {
       assert.ok(group.sessions.some((s) => s.campus?.id === ids.porvenir), `${subject.name} ${group.code}`);
     }
   }
   const industrial = await api.get(`/catalog/subjects?studyPlanId=${ids.industrial}&limit=50`);
-  const codes = industrial.body.map((s) => s.internalCode).sort();
+  const codes = industrial.body.items.map((s) => s.internalCode).sort();
   assert.ok(codes.includes('2001') && codes.includes('1001'));
   assert.ok(!codes.includes('1033'), 'Bases de Datos I no pertenece a Industrial');
 });
 
 test('R014: cada asignatura expone códigos, créditos y tipo de electiva respecto del plan', async () => {
   const result = await api.get(`/catalog/subjects?studyPlanId=${ids.sistemas}&q=inteligencia`);
-  assert.deepEqual(result.body.map(({ internalCode, sniesCode, credits, electiveType }) =>
+  assert.deepEqual(result.body.items.map(({ internalCode, sniesCode, credits, electiveType }) =>
     ({ internalCode, sniesCode, credits, electiveType })),
   [{ internalCode: '1061', sniesCode: '90001061', credits: 3, electiveType: 'INTRINSECA' }]);
   const extrinsic = await api.get(`/catalog/subjects?studyPlanId=${ids.sistemas}&q=emprendimiento`);
-  assert.equal(extrinsic.body[0].electiveType, 'EXTRINSECA');
+  assert.equal(extrinsic.body.items[0].electiveType, 'EXTRINSECA');
   const withoutPlan = await api.get('/catalog/subjects?q=emprendimiento');
-  assert.equal(withoutPlan.body[0].electiveType, null);
+  assert.equal(withoutPlan.body.items[0].electiveType, null);
   const pensum = await api.get(`/catalog/study-plans/${ids.sistemasAntiguo}/subjects`);
   assert.equal(pensum.status, 200);
   assert.ok(pensum.body.some((s) => s.internalCode === '0913'), 'RF-31: códigos del pensum antiguo');
@@ -94,7 +94,7 @@ test('R014: cada asignatura expone códigos, créditos y tipo de electiva respec
 });
 
 test('R015: los grupos exponen docente y sesiones con día, horas, sede y salón', async () => {
-  const [subject] = (await api.get('/catalog/subjects?q=1001')).body;
+  const [subject] = (await api.get('/catalog/subjects?q=1001')).body.items;
   assert.ok(subject.groups.length >= 2);
   for (const group of subject.groups) {
     assert.match(group.code, /^020-\d+$/);
@@ -107,7 +107,7 @@ test('R015: los grupos exponen docente y sesiones con día, horas, sede y salón
     }
   }
   const history = await api.get(`/catalog/subjects?semesterId=${ids.history}&q=1001`);
-  assert.equal(history.body[0].groups.every((g) => g.semesterId === ids.history), true);
+  assert.equal(history.body.items[0].groups.every((g) => g.semesterId === ids.history), true);
 });
 
 test('valida parámetros de búsqueda', async () => {

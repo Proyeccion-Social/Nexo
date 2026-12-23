@@ -81,7 +81,7 @@ test('una búsqueda que llega tarde no reemplaza a la más nueva', async () => {
   fakeApi(async ({ url }) => {
     const slow = url.includes('q=lento');
     await new Promise((resolve) => { setTimeout(resolve, slow ? 20 : 1); });
-    return { body: [{ id: slow ? 1 : 2 }] };
+    return { body: { items: [{ id: slow ? 1 : 2 }] } };
   });
   search.set({ q: 'lento' });
   const first = runSearch();

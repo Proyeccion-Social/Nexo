@@ -1,0 +1,146 @@
+# Spec Delta
+
+## ADDED Requirements
+
+### Requirement: R029 - Paginated offer search
+The subject search SHALL return at most the requested number of subjects, between 1 and 50 and 30 by default, together with the total number of subjects and groups that match the whole search and a cursor for the next page, which SHALL be null on the last page. Following the cursor SHALL visit every matching subject exactly once while the offer does not change. (HOR-02, RF-2.1)
+
+#### Scenario: Walk a whole study plan
+- **WHEN** a caller searches with study plan 020 and no keywords and follows the cursor until it is null
+- **THEN** every offered subject of the plan is returned exactly once and their number equals the reported total
+
+#### Scenario: Totals cover the whole search
+- **WHEN** a search matches more subjects than one page holds
+- **THEN** every page reports the same totals of matching subjects and matching groups
+
+#### Scenario: No results
+- **WHEN** no group matches the search
+- **THEN** the response is 200 with no subjects, both totals are 0 and the cursor is null
+
+#### Scenario: Invalid cursor
+- **WHEN** a caller sends a malformed cursor or a cursor obtained with different filters
+- **THEN** the response is 400
+
+### Requirement: R030 - Combined offer filters
+The subject search SHALL accept, in any combination, filters by campus, study plan, days, time bands, teacher, group, faculty, subject type and compatibility with a schedule. The server SHALL apply them, and every returned group SHALL satisfy all the group filters by itself. Subjects without such a group SHALL be omitted. (HOR-02, RF-2.1, RF-2.2, RF-2.4)
+
+#### Scenario: Filters hold in the same group
+- **WHEN** a subject has one group with the requested teacher and a different group on the requested day
+- **THEN** the subject is not returned for a search that combines both filters
+
+#### Scenario: Days
+- **WHEN** a caller filters by Tuesday and Thursday
+- **THEN** every session of every returned group is on Tuesday or Thursday
+
+#### Scenario: Time bands
+- **WHEN** a caller filters by one or more of morning 6-12, afternoon 12-18 and evening 18-22
+- **THEN** every session of every returned group fits within the selected bands, and a session from 11 to 13 fits only when both morning and afternoon are selected
+
+#### Scenario: Group without sessions
+- **WHEN** a caller filters by days or time bands and a group has no sessions
+- **THEN** that group is not returned
+
+#### Scenario: Teacher
+- **WHEN** a caller filters by words of a teacher name in any order, without accents or in another letter case
+- **THEN** only groups whose teacher name contains all those words are returned
+
+#### Scenario: Group
+- **WHEN** a caller filters by group 020-81 or by group 81
+- **THEN** only groups with that full code, or with that number in any curricular project, are returned
+
+#### Scenario: Faculty
+- **WHEN** a caller filters by faculty
+- **THEN** only groups offered by a curricular project of that faculty are returned
+
+#### Scenario: Subject type
+- **WHEN** a caller filters by mandatory, intrinsic elective or extrinsic elective together with a study plan
+- **THEN** only subjects registered with that type in that plan are returned, and subjects without a registered type are not
+
+#### Scenario: Subject type without a study plan
+- **WHEN** a caller filters by type without a study plan
+- **THEN** the response is 400
+
+#### Scenario: Compatibility for a visitor
+- **WHEN** a caller without credentials sends the groups and personal blocks of a schedule
+- **THEN** no returned group overlaps any of them, where a session ending at the hour another starts does not overlap
+
+#### Scenario: Compatibility with a saved schedule
+- **WHEN** an authenticated student sends the identifier of an own schedule
+- **THEN** no returned group overlaps the groups or personal blocks of that schedule
+
+#### Scenario: Change the group of a planned subject
+- **WHEN** a subject is already in the schedule used for compatibility
+- **THEN** its other groups are compared with the rest of the schedule and not with its current group
+
+#### Scenario: Schedule of another user
+- **WHEN** a caller sends the identifier of a schedule that belongs to another user or does not exist
+- **THEN** the response is 404 in both cases and does not reveal which one happened
+
+#### Scenario: Saved schedule without credentials
+- **WHEN** a caller without a valid token sends a schedule identifier
+- **THEN** the response is 401
+
+#### Scenario: Schedule of another semester
+- **WHEN** the schedule or the groups used for compatibility do not belong to the searched semester
+- **THEN** the response is 400
+
+### Requirement: R031 - Search described by its URL
+Every filter of the subject search SHALL be expressed in the query string, so that repeating the same URL repeats the same search. A URL carrying a saved schedule SHALL only work for its owner. (HOR-02)
+
+#### Scenario: Repeat a search
+- **WHEN** a caller requests the same search URL twice while the offer does not change
+- **THEN** both responses are equal
+
+### Requirement: R033 - Search order and curricular project
+With a study plan, the search SHALL order subjects by their semester in the plan, then electives, then subjects without a registered semester, and by name within each. Without a study plan it SHALL order them by name. Every group SHALL include the code, name and faculty of the curricular project that offers it. (HOR-02, RF-2.4, RF-2.6)
+
+#### Scenario: Tell apart subjects with the same name
+- **WHEN** a search returns several subjects with the same name
+- **THEN** each one shows its internal code and its groups show the curricular project that offers them
+
+#### Scenario: Order within a plan
+- **WHEN** a caller searches with a study plan whose subjects have registered semesters and types
+- **THEN** subjects are ordered by semester and the electives come after them
+
+#### Scenario: Plan without registered semesters
+- **WHEN** the subjects of the plan have no registered semester
+- **THEN** they are ordered by name and their semester is null
+
+### Requirement: R034 - Sessions at another campus
+When filtering by campus, every session of a returned group SHALL state whether it is at the requested campus, at another campus or without a known campus. (HOR-02)
+
+#### Scenario: Group with sessions at two campuses
+- **WHEN** a caller filters by a campus and a returned group has a session at a different campus
+- **THEN** that session is marked as being at another campus
+
+#### Scenario: Session without a known campus
+- **WHEN** a returned group has a session whose campus is unknown, unassigned or virtual
+- **THEN** that session is marked as without a known campus and not as being at another campus
+
+#### Scenario: Macarena A and Macarena B
+- **WHEN** the offer is loaded with sessions at MACARENA - A and MACARENA - B
+- **THEN** each session belongs to its own campus and the campus filter tells them apart
+
+#### Scenario: Reload an offer stored with the wrong campus
+- **WHEN** an offer whose MACARENA - B sessions were stored as Macarena A is imported again
+- **THEN** those sessions change to Macarena B, every existing group keeps its identifier and the saved schedules keep their groups
+
+### Requirement: R061 - Search response time
+The subject search SHALL respond within 300 ms at the 95th percentile with the complete offer of a semester loaded, including every filter, the totals and pages reached through the cursor. The measurement SHALL state the database where it was taken. (RNF-1)
+
+#### Scenario: Measure with the 2026-1 offer
+- **WHEN** a set of searches covering every filter, their combinations and advanced pages is measured over HTTP with the complete 2026-1 offer
+- **THEN** the 95th percentile is at most 300 ms and the report names the database, the number of requests and the slowest search
+
+## MODIFIED Requirements
+
+### Requirement: R014 - Subject identification and elective type
+Every returned subject SHALL include its internal code, SNIES code, credits and, when a study plan is given, its elective type INTRINSECA, EXTRINSECA or NINGUNA for that plan. A type that was never registered SHALL be null and SHALL NOT be reported as NINGUNA.
+
+#### Scenario: Subject fields with a plan
+- **WHEN** a caller searches with a study plan identifier
+- **THEN** each subject includes internal code, SNIES code, credits and its elective type in that plan
+
+#### Scenario: Type not registered
+- **WHEN** a subject was loaded from the schedule files, which do not state its type
+- **THEN** its elective type is null

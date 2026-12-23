@@ -87,6 +87,19 @@ export class PlannerService {
     return this.optionsIn(schedule, input.subjectId);
   }
 
+  /** Contenido de un horario propio, de cualquier semestre, para buscar lo que no se cruce con él (HOR-02). */
+  async occupation(userId: string, scheduleId: number) {
+    const schedule = await this.schedules.read(userId, scheduleId);
+    if (!schedule) throw new NotFoundException('Horario no encontrado');
+    return schedule.contents();
+  }
+
+  /** Lo mismo con el horario que envía un visitante. */
+  async guestOccupation(input: ValidatePlanDto) {
+    const { schedule } = await this.guestSchedule(input);
+    return schedule.contents();
+  }
+
   /** De un grupo solo se cambia el color (HOR-03). */
   updateGroup(userId: string, scheduleId: number, groupId: number, color: string): Promise<ScheduleView> {
     return this.change(userId, scheduleId, (schedule) => schedule.recolorGroup(groupId, color));

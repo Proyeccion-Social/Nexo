@@ -93,7 +93,7 @@ export interface Search {
 export type GuestSlots = (SlotTime & { label: string })[];
 
 function searchQuery({ q, campusId, studyPlanId }: Search): string {
-  // La API entrega 50 como máximo y todavía no permite pedir los siguientes.
+  // Se muestra solo la primera página; pedir las siguientes con su cursor queda para la feature 12.
   const query = new URLSearchParams({ limit: '30' });
   if (q.trim()) query.set('q', q.trim());
   if (campusId) query.set('campusId', String(campusId));
@@ -113,7 +113,8 @@ export const api = {
   semesters: () => request<Semester[]>('GET', '/catalog/semesters'),
   campuses: () => request<Campus[]>('GET', '/catalog/campuses'),
   studyPlans: () => request<StudyPlan[]>('GET', '/catalog/study-plans'),
-  searchSubjects: (search: Search) => request<OfferedSubject[]>('GET', `/catalog/subjects?${searchQuery(search)}`),
+  searchSubjects: (search: Search) => request<{ items: OfferedSubject[] }>('GET', `/catalog/subjects?${searchQuery(search)}`)
+    .then(({ items }) => items),
 
   validate: (groupIds: number[], blocks: GuestSlots) =>
     request<Validation>('POST', '/planner/validate', { groupIds, blocks }),

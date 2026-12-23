@@ -8,9 +8,10 @@ import { CatalogModule } from './catalog/catalog.module.js';
 import { PlannerModule } from './planner/planner.module.js';
 import { ProgressModule } from './progress/progress.controller.js';
 import { OfferModule } from './offer/offer.module.js';
+import { OfferSearchModule } from './offer-search/offer-search.module.js';
 
 @Module({ imports: [
   ConfigModule.forRoot({ isGlobal: true, envFilePath: '.env', ignoreEnvFile: process.env.NODE_ENV === 'test', validate: validateEnv }),
-  DatabaseModule, HealthModule, AuthModule, CatalogModule, PlannerModule, ProgressModule, OfferModule,
+  DatabaseModule, HealthModule, AuthModule, CatalogModule, PlannerModule, ProgressModule, OfferModule, OfferSearchModule,
 ] })
 export class AppModule {}

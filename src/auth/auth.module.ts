@@ -9,6 +9,7 @@ import { TypeOrmUserRepository, UnavailableUserRepository } from './typeorm-user
 import { USER_REPOSITORY } from './user.repository.js';
 import { JwtAuthGuard } from './jwt-auth.guard.js';
 import { LoginService } from './login.service.js';
+import { AccessTokenService } from './access-token.service.js';
 
 @Module({
   imports: [JwtModule.register({})],
@@ -16,6 +17,7 @@ import { LoginService } from './login.service.js';
   providers: [
     RegisterService,
     LoginService,
+    AccessTokenService,
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: PASSWORD_HASHER, useClass: BcryptPasswordHasher },
     {
@@ -25,5 +27,6 @@ import { LoginService } from './login.service.js';
         ? new TypeOrmUserRepository(dataSource) : new UnavailableUserRepository(),
     },
   ],
+  exports: [AccessTokenService],
 })
 export class AuthModule {}
