@@ -1,4 +1,4 @@
-import { calendarItem, expect, expectAnnounced, MODES, notice, openPlanner, openResult, REJECTED, row, test, watchRequests } from './support.mjs';
+import { calendarItem, expect, expectAnnounced, guestData, MODES, notice, openPlanner, openResult, REJECTED, row, test, watchRequests } from './support.mjs';
 
 const NAME = 'Cálculo Diferencial';
 // 020-81: lunes y miércoles de 7 a 9. 020-82: de 16 a 18. 020-83: de 9 a 11, a la misma hora que Bases de Datos II.
@@ -138,6 +138,35 @@ for (const [width, height] of [[768, 1024], [1280, 720], [1440, 900]]) {
         const { left, top, width: w, height: h } = element.getBoundingClientRect();
         return element.contains(document.elementFromPoint(left + w / 2, top + h / 2));
       })).toBe(true);
+    }
+  });
+}
+
+// Con cuatro materias. A 1024 px las columnas son angostas y las clases más altas, así que caben dos de los tres grupos.
+for (const [width, height, codes] of [[1024, 768, ['020-81', '020-82']], [1280, 720, ['020-81', '020-82', '020-83']]]) {
+  test(`R037: a ${width} px se ven completos el calendario con sus salones y ${codes.length} grupos, aunque el docente tenga un nombre largo`, async ({ page, request }) => {
+    const teacher = 'MARÍA FERNANDA RODRÍGUEZ CASTELLANOS';
+    const saved = await guestData(request, [['Bases de Datos I', '020-81'], ['Análisis de Sistemas', '020-81'], ...GROUPS]);
+    for (const { group } of saved.entries) group.teacher = teacher;
+    await page.addInitScript((data) => localStorage.setItem('nexo.guest', data), JSON.stringify(saved));
+    // El mismo nombre en los grupos que responde la API.
+    await page.route('**/planner/options', async (route) => {
+      const response = await route.fetch();
+      const body = (await response.text()).replaceAll(/"teacher":"[^"]*"/g, `"teacher":"${teacher}"`);
+      await route.fulfill({ response, body });
+    });
+    await page.setViewportSize({ width, height });
+    await openPlanner(page, request, 'invitado', GROUPS);
+    await expect(row(page, NAME)).toContainText(teacher);
+    await openTable(page);
+    await expect(calendar(page)).toBeInViewport({ ratio: 1 });
+    // `innerText` solo trae el texto que se muestra, y un texto cortado mide más que su clase.
+    const classes = await calendar(page).getByRole('button').evaluateAll((items) => items.map((item) => (
+      { room: /Salón \d+/.test(item.innerText), whole: item.scrollHeight <= item.clientHeight })));
+    expect(classes).toEqual(Array(8).fill({ room: true, whole: true }));
+    for (const code of codes) {
+      await expect(option(page, code)).toContainText(teacher);
+      await expect(option(page, code)).toBeInViewport({ ratio: 1 });
     }
   });
 }

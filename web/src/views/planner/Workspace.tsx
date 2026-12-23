@@ -90,7 +90,7 @@ export function Workspace({ openRow, onRow, day, onDay, onBlock, onSearch, previ
       </div>
       <PrintHead schedule={schedule} />
       <CreditMeter schedule={schedule} />
-      <Calendar schedule={schedule} day={day} onDay={onDay} preview={preview} candidates={candidates}
+      <Calendar schedule={schedule} day={day} onDay={onDay} preview={preview} candidates={candidates} compact={openRow !== null}
         onOpen={(item) => { if (item.entry) setEntry(item.entry); else onBlock(item.block!); }} onCreate={onBlock}
         onMove={(block, slot) => run({ type: 'updateBlock', blockId: block.id, changes: slot }, `${block.label}: ${slotSpoken(slot)}.`)} />
       {entries.length + blocks.length === 0

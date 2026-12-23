@@ -1,7 +1,6 @@
 .box { display: flex; flex-direction: column; gap: 16px; }
 
-/* El alto de la fila reparte la ventana entre las 11 horas de siempre (de 7 a 18) y deja 400 px para lo demás,
-   de modo que los grupos de la materia abierta se vean a la vez que el calendario. */
+/* El alto de la fila reparte la ventana entre las 11 horas de siempre (de 7 a 18) y deja 400 px para lo demás. */
 .grid {
   --row: clamp(29px, calc((100vh - 400px) / 11), 52px);
   position: relative; display: grid; overflow: hidden;
@@ -56,6 +55,14 @@
   .grid:not(.sample) .item { padding: 5px; line-height: 15px; }
   .grid:not(.sample) .item strong { font-size: 12px; line-height: 15px; }
 }
+/* Con una materia abierta, las horas libres se encogen y las clases pierden margen, no texto: la materia, el grupo y
+   el salón se ven siempre. Quedan 560 px para la tabla y los grupos. */
+.compact { --row: clamp(28px, calc((100vh - 560px) / var(--hours)), 52px); --idle: 20px; --head: 26px; }
+@media screen {
+  .grid.compact .item { gap: 0; margin: 1px 2px; padding: 3px 5px; line-height: 14px; }
+  .grid.compact .item strong { font-size: 12px; line-height: 14px; }
+  .grid.compact .ghost { padding: 2px 5px; }
+}
 @media screen and (max-width: 767px) {
   .week { display: none; }
   .sample .item { margin: 1px; padding: 4px; line-height: 14px; }
@@ -63,7 +70,7 @@
 }
 @media print {
   .picker, .single, .ghost { display: none; }
-  .grid { --row: 25px; }
+  .grid { --row: 25px; --idle: 25px; --head: 36px; }
   .item { padding: 3px 5px; font-size: 10px; line-height: 12px; }
   .item strong { font-size: 10px; line-height: 12px; }
   .dimmed { opacity: 1; }

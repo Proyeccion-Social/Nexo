@@ -25,6 +25,8 @@ interface CalendarGridProps {
   label: string;
   /** Un solo día, para pantallas angostas. */
   single?: boolean;
+  /** Horas que se pueden encoger, para dejar sitio a los grupos de la materia abierta. */
+  idle?: number[];
   preview?: Preview | null;
   /** Sin acciones, el calendario es una ilustración. */
   actions?: GridActions;
@@ -34,11 +36,14 @@ interface CalendarGridProps {
 const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 
 /** Semana, o un solo día, en una cuadrícula CSS donde cada elemento se ubica por su día y sus horas. */
-export function CalendarGrid({ week, days, items, label, single = false, preview = null, actions }: CalendarGridProps) {
+export function CalendarGrid({ week, days, items, label, single = false, idle, preview = null, actions }: CalendarGridProps) {
   const hintId = useId();
   // En la semana, la primera fila es la de los nombres de los días.
   const firstRow = single ? 1 : 2;
   const hours = Array.from({ length: week.toHour - week.fromHour }, (_, index) => week.fromHour + index);
+  const rows = idle && {
+    gridTemplateRows: `var(--head) ${hours.map((value) => `minmax(var(${idle.includes(value) ? '--idle' : '--row'}), auto)`).join(' ')}`,
+  };
   // La primera columna es la de las horas.
   const place = ({ day, startHour, endHour }: SlotTime): CSSProperties => ({
     gridColumn: days.indexOf(day) + 2, gridRow: `${startHour - week.fromHour + firstRow} / ${endHour - week.fromHour + firstRow}`,
@@ -47,8 +52,8 @@ export function CalendarGrid({ week, days, items, label, single = false, preview
     .sort((a, b) => a.day - b.day || a.startHour - b.startHour);
 
   return (
-    <div className={classes(styles.grid, single ? styles.single : actions && styles.week, !actions && styles.sample)}
-      style={{ '--days': days.length, '--hours': hours.length } as CSSProperties}
+    <div className={classes(styles.grid, single ? styles.single : actions && styles.week, !actions && styles.sample, idle && styles.compact)}
+      style={{ '--days': days.length, '--hours': hours.length, ...rows } as CSSProperties}
       {...(actions ? { role: 'group', 'aria-label': label } : { 'aria-hidden': true })}>
       {actions?.onDrop && <span id={hintId} hidden>Usa las flechas para moverlo de día o de hora.</span>}
       {!single && days.map((day, index) => (

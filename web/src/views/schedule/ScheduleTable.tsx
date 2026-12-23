@@ -77,7 +77,7 @@ function EntryRows({ entry, actions }: { entry: Entry; actions?: TableActions })
           <ElectiveTag type={subject.electiveType} />
         </th>
         <td className={styles.codes}>{label('Códigos')}{[subject.internalCode, subject.sniesCode].filter(Boolean).join(' / ')}</td>
-        <td className={styles.group}>{label('Grupo')}{group.code} · {group.teacher}</td>
+        <td className={styles.group}>{label('Grupo')}{open ? group.code : `${group.code} · ${group.teacher}`}</td>
         <td className={styles.when}>{group.sessions.map((session) => <div key={`${session.day}-${session.startHour}`}>{slotText(session)}</div>)}</td>
         <td className={styles.credits}>{label('Créditos')}{subject.credits || 'Sin registrar'}</td>
         {actions && (

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Block, Group, Schedule, SlotTime } from '../../api/types.ts';
 import { calendarItems, type CalendarItem } from '../../format/items.ts';
-import { scheduleSlots, visibleWeek } from '../../format/week.ts';
+import { freeHours, scheduleSlots, visibleWeek } from '../../format/week.ts';
 import { DayPicker } from '../../ui/DayPicker.tsx';
 import { useMedia } from '../../ui/useMedia.ts';
 import styles from './Calendar.module.css';
@@ -19,13 +19,15 @@ interface CalendarProps {
   preview?: Preview | null;
   /** Grupos que se podrían mostrar: el calendario abarca sus horas para no cambiar de tamaño bajo el cursor. */
   candidates?: Group[];
+  /** Hay una materia abierta debajo: las horas libres se encogen para que quepan también sus grupos. */
+  compact?: boolean;
 }
 
 // Pausa después de la última flecha antes de enviar el cambio (D045).
 const KEY_PAUSE_MS = 400;
 
 /** Semana completa desde 768 px, y un día a la vez en pantallas más angostas. Al imprimir, siempre la semana. */
-export function Calendar({ schedule, day, onDay, onOpen, onCreate, onMove, preview = null, candidates = [] }: CalendarProps) {
+export function Calendar({ schedule, day, onDay, onOpen, onCreate, onMove, preview = null, candidates = [], compact = false }: CalendarProps) {
   const narrow = useMedia('(max-width: 767px)');
   const { moving, drop, nudge } = useMoves(schedule, onMove);
   const slots = scheduleSlots(schedule, candidates);
@@ -33,6 +35,7 @@ export function Calendar({ schedule, day, onDay, onOpen, onCreate, onMove, previ
   const items = calendarItems(schedule).map((item) =>
     moving && item.block?.id === moving.id ? { ...item, day: moving.day, startHour: moving.startHour, endHour: moving.endHour } : item);
   const shownDay = week.days.includes(day) ? day : week.days[0];
+  const idle = compact && !narrow ? freeHours(week, slots) : undefined;
   const label = `Calendario de ${schedule.name}`;
 
   const actions = {
@@ -46,7 +49,7 @@ export function Calendar({ schedule, day, onDay, onOpen, onCreate, onMove, previ
     <div className={styles.box} data-calendar>
       {narrow && <div className={styles.picker}><DayPicker days={week.days} day={shownDay} onChange={onDay} /></div>}
       {narrow && <CalendarGrid single week={week} days={[shownDay]} items={items} label={label} preview={preview} actions={actions} />}
-      <CalendarGrid week={week} days={week.days} items={items} label={label} preview={preview} actions={actions} />
+      <CalendarGrid idle={idle} week={week} days={week.days} items={items} label={label} preview={preview} actions={actions} />
     </div>
   );
 }

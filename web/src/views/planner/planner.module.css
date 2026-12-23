@@ -6,6 +6,8 @@
   border-right: 1px solid var(--line); background: var(--sunken);
 }
 .work { display: flex; flex-direction: column; gap: 20px; min-width: 0; padding: 24px 32px 40px; }
+/* Con una materia abierta, el calendario y sus grupos quedan más juntos. */
+.work:has([data-toggle][aria-expanded='true']) { gap: 12px; }
 .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
 .title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-width: 0; }
 .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

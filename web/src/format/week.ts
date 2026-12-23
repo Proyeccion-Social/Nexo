@@ -22,6 +22,12 @@ export function visibleWeek(slots: SlotTime[]): Week {
   };
 }
 
+/** Horas de la semana que no se usan ningún día. */
+export function freeHours({ fromHour, toHour }: Week, slots: SlotTime[]): number[] {
+  return Array.from({ length: toHour - fromHour }, (_, index) => fromHour + index)
+    .filter((hour) => !slots.some(({ startHour, endHour }) => startHour <= hour && hour < endHour));
+}
+
 /** Todo lo que ocupa un horario, más las sesiones de otros grupos que se vayan a mostrar en él. */
 export function scheduleSlots(schedule: Pick<Schedule, 'entries' | 'blocks'>, others: Group[] = []): SlotTime[] {
   return [...schedule.entries.flatMap(({ group }) => group.sessions), ...schedule.blocks,

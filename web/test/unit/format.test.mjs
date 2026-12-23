@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { parseCreditLines, parseCredits } from '../../src/format/credits.ts';
 import { shortPlace } from '../../src/format/items.ts';
 import { creditsText, electiveText, highlight, plural, slotSpoken, slotText } from '../../src/format/text.ts';
-import { scheduleSlots, visibleWeek } from '../../src/format/week.ts';
+import { freeHours, scheduleSlots, visibleWeek } from '../../src/format/week.ts';
 
 const slot = (day, startHour, endHour) => ({ day, startHour, endHour });
 
@@ -26,6 +26,12 @@ test('la semana cuenta clases, bloques y los grupos que se van a mostrar', () =>
   const entries = [{ group: { sessions: [slot(1, 6, 8)] } }];
   const slots = scheduleSlots({ entries, blocks: [slot(3, 18, 20)] }, [{ sessions: [slot(7, 9, 11)] }]);
   assert.deepEqual(visibleWeek(slots), { days: [1, 2, 3, 4, 5, 6, 7], fromHour: 6, toHour: 20 });
+});
+
+test('una hora está libre solo si nadie la usa ningún día', () => {
+  const week = { days: [1, 2], fromHour: 7, toHour: 13 };
+  assert.deepEqual(freeHours(week, [slot(1, 7, 9), slot(2, 10, 11)]), [9, 11, 12]);
+  assert.deepEqual(freeHours(week, []), [7, 8, 9, 10, 11, 12]);
 });
 
 test('R072: cero créditos se muestra como sin registrar', () => {

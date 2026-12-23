@@ -30,7 +30,7 @@ export function GroupPicker({ entry: { subject, groupId } }: { entry: Entry }) {
       <button key={group.id} type="button" className={styles.option} aria-pressed={chosen} aria-disabled={blocked || undefined}
         {...preview(group, blocked)} onClick={() => { if (!chosen) choose(subject, group, blocked ? group.reason : null); }}>
         <span className={styles.optionHead}><b>Grupo {group.code}</b>{chosen ? STATUS.CHOSEN : STATUS[blocked ? 'BLOCKED' : 'AVAILABLE']}</span>
-        <span>{group.sessions.map(slotText).join(' · ')}</span>
+        <span className={styles.optionWhen}>{group.sessions.map((session) => <span key={`${session.day}-${session.startHour}`}>{slotText(session)}</span>)}</span>
         <span className={styles.muted}>{group.teacher} · {places}</span>
         {blocked && <span className={styles.reason}>{group.reason}</span>}
       </button>
