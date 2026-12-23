@@ -1,28 +1,24 @@
-import { BadRequestException, ConflictException } from '@nestjs/common';
-import type { Conflict, Evaluation } from './planner-rules.js';
+import {
+  BadRequestException, Catch, ConflictException, NotFoundException, type ArgumentsHost, type HttpException,
+} from '@nestjs/common';
+import { BaseExceptionFilter } from '@nestjs/core';
+import { InvalidValue, NotInSchedule, RuleViolation } from './domain/errors.js';
 
-export type PlannerErrorCode =
-  | 'SCHEDULE_LIMIT_REACHED'
-  | 'CREDIT_LIMIT_EXCEEDED'
-  | 'SCHEDULE_CONFLICT'
-  | 'SUBJECT_ALREADY_IN_SCHEDULE'
-  | 'SEMESTER_CLOSED'
-  | 'GROUP_NOT_IN_SEMESTER';
+type PlannerError = RuleViolation | NotInSchedule | InvalidValue;
 
-/** 409 con un código estable para que la interfaz pueda reaccionar a cada regla. */
-export class PlannerRuleException extends ConflictException {
-  constructor(code: PlannerErrorCode, message: string, conflicts?: Conflict[]) {
-    super({ statusCode: 409, error: 'Conflict', code, message, ...(conflicts?.length ? { conflicts } : {}) });
+function toHttp(error: PlannerError): HttpException {
+  if (error instanceof RuleViolation) {
+    const { code, message, conflicts } = error;
+    return new ConflictException({ statusCode: 409, error: 'Conflict', code, message,
+      ...(conflicts.length ? { conflicts } : {}) });
   }
+  return error instanceof NotInSchedule ? new NotFoundException(error.message) : new BadRequestException(error.message);
 }
 
-export function rejectIfInvalid(evaluation: Evaluation): void {
-  const [first] = evaluation.violations;
-  if (!first) return;
-  throw new PlannerRuleException(first.code, first.message,
-    first.code === 'SCHEDULE_CONFLICT' ? evaluation.conflicts : undefined);
-}
-
-export function assertHourRange(startHour: number, endHour: number): void {
-  if (startHour >= endHour) throw new BadRequestException('La hora de inicio debe ser menor que la de fin');
+/** Traduce los errores del horario a HTTP: 409 con un código estable por regla, 404 y 400. */
+@Catch(RuleViolation, NotInSchedule, InvalidValue)
+export class PlannerErrorFilter extends BaseExceptionFilter {
+  override catch(error: PlannerError, host: ArgumentsHost): void {
+    super.catch(toHttp(error), host);
+  }
 }

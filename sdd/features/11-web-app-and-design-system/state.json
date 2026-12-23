@@ -1,0 +1,707 @@
+{
+  "schema_version": 1,
+  "feature_id": "11-web-app-and-design-system",
+  "slug": "web-app-and-design-system",
+  "description": "11-web-app-and-design-system: INI-01, R056, R057, R059 y R060. Crear web/ con Vite, TypeScript, React y Radix, y un sistema de diseño propio.",
+  "git": {
+    "branch": "feature/11-web-app-and-design-system",
+    "base_branch": "develop",
+    "base_sha": "6fd237736acda75db0647b5d74218d0b475a73fc",
+    "created_at": "2026-12-22T05:06:36Z"
+  },
+  "number": 11,
+  "number_note": "Excepción autorizada por el usuario (22-dic-2026): el contrato asignaría el 8 (máximo previo 7), reservado para otra persona del equipo; nexo-1.0 asigna el 11 a esta feature.",
+  "revision": 31,
+  "status": "archived",
+  "created_at": "2026-12-22T05:06:36Z",
+  "updated_at": "2026-12-23T03:48:32Z",
+  "openspec": {
+    "root": "openspec",
+    "change_name": "sdd-11-web-app-and-design-system",
+    "schema_name": "spec-driven",
+    "change_root": "openspec/changes/archive/2026-12-22-sdd-11-web-app-and-design-system",
+    "archive_path": "openspec/changes/archive/2026-12-22-sdd-11-web-app-and-design-system",
+    "synced_specs": [
+      {
+        "capability": "deployment-platform",
+        "path": "openspec/specs/deployment-platform/spec.md",
+        "sha256": "f8dc57b4eec2a12b1d978aa2df0fbab6a7b732939fafd971240f5be9c2bce611"
+      },
+      {
+        "capability": "design-system",
+        "path": "openspec/specs/design-system/spec.md",
+        "sha256": "3b33c203cc776bdc09b2f00aaf00191dafee05aad9f2322a0ba8aa2d2fcf8287"
+      },
+      {
+        "capability": "planner-web",
+        "path": "openspec/specs/planner-web/spec.md",
+        "sha256": "1c8eaeb74f1f1df3deeb0cba6fe59ce51e994d823cc907940f56ac5eae09e983"
+      },
+      {
+        "capability": "schedule-planner",
+        "path": "openspec/specs/schedule-planner/spec.md",
+        "sha256": "05f1e546997ff028eb400fa4f9f7ab09e660c45f033b8ae880095d7e3e5c3655"
+      }
+    ]
+  },
+  "artifacts": {
+    "functional": {
+      "path": "functional/functional.md",
+      "path_scope": "feature",
+      "revision": 7,
+      "sha256": "15b55e7365499ac952610cdcf8335ed2e43f9c353db7c70425f73fa2bfdf0e40",
+      "inputs": {
+        "description": "1b8dd6361540ded005362f1eb558c0d1374665a15d8289300e9f274d597295d9"
+      },
+      "valid": true,
+      "requirement_ids": [
+        "R027",
+        "R028",
+        "R035",
+        "R036",
+        "R042",
+        "R056",
+        "R057",
+        "R059",
+        "R060",
+        "R074",
+        "R079",
+        "R081",
+        "R082",
+        "R083"
+      ]
+    },
+    "proposal": {
+      "path": "openspec/changes/archive/2026-12-22-sdd-11-web-app-and-design-system/proposal.md",
+      "path_scope": "project",
+      "revision": 7,
+      "sha256": "22ddc3df964250c57dcbb918f164ae8389060683061f667503c4fdd36942c529",
+      "inputs": {
+        "functional": "15b55e7365499ac952610cdcf8335ed2e43f9c353db7c70425f73fa2bfdf0e40"
+      },
+      "valid": true,
+      "source_section": "Propuesta OpenSpec"
+    },
+    "specs.design-system": {
+      "path": "openspec/changes/archive/2026-12-22-sdd-11-web-app-and-design-system/specs/design-system/spec.md",
+      "path_scope": "project",
+      "revision": 7,
+      "sha256": "f5834b0b5bc3d1818d7b8230be80ca5748566383bf20bcb5fe5f45c6184e5500",
+      "inputs": {
+        "functional": "15b55e7365499ac952610cdcf8335ed2e43f9c353db7c70425f73fa2bfdf0e40"
+      },
+      "valid": true,
+      "source_section": "design-system"
+    },
+    "specs.planner-web": {
+      "path": "openspec/changes/archive/2026-12-22-sdd-11-web-app-and-design-system/specs/planner-web/spec.md",
+      "path_scope": "project",
+      "revision": 7,
+      "sha256": "2c850b47e2d1aae615d8e2a8c13faeb4d0a3dd29899e517fe569c2d084afd8a2",
+      "inputs": {
+        "functional": "15b55e7365499ac952610cdcf8335ed2e43f9c353db7c70425f73fa2bfdf0e40"
+      },
+      "valid": true,
+      "source_section": "planner-web"
+    },
+    "specs.deployment-platform": {
+      "path": "openspec/changes/archive/2026-12-22-sdd-11-web-app-and-design-system/specs/deployment-platform/spec.md",
+      "path_scope": "project",
+      "revision": 7,
+      "sha256": "b916421665e34fbcc6ad1ec432b6202776cce8760c0d475ad3cc37779dd07257",
+      "inputs": {
+        "functional": "15b55e7365499ac952610cdcf8335ed2e43f9c353db7c70425f73fa2bfdf0e40"
+      },
+      "valid": true,
+      "source_section": "deployment-platform"
+    },
+    "technical": {
+      "path": "technical/technical.md",
+      "path_scope": "feature",
+      "revision": 6,
+      "sha256": "ded17a2a99300560fc1aa33d787f2e6725d8a7bdc3acc698bed7dd2a766e84b3",
+      "inputs": {
+        "functional": "15b55e7365499ac952610cdcf8335ed2e43f9c353db7c70425f73fa2bfdf0e40"
+      },
+      "valid": true,
+      "decision_ids": [
+        "D035",
+        "D036",
+        "D037",
+        "D038",
+        "D039",
+        "D040",
+        "D041",
+        "D042",
+        "D043",
+        "D044",
+        "D045",
+        "D046",
+        "D047",
+        "D048",
+        "D049",
+        "D050",
+        "D051",
+        "D052",
+        "D053",
+        "D054"
+      ]
+    },
+    "design": {
+      "path": "openspec/changes/archive/2026-12-22-sdd-11-web-app-and-design-system/design.md",
+      "path_scope": "project",
+      "revision": 6,
+      "sha256": "ded17a2a99300560fc1aa33d787f2e6725d8a7bdc3acc698bed7dd2a766e84b3",
+      "inputs": {
+        "technical": "ded17a2a99300560fc1aa33d787f2e6725d8a7bdc3acc698bed7dd2a766e84b3"
+      },
+      "valid": true,
+      "source_section": "technical"
+    },
+    "specs.schedule-planner": {
+      "path": "openspec/changes/archive/2026-12-22-sdd-11-web-app-and-design-system/specs/schedule-planner/spec.md",
+      "path_scope": "project",
+      "revision": 7,
+      "sha256": "1622854695ae0b8ee62bd55b63f3efb9e2710a199b84022e42a1620ef234fff5",
+      "inputs": {
+        "functional": "15b55e7365499ac952610cdcf8335ed2e43f9c353db7c70425f73fa2bfdf0e40"
+      },
+      "valid": true,
+      "source_section": "schedule-planner"
+    },
+    "plan": {
+      "path": "plan/metadata.json",
+      "path_scope": "feature",
+      "revision": 2,
+      "sha256": "62aff89d04efe761e0cb135b5e008fe01b747fe4125353b028b932b4717e7c58",
+      "inputs": {
+        "functional": "15b55e7365499ac952610cdcf8335ed2e43f9c353db7c70425f73fa2bfdf0e40",
+        "technical": "ded17a2a99300560fc1aa33d787f2e6725d8a7bdc3acc698bed7dd2a766e84b3"
+      },
+      "valid": true
+    },
+    "tasks": {
+      "path": "tasks/tasks.json",
+      "path_scope": "feature",
+      "revision": 2,
+      "sha256": "e111a1058f46b337d258bf85f658961f146a59763e03385a02dd532b78c34adb",
+      "inputs": {
+        "functional": "15b55e7365499ac952610cdcf8335ed2e43f9c353db7c70425f73fa2bfdf0e40",
+        "technical": "ded17a2a99300560fc1aa33d787f2e6725d8a7bdc3acc698bed7dd2a766e84b3"
+      },
+      "valid": true,
+      "task_ids": [
+        "T001",
+        "T002",
+        "T003",
+        "T004",
+        "T005",
+        "T006",
+        "T007",
+        "T008",
+        "T009",
+        "T010",
+        "T011",
+        "T012",
+        "T013",
+        "T014",
+        "T015",
+        "T016",
+        "T017",
+        "T018",
+        "T019",
+        "T020",
+        "T021",
+        "T022",
+        "T023"
+      ]
+    },
+    "tasks_md": {
+      "path": "openspec/changes/archive/2026-12-22-sdd-11-web-app-and-design-system/tasks.md",
+      "path_scope": "project",
+      "revision": 2,
+      "sha256": "a696a5f723015a1343fc64df589d96d601839b2b17c3f7db497fc68c6612fb5f",
+      "inputs": {
+        "tasks": "e111a1058f46b337d258bf85f658961f146a59763e03385a02dd532b78c34adb"
+      },
+      "valid": true
+    }
+  },
+  "approvals": {
+    "functional": {
+      "artifact_sha256": "15b55e7365499ac952610cdcf8335ed2e43f9c353db7c70425f73fa2bfdf0e40",
+      "approved_at": "2026-12-22T21:36:05Z",
+      "source": "sdd_kit.approve_functional 11-web-app-and-design-system (mensaje del 22-dic: \"apruebo\", en respuesta a \"¿Apruebas el funcional (revisión 7) y el técnico (revisión 6)?\")"
+    },
+    "technical": {
+      "artifact_sha256": "ded17a2a99300560fc1aa33d787f2e6725d8a7bdc3acc698bed7dd2a766e84b3",
+      "approved_at": "2026-12-22T21:36:05Z",
+      "source": "sdd_kit.approve_technical 11-web-app-and-design-system (mensaje del 22-dic: \"apruebo\", en respuesta a \"¿Apruebas el funcional (revisión 7) y el técnico (revisión 6)?\")"
+    }
+  },
+  "operation": {
+    "id": "1d8c61a8-6f91-462a-a83d-9a2f612fee43",
+    "command": "archive",
+    "phase": "complete",
+    "started_at": "2026-12-23T00:12:37Z",
+    "input_hashes": {
+      "functional": "15b55e7365499ac952610cdcf8335ed2e43f9c353db7c70425f73fa2bfdf0e40",
+      "technical": "ded17a2a99300560fc1aa33d787f2e6725d8a7bdc3acc698bed7dd2a766e84b3",
+      "tasks": "4c68c0e85cc87efcc51bbcd639f3f12bf717d59eec3dcdb0710040e85cbf0fb0"
+    },
+    "receipts": [
+      {
+        "action": "prepare",
+        "at": "2026-12-23T00:12:37Z",
+        "source": "mensaje del 22-dic: \"archiva la 11\"",
+        "base_sha": "6fd237736acda75db0647b5d74218d0b475a73fc",
+        "specs_before": {
+          "deployment-platform": "4530f278f9a9f558b5aca7875aa5052964cfa47905c050e7aa17101716bc0427",
+          "planner-web": "6c08361198c638b527fb14f2cdb80629086995e418ebba1c4e78776cfc38490d",
+          "schedule-planner": "356e2d21926e1b925896ea2d3616d0cd1aaac81fc8c9e72f41e451f73e203c95"
+        },
+        "new_specs": [
+          "design-system"
+        ],
+        "detail": "develop sigue en la base de la feature; las specs globales no tenían cambios locales y se recuperan de ese commit."
+      },
+      {
+        "action": "openspec_archive",
+        "at": "2026-12-23T00:13:53Z",
+        "command": "openspec archive sdd-11-web-app-and-design-system --yes",
+        "result": "+10 requisitos y 4 modificados; design-system es una capacidad nueva; openspec validate --specs --strict 7/7",
+        "output": "openspec/changes/archive/2026-12-22-sdd-11-web-app-and-design-system"
+      },
+      {
+        "action": "global_specs",
+        "at": "2026-12-23T00:13:53Z",
+        "global_functional_sha256": "97feffc0f571cce16127adab91311baafc73b074b38f76ac29dd540ddcec2094",
+        "global_technical_sha256": "7aa11e197224d45ffbd1eb86f8fc63829fe1a42f5ecba98235221b5176354f37",
+        "detail": "Capacidad design-system y sección Interfaz web y sistema de diseño; retiradas D009, D022 y planner-rules.ts como vigentes."
+      },
+      {
+        "action": "move_feature",
+        "at": "2026-12-23T00:13:53Z",
+        "from": "sdd/wip/11-web-app-and-design-system",
+        "to": "sdd/features/11-web-app-and-design-system"
+      }
+    ],
+    "error": null,
+    "completed_at": "2026-12-23T00:13:53Z"
+  },
+  "verification": {
+    "status": "pass",
+    "verified_at": "2026-12-23T03:48:32Z",
+    "inputs": {
+      ".dockerignore": "e26f0be99e1b005511aa13466a7f64f1ca7d73a2ffdcf06812ae4e4098244f14",
+      ".env.example": "febfd3ccf98c451b34058a5f99f1014c1430118d6937b63a1e08b768d25548dc",
+      ".github/workflows/ci.yml": "8748ba8c128a1e81d2c24f57aab36db4a2b076e4af7089b9df93b18fba407001",
+      ".github/workflows/db-migrate.yml": "804ab0ba410d373ae1c26421faed42b61393a09cb36df8cd1c8b048e9a7fb235",
+      ".github/workflows/pr-review-signal.yml": "f4443b2ac94d94bff50b5d8a4ab2c6c9b6bb1de33ca22073936e1ec5e63f5052",
+      ".github/workflows/sdd-gate.yml": "22f2415b1525797b8209d788619bfce0b2ec4b6e47d642df1b54d14e6d93b4f8",
+      ".gitignore": "aa43f81c1b23bbb443d37f7a8f34ebf8d0c0b8fe156291c60f72193a66fecf3b",
+      ".vercelignore": "8cfa67cabf4a27327b471580a26b97559871c934772de87f7093f3d74121f198",
+      "Dockerfile": "b0793180f97f6c452769b5724782ae9ab5a398964980bd1dcf295831e34c8e93",
+      "README.md": "1e0c9d0d9f91d82c9aa13db9a1872ed866cc03b642b202f787c934a9ee1f94bf",
+      "docker-compose.yml": "d48e4567e87fd3600f5104da8e472a7a05dd83c6e9f9d7591c54ffe0952c8c92",
+      "migrations/0001_create_users.sql": "438e3b2e7fe09b7edda48907cc06dd603d7cc9c95de0ecbe23d8824f0dbd123b",
+      "migrations/0002_academic_planner.sql": "bf22c39262f8cd203bf15a3a0524332f594da369fb71ad00b8388cd5fd088698",
+      "migrations/seed/reference.sql": "b6dd16827021d4ba566c0448b378886f93a192be2051464beeb4c3f3105a07d3",
+      "nest-cli.json": "fda1e686527cc24d82c47902cf094d07a6410eae9662b8582abc29533ba9f3d5",
+      "package.json": "5475efc886b8b81d0833974eb8113778a8c70bf2ca14f4f5fb6eb87c5cd78901",
+      "pnpm-lock.yaml": "dc32d1824b13b3ef6ccf7e5daabca77955d3a8ecfd9e9ea06c7a8579a3844c78",
+      "pnpm-workspace.yaml": "66b1c00adb27cd951959679b0a741e865b675adfd2d487e7957209ab35f5a30a",
+      "scripts/ci/sdd-policy.cjs": "f1b10f2df549cd94b10dfe756452b24cc9daac6558b1b7291912446f0c21beb9",
+      "scripts/ci/sdd-policy.test.cjs": "5e67312db06d1fda01de3a754bd1d215f301c6727a3626ab8b7e4c4ca061c666",
+      "scripts/generate-demo-seed.mjs": "0213c7b178ff94b198de033b2abeca79fba45f272d323522cfca46ef90e209ff",
+      "scripts/import-offer.mjs": "4ce0555a48bd8a9cae620d13717781bfc03b20eaa20ddbc026e0870c558b69fe",
+      "scripts/lib/migrations.mjs": "7dda10dc44825cb483e5f488bab9e13341c8af0dbfbdc231447a69ef9f6f618a",
+      "scripts/migrate.mjs": "f304b3fb224ab16167af77308f23b2351dd87c21faa6dd49afcd0d927b2717a1",
+      "scripts/pdf-extractor/extractor_horarios.py": "9e0dcc9ad4c7c2c1ed9614b24c0dcb6e52d177f1501a59233018c473d98a6d13",
+      "scripts/pdf-extractor/requirements.txt": "92a04c040a0feaac3c28ee1c775cc3974f3c688839a1367c42ec62b93b1ee603",
+      "scripts/promote-admin.mjs": "9d83e2bfd22d6384449b8aa97c158b739a7389be5c3f2b06febb89ae78a6c620",
+      "scripts/seed-reference.mjs": "f296d33bf12db6707a44d326e9f471e1bfbc468b7c496264fb1f060998688608",
+      "src/app.module.ts": "7a15ac66e37983e00a067737b444302b94fbab014672ce39fde109c82f8145ff",
+      "src/app.ts": "1d759c92d953de1b45c526bd90d1dac28b1332dbb8c1e5846a492e24b6a73dcf",
+      "src/auth/auth.controller.ts": "8f90018dac16432aee450178c60b762101ea519b7440c178e5c69ca5b14ea74f",
+      "src/auth/auth.module.ts": "5eb384d038c1dec732c51ff3079f795d8db3122f0df98ace5e574e1d85e411dc",
+      "src/auth/jwt-auth.guard.ts": "2b18a8c00461bc65276dbfc29b80e1a934c53bba61648fef8021a202ae84fb05",
+      "src/auth/login.dto.ts": "fff8fd9b60f6597f418c3a40548ba2b261ad4e886dc9cd21237e8a2c86d1ecc9",
+      "src/auth/login.service.ts": "ba876d66488d8acf0d36bdd22fc4ce45d6fd2bf68ac5307b74339f47d44d6ce5",
+      "src/auth/max-password-bytes.decorator.ts": "45cb4c42398897ce37f765bf16fb95a8fa17c7a1233602495d2227e358ef4881",
+      "src/auth/password-hasher.ts": "5480baf64e5e896224461c2e9910d3f7bd30733ae2f3f7a25d24232ecaf05210",
+      "src/auth/public.decorator.ts": "326ca9cbb46d7b4007b392de2347856b1f0ccbbce519b0db460292e7b33fcb39",
+      "src/auth/register.dto.ts": "0df8d9ef17fbb82f66793038017f41945cb73ce05ed30b2b12f939cc2ab44277",
+      "src/auth/register.service.ts": "bcc7b819e4081fc3f2a7ae46eda22ed845989bebb4363e839583d1f102dd9d1a",
+      "src/auth/typeorm-user.repository.ts": "b99c832c9db2d39ee0ef72697c46bc776f0e5766b2cb86e1153973740d3fa101",
+      "src/auth/user.entity.ts": "8b88de3d1d0f3d28bf4932931a093ff9781348bdc67373b961ae4e02c838c990",
+      "src/auth/user.repository.ts": "c65c8ab0f40dc7d296446fb41a6fbdc891a4b979613000abe17374369a87f15a",
+      "src/catalog/catalog.controller.ts": "677c381504e62ee373ed172d5e2519b8935fa471daa4b8264974a93f2ff5d011",
+      "src/catalog/catalog.module.ts": "d3d92b525dd32578fb14dd84aa1435f49695c452dc1d3bf83e7dad6a7e203b52",
+      "src/catalog/catalog.repository.ts": "d79003e0ffef04a2d7e51962c5669841cca0fadbc18479bbc674f32aac805f12",
+      "src/catalog/catalog.types.ts": "7cef0ac7899bc26ea4ea044b345e934bf20735da036331a5bf72a030cb114f6f",
+      "src/config/env.ts": "a26edf452388c2315892b2142efca3fbfb9a5ba07d3348b4ef869e23222c5512",
+      "src/database/connection-options.ts": "03047b15a46cb9b360ad1cf3e1b6cab948b829f8c1262934024283cc6b7a8504",
+      "src/database/database.module.ts": "52f02a2801ac949851591103e589eec3643c758cde68714132d565810dd6690e",
+      "src/database/sql-executor.ts": "072723066c3324d0f7a4d46928f6701fa322d76e197fc54dcbe23bd89b119b0f",
+      "src/health/health.controller.ts": "5f4d59953bc3fc2f79522200e22eb4b8a1a94530ddf67abce912448cba3218fb",
+      "src/health/health.module.ts": "82c097b438ffac4d7943986fdd8eb3cf61a60e77d3b29b4b871f335802ea9f72",
+      "src/main.ts": "9fa3c6ac1b64a252a82a738bc230e0f019188596ec9a2f935a3206d9d13a751c",
+      "src/offer/extractor.ts": "1351d33b8f46636d0dd5e29d0f65ee108e5ce49851d57f91435edb19e25017d1",
+      "src/offer/offer-import.ts": "9a3266ef2036a71f7c773062ad677948ce01cc2d82e787cfbed9ce6eeff99fdb",
+      "src/offer/offer-normalize.ts": "7304cc08f63b1e844ebafe54981a8330879126aaf3f93f0c38aabc5528a637e2",
+      "src/offer/offer.module.ts": "a5e3faf513106097896e31c8eaea1b0dbcf519f639f53503d2dd8e39db4b7a66",
+      "src/planner/domain/errors.ts": "ccd5ebd68a0e299ab7f167b3c50ed9adf8e1f7686950b5364a8a17e77d9f7e08",
+      "src/planner/domain/evaluation.ts": "82cd57a3a48647dc9ad76797ab450a418894c520ada9f90d34d9546239a15c7e",
+      "src/planner/domain/schedule.ts": "7f2afaeb042a91e35a4c8493fd71ed7855387cfcdc5fdf799165efaf31a5d613",
+      "src/planner/domain/semester-plan.ts": "9fb02180d8dbd7e8f3b732e3d9f77a08ef23575e90b4a439cf856385cf0239b6",
+      "src/planner/domain/time-slot.ts": "12ff341e7f46d33d8e6cdf064094d7e5176c2178151895426ebc9e9694723263",
+      "src/planner/planner.controller.ts": "610477084efc14310eb6d7ff2774bf0b977d24ecc28103f6a50d6edfd13cb955",
+      "src/planner/planner.dto.ts": "91f01135c48f5a9c4e3dd14f8ac5ac42ee5c69fb91c3e8f16ef8148812273a04",
+      "src/planner/planner.errors.ts": "ea81fe346e983ba2034fde03acf8ca157dec1e833233f835af7dc9a0504cd8c6",
+      "src/planner/planner.module.ts": "5d96919c877fe79df7f086bd617fd5ba2208f12a7f1f2d4c879c353863d74deb",
+      "src/planner/planner.service.ts": "eac93596428efcde9f332f4cc6040eb8ea521d7ac3496177726a65c5910a3399",
+      "src/planner/planner.types.ts": "52e06745707943f6687959743cc0ebab5eb6c878359791c3e33def3bb6bc7d64",
+      "src/planner/schedule.repository.ts": "3eb2e14b6b33632082197820414d54184aa6efe4d9d3ed2b62cd77bc764fd6d6",
+      "src/progress/progress.controller.ts": "7b89d4e7a9ba00b62acb8983e099686d0ebe2fed094c4ea03a4d7ac504441aad",
+      "test/api-prefix.e2e.test.mjs": "48b9e10347664737df0b588e5039b1b2cb11186e9f014ab6d0aabb4967cc8288",
+      "test/catalog.e2e.test.mjs": "10d3e367beee10ceee2fb446360d3ccfe221e8fb7ed9a91b529f13569a4533e7",
+      "test/connection-options.unit.test.mjs": "2d4292788333e941f1ad35d1f471f40f23b2971a5f0993a6a5484c97eaaf1ae2",
+      "test/env.unit.test.mjs": "3b76018615a90113ecc5c43676b0702df506839c5ec9ffb0c1366d127b88d0a4",
+      "test/fixtures/demo_catalog.sql": "7bcaf3a4a477f8bb578a80f8dc2dfc9d548c785b7b0e1bda68b1d0b0d6b988e9",
+      "test/fixtures/extractor-sample.json": "c558004f2c124507b5118cf4191668df487189d58ca6bb28b77a2677e7e529d0",
+      "test/login.unit.test.mjs": "b44883f16a945b8bb6e65d9177d7d79673746a8d8ec199095aa6d9a1c3d5b445",
+      "test/migrations.unit.test.mjs": "e7b6c3a608be36f50c520cd474f789d7e038809ff036bebe4e0d9171d5b43fb6",
+      "test/offer-contract.unit.test.mjs": "084fb9e9724a46bf14bb238ed6c672609fb250aac8a32a7a7bb7267f7b2d9273",
+      "test/offer.e2e.test.mjs": "d1b08f8b4aa17f536e8bafa4c09dd6caa7fd790979e66599768d72947305f837",
+      "test/ping.e2e.test.mjs": "aeef94b5e03e1ac84940ca665b8fa7cad953d37e324bf3dcddfb0bc859110622",
+      "test/planner-change-group.e2e.test.mjs": "3c8edf45306afa9251efea75174b18ceb69c2317f5d6d840f1b582ed461d7cd1",
+      "test/planner-rules.unit.test.mjs": "14844349e4939d58c09d96be1ad977e5dcec6edb316df78f091d73b8f779b266",
+      "test/planner-schedule.unit.test.mjs": "c8149381dd9c701852434e88b037be1a6c75a8aebbb9d68da63c6e3b9888c53c",
+      "test/planner.e2e.test.mjs": "94d60881bed6dc17efa6cf955f5bf5b70ce88233f526ae1f02b8168323774c01",
+      "test/postgres.integration.test.mjs": "fed09e4a6c92d5d7a801503fc5cc0b586a01187315620596c598cb0d7f401d2c",
+      "test/progress.e2e.test.mjs": "7b1f996f46217bd5e3e6f7244f8b7b77f123b6a7959392b694e7f7afae724a0c",
+      "test/register.e2e.test.mjs": "9d5a38dc3f89b3a61338e451c3bb0321cde28ff7aefed8b5bbf92a2917479d42",
+      "test/register.unit.test.mjs": "ccb46d1834561eb33589e8e77f05d085076a1cfa1fb2e957d8e7d5d78084aee7",
+      "test/startup.e2e.test.mjs": "c2c756b944e6ec1b1af6ab2c24d60392bda5fae207774b33abc05fde8f1c80ba",
+      "test/support/app.mjs": "d7526876a44d7d26d488cfecc93690772bc4faf478a7178867457d2a9a1d00a6",
+      "test/support/database.mjs": "122252834650bbcbcd1c3da7c4afd737929eaa79405ce353c415904298b56caa",
+      "test/support/env.mjs": "46157d553187492d1f73e20022e078e10e86ef40069493dd152b12c0d721e179",
+      "test/web.e2e.test.mjs": "ba022e0256a699974d4aded7656f740990dbbdd5828e651123bdc075cae2f89a",
+      "test/workflow.unit.test.mjs": "ea07836669f38c7f3291730119e5b34d27c3a9c6fa46dc95f8a7bae26c22c495",
+      "tsconfig.build.json": "da534cfc40bee893b86e67c6da29a4773134d840af011d377bc81ac2405c9376",
+      "tsconfig.json": "0a7dcb7ad44f5393463986d62bdbf164a095486effe9b0f0be23de220d756e53",
+      "web/index.html": "b7eeea8d699204e9f6521b02b2f39fdb6a210c8e9b03a41b18004b8fe7e51a77",
+      "web/package.json": "a1d1a048656093252d3eeb766afc2bcedc73633436bfc46de02d6c6899e81934",
+      "web/playwright.config.mjs": "7fa7bb7793ebdc274bf3f3625ac00400e49f10525e4d5307b8dbb40d427a3faf",
+      "web/public/favicon.svg": "2480da258ffdc623345cb206c0f50adf72fcddd0c41cbe34b8c135e2cbb8144e",
+      "web/public/theme.js": "3f8af8f9de3660be8b54ad4af70debbda81ccabf294d693aa9f5d7a3454c86e7",
+      "web/src/api/client.ts": "6dcb0f9e991f15135a47565a3f280c40cb115c94175805e33724b214862e9190",
+      "web/src/api/types.ts": "63216db5f7e365b4db0989441d02378435d96b6f68a74271761a29669dfb6a63",
+      "web/src/format/credits.ts": "ce4016f5dcd7b14c62c7d51b14ad453ce32066ec12ada19a6bbc9f27e3b2be74",
+      "web/src/format/items.ts": "59a8cd7f5b0b550d17161950fe40804d1a099281e9ff74eb766856e1bda239eb",
+      "web/src/format/swatch.ts": "a77c506fe6e53cc509ca9974ae8858b95ce515cec90fb67f41720a8f0c19223d",
+      "web/src/format/text.ts": "82b4c20359d828249a2dd255575b1744a9767febdb26c714f73db1ecf7764347",
+      "web/src/format/week.ts": "3b3b3a4bdeab60a9984e6408eb9c471b4d319f991e1429dd77698d44327921c5",
+      "web/src/guest/guest.ts": "e9b8f9d8fa1c8187b8998d9264cd2fb4ef28bdd66fec04b8c9ab73d93edba4a2",
+      "web/src/guest/limits.ts": "3f9d6b777e9125c29f9ad9466fa7ce27d84dc22a7da941c519c87d279bd00cee",
+      "web/src/guest/operations.ts": "5482219d1ff868c2417ebe2bfd9d0a32502150e94d511878849cedd1247378a9",
+      "web/src/main.tsx": "e018c800f3b496895aa74bdae3c703539cd3e4972376c6f6d6765343d3fa5985",
+      "web/src/state/context.ts": "ee5c8856b2506ce8e5754d01fd085ca2f730f0734e13bc460f3e35c291c902ba",
+      "web/src/state/import.ts": "e6f2ef5db884d373b8f8bc6c6a11b694772e135b084c2b6a6f286b18d4a81f56",
+      "web/src/state/offer.ts": "8c2f0e07e7a2c1ec6dc5904e2bddb6a951dba6c8b3aad5ab2ea40257cfca9106",
+      "web/src/state/planner.ts": "f2b4b3334e8abfe30e2305af7b2d093aab98488a144122404770f12e5211b97f",
+      "web/src/state/search.ts": "2273346418ffbd84f5dd9036f5bf35a9009df9e153e86c44816fff1c60d6ab7d",
+      "web/src/state/session.ts": "22a02e8f7e5fd0286bcf01acd9b7832f9c4e46a72e7d2f09f4c80fdbe7eb0494",
+      "web/src/state/store.ts": "59fd26997d26afcb6ca9a9c20ead35ec3f4bd4f3781b411824605faaf25509b2",
+      "web/src/state/theme.ts": "3528ec4c5068ebdd3942db5be81bcd3c0269612b0de5d29b1d4b8dfaf2a83d49",
+      "web/src/ui/Button.module.css": "15cc3f5b786634b8bc0c587f6688bcfbfec8f92567c6bdf097ab735468982086",
+      "web/src/ui/Button.tsx": "b02f266f567c81e5b17ea50af56604a45ebf0aa617c662d8992ad37c36399564",
+      "web/src/ui/Chip.module.css": "784f0c270a455734f8c581afb1e2664b44a0b14060919c6e4f87800b2e0be102",
+      "web/src/ui/Chip.tsx": "44acaf2b9409551481f5e181f174ed3e9873e58f26c9ae406856e73adc6aa2d6",
+      "web/src/ui/ColorPicker.module.css": "6316e5c6c7a0095579b956a53b39c78aaa909f8a03b2bfb72e97815d3692b130",
+      "web/src/ui/ColorPicker.tsx": "6cb62ab41f293e1bdd01c833cd8114c1dc49ad5b6eb7d32198abdbe0069f9445",
+      "web/src/ui/Combobox.module.css": "f130008332ce0b1a7f8dac686b9acfd67b29e154b2dd6ab11f6637081062655d",
+      "web/src/ui/Combobox.tsx": "bab23868e1f5729437c8e00d055090e3c2f4d89d943750823a9d9c61e52eeffb",
+      "web/src/ui/DayPicker.module.css": "c8f24c5db70753e0ea66f9a99ceeffa75928b5be926b95bce05a53c7ee2030ca",
+      "web/src/ui/DayPicker.tsx": "10e148196c58edeb6a865c3321863e6bd7a8e2e9da7d467a192a79b6b6ded7e5",
+      "web/src/ui/Dialog.module.css": "e5a84ce6864be877a303dcada93202dbaea1e302dfd016ab7dd311e29f922008",
+      "web/src/ui/Dialog.tsx": "fd5972922eae2a95e670d8901e4c8ce4fd6a231e45dbb281f0c8f713900ff19e",
+      "web/src/ui/Field.module.css": "96060c0dc687cdc00fbc566e1b6c53f22a74e86c5a44fc2aa5537e8d3abf5f16",
+      "web/src/ui/Field.tsx": "00522f8d735d0dda89b388191e441ac72de810651a37a5c4d896918276568898",
+      "web/src/ui/Logo.tsx": "8b9cdd44fe36d20d36404d7eb92a5ce0637f3c4039455050b07d74e79d025686",
+      "web/src/ui/Menu.tsx": "c65700631e4abe3e9062deaa591a4367ae981fe73c3405f49be1b0f25ef819ee",
+      "web/src/ui/Popover.module.css": "31c5fcf7ce2ba4033ab05284589e44eb288db4cf0d4f7ccfd12381a7b50e11c4",
+      "web/src/ui/Popover.tsx": "a1affdc094792d928d4c26381318526f0bf68c728ecf91ff3424fe35c414b2c2",
+      "web/src/ui/Toast.module.css": "ce4a730292ab5857a8d4c8c08874375d54f11daa6ea720c39ebb6b714842dfde",
+      "web/src/ui/Toast.tsx": "f83b2ab6e48d2516e148350434a7633c5e334ab32fd49dc55d663203835c0f18",
+      "web/src/ui/base.css": "94cdc423585b56953eb7a7a80ee927e0f72836e889e10106ebe1c77edda44f99",
+      "web/src/ui/classes.ts": "cc07a8025792f28b904441e545820062e2480e72f0dadaf3cc822a6d284a9177",
+      "web/src/ui/layer.ts": "267e817b0c95856109633c3d8c08382b51d399b378939701596aa4598c1d0f91",
+      "web/src/ui/paint.ts": "cfc71cd21df9ff1965334efa16fd60e8a76a31e065fcfed8ac53e5872022fb2d",
+      "web/src/ui/tokens.css": "3516bf1db9d4361607ec82d722b5ae3728f90902744ea9c9e394570e26bc36d6",
+      "web/src/ui/useMedia.ts": "b4e1a2829633f3475991254139cafa7c21452936d99cfc308417735c2ab5c1bd",
+      "web/src/ui/useSubmit.ts": "70cb7c02c7fd136dcaa273c86867e4ac5a6078a98cf133e56157100f6b0ad4af",
+      "web/src/views/App.tsx": "8eb1e24b8eb920577d67d16d2dd17d219f51814524d72ef538ecc37dd9b9870a",
+      "web/src/views/account/AccountDialogs.tsx": "0ffa1525bc376f3a28ddb234b413b6a7ad55ff4abfa66e6aaf02a7065c90a2e1",
+      "web/src/views/account/LoginDialog.tsx": "442342053cdef6ead63f8e9775368b75be9c998fea86e8c97a962c47a873f792",
+      "web/src/views/account/LoginRequired.tsx": "b732d1c3c5be8a872993750b43c9f2d552ac00c9324a82517378338a8ceec232",
+      "web/src/views/account/RegisterDialog.tsx": "be8df4225c02e7815368b700169088f27227e1904dabe127bc7bae1fe9178505",
+      "web/src/views/account/TermsList.tsx": "92fb1cd1b5f5827baceb29cb763d5857be7b2d93f22b911a276575bd277a6022",
+      "web/src/views/account/account.module.css": "c10cd3afd7b1c04479ccd10ee7f0dca167d0b5f96366fc21a441adb1c30017cb",
+      "web/src/views/account/terms.ts": "1d1a950563ba6d75d79a6642c67e0281772b12b5cd9cc42f6e48884e45d4fd30",
+      "web/src/views/admin/AdminPage.tsx": "5e63930987d097c0a6e7225f9315002bd72fd832b85bb295487bf0f0c720c529",
+      "web/src/views/admin/Credits.tsx": "fbe851de16bcbcac7c435b28cffbb30244c511d113a42a36d9c3879cede2d8fe",
+      "web/src/views/admin/Semesters.tsx": "56c71842ed95750aea05f761336de855543ffd31818cbd8ffa33d49715f0c7ef",
+      "web/src/views/admin/UploadForm.tsx": "a5dca55cbea72f00b6b87b9f12059e4c2e5cfb05ef1bcfd43bede9ed7fa317e0",
+      "web/src/views/admin/admin.module.css": "b3a0bf4238ffe44675facaed6c125998cc0a078ce25691882325a76cb638cb90",
+      "web/src/views/frame/Footer.tsx": "b98b996c5db88adf4c435a363153d6711e351183f1a0b853c5c3e21fa1b4f701",
+      "web/src/views/frame/Header.tsx": "29df7026ff077389d78af8adbb2b21679f582103d4fed8ae81db6e56aab4c2c9",
+      "web/src/views/frame/Heading.tsx": "05b1455ebf70fd7a0c1d94bcf55fbb4f3503d8d18dc7d59ef25a1be69a423a2d",
+      "web/src/views/frame/Notice.tsx": "74075b5ace94cac665dc7135f693e66d05f88b01b46124d70fa3ba459bc89bc4",
+      "web/src/views/frame/SkipLink.tsx": "50a52dd7f9617031c197cdaf035aa09d95aa8eb895d8e17e43abde2cc863c8a2",
+      "web/src/views/frame/frame.module.css": "3d5b071709362200adeea9704ee21a26c1e367fda127ee2cea0a336b21e91801",
+      "web/src/views/guide/GuidePage.tsx": "f5b5ef75b904619b6caee4df566edfbec8a54138b02ebe3341c74ce9169b4471",
+      "web/src/views/guide/guide.module.css": "f903dd48183ee46a81af88d6daf144a6ee04aa7f01e20b6fbc96c2153d5cdbec",
+      "web/src/views/home/HomePage.tsx": "e1ebe550728ae5b914b2e89dd4f38722bcf1322080c1999ddc31ec2c986b2972",
+      "web/src/views/home/home.module.css": "ae95138d3629e986e8a5868a669c61a781dc48d1b8f010116dcaaad51bba2128",
+      "web/src/views/home/sections/AccountSection.tsx": "2ddd7b5731145ee59f762ef4f819de9450f53f714054361a43fac8f7e55e9efe",
+      "web/src/views/home/sections/HowItWorks.tsx": "bc66b8bded98b5e1086010c63b436f3b11aa3386c605bf627f44a94be0f04ab7",
+      "web/src/views/home/sections/Presentation.tsx": "a1814a8254c4cd94f363de57a52d299962f5cb181d1e5f39bcf27441c32c0498",
+      "web/src/views/home/sections/sample.ts": "d6c56f6b09ec25fb87253cb0ebd0c21a8ed5451ad9d7217f754efd3951d2908d",
+      "web/src/views/missing/MissingPage.tsx": "28728ccedc567f890f515d896ae610b4a93ea58e9ab04615da05197ab773249d",
+      "web/src/views/planner/GroupPicker.tsx": "542a626673806d947f9c64d09bca949d12479af02c2b52b58724749b03bedd5a",
+      "web/src/views/planner/PlannerPage.tsx": "1ebd1c00557d0f59fdc2baee12e652b9e07899b4da24dd17f0feda1645c3a4fb",
+      "web/src/views/planner/ScheduleDialogs.tsx": "a14759433ae28e1b85715abb9760d40f1768864c4c5d90878fdf7093fffeb807",
+      "web/src/views/planner/SearchPanel.tsx": "68c20c37dfcb63a2434ed4066d2a2af8cd1b9e03ca0cfd81a859c7eff30df63a",
+      "web/src/views/planner/SubjectCard.tsx": "6c62083d492af5d50897be5a64f87e876fda507cc395975c8d7cb0cf48b43562",
+      "web/src/views/planner/Workspace.tsx": "2a3011a0f6d58a9ac1e86680e90ce3cae34ac6b50a53e96aefbfb4e06dc2d577",
+      "web/src/views/planner/planner.module.css": "6ee163d635b04389fd13ccab5e350fa75c2a4ab2b5177799b552456efc9345a8",
+      "web/src/views/planner/planning.ts": "3af0253d6fbe6dd99a1f635f3d5d822eb388e6cf532a3c86c4db9c145c592c7f",
+      "web/src/views/planner/run.ts": "6607f4b9b9c184d2f2ce04e4dded9cd9924100606870daab55f9866455e6bc6c",
+      "web/src/views/planner/search.module.css": "d46771f2834df9582bb1b8a62abd9c74df99b2f8ef6073aeed732cdf30720cca",
+      "web/src/views/planner/useGroupOptions.ts": "37b469a072c7b5ffa9fb0d972942668b84a5c2758535043957f6cca30234c734",
+      "web/src/views/planner/usePreview.ts": "97807b1ec25ee2aad9f4aa808a9a40f4c03b4c5d1b66c0549de9aa03f804bbf9",
+      "web/src/views/samples/SamplesPage.tsx": "618b51e69f5f015c01b66c1291185aaa80944382a7e63204f3690f6cfb912735",
+      "web/src/views/samples/samples.module.css": "a1bd4127e6b1e31b7ad0f74cff061c4fc1f6574557e70c5abbeb2824cf5ad811",
+      "web/src/views/schedule/BlockDialog.tsx": "20d08046ab1728896845aade200e47b74bd36d58181d33d62b7dfe2d8882888f",
+      "web/src/views/schedule/Calendar.module.css": "5b246c2f13b701f92df704a3b1fa310ac4f05e3fdb345e845849f4a1da16ac0e",
+      "web/src/views/schedule/Calendar.tsx": "5c5d646c20a7050d4ca7b23ef7f5d213423e156cece82be8fc6a2f0c40fd9da8",
+      "web/src/views/schedule/CalendarGrid.tsx": "402a07515f4dfe8dd2a5c0fb30fb9d4194a9ede2f8c00fc6d5b9d12211fcf373",
+      "web/src/views/schedule/CreditMeter.tsx": "b43928ed52af806f5be9140d5dd01a6c0efaf7c682dd53a3f05d98060e0a42ec",
+      "web/src/views/schedule/ElectiveTag.tsx": "8b1fc7db92f42a92a562eb9ba074d11f20b1b9f180403ac0dd5cb3284ecf3631",
+      "web/src/views/schedule/EntryDialog.tsx": "bcae86f91c3ad1b8dcd845cd90d688d1aa8b6cca88eae2f7717f2b0e33cd86f1",
+      "web/src/views/schedule/ExportMenu.tsx": "d6c5675d17fc554483d111f3bf54740e9133913c5b1b6e2a98d62a7dffdfa7df",
+      "web/src/views/schedule/PrintHead.tsx": "94d707f384c6ff915fab4bd0d762d381158c8dbf2187c985ceba9105565978ce",
+      "web/src/views/schedule/ScheduleTable.tsx": "9fb73ea30070d1e84c4f363f07bc451fffea7958b98e342c0b23ab22d76c5cad",
+      "web/src/views/schedule/image.ts": "0044ebf8b615711e270d5fc1dd1eb304d9030b7ce63e3338cca4ba5a44e2ac76",
+      "web/src/views/schedule/preview.ts": "e83f82f3afe1e22597352ac600430ebc4c9a5271ac519c50777c8e8fd3969dd6",
+      "web/src/views/schedule/schedule.module.css": "3f2a46937d75a6d5815eb920b4b8a1bd1e2c2e04b7aaef159f59330056b690cc",
+      "web/src/views/schedules/SchedulePage.tsx": "a1267ccb695d4a9a0aa5b115f914712fb64c58cf933ea049536a63130ee50fdf",
+      "web/src/views/schedules/SchedulesPage.tsx": "6d8a2decbc9be987d4c30c45f725530c45764817088d09811097e11bdb0e4635",
+      "web/src/views/schedules/schedules.module.css": "5e92066240312a65efdb55744eff2fa5517b54bac2e1551d9a603e787a714c43",
+      "web/src/views/terms/TermsPage.tsx": "a864c775153445f6315345efbf6d6871558a4664fd6448c4aa8fda480729758d",
+      "web/test/browser/account.spec.mjs": "9171d5ab4605b3c101884604929f9697669d61af2e42c741c6eb384a423a44ec",
+      "web/test/browser/admin.spec.mjs": "6d4ad2a9b4f364788ecca37d5b47fbb5566c1cf94a9c056dea9176af1b99fe63",
+      "web/test/browser/calendar.spec.mjs": "07953dec87e6d14c6228532599c40e895e55b1f3b6da1d2cccfc62d8e0a95709",
+      "web/test/browser/export.spec.mjs": "0fc20db75e98a4a77df3cd0aabae9ec2e3fc6504ef2c0cf813702695dcd94d94",
+      "web/test/browser/frame.spec.mjs": "239d7f224fa03aed72ddfb9f2c178e1c0a6a8eeb5898b985ee464c6c985d66cd",
+      "web/test/browser/groups.spec.mjs": "6f9e8340eca8782fe306f2996074b34111b7e995246379b2915d8ffe1b0dfa93",
+      "web/test/browser/home.spec.mjs": "e22da51bf47fc8eac5f6f8db6cc190558e94739f9ba39e0eb02645567e345cb7",
+      "web/test/browser/keyboard.spec.mjs": "efbb63856839535aa0f8418604e051b9bc044dd00ab77f87a5c8f0b41e42008b",
+      "web/test/browser/main.spec.mjs": "74ac8d1a3e71f00f7e28731dc03395de6dd13bf6006605221d140855bfd6ad78",
+      "web/test/browser/planner.spec.mjs": "1fe957adf2ec66041fb42d1de1be7045c7b7c0d18d5af4029dd29389e64d2811",
+      "web/test/browser/samples.spec.mjs": "b1845283ef5f4aedbbbce23ec706be513461d010d911caa479d0526ca79020e6",
+      "web/test/browser/schedules.spec.mjs": "5441eb6f37fb2f339d5495b2412d1779f7804d162be7b22324a75d535a180df4",
+      "web/test/browser/screens.spec.mjs": "520c4921bb8516e785050db65508d5c0e6563a91831dc224195ba1f28757556a",
+      "web/test/browser/support.mjs": "8c52475d21a98fb640811e2c660cd15bb4f22e0329da599f616cad0f83e1c994",
+      "web/test/browser/theme.spec.mjs": "8b8a549555346485c4ea687639f337d3560b133fe7d7c82af5bf36be19d1dea8",
+      "web/test/server.mjs": "bba25598b8bb54c244ef39675b760e318d7395d92a100c2cf4b539c747fe7ff5",
+      "web/test/unit/browser-globals.mjs": "0f83363fa7c9bea4bcb8c5bd13c6ad5e2300527df5b7d3da2b8b793e372c28b0",
+      "web/test/unit/client.test.mjs": "5a73cba176a15f32dadcb2319fffb3b4096e82865ed57f2d88dbd1bb3121796a",
+      "web/test/unit/colors.test.mjs": "212aafd5537391350905099a12d8ddd091ea0253cba614fed97b3b0a3ec8ced1",
+      "web/test/unit/format.test.mjs": "d9a284e85f09e01437e49dee5e256d5fdf63c2449119dfa4f186d54e9e14a4ea",
+      "web/test/unit/guest.test.mjs": "f621d2587d2dfac36773d950c5cc2271ca3a3e2f2c28ad06efacf578b3a8af9f",
+      "web/test/unit/imports.test.mjs": "822bce349fdcc04b2c33080b3ff8b102606c2fcc48f6726d22196a68f3449e41",
+      "web/test/unit/planner.test.mjs": "482aaf0d70244ffd337e2cc4ff2c78d671462c9d9f90945ddf1469ec727a3db4",
+      "web/tsconfig.json": "33389d36ed01c1db17926956251e47ab50f00e0bb0beae79d9f8ed7f009883b5",
+      "web/vite.config.mjs": "ca4753756cb936eb5e366e9e42b19a9566c0bd9e6bec9e4a6db5e3747be39622"
+    },
+    "evidence": [
+      "sdd-policy 15/15, test:unit 65/65, test:e2e 67/67, test:db 3/3 (PostgreSQL 18 temporal), web:build sin errores, web:test 36/36 y web:test:browser 109/109.",
+      "Las 18 comprobaciones están cubiertas por la evidencia de T001 a T021 y T023.",
+      "git diff develop y archivos nuevos: nada de src/catalog, migrations, mockups ni archivos locales.",
+      "openspec validate --strict: válido. Horario armado a mano en el navegador (agregar, crear y arrastrar un bloque, cambiar de grupo): calendario, tabla y créditos coinciden con GET /schedules/:id.",
+      "Docker en local (R079): comprobado con Docker Desktop, ver T023.",
+      "Pendiente y no comprobado: primera ejecución del trabajo «Web» en GitHub, cuando se suba la rama, y un Safari real antes de la 1.0.",
+      "inputs: sha256 del contenido con saltos de línea LF.",
+      "Documentación del código revisada: solo cambian comentarios, README y descripciones de Swagger (planner.controller.ts y planner.dto.ts). Los códigos citados salen del Modelo Funcional y de nexo-1.0.md. Repetido todo: unit 65/65, e2e 67/67, test:db 3/3, SDD 15/15, web:test 36/36, navegador 114/114, OpenSpec válido.",
+      "Prueba «diálogos» de screens.spec: agotó una vez su límite de 20 s sin que fallara una comprobación. La original, sin cambios, pasa sola en 9 s y tarda de 17 a 19 s con seis procesos a la vez. Se separó en una por diálogo, más una que los abre y cierra seguidos. Al dañar la interfaz a propósito se vio que el panel de color quedaba fuera de la ventana y axe no lo revisaba, tampoco en la original: ahora se exige que esté a la vista. Con texto de bajo contraste fallan las cinco; con la interfaz sana pasan.",
+      "Primera ejecución del trabajo «Web» en GitHub: falló «R037: a 1280 px los grupos quedan bajo el calendario» por 3 px (723 de 720). Era un defecto de la interfaz, que se agravaba con docentes de nombre largo. Arreglo: un grupo por renglón y, con una materia abierta, se encogen las horas libres y los márgenes del calendario. La prueba que falló no se modificó. Dos nuevas exigen ver completos el calendario, el salón de cada clase y los grupos con un nombre largo: tres a 1280 px y dos a 1024 px. Fallan con una versión que oculta los salones. Repetido todo: unit 65/65, e2e 67/67, test:db 3/3, SDD 15/15, web:test 37/37, navegador 116/116, specs de OpenSpec 7/7."
+    ]
+  },
+  "history": [
+    {
+      "at": "2026-12-22T05:06:36Z",
+      "event": "feature_initialized",
+      "status": "drafting_functional",
+      "detail": "Identidad 11-web-app-and-design-system reservada desde develop 6fd2377, con el número 11 como excepción autorizada por el usuario."
+    },
+    {
+      "at": "2026-12-22T05:08:22Z",
+      "event": "init_completed",
+      "status": "pending_functional_review",
+      "detail": "Funcional generado (R056, R057, R059, R060, R081, R082 nuevos; R027 y R074 modificados); proposal y 3 delta specs proyectados; openspec 1.14.1 validate --strict OK. Imágenes del diseño no recibidas."
+    },
+    {
+      "at": "2026-12-22T05:31:24Z",
+      "event": "functional_revised",
+      "status": "pending_functional_review",
+      "detail": "Revisión 2 pedida por el usuario: página de inicio (R083), JPG (R028), R042 adelantado de la 12, R060 según RNF-3, imágenes del diseño a la feature 15. Proposal y 3 delta specs regenerados; openspec 1.14.1 validate --strict OK."
+    },
+    {
+      "at": "2026-12-22T05:34:57Z",
+      "event": "functional_approved",
+      "status": "pending_functional_review",
+      "detail": "Aprobación explícita de la revisión 2 (bc8b3b358cd2). El usuario pide además mockups de referencia."
+    },
+    {
+      "at": "2026-12-22T05:43:35Z",
+      "event": "technical_generated",
+      "status": "pending_technical_review",
+      "detail": "Técnico (D035–D048) y design.md. Reemplaza D009 y D022."
+    },
+    {
+      "at": "2026-12-22T06:11:32Z",
+      "event": "approval_invalidated",
+      "status": "pending_functional_review",
+      "detail": "Deja de valer la aprobación funcional de la revisión 2 (bc8b3b358cd2, 2026-12-22T05:34:57Z) por cambio de alcance pedido por el usuario."
+    },
+    {
+      "at": "2026-12-22T06:11:32Z",
+      "event": "functional_revised",
+      "status": "pending_functional_review",
+      "detail": "Revisión 3 pedida por el usuario: modelo de dominio y ninguna regla de negocio en la interfaz (R084, R085; ajustes en R027, R042, R059). Proposal y 4 delta specs regenerados; openspec 1.14.1 validate --strict OK. Técnico revisión 2 (D049–D053 nuevos; D039, D040, D045 y D047 cambiados) queda como borrador."
+    },
+    {
+      "at": "2026-12-22T06:34:42Z",
+      "event": "functional_revised",
+      "status": "pending_functional_review",
+      "detail": "Revisión 4 pedida por el usuario: cambiar de grupo con un clic y con vista previa desde la tabla de materias (R036 y parte de R035, adelantados de la feature 12); la interfaz conserva la lógica de presentación (R042 y colores). Proposal y 4 delta specs regenerados; openspec 1.14.1 validate --strict OK. Técnico revisión 3 (D054 nuevo; D049 a D051 y D053 simplificados, sin diagramas) queda como borrador."
+    },
+    {
+      "at": "2026-12-22T06:46:16Z",
+      "event": "functional_revised",
+      "status": "pending_functional_review",
+      "detail": "Revisión 5 pedida por el usuario: el calendario ya no queda fijo sobre la tabla; la materia abierta pasa debajo de él (R036). Se aclaran la decisión 17 y el contexto. Proposal y 4 delta specs regenerados; openspec 1.14.1 validate --strict OK. Técnico revisión 4 (D054) queda como borrador."
+    },
+    {
+      "at": "2026-12-22T06:52:43Z",
+      "event": "functional_revised",
+      "status": "pending_functional_review",
+      "detail": "Revisión 6 pedida por el usuario en el mismo mensaje de aprobación: la lógica de negocio que ya está en la interfaz se queda como está. Salen R084, R085, la aceptación obligatoria en el servidor (R059) y el cupo de horarios. Proposal y 4 delta specs regenerados."
+    },
+    {
+      "at": "2026-12-22T06:52:43Z",
+      "event": "functional_approved",
+      "status": "pending_functional_review",
+      "detail": "Aprobación explícita con el ajuste indicado, aplicado en la revisión 6 (afa5bfbc66f5)."
+    },
+    {
+      "at": "2026-12-22T06:52:43Z",
+      "event": "technical_generated",
+      "status": "pending_technical_review",
+      "detail": "Técnico revisión 5 (D035–D053) y design.md. Reemplaza D009 y D022. openspec 1.14.1 validate --strict OK."
+    },
+    {
+      "at": "2026-12-22T06:57:57Z",
+      "event": "technical_approved",
+      "status": "pending_technical_review",
+      "detail": "Aprobación explícita del técnico revisión 5 (4e8f74716a02)."
+    },
+    {
+      "at": "2026-12-22T06:57:57Z",
+      "event": "tasks_generated",
+      "status": "ready_for_implementation",
+      "detail": "T001–T022 con cobertura de 13 requisitos y 19 decisiones, sin ciclos."
+    },
+    {
+      "at": "2026-12-22T20:18:25Z",
+      "event": "implementation_started",
+      "status": "implementing",
+      "detail": "Mensaje del 22-dic: \"Empieza a implementar\"."
+    },
+    {
+      "at": "2026-12-22T21:32:45Z",
+      "event": "functional_revised",
+      "status": "pending_functional_review",
+      "detail": "Revisión 7 pedida por el usuario: \"Quita docente, y ve armando un docker para iniciar la aplicacion en local\". Quedan sin efecto la aprobación funcional (afa5bfbc66f5, 22-dic 06:52Z) y la técnica (4e8f74716a02, 22-dic 06:57Z). El técnico revisión 6 (D054) queda como borrador. T001–T022 conservan estado y evidencia."
+    },
+    {
+      "at": "2026-12-22T21:36:05Z",
+      "event": "functional_approved",
+      "status": "pending_functional_review",
+      "detail": "Aprobación explícita de la revisión 7 (15b55e736549)."
+    },
+    {
+      "at": "2026-12-22T21:36:05Z",
+      "event": "technical_approved",
+      "status": "pending_technical_review",
+      "detail": "Aprobación explícita del técnico revisión 6 (ded17a2a9930)."
+    },
+    {
+      "at": "2026-12-22T21:36:05Z",
+      "event": "tasks_generated",
+      "status": "ready_for_implementation",
+      "detail": "Revisión 2: T001–T023 con cobertura de 14 requisitos y 20 decisiones, sin ciclos."
+    },
+    {
+      "at": "2026-12-22T21:36:05Z",
+      "event": "implementation_resumed",
+      "status": "implementing",
+      "detail": "Se retoma lo autorizado por \"Empieza a implementar\"."
+    },
+    {
+      "at": "2026-12-22T21:38:36Z",
+      "event": "implementation_verified",
+      "status": "merging_specs",
+      "detail": "23/23 tareas done."
+    },
+    {
+      "at": "2026-12-22T22:10:06Z",
+      "event": "verification_refreshed",
+      "status": "merging_specs",
+      "detail": "Comentarios, Swagger y README corregidos; los requisitos y el comportamiento no cambian."
+    },
+    {
+      "at": "2026-12-22T22:22:12Z",
+      "event": "verification_refreshed",
+      "status": "merging_specs",
+      "detail": "Códigos citados tomados solo del Modelo Funcional y de nexo-1.0.md; prueba de diálogos separada en cinco. El comportamiento no cambia."
+    },
+    {
+      "at": "2026-12-22T22:36:36Z",
+      "event": "verification_refreshed",
+      "status": "merging_specs",
+      "detail": "Pruebas de diálogos: panel de color revisado dentro de la ventana y apertura seguida. Sin cambios en src ni en web/src."
+    },
+    {
+      "at": "2026-12-23T00:13:53Z",
+      "event": "archived",
+      "status": "archived",
+      "detail": "Specs sincronizadas, specs globales actualizadas y feature movida a sdd/features."
+    },
+    {
+      "at": "2026-12-23T00:43:04Z",
+      "event": "post_archive_text_fix",
+      "status": "archived",
+      "detail": "Pedido por el usuario: propósito de planner-web actualizado y nombre de un archivo local retirado de la evidencia. Sin cambios de requisitos, tareas ni código."
+    },
+    {
+      "at": "2026-12-23T03:48:32Z",
+      "event": "verification_refreshed",
+      "status": "archived",
+      "detail": "Corregido el fallo de la primera ejecución de la CI en la PR. Sin cambios de requisitos ni de tareas."
+    }
+  ]
+}

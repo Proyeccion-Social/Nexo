@@ -1,0 +1,36 @@
+import { useState } from 'react';
+import { login } from '../../state/session.ts';
+import { Button, TextButton } from '../../ui/Button.tsx';
+import { Dialog } from '../../ui/Dialog.tsx';
+import { Field, FormError, Input } from '../../ui/Field.tsx';
+import { toast } from '../../ui/Toast.tsx';
+import { useSubmit } from '../../ui/useSubmit.ts';
+import styles from './account.module.css';
+
+/** Ingreso. Al terminar no navega: cada vista se actualiza con la sesión nueva. */
+export function LoginDialog({ onClose, onRegister }: { onClose: () => void; onRegister: () => void }) {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const { submit, sending, error } = useSubmit(async () => {
+    await login(email, password);
+    onClose();
+    toast('Sesión iniciada.');
+  });
+  return (
+    <Dialog title="Ingresar" onClose={onClose}>
+      <form className={styles.form} noValidate onSubmit={submit}>
+        <Field label="Correo institucional">
+          {(control) => <Input {...control} type="email" autoComplete="username" placeholder="usuario@udistrital.edu.co" required
+            data-autofocus value={email} onChange={(event) => setEmail(event.target.value)} />}
+        </Field>
+        <Field label="Contraseña">
+          {(control) => <Input {...control} type="password" autoComplete="current-password" required
+            value={password} onChange={(event) => setPassword(event.target.value)} />}
+        </Field>
+        <FormError message={error} />
+        <Button type="submit" variant="primary" aria-disabled={sending}>Ingresar</Button>
+      </form>
+      <p className={styles.small}>¿No tienes cuenta? <TextButton onClick={onRegister}>Crear cuenta</TextButton></p>
+    </Dialog>
+  );
+}

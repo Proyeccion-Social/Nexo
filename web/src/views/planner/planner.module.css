@@ -1,0 +1,40 @@
+.layout { flex: 1; display: grid; grid-template-columns: 380px minmax(0, 1fr); }
+/* El panel se desplaza por su cuenta, para recorrer los resultados con el calendario a la vista. */
+.panel {
+  position: sticky; top: 0; align-self: start; display: flex; flex-direction: column; gap: 20px;
+  height: 100vh; padding: 24px; overflow-y: auto; overscroll-behavior: contain;
+  border-right: 1px solid var(--line); background: var(--sunken);
+}
+.work { display: flex; flex-direction: column; gap: 20px; min-width: 0; padding: 24px 32px 40px; }
+/* Con una materia abierta, el calendario y sus grupos quedan más juntos. */
+.work:has([data-toggle][aria-expanded='true']) { gap: 12px; }
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+.title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-width: 0; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.muted { color: var(--text-muted); font-size: 14px; line-height: 20px; }
+.notes { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.notes > div { width: 100%; }
+.empty {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding: 20px;
+  border: 1px dashed var(--border); border-radius: var(--radius); color: var(--text-soft); font-size: 14px; line-height: 20px;
+}
+.findBar { display: none; }
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .layout { grid-template-columns: 300px minmax(0, 1fr); }
+  .panel { padding: 24px 16px; }
+  .work { padding-inline: 24px; }
+}
+@media (max-width: 1023px) { .layout { display: block; } }
+@media (max-width: 767px) {
+  .work { gap: 16px; padding: 16px 16px 88px; }
+  .tools { width: 100%; }
+  .tools > * { flex: 1; }
+  .findTop { display: none; }
+  .findBar { position: fixed; inset: auto 0 0; z-index: 10; display: block; padding: 10px 16px; border-top: 1px solid var(--line); background: var(--background); }
+}
+@media print {
+  .layout { display: block; }
+  .panel, .findBar, .tools, .switcher, .notes, .empty { display: none; }
+  .work { gap: 8px; padding: 0; }
+}

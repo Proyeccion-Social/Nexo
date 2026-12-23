@@ -30,9 +30,9 @@ Decisiones técnicas vigentes consolidadas de la feature inicial. Los detalles y
 
 - `DatabaseModule` global provee el `DataSource` de TypeORM y un `SqlExecutor` (consultas y transacciones con un QueryRunner propio); sin `DATABASE_URL` (solo en `local` y `test`; en `production` es obligatoria), las rutas que dependen de la base responden 503.
 - Los cambios de esquema se hacen solo con migraciones SQL numeradas (`migrations/0002_academic_planner.sql` para catálogo, horarios y progreso); `pnpm run db:seed` carga de forma idempotente solo los datos de referencia (sedes y planes, `migrations/seed/reference.sql`). El catálogo de demostración existe únicamente como fixture de pruebas (`test/fixtures/demo_catalog.sql`). D011 de la feature 6 sustituye a D008 de la feature 5.
-- Las reglas del planeador son funciones puras (`planner-rules.ts`); las mutaciones bloquean con `SELECT … FOR UPDATE` la fila del usuario o del horario y las violaciones responden 409 con un `code` estable.
+- Las reglas del planeador viven en `src/planner/domain/`, sin Nest ni SQL, y `Schedule` es la única forma de cambiar un horario. `PlannerService` carga, pide el cambio y guarda; el SQL está en `ScheduleRepository` (D050 y D051 de la feature 11). Las mutaciones bloquean con `SELECT … FOR UPDATE` la fila del usuario o del horario y las violaciones responden 409 con un `code` estable.
 - Las pruebas de catálogo, planeador, progreso, oferta y web usan PGlite con las migraciones reales y el fixture de demostración; `pnpm run test:db` comprueba la concurrencia contra PostgreSQL.
-- La interfaz web es estática (módulos ES sin build), se sirve en `/app/` y no inserta datos con `innerHTML`.
+- La interfaz no inserta datos con `innerHTML`. Su arquitectura está en «Interfaz web y sistema de diseño»: D035 y D038 de la feature 11 sustituyen a D009 de la feature 5.
 - Decisiones de origen: [5-academic-schedule-planner](../../features/5-academic-schedule-planner/technical/technical.md).
 
 ## Oferta oficial y administración
@@ -54,17 +54,33 @@ Decisiones técnicas vigentes consolidadas de la feature inicial. Los detalles y
   - D019: estado de la carga en memoria y respuesta 202. Lo reemplaza la feature 14 con una tabla `import_jobs` en Postgres.
   - D020: una sola carga a la vez, controlada en memoria. Lo reemplaza la feature 14 con `pg_try_advisory_xact_lock` y un índice único parcial.
   - D021: PDF de hasta 10 MB y 10 archivos por solicitud. Lo reemplaza la feature 14 con un PDF de hasta 4,5 MB por solicitud.
-  - D022: identidad visual de Atlas (fuentes por CDN, Open Sauce Two, Cabinet Grotesk, Caveat, píldora y firma). La reemplaza la feature 11 con un sistema de diseño propio que conserva solo la paleta, con tipografía self-hosted (R056, R060).
+- D022 (identidad visual de Atlas) ya no rige: la feature 11 la reemplazó con el sistema de diseño propio (R056, R060).
 - Decisiones de origen: [6-official-offer-import](../../features/6-official-offer-import/technical/technical.md) (D011–D023).
 
 ## Plataforma y despliegue
 
 - La configuración se valida con Joi por perfil (`local`, `test`, `production`) antes de importar la aplicación; los errores nombran variables y nunca valores. Las pruebas fijan `NODE_ENV=test` con `test/support/env.mjs` y no leen `.env`.
-- Toda la API vive bajo `/api/v1`; `/ping` queda en la raíz, Swagger en `/api` y la interfaz en `/app/`.
+- Toda la API vive bajo `/api/v1`; `/ping` queda en la raíz, Swagger en `/api`. El servidor no entrega la interfaz: `/` y `/app/` responden 404 (D038 de la feature 11).
 - `connectionOptions(url)` es la única fuente de opciones de PostgreSQL: TLS verificado si la URL trae `sslmode`, pool de 5 y sin estado de sesión, para funcionar tras el pooler.
 - Las migraciones se aplican con `pnpm run db:migrate` (tabla `schema_migrations`, una transacción y un bloqueo por archivo, checksum). Una base creada a mano se marca solo a petición con `--mark-applied`. Los archivos aplicados no se editan. En Neon se usa la URL directa.
 - El workflow `db-migrate.yml` lee la conexión solo de `secrets.DATABASE_URL` y no se dispara con pull requests.
 - Los scripts `db:*` no leen `.env`: se usa `node --env-file=.env` o variables del entorno.
 - `engines.node` es `>=24.15.0 <25`. El repositorio es público y no lleva licencia de código abierto (RNF-16).
-- Pendiente para la feature 15: despliegue en Vercel y su Preview (R080), dominio de producción. Pendiente manual no bloqueante: arrancar `docker-compose.yml`.
+- Pendiente para la feature 15: despliegue en Vercel y su Preview (R080), dominio de producción.
+- `docker-compose.yml` levanta solo la base (`docker compose up -d db`) o la aplicación completa: `api` aplica migraciones y datos de referencia, y `web` entrega la interfaz compilada. Es solo para local, no la imagen de producción, y `JWT_SECRET` se genera en cada arranque (D054 de la feature 11, que amplía D031).
 - Decisiones de origen: [7-platform-atlas-alignment](../../features/7-platform-atlas-alignment/technical/technical.md) (D024–D034).
+
+## Interfaz web y sistema de diseño
+
+- `web/` es un paquete del mismo repositorio, con React y Vite, que se compila a archivos estáticos en `web/dist/`. Un solo `pnpm-lock.yaml` y versiones exactas (D035, D036).
+- La interfaz pide siempre rutas relativas `/api/v1/...` en su mismo origen. En local, Vite reenvía `/api` a la API (D037).
+- Capas de `web/src`: `api/` (única salida a la red), `state/`, `guest/`, `format/` (funciones puras), `ui/` (tokens y componentes base) y `views/`. Las pruebas comprueban qué carpeta puede importar a cuál y que `src/planner/domain/` no dependa de Nest ni de SQL (D039).
+- La lógica de negocio va en el servidor. Por decisión del usuario, la interfaz conserva la que ya tenía: el horario del invitado, en `guest/`, y la aceptación de términos del registro (D049, D052).
+- No hay cambios optimistas: el horario se reemplaza completo con la respuesta. El horario con sesión y el de invitado tienen la misma forma para las vistas (D040).
+- Los componentes solo usan roles de color de `ui/tokens.css`; el modo oscuro redefine los roles. El tema se aplica antes de pintar con `web/public/theme.js`, un archivo propio (D042, D043).
+- Los diálogos y las hojas usan `<dialog>` nativo, y no se usa `Select` de Radix: sus versiones insertan estilos que una CSP estricta bloquea (D044).
+- `visibleWeek` decide los días y las horas visibles del calendario, de la exportación y de la impresión (D045, D046).
+- Cambiar de grupo: `PUT /schedules/:id/subjects/:subjectId/group`. Estados de los grupos: `GET /schedules/:id/subjects/:subjectId/groups` y, para el invitado, `POST /planner/options`. La vista previa no hace solicitudes (D053).
+- Pruebas: `node:test` para `format/` y `guest/`; Playwright contra la interfaz compilada, la API real sobre PGlite y una CSP estricta. El flujo principal corre en Chromium, Firefox y WebKit (D048).
+- Pendiente para la feature 15: ajustes de tipografía, logotipo y tonos, y comprobar en un Safari real antes de la 1.0.
+- Decisiones de origen: [11-web-app-and-design-system](../../features/11-web-app-and-design-system/technical/technical.md) (D035–D054).

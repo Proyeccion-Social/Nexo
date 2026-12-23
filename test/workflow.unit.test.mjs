@@ -64,8 +64,20 @@ test('docker-compose.yml: postgres:16, volumen, healthcheck, puerto parametrizad
   assert.match(db.healthcheck.test.join(' '), /pg_isready/);
   assert.ok(db.volumes.some((volume) => volume.startsWith('nexo-db-data:')));
   assert.ok('nexo-db-data' in compose.volumes);
-  assert.deepEqual(Object.keys(compose.services), ['db']);
+  assert.deepEqual(Object.keys(compose.services), ['db', 'api', 'web']);
   assert.doesNotMatch(read('docker-compose.yml'), /pgadmin/i);
+});
+
+test('Docker en local: sin claves escritas, sin .env en la imagen y con las versiones del proyecto', () => {
+  const { api, web } = load(read('docker-compose.yml')).services;
+  assert.deepEqual(Object.keys(api.environment), ['DATABASE_URL']);
+  assert.match(api.command.join(' '), /JWT_SECRET="\$\$\(node -p 'crypto\.randomBytes\(32\)/);
+  for (const { ports } of [api, web]) assert.ok(ports.every((port) => port.startsWith('127.0.0.1:')), ports.join());
+  const ignored = read('.dockerignore').split('\n').map((line) => line.trim());
+  assert.equal(ignored.find((line) => line && !line.startsWith('#')), '*');
+  assert.ok(ignored.includes('**/.env*'));
+  const { packageManager } = JSON.parse(read('package.json'));
+  assert.ok(read('Dockerfile').includes(`npm install --global ${packageManager} `));
 });
 
 test('.vercelignore excluye secretos y carpetas que no son de la función', () => {

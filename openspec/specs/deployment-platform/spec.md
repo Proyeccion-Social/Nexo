@@ -7,23 +7,27 @@ Let Nexo run with a managed PostgreSQL database, ready for a later deployment, w
 ## Requirements
 
 ### Requirement: R074 - Versioned API prefix
-The application SHALL serve every API route under /api/v1 and SHALL keep GET /ping at the root as the health check. The web interface SHALL keep being served under /app/ and SHALL call the versioned routes.
+La aplicación del servidor SHALL servir todas las rutas de la API bajo /api/v1 y SHALL mantener GET /ping en la raíz como comprobación de salud. SHALL NOT servir la interfaz web, que es una aplicación aparte. La interfaz SHALL llamar a las rutas versionadas desde su mismo origen, también en desarrollo local.
 
 #### Scenario: Versioned route
-- **WHEN** a caller requests GET /api/v1/catalog/semesters
-- **THEN** the catalog responds as it did before under its former path
+- **WHEN** se solicita GET /api/v1/catalog/semesters
+- **THEN** el catálogo responde como lo hacía en su ruta anterior
 
 #### Scenario: Former route
-- **WHEN** a caller requests GET /catalog/semesters
-- **THEN** the response is 404
+- **WHEN** se solicita GET /catalog/semesters
+- **THEN** la respuesta es 404
 
 #### Scenario: Health check
-- **WHEN** a caller requests GET /ping
-- **THEN** the response is 200 with body pong
+- **WHEN** se solicita GET /ping
+- **THEN** la respuesta es 200 con el cuerpo pong
 
 #### Scenario: Web interface
-- **WHEN** a student signs in and plans a schedule in /app/
-- **THEN** every request of the interface reaches a route under /api/v1
+- **WHEN** un estudiante ingresa y arma un horario en la interfaz, en local
+- **THEN** todas sus solicitudes a la API van a /api/v1 en el mismo origen de la interfaz
+
+#### Scenario: Antigua dirección de la interfaz
+- **WHEN** se solicita GET /app/ al servidor de la API
+- **THEN** la respuesta es 404
 
 ### Requirement: R075 - Validated configuration
 The application SHALL validate its configuration at startup for the local, test and production profiles, and SHALL refuse to start when a required variable is missing or invalid, naming the variable without printing its value. DATABASE_URL SHALL be required in production and optional in local and test. JWT_SECRET SHALL be required in local and production.
@@ -94,8 +98,16 @@ The repository SHALL include a GitHub Actions workflow that applies pending migr
 - **THEN** it reports that nothing was applied and does not fail other checks
 
 ### Requirement: R079 - Local development database
-The repository SHALL include a docker-compose file that starts a PostgreSQL 16 server for development, with data kept between restarts.
+The repository SHALL include a docker-compose file that starts a PostgreSQL 16 server for development, with data kept between restarts. The same file SHALL be able to start the complete application, with its API and web interface, without other tools installed and without secrets stored in the repository.
 
 #### Scenario: Start the database
-- **WHEN** a developer starts the compose file and runs the migration command with its connection string
+- **WHEN** a developer starts only the database service and runs the migration command with its connection string
 - **THEN** the application works against that server
+
+#### Scenario: Iniciar la aplicación completa
+- **WHEN** alguien que solo tiene Docker inicia todos los servicios con una base vacía
+- **THEN** las migraciones y los datos de referencia quedan aplicados, y la interfaz abre y consulta la API
+
+#### Scenario: Volver a iniciar
+- **WHEN** se detienen los servicios y se inician de nuevo
+- **THEN** las cuentas y los horarios guardados siguen ahí

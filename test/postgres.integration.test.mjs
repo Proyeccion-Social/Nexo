@@ -112,6 +112,27 @@ test('planeador contra PostgreSQL real: límites con peticiones concurrentes y b
     assert.deepEqual(overlapping.map((r) => r.status).sort(), [201, 409]);
     assert.equal(overlapping.find((r) => r.status === 409).body.code, 'SCHEDULE_CONFLICT');
 
+    // R035: dos asignaturas cuyos segundos grupos se cruzan entre sí, pero no con los elegidos.
+    const third = created.filter((r) => r.status === 201)[2].body.id;
+    const pair = [];
+    for (const index of [0, 1]) {
+      const { rows: [subject] } = await client.query('SELECT id FROM subjects WHERE internal_code = $1', [`${prefix}-${index}`]);
+      const { rows: [other] } = await client.query(`INSERT INTO course_groups (semester_id, subject_id, code)
+        SELECT id, $1, 'IT-2' FROM semesters WHERE active RETURNING id`, [subject.id]);
+      await client.query('INSERT INTO course_sessions (group_id, day, start_hour, end_hour) VALUES ($1, 5, 10, 12)', [other.id]);
+      pair.push({ subjectId: Number(subject.id), current: groups[index], other: Number(other.id) });
+      assert.equal((await call('POST', `/schedules/${third}/groups`, { groupId: groups[index] })).status, 201);
+    }
+    const change = ({ subjectId }, groupId) => call('PUT', `/schedules/${third}/subjects/${subjectId}/group`, { groupId });
+    const crossing = await Promise.all(pair.map((subject) => change(subject, subject.other)));
+    assert.deepEqual(crossing.map((r) => r.status).sort(), [200, 409]);
+    assert.equal(crossing.find((r) => r.status === 409).body.code, 'SCHEDULE_CONFLICT');
+    const [moved] = pair.filter((_, index) => crossing[index].status === 200);
+    const sameSubject = await Promise.all([change(moved, moved.current), change(moved, moved.other), change(moved, moved.current)]);
+    assert.ok(sameSubject.every((r) => r.status === 200));
+    const stored = await client.query('SELECT subject_id FROM schedule_groups WHERE schedule_id = $1', [third]);
+    assert.deepEqual(stored.rows.map((r) => Number(r.subject_id)).sort(), pair.map((p) => p.subjectId).sort());
+
     const search = await call('GET', `/catalog/subjects?q=${encodeURIComponent('cálculo')}`);
     assert.ok(search.body.some((s) => s.name === 'Cálculo Diferencial'), 'búsqueda sin tildes en PostgreSQL real');
 

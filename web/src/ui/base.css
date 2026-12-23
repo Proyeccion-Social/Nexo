@@ -1,0 +1,35 @@
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* La pone Dialog mientras hay uno abierto, para que la página de atrás no se desplace. */
+html.locked { overflow: hidden; scrollbar-gutter: stable; }
+body { margin: 0; background: var(--background); color: var(--text); font: 400 16px/24px var(--font); }
+#root { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1 { font-size: 28px; line-height: 34px; font-weight: 700; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+h2 { font-size: 20px; line-height: 26px; font-weight: 700; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+h3 { font-size: 16px; line-height: 22px; font-weight: 600; overflow-wrap: anywhere; }
+a { color: var(--link); }
+a:hover { color: var(--primary); }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+svg { flex: none; }
+mark { background: var(--highlight); color: var(--on-highlight); border-radius: 3px; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+/* El encabezado y el contenido reciben el foco al cambiar de vista, no como controles. */
+h1:focus, main:focus { outline: none; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.print-only { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+@page { size: letter landscape; margin: 10mm; }
+@media print {
+  body { background: #fff; }
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .no-print { display: none !important; }
+  .print-only { display: block !important; }
+}

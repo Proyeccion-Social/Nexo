@@ -1,0 +1,107 @@
+.small { font-size: 14px; line-height: 20px; }
+.muted { color: var(--text-muted); font-size: 14px; line-height: 20px; }
+.sessions { display: flex; flex-direction: column; gap: 6px; padding-left: 18px; list-style: disc; font-size: 14px; line-height: 20px; }
+.form { display: flex; flex-direction: column; gap: 16px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.buttons { display: flex; flex-wrap: wrap; gap: 8px 12px; }
+.label { font-size: 14px; line-height: 20px; font-weight: 600; }
+
+.tableBox { container-type: inline-size; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; }
+.table th, .table td { padding: 10px 12px; text-align: left; vertical-align: middle; }
+.table thead th { color: var(--text-muted); font-weight: 600; }
+.table tbody { border-top: 1px solid var(--line); }
+.table tbody th { font-weight: 600; overflow-wrap: break-word; }
+.when { white-space: nowrap; }
+.actions { white-space: nowrap; }
+.actions button + button { margin-left: 4px; }
+.canOpen { cursor: pointer; }
+.canOpen:hover, .open { background: var(--sunken); }
+.toggle {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0; border: 0; background: none;
+  font-weight: 600; text-align: left; overflow-wrap: break-word;
+}
+.toggle svg { color: var(--text-muted); transition: transform 150ms; }
+.toggle[aria-expanded='true'] svg { transform: rotate(180deg); }
+.table .groups { padding: 2px 12px 12px; }
+/* El encabezado y la fila de la materia abierta pierden margen, para que se vean también sus grupos. */
+@media screen {
+  .table:has(.open) thead th { padding-block: 5px; }
+  .table .open .row > * { padding-block: 4px; }
+}
+.dataLabel { display: none; color: var(--text-muted); }
+
+/* Tableta, o portátil con el panel de búsqueda: cada materia en tres líneas y las acciones a la derecha.
+   Se mide el contenedor y no la ventana, porque el panel cambia el espacio disponible. */
+@media screen {
+  @container (max-width: 800px) {
+    .table, .table tbody, .table .groupsRow, .table .groups { display: block; }
+    .table thead { display: none; }
+    .table .row { display: grid; grid-template-columns: 32px minmax(0, 1fr) 152px 124px; column-gap: 12px; align-items: start; padding: 10px 12px; }
+    .table .row > * { padding: 0; }
+    .row > .color { grid-area: 1 / 1 / 4 / 2; }
+    .row > .name { grid-area: 1 / 2; }
+    .row > .codes { grid-area: 2 / 2; }
+    .row > .group { grid-area: 1 / 3; }
+    .row > .when { grid-area: 2 / 3 / 4 / 4; }
+    .row > .credits { grid-area: 3 / 2; }
+    .row > .actions { grid-area: 1 / 4 / 4 / 5; display: flex; flex-direction: column; gap: 4px; }
+    .actions button + button { margin-left: 0; }
+    .dataLabel { display: inline; }
+    .table .blank { display: none; }
+    .table .groups { padding: 0 12px 12px; }
+    .table .open .row { padding-block: 8px 6px; }
+    .table .open .row > * { padding: 0; }
+  }
+  @container (max-width: 560px) {
+    .table .row { display: block; position: relative; padding: 12px 12px 12px 56px; }
+    .table .row > * { padding: 1px 0; }
+    .table .row > .blank { display: none; }
+    .row > .name, .row > .codes, .row > .group, .row > .when, .row > .credits { display: block; }
+    .row > .color { position: absolute; top: 12px; left: 12px; }
+    .table .row > .actions { flex-direction: row; flex-wrap: wrap; padding-top: 8px; }
+  }
+}
+@media print {
+  .actions, .groupsRow, .toggle svg { display: none; }
+  .tableBox { container-type: normal; }
+  .table { font-size: 11px; line-height: 14px; }
+  .table th, .table td { padding: 3px 6px; }
+  .toggle { min-height: 0; }
+}
+
+/* Un grupo por renglón, con una columna para el horario y otra para el docente y el lugar: un nombre largo tiene
+   dónde caber sin empujar a los demás grupos fuera de la pantalla. */
+.picker { display: flex; flex-direction: column; gap: 4px; }
+.option {
+  display: grid; grid-template-columns: 100px 124px minmax(0, 1fr); column-gap: 12px; padding: 3px 12px; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface); font-size: 14px; line-height: 20px; text-align: left; overflow-wrap: anywhere;
+  transition: border-color 150ms, background-color 150ms;
+}
+.option:hover, .option[aria-pressed='true'] { border-color: var(--primary); background: var(--tint); }
+.option[aria-pressed='true'] { cursor: default; }
+.option[aria-disabled='true'] { background: var(--surface); cursor: not-allowed; }
+.option[aria-disabled='true']:hover { border-color: var(--danger); }
+.optionHead, .optionWhen { display: flex; flex-direction: column; align-items: flex-start; }
+.optionWhen { white-space: nowrap; }
+.reason { grid-column: 1 / -1; color: var(--danger); }
+@container (max-width: 560px) {
+  .option { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; }
+  .optionHead { flex-flow: row wrap; align-items: center; align-self: stretch; justify-content: space-between; gap: 4px 8px; }
+}
+
+.meter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; font-size: 14px; line-height: 20px; }
+.meter b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.meter progress {
+  width: 240px; height: 8px; border: 0; border-radius: 4px; background: var(--tint-strong); appearance: none; overflow: hidden;
+}
+.meter progress::-webkit-progress-bar { background: var(--tint-strong); }
+.meter progress::-webkit-progress-value { background: var(--primary); }
+.meter progress::-moz-progress-bar { background: var(--primary); }
+.warning { display: inline-flex; align-items: flex-start; gap: 6px; color: var(--text-soft); }
+.warning svg { margin-top: 2px; }
+@media (max-width: 767px) { .meter progress { flex: 1; min-width: 100px; } }
+@media print { .meter { display: none; } }
+
+.printHead { display: none; }
+@media print { .printHead { display: block; font-size: 12px; line-height: 16px; color: #3c3c3c; } }

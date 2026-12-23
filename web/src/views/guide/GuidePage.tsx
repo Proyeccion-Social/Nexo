@@ -1,0 +1,28 @@
+import { Heading } from '../frame/Heading.tsx';
+import frame from '../frame/frame.module.css';
+import styles from './guide.module.css';
+
+const STEPS = [
+  ['Antes de inscribir', 'Revisa en el SGA tu plan de estudios, tus asignaturas aprobadas y los prerrequisitos de cada asignatura. Nexo no valida prerrequisitos.'],
+  ['Arma alternativas en Nexo', 'Crea hasta 5 horarios por semestre con grupos distintos, para tener opciones si un grupo se llena.'],
+  ['Respeta el límite de créditos', 'Nexo bloquea horarios de más de 21 créditos y cualquier cruce de horas entre asignaturas o bloques personales.'],
+  ['Exporta o imprime', 'Descarga tu horario como imagen o PDF para tenerlo a mano durante la inscripción.'],
+  ['Inscribe en el SGA oficial', 'Ingresa al Sistema de Gestión Académica en tu franja asignada e inscribe los grupos elegidos. La inscripción solo es válida en el SGA.'],
+  ['Verifica el resultado', 'Confirma en el SGA tu horario definitivo; la oferta mostrada en Nexo puede diferir de la oficial.'],
+];
+
+/**
+ * Guía de inscripción en el SGA. Su texto menciona los topes de horarios y de créditos: si cambian, se
+ * corrigen aquí también.
+ */
+export default function GuidePage() {
+  return (
+    <div className={`${frame.page} ${frame.text}`}>
+      <Heading title="Guía de inscripción en el SGA" />
+      <p className={frame.muted}>Guía informativa. Nexo no es un sistema oficial y no inscribe asignaturas.</p>
+      <ol className={styles.steps}>
+        {STEPS.map(([title, text]) => <li key={title}><h2>{title}</h2><p>{text}</p></li>)}
+      </ol>
+    </div>
+  );
+}

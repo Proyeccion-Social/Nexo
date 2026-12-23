@@ -1,0 +1,41 @@
+.hero { border-bottom: 1px solid var(--line); background: var(--sunken); }
+.wrap { width: 100%; max-width: 1280px; margin: 0 auto; padding: 72px 32px; }
+.presentation { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: center; }
+.intro { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
+.intro h1 { font-size: 60px; line-height: 62px; letter-spacing: -0.035em; text-wrap: balance; overflow-wrap: normal; }
+.lead { max-width: 480px; color: var(--text-soft); font-size: 18px; line-height: 28px; }
+.start { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.muted { color: var(--text-muted); font-size: 14px; line-height: 20px; }
+
+.account {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 48px; padding: 40px 48px;
+  border-radius: var(--radius); background: var(--highlight); color: var(--on-highlight);
+}
+.account h2, .how h2 { font-size: 28px; line-height: 34px; }
+.accountText { display: flex; flex: 1 1 280px; flex-direction: column; gap: 8px; }
+.accountActions { display: flex; flex-wrap: wrap; gap: 12px; }
+/* La franja lima es igual en ambos modos: sus controles usan siempre tinta oscura. */
+.accountActions > * { min-height: 44px; border-color: var(--ink-900); background: none; color: var(--ink-900); }
+.accountActions > :first-child { background: var(--ink-900); color: var(--white); }
+.accountActions > *:hover { background: rgb(26 26 26 / 12%); color: var(--ink-900); }
+.accountActions > :first-child:hover { background: #3c3c3c; color: var(--white); }
+.accountActions > *:focus-visible { outline-color: var(--ink-900); }
+
+.how { display: flex; flex-direction: column; gap: 32px; padding-top: 0; }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+.steps li { display: flex; flex-direction: column; gap: 8px; padding-top: 20px; border-top: 2px solid var(--text); }
+.steps span { color: var(--link); font-size: 14px; line-height: 20px; font-weight: 600; }
+.steps h3 { font-size: 20px; line-height: 26px; }
+.steps p { color: var(--text-soft); }
+
+@media (max-width: 1199px) { .presentation { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px; } }
+@media (max-width: 1023px) {
+  .presentation { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .steps { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 767px) {
+  .wrap { padding: 40px 16px; }
+  .how { padding-top: 0; }
+  .intro h1 { font-size: 40px; line-height: 44px; }
+  .account { padding: 28px 20px; }
+}

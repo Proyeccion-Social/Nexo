@@ -1,0 +1,9 @@
+.form { display: flex; flex-direction: column; gap: 16px; }
+.small { font-size: 14px; line-height: 20px; }
+.muted { color: var(--text-muted); font-size: 14px; line-height: 20px; }
+.terms {
+  display: flex; flex-direction: column; gap: 12px; max-height: 220px; padding: 16px; overflow-y: auto;
+  border: 1px solid var(--border); border-radius: var(--radius-small); background: var(--sunken);
+  color: var(--text-soft); font-size: 14px; line-height: 21px;
+}
+.list { display: flex; flex-direction: column; gap: 10px; padding-left: 18px; list-style: disc; }

@@ -19,7 +19,11 @@
     "db:migrate": "pnpm run build && node scripts/migrate.mjs",
     "db:seed": "pnpm run build && node scripts/seed-reference.mjs",
     "db:import-offer": "pnpm run build && node scripts/import-offer.mjs",
-    "db:seed:generate": "node scripts/generate-demo-seed.mjs"
+    "db:seed:generate": "node scripts/generate-demo-seed.mjs",
+    "web:dev": "pnpm --filter nexo-web run dev",
+    "web:build": "pnpm --filter nexo-web run build",
+    "web:test": "pnpm --filter nexo-web run test",
+    "web:test:browser": "pnpm run build && pnpm run web:build && pnpm --filter nexo-web run test:browser"
   },
   "dependencies": {
     "@nestjs/common": "12.1.2",

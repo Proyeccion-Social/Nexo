@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "plan_id": "80555438-4c8d-4eb7-9639-2d453bc1c083",
+  "revision": 2,
+  "created_at": "2026-12-22T06:57:57Z",
+  "input_hashes": {
+    "functional": "15b55e7365499ac952610cdcf8335ed2e43f9c353db7c70425f73fa2bfdf0e40",
+    "technical": "ded17a2a99300560fc1aa33d787f2e6725d8a7bdc3acc698bed7dd2a766e84b3"
+  },
+  "tasks_revision": 2,
+  "status": "complete",
+  "conversation_ref": null
+}

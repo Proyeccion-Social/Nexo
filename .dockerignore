@@ -1,0 +1,19 @@
+# Solo entra a la imagen lo que hace falta para compilar y correr. Así nunca se copia un .env.
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!nest-cli.json
+!tsconfig*.json
+!src
+!migrations
+!scripts
+!web
+**/node_modules
+**/dist
+**/.env*
+scripts/ci
+scripts/pdf-extractor/.venv
+web/test
+web/test-results
+web/playwright-report

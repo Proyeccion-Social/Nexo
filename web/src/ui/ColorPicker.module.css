@@ -1,0 +1,13 @@
+.colors { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px; max-width: 264px; }
+.swatch {
+  display: inline-block; flex: none; width: 24px; height: 24px; padding: 0; vertical-align: middle;
+  border: 2px solid var(--light-edge); border-radius: var(--radius-small); background: var(--light-background);
+}
+.button { width: 32px; height: 32px; }
+.choice { width: 40px; height: 40px; }
+.choice[aria-pressed='true'] { outline: 2px solid var(--primary); outline-offset: 2px; }
+.other { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; font-size: 14px; }
+.other input { width: 40px; height: 40px; padding: 2px; border: 1px solid var(--border); border-radius: var(--radius-small); background: none; }
+@media screen {
+  :global(:root[data-theme='dark']) .swatch { border-color: var(--dark-edge); background: var(--dark-background); }
+}
