@@ -134,7 +134,7 @@ test('planeador contra PostgreSQL real: límites con peticiones concurrentes y b
     assert.deepEqual(stored.rows.map((r) => Number(r.subject_id)).sort(), pair.map((p) => p.subjectId).sort());
 
     const search = await call('GET', `/catalog/subjects?q=${encodeURIComponent('cálculo')}`);
-    assert.ok(search.body.some((s) => s.name === 'Cálculo Diferencial'), 'búsqueda sin tildes en PostgreSQL real');
+    assert.ok(search.body.items.some((s) => s.name === 'Cálculo Diferencial'), 'búsqueda sin tildes en PostgreSQL real');
 
     await client.query('DELETE FROM users WHERE email = $1', [email]);
     const left = await client.query(`SELECT count(*)::int AS n FROM schedules s
@@ -171,10 +171,10 @@ test('dos db:migrate simultáneos aplican cada migración una sola vez', async (
     assert.deepEqual(results.map((r) => r.code), [0, 0], results.map((r) => r.output).join('\n'));
     await client.connect();
     const rows = await client.query('SELECT filename FROM schema_migrations ORDER BY filename');
-    assert.deepEqual(rows.rows.map((r) => r.filename), ['0001_create_users.sql', '0002_academic_planner.sql']);
+    assert.deepEqual(rows.rows.map((r) => r.filename), ['0001_create_users.sql', '0002_academic_planner.sql', '0003_offer_search.sql']);
     const again = await run();
     assert.equal(again.code, 0, again.output);
-    assert.match(again.output, /0 aplicada\(s\), 2 sin cambios/);
+    assert.match(again.output, /0 aplicada\(s\), 3 sin cambios/);
   } finally {
     await client.end().catch(() => {});
     await admin.query(`DROP DATABASE IF EXISTS ${scratch} WITH (FORCE)`);

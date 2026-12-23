@@ -8,5 +8,6 @@ import { ScheduleRepository } from './schedule.repository.js';
   imports: [CatalogModule],
   controllers: [PlannerValidationController, SchedulesController],
   providers: [PlannerService, ScheduleRepository],
+  exports: [PlannerService],
 })
 export class PlannerModule {}

@@ -57,6 +57,16 @@ Decisiones técnicas vigentes consolidadas de la feature inicial. Los detalles y
 - D022 (identidad visual de Atlas) ya no rige: la feature 11 la reemplazó con el sistema de diseño propio (R056, R060).
 - Decisiones de origen: [6-official-offer-import](../../features/6-official-offer-import/technical/technical.md) (D011–D023).
 
+## Búsqueda de la oferta
+
+- `GET /api/v1/catalog/subjects` vive en `src/offer-search/` y responde `{ semester, totals, nextCursor, items }` (D055, D057).
+- Una sola consulta filtra, cuenta y pagina por posición; el cursor lleva una huella de los filtros y del semestre y no va firmado (D058, D059).
+- La compatibilidad solo mira horas, con la regla de `TimeSlot.overlaps` repetida en SQL y comparada en pruebas; no mira créditos, cruces previos ni semestre cerrado (D060).
+- `0003` deja `elective_type` en `NULL` cuando no se registró y añade `project_code` y `teacher_search`. Tras aplicarla hay que volver a importar la oferta, sin `--prune`, para separar Macarena B de A (D062, D063).
+- `scripts/measure-offer-search.mjs` mide el p95 por HTTP, por búsqueda y global (D065).
+- En Neon (rama develop), medido el 23-dic-2026 desde el equipo local en solo lectura, el p95 global fue de 420 ms: cada consulta cuesta unos 76 ms de ida y vuelta y una búsqueda hace hasta cinco seguidas. R061 se cumple en PostgreSQL local (p95 35 ms). Hay que volver a medirlo con la API desplegada (feature 15). Reducir las consultas por búsqueda queda como mejora posible.
+- Decisiones de origen: [8-offer-search-pagination](../../features/8-offer-search-pagination/technical/technical.md) (D055–D066).
+
 ## Plataforma y despliegue
 
 - La configuración se valida con Joi por perfil (`local`, `test`, `production`) antes de importar la aplicación; los errores nombran variables y nunca valores. Las pruebas fijan `NODE_ENV=test` con `test/support/env.mjs` y no leen `.env`.

@@ -39,6 +39,7 @@ El *Modelo Funcional de Nexo UD* (16-dic-2026) es un buen documento base y se ad
 | RNF-3 | 1 MB por página y 5 s en 3G. | Mantenerlo y sumar la meta de este documento: 200 KB en la carga inicial. |
 | Sección 6 | La última frase queda cortada (“…y HOR-15”). | Completarla. |
 | Varias | “inferiores u promedio”, “avisos u noticias”, “mostrara”. | Corregir. |
+| RF-2.7 y HOR-03 | Piden mostrar siempre los siete días. | Mostrar desde el primer hasta el último día con clases; ocultar solo los días vacíos de los extremos (decisión del 22-dic-2026). |
 
 ### Casos de uso que faltan para la 1.0
 
@@ -140,9 +141,9 @@ Un estudiante no busca materias al azar: llega con una lista corta de su semestr
 
 ### Distribución de pantalla
 
-- **Escritorio (≥1024 px):** tres zonas. Panel de oferta de 360 px a la izquierda, calendario en el centro, y la canasta con el resumen (créditos, materias, acciones) en una columna derecha plegable. El calendario muestra lunes a sábado sin scroll horizontal, y el domingo solo aparece si tiene clases.
+- **Escritorio (≥1024 px):** tres zonas. Panel de oferta de 360 px a la izquierda, calendario en el centro, y la canasta con el resumen (créditos, materias, acciones) en una columna derecha plegable. El calendario muestra desde el primer hasta el último día con clases, sin scroll horizontal; los días vacíos de los extremos se ocultan.
 - **Tablet:** la canasta pasa a una barra inferior desplegable.
-- **Móvil (375 px):** navegación inferior con "Oferta · Horario · Canasta". El calendario se ve día por día con un selector deslizable, más una vista de semana compacta. Los paneles son hojas inferiores (bottom sheets) y los toques deben tener al menos 44 px.
+- **Móvil (desde 360 px):** navegación inferior con "Oferta · Horario · Canasta". El calendario se ve día por día con un selector deslizable, más una vista de semana compacta. Los paneles son hojas inferiores (bottom sheets) y los toques deben tener al menos 44 px.
 
 ## Mapa de navegación y guía visual
 
@@ -189,73 +190,73 @@ Con `prefers-reduced-motion` todo pasa a un cambio instantáneo o a un fundido d
 
 ## Requerimientos v1.0
 
-Los IDs siguen la numeración del proyecto (R001–R028 ya archivados), y cada uno se traza al RF/RNF del documento de estado. "Debe" significa que bloquea la 1.0; "Debería" significa que entra si no retrasa el lanzamiento.
+Los IDs siguen la numeración del proyecto (R001–R028 ya archivados). La columna Origen cita el *Modelo Funcional*: requerimientos con punto (RF-2.1), RNF de un dígito y casos de uso; “Propio” indica que el Modelo no lo pide. Los códigos sin punto (RF-01 a RF-62) que quedan en otras secciones son del documento anterior, `requerimientos_estado.pdf`. "Debe" significa que bloquea la 1.0; "Debería", que entra si no retrasa el lanzamiento.
 
 ### Catálogo y filtros
 
-| ID | Requerimiento | Prioridad | Origen |
+| ID | Requerimiento | Prioridad | Origen (Modelo Funcional) |
 | --- | --- | --- | --- |
-| R029 | La búsqueda de oferta es paginada con cursor (`limit` ≤ 50 + `cursor`) y devuelve `total`. La interfaz carga más resultados al hacer scroll y muestra "N materias · M grupos". | Debe | RF-39, RF-48 |
-| R030 | Filtros combinables: sede, plan, día(s), franja (mañana 6–12, tarde 12–18, noche 18–22), docente, tipo (obligatoria, electiva intrínseca, electiva extrínseca) y "solo grupos sin choque con el horario actual". Los filtros de grupo se aplican en el servidor. | Debe | RF-28, RF-48 |
-| R031 | Los filtros activos se ven como chips removibles, con "Limpiar filtros", y se reflejan en la URL para que la búsqueda se pueda compartir y recargar. | Debe | RNF-04 |
-| R032 | El selector de plan es un combobox con búsqueda (nombre o código, sin tildes), agrupado por facultad, que distingue "pensum antiguo". El plan elegido se recuerda. | Debe | RF-31, RF-34 |
-| R033 | Con un plan elegido, las materias se agrupan por semestre del plan (columna `level` de `plan_subjects`) y luego por electivas. Sin plan, se ordenan alfabéticamente con el proyecto curricular dueño visible para distinguir homónimas. | Debe | RF-28, RF-30 |
-| R034 | Al filtrar por sede, cada sesión que esté en otra sede se marca en el grupo ("1 sesión en Bosa"). | Debería | RF-48 |
+| R029 | La búsqueda de oferta es paginada con cursor (`limit` ≤ 50 + `cursor`) y devuelve `total`. La interfaz carga más resultados al hacer scroll y muestra "N materias · M grupos". | Debe | RF-2.1 · HOR-02 |
+| R030 | Filtros combinables: sede, plan, facultad, día(s), franja (mañana 6–12, tarde 12–18, noche 18–22), docente, grupo, tipo (obligatoria, electiva intrínseca, electiva extrínseca) y "solo grupos sin choque con el horario actual". Se aplican en el servidor y los de grupo se cumplen en un mismo grupo. | Debe | RF-2.1, RF-2.2, RF-2.4 · HOR-02 |
+| R031 | Los filtros activos se ven como chips removibles, con "Limpiar filtros", y se reflejan en la URL para que la búsqueda se pueda compartir y recargar. | Debe | RNF-4 · HOR-02 |
+| R032 | El selector de plan es un combobox con búsqueda (nombre o código, sin tildes), agrupado por facultad, que distingue "pensum antiguo". El plan elegido se recuerda. | Debe | RNF-4 · HOR-02 |
+| R033 | Con un plan elegido, las materias se agrupan por semestre del plan (columna `level` de `plan_subjects`) y luego por electivas. Sin plan, se ordenan alfabéticamente con el proyecto curricular dueño visible para distinguir homónimas. | Debe | RF-2.1, RF-2.4, RF-2.6 · HOR-02 |
+| R034 | Al filtrar por sede, cada sesión que esté en otra sede se marca en el grupo ("1 sesión en Bosa"). | Debería | RF-2.1 · HOR-02 |
 
 ### Planeador
 
-| ID | Requerimiento | Prioridad | Origen |
+| ID | Requerimiento | Prioridad | Origen (Modelo Funcional) |
 | --- | --- | --- | --- |
-| R035 | Canasta de materias: agregar una materia sin grupo, y elegir o cambiar su grupo con un clic. El cambio de grupo es una operación atómica en el servidor (`PUT /schedules/:id/subjects/:subjectId/group`). | Debe | RF-29, RF-32 |
-| R036 | Cada grupo se marca como compatible o con choque antes de agregarlo, y el choque nombra la materia, el día y las horas. Pasar el cursor sobre un grupo muestra su vista previa en el calendario. | Debe | RF-29 |
-| R037 | Clic en un bloque del calendario → popover con detalle completo y acciones (cambiar grupo, quitar, color, reportar). El bloque muestra al menos materia, salón y sede sin cortar texto. | Debe | RF-30, RF-52 |
-| R038 | Deshacer y rehacer para agregar, quitar, cambiar grupo y mover bloques (Ctrl+Z, Ctrl+Shift+Z y botón en el toast). | Debe | RNF-04 |
-| R039 | Comparar horarios: pestañas sobre el calendario y "duplicar horario", respetando el máximo de 5. | Debe | RF-38 |
-| R040 | Contador de créditos visible y fijo, con estados (normal, cerca del límite, excedido) y aviso claro cuando hay materias con créditos sin registrar. | Debe | RF-25 |
-| R041 | Los créditos y el semestre de las materias de los planes de ingeniería se cargan desde los pensums oficiales (CSV importable por el administrador). | Debe | RF-25, RF-40 |
-| R042 | Calendario de lunes a sábado sin scroll horizontal en ≥1024 px. El domingo aparece solo si se usa. Las horas se ajustan al rango ocupado (mínimo 7–18). | Debe | RF-50 |
-| R043 | Vista móvil por día + semana compacta, con navegación inferior y hojas deslizables. | Debe | RNF-05 |
-| R044 | Al registrarse o iniciar sesión, el horario de invitado se ofrece para importarlo como horario guardado. | Debe | RF-44 |
+| R035 | Canasta de materias: agregar una materia sin grupo, y elegir o cambiar su grupo con un clic. El cambio de grupo es una operación atómica en el servidor (`PUT /schedules/:id/subjects/:subjectId/group`). | Debe | RF-2.2, RF-2.6 · HOR-03, HOR-16 |
+| R036 | Cada grupo se marca como compatible o con choque antes de agregarlo, y el choque nombra la materia, el día y las horas. Pasar el cursor sobre un grupo muestra su vista previa en el calendario. | Debe | RF-2.2 · HOR-03, HOR-16 |
+| R037 | Clic en un bloque del calendario → popover con detalle completo y acciones (cambiar grupo, quitar, color, reportar). El bloque muestra al menos materia, salón y sede sin cortar texto. | Debe | RF-2.1, RF-2.7 · HOR-03 |
+| R038 | Deshacer y rehacer para agregar, quitar, cambiar grupo y mover bloques (Ctrl+Z, Ctrl+Shift+Z y botón en el toast). | Debe | RNF-4 · HOR-03, HOR-10 |
+| R039 | Comparar horarios: pestañas sobre el calendario y "duplicar horario", respetando el máximo de 5. | Debe | RF-2.11 · HOR-18 |
+| R040 | Contador de créditos visible y fijo, con estados (normal, cerca del límite, excedido) y aviso claro cuando hay materias con créditos sin registrar. | Debe | RF-2.2 · HOR-03 |
+| R041 | Los créditos y el semestre de las materias de los planes de ingeniería se cargan desde los pensums oficiales (CSV importable por el administrador). | Debe | RF-4.2 · ADMIN-04 |
+| R042 | El calendario muestra desde el primer hasta el último día con clases o bloques personales. Los días vacíos de los extremos se ocultan y los intermedios se conservan. Con el horario vacío muestra lunes a viernes. La vista previa de un grupo en un día oculto lo muestra mientras dura. Sin scroll horizontal. Las horas se ajustan al rango ocupado (mínimo 7–18). | Debe | RF-2.7 (se ajusta), RNF-5 · HOR-03 |
+| R043 | Vista móvil por día + semana compacta, con navegación inferior y hojas deslizables. | Debe | RNF-5 · HOR-01, HOR-07 |
+| R044 | Al registrarse o iniciar sesión, el horario de invitado se ofrece para importarlo como horario guardado. | Debe | RF-2.11 · HOR-19 |
 
 ### Cuentas y sesión
 
-| ID | Requerimiento | Prioridad | Origen |
+| ID | Requerimiento | Prioridad | Origen (Modelo Funcional) |
 | --- | --- | --- | --- |
-| R045 | Sesión persistente: token de acceso corto (15 min) + token de renovación en cookie `HttpOnly`, `Secure`, `SameSite=Lax`, con rotación y cierre de sesión que la invalida. | Debe | RF-07 |
-| R046 | Verificación del correo institucional con código de 6 dígitos antes de poder guardar horarios o enviar feedback. | Debe | RF-02 |
-| R047 | Recuperación de contraseña por correo. | Debería | RF-08 |
-| R048 | Eliminar la cuenta borra horarios, reportes y tokens (cascada). | Debe | RF-06 |
+| R045 | Sesión persistente: token de acceso corto (15 min) + token de renovación en cookie `HttpOnly`, `Secure`, `SameSite=Lax`, con rotación y cierre de sesión que la invalida. | Debe | RF-1.1 · INI-03 |
+| R046 | Verificación del correo institucional con un enlace de un solo uso antes de poder guardar horarios o enviar feedback. | Debe | RF-1.2 · INI-02 |
+| R047 | Recuperación de contraseña por correo. | Debería | RF-1.4 · INI-06 |
+| R048 | Eliminar la cuenta borra horarios, reportes y tokens (cascada). | Debe | RF-3.1 · ESTUD-04 |
 
 ### Feedback (solo con sesión iniciada)
 
-| ID | Requerimiento | Prioridad | Origen |
+| ID | Requerimiento | Prioridad | Origen (Modelo Funcional) |
 | --- | --- | --- | --- |
-| R049 | Un usuario verificado envía un reporte con tipo (error de horario, cambio de salón, información incorrecta, fallo de la app, sugerencia) y descripción de 10 a 2000 caracteres. Opcionalmente lo asocia a una materia, un grupo o una sesión del semestre activo. | Debe | RF-09, RF-49 |
-| R050 | El reporte guarda automáticamente el contexto: ruta de la app, versión de la app, navegador y tamaño de pantalla. Nunca guarda el token ni el contenido del horario. | Debe | RF-09 |
-| R051 | Límite de 10 reportes por usuario cada 24 h (respuesta 429 con `code`). | Debe | RF-56 |
-| R052 | "Mis reportes": el usuario ve el estado de sus reportes (pendiente, en revisión, resuelto, descartado) y la nota del administrador. | Debe | RF-09 |
-| R053 | Bandeja de administración: listar y filtrar por estado, tipo y materia; cambiar el estado con una nota; cada cambio queda en un log de auditoría (quién, cuándo, de qué estado a cuál). | Debe | RF-09, RF-57 |
-| R054 | Los grupos con reportes de horario abiertos muestran un aviso discreto ("Hay un reporte en revisión"). | Debería | RF-60 |
-| R055 | Adjuntar foto como evidencia. | Fase 1.1 | RF-49 |
+| R049 | Un usuario verificado envía un reporte con tipo (error de horario, cambio de salón, información incorrecta, fallo de la app, sugerencia) y descripción de 10 a 2000 caracteres. Opcionalmente lo asocia a una materia, un grupo o una sesión del semestre activo. | Debe | RF-2.12 · HOR-15 |
+| R050 | El reporte guarda automáticamente el contexto: ruta de la app, versión de la app, navegador y tamaño de pantalla. Nunca guarda el token ni el contenido del horario. | Debe | RF-2.12 · HOR-15 |
+| R051 | Límite de 10 reportes por usuario cada 24 h (respuesta 429 con `code`). | Debe | Propio · HOR-15 |
+| R052 | "Mis reportes": el usuario ve el estado de sus reportes (pendiente, en revisión, resuelto, descartado) y la nota del administrador. | Debe | Propio · ESTUD-06 |
+| R053 | Bandeja de administración: listar y filtrar por estado, tipo y materia; cambiar el estado con una nota; cada cambio queda en un log de auditoría (quién, cuándo, de qué estado a cuál). | Debe | Propio · ADMIN-07 |
+| R054 | Los grupos con reportes de horario abiertos muestran un aviso discreto ("Hay un reporte en revisión"). | Debería | RNF-9 |
+| R055 | Adjuntar foto como evidencia. | Fase 1.1 | RF-2.12 · HOR-15 |
 
 ### Identidad, accesibilidad y motion
 
-| ID | Requerimiento | Prioridad | Origen |
+| ID | Requerimiento | Prioridad | Origen (Modelo Funcional) |
 | --- | --- | --- | --- |
-| R056 | Sistema de diseño propio de Nexo, con la paleta de Atlas como única herencia: tokens en CSS, modo claro y oscuro, tipografía, iconos, logotipo y componentes propios. Sin firma de Proyección Social ni recursos visuales de Atlas. | Debe | RF-51, RF-61 |
-| R057 | Accesibilidad WCAG 2.2 AA: contraste 4.5:1, todo operable con teclado (incluido mover bloques con flechas), foco visible, `aria-live` para cambios del horario y lectura completa de cada bloque. | Debe | RF-53 |
-| R058 | Motion con View Transitions y Motion: entrada y salida de bloques, cambio de grupo animado, contador animado y transición entre vistas, todo desactivado con `prefers-reduced-motion`. | Debe | RNF-04 |
-| R059 | Avisos legales (no oficial, descargo de errores, términos) en una sola franja descartable + pie de página y términos en el registro. | Debe | RF-10, RF-59, RF-60 |
+| R056 | Sistema de diseño propio de Nexo, con la paleta de Atlas como única herencia: tokens en CSS, modo claro y oscuro, tipografía, iconos, logotipo y componentes propios. Sin firma de Proyección Social ni recursos visuales de Atlas. | Debe | RNF-10 · INI-01 |
+| R057 | Accesibilidad WCAG 2.2 AA: contraste 4.5:1, todo operable con teclado (incluido mover bloques con flechas), foco visible, `aria-live` para cambios del horario y lectura completa de cada bloque. | Debe | Propio |
+| R058 | Motion con View Transitions y Motion: entrada y salida de bloques, cambio de grupo animado, contador animado y transición entre vistas, todo desactivado con `prefers-reduced-motion`. | Debe | Propio, apoya RNF-4 |
+| R059 | Avisos legales (no oficial, descargo de errores, términos) en una sola franja descartable + pie de página y términos en el registro. | Debe | RNF-9 · INI-01, INI-02 |
 
 ### No funcionales
 
-| ID | Requerimiento | Origen |
+| ID | Requerimiento | Origen (Modelo Funcional) |
 | --- | --- | --- |
-| R060 | Carga inicial ≤ 200 KB comprimidos sin fuentes, y LCP ≤ 2.5 s en 4G lenta. Las fuentes se sirven desde el propio servidor (no desde CDN). | RNF-03 |
-| R061 | La búsqueda de oferta responde en ≤ 300 ms (p95) con la oferta completa de un semestre, con índices `sobre la columna generada name_search (por ejemplo pg_trgm)`. | RNF-01 |
-| R062 | HTTPS obligatorio, cabeceras de seguridad (CSP sin `unsafe-inline`, HSTS), rate limiting en login, registro, verificación y reportes. | RNF-07, RF-56 |
-| R063 | Respaldos diarios de PostgreSQL con prueba de restauración documentada. | RF-58, RNF-08 |
-| R064 | Pruebas e2e del navegador (Playwright) para los flujos críticos: buscar, filtrar, agregar, cambiar grupo, choque, guardar, reportar. | RNF-10 |
+| R060 | Carga inicial ≤ 200 KB comprimidos sin fuentes, y LCP ≤ 2.5 s en 4G lenta. Las fuentes se sirven desde el propio servidor (no desde CDN). | RNF-3 |
+| R061 | La búsqueda de oferta responde en ≤ 300 ms (p95) con la oferta completa de un semestre, con índices `sobre la columna generada name_search (por ejemplo pg_trgm)`. | RNF-1 |
+| R062 | HTTPS obligatorio, cabeceras de seguridad (CSP sin `unsafe-inline`, HSTS), rate limiting en login, registro, verificación y reportes. | RNF-7 |
+| R063 | Respaldos diarios de PostgreSQL con prueba de restauración documentada. | RNF-8 |
+| R064 | Pruebas e2e del navegador (Playwright) para los flujos críticos: buscar, filtrar, agregar, cambiar grupo, choque, guardar, reportar. | Propio |
 
 **Fuera de la 1.0:** Progreso académico (la API se conserva y la pestaña se oculta), avisos, bienestar, sedes con mapas y fotos, calendario de festivos, tutoriales en video y roles de radicador (RF-11 a RF-24, RF-55). Siguen descartados RF-26, RF-33, RF-46 y RF-47; RF-35 sigue pendiente.
 

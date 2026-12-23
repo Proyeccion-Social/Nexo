@@ -24,7 +24,9 @@ const DAYS = ['LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO', 'DO
 /** El PDF trae la sede como prefijo de la ubicación; se asocia a las sedes de referencia. */
 const CAMPUSES: [RegExp, string][] = [
   [/^CALLE 40\b/, 'Sede Ingeniería (Calle 40)'],
-  [/^MACARENA\b/, 'Sede Macarena A'],
+  // Un «MACARENA» sin letra queda sin sede: elegir una de las dos sería inventar el dato (D063).
+  [/^MACARENA\s*-\s*A\b/, 'Sede Macarena A'],
+  [/^MACARENA\s*-\s*B\b/, 'Sede Macarena B'],
   [/^TECNOLOGICA\b/, 'Sede Tecnológica'],
   [/PORVENIR/, 'Ciudadela Universitaria Bosa Porvenir'],
   [/^ACADEMIA\b|ASAB/, 'Sede ASAB'],

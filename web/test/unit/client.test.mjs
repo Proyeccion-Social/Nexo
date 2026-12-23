@@ -7,9 +7,9 @@ import { api, ApiError, handleUnauthorized, token } from '../../src/api/client.t
 beforeEach(() => { sessionStorage.clear(); handleUnauthorized(() => {}); });
 
 test('todas las rutas llevan /api/v1, y el prefijo está en un solo lugar', async () => {
-  const calls = fakeApi(() => ({ body: [] }));
+  const calls = fakeApi(() => ({ body: { items: [{ id: 1 }] } }));
   await api.semesters();
-  await api.searchSubjects({ q: ' cálculo ', campusId: 2, studyPlanId: null });
+  assert.deepEqual(await api.searchSubjects({ q: ' cálculo ', campusId: 2, studyPlanId: null }), [{ id: 1 }]);
   await api.admin.missingCredits('');
   assert.deepEqual(calls.map(({ url }) => url),
     ['/api/v1/catalog/semesters', '/api/v1/catalog/subjects?limit=30&q=c%C3%A1lculo&campusId=2', '/api/v1/admin/subjects/missing-credits?q=']);

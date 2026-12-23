@@ -73,6 +73,8 @@ El servidor usa `PYTHON_BIN` si está definida; si no, ese entorno virtual y, po
 - **Interfaz:** una cuenta con rol `ADMINISTRADOR` (ver `admin:promote`) tiene la vista **Administrar**: sube hasta 10 PDF, elige el semestre, lo activa y registra créditos.
 - **Consola:** `pnpm run db:import-offer 2026-1 --activate ruta/a/los/pdfs`.
 
+**Tras aplicar `0003`, vuelve a importar la oferta** con todos los PDF y sin `--prune`: las cargas anteriores guardaron las sedes de Macarena B como Macarena A. La nueva importación lo corrige sin cambiar los identificadores de los grupos ni sacarlos de los horarios guardados.
+
 Recargar es idempotente y conserva los créditos. Los grupos que desaparecieron solo se retiran con la opción correspondiente (`--prune`), y nunca si están en el horario de alguien. **Los PDF no traen créditos**: las asignaturas entran con 0 («sin registrar») y el límite de 21 no se verifica para ellas hasta que el administrador los registre.
 
 Para dar el rol `ADMINISTRADOR`, define `ADMIN_EMAIL` con el correo institucional de una cuenta activa existente y ejecuta `pnpm run admin:promote` en un entorno de mantenimiento con acceso a `DATABASE_URL`. La operación actualiza solamente esa cuenta. El registro público nunca permite elegir el rol; las rutas protegidas consultan el rol vigente en la base incluso para tokens ya emitidos.
@@ -90,6 +92,50 @@ La especificación completa está en Swagger, en `http://localhost:3000/api`.
 - Bloques: `POST /api/v1/schedules/:id/blocks` y `PATCH|DELETE /api/v1/schedules/:id/blocks/:blockId`.
 - Cuenta: `GET /api/v1/auth/me`, `GET|PUT /api/v1/me/study-plan`, `PUT /api/v1/me/approved-subjects` y `GET /api/v1/me/progress`.
 - Administración: `/api/v1/admin/…`, solo con rol `ADMINISTRADOR`.
+
+### Buscar en la oferta
+
+`GET /api/v1/catalog/subjects` (HOR-02, RF-2.1) responde por páginas:
+
+```json
+{ "semester": { "code": "2026-1" }, "totals": { "subjects": 77, "groups": 623 }, "nextCursor": "…", "items": [] }
+```
+
+`items` son las asignaturas con solo los grupos que cumplen; `totals` cuenta toda la búsqueda, no la página. Para seguir, se repite la URL añadiendo `cursor=<nextCursor>`; en la última página llega `null`. Un cursor de otros filtros o de otro semestre responde `400`.
+
+| Parámetro | Valor |
+| --- | --- |
+| `q` | Palabras sobre nombre, código interno o SNIES |
+| `semesterId` | Por defecto, el semestre activo |
+| `studyPlanId` | Solo el plan; ordena por semestre del plan |
+| `type` | `OBLIGATORIA`, `INTRINSECA` o `EXTRINSECA`; exige `studyPlanId` |
+| `campusId` | Grupos con alguna sesión en la sede |
+| `faculty` | Facultad del proyecto que ofrece el grupo, tal como la da `/catalog/study-plans` |
+| `days` | Todas las sesiones en esos días, 1 = lunes: `2,4` |
+| `bands` | `MANANA` (6-12), `TARDE` (12-18), `NOCHE` (18-22): `MANANA,TARDE` |
+| `teacher` | Hasta 6 palabras del docente, en cualquier orden y sin importar tildes |
+| `group` | Código completo (`020-81`) o solo el número (`81`) |
+| `groupIds`, `blocks` | Horario de invitado a no cruzar: ids de grupo y bloques `día-inicio-fin` (`1-6-8,3-14-16`), hasta 30 de cada uno |
+| `scheduleId` | Horario guardado propio a no cruzar; exige token y no admite `groupIds` ni `blocks` |
+| `limit` | De 1 a 50 (30 por defecto) |
+
+Los filtros de grupo se cumplen todos en un mismo grupo. La compatibilidad solo mira horas: un grupo que se muestra todavía puede rechazarse por créditos, por un cruce que el horario ya tenía o porque el semestre está cerrado.
+
+```sh
+curl "http://localhost:3000/api/v1/catalog/subjects?q=calculo&bands=MANANA&limit=10"
+curl "http://localhost:3000/api/v1/catalog/subjects?teacher=gomez&blocks=1-6-8"
+curl -H "Authorization: Bearer $TOKEN" "http://localhost:3000/api/v1/catalog/subjects?scheduleId=1"
+```
+
+Los PDF no traen tipo, semestre del plan ni SNIES: mientras no se registren, `type` no devuelve resultados y el orden con plan es por nombre.
+
+**Medición (R061).** Con la API en marcha y `DATABASE_URL` apuntando a su misma base (solo se lee):
+
+```sh
+node scripts/measure-offer-search.mjs http://127.0.0.1:3000/api/v1
+```
+
+Informa la base, el tamaño de la oferta, p50 y p95, y termina con error si el p95 pasa de 300 ms. Con `NEXO_TOKEN` y `NEXO_SCHEDULE_ID` mide además un horario guardado. Requiere haber compilado (`pnpm run build`).
 
 ### Reglas del horario
 
@@ -162,10 +208,11 @@ DATABASE_URL='postgresql://…' pnpm run db:migrate
 **Base creada a mano.** Si la base ya tiene el esquema (creado con `psql` antes de existir la tabla de control), `db:migrate` se detiene sin tocar nada y te indica el paso siguiente. Lo ejecutas tú, una sola vez, y nunca corre solo: ni al arrancar, ni en el workflow, ni con `db:migrate` sin el argumento.
 
 ```sh
-# La base tiene las migraciones 0001 y 0002: se registran sin ejecutarlas.
+# La base tiene las migraciones 0001 y 0002: se registran sin ejecutarlas y luego se aplica la 0003.
 pnpm run db:migrate -- --mark-applied 0002
+pnpm run db:migrate
 
-# La base solo tiene la 0001: se registra esa y db:migrate aplica la 0002.
+# La base solo tiene la 0001: se registra esa y db:migrate aplica las siguientes.
 pnpm run db:migrate -- --mark-applied 0001
 pnpm run db:migrate
 ```
@@ -226,7 +273,7 @@ pnpm run web:test:browser                           # compila todo y prueba en C
 
 Ninguna necesita `DATABASE_URL` ni un servidor activo: las que tocan la base usan PGlite (PostgreSQL en memoria), con las migraciones reales y un catálogo de demostración. Las de navegador corren con la política de seguridad de contenido (CSP) que tendrá producción.
 
-`pnpm run test:db` usa una base aislada llamada `nexo_integration_test` indicada en `DATABASE_URL`, con ambas migraciones ya aplicadas. Además lanza dos `db:migrate` simultáneos contra una base temporal para comprobar que cada migración se aplica una sola vez. Registra un usuario, comprueba el hash y el rol en PostgreSQL, inicia sesión y consulta la ruta protegida. También ejecuta peticiones concurrentes contra el planeador para comprobar en PostgreSQL real el límite de 5 horarios, el tope de 21 créditos y el rechazo de cruces. Elimina sus datos de prueba al terminar.
+`pnpm run test:db` usa una base aislada llamada `nexo_integration_test` indicada en `DATABASE_URL`, con todas las migraciones aplicadas y el catálogo de prueba ([demo_catalog.sql](test/fixtures/demo_catalog.sql)) cargado. Además lanza dos `db:migrate` simultáneos contra una base temporal para comprobar que cada migración se aplica una sola vez. Registra un usuario, comprueba el hash y el rol en PostgreSQL, inicia sesión y consulta la ruta protegida. También ejecuta peticiones concurrentes contra el planeador para comprobar en PostgreSQL real el límite de 5 horarios, el tope de 21 créditos y el rechazo de cruces. Elimina sus datos de prueba al terminar.
 
 Lo que corre en cada pull request está en [ci.yml](.github/workflows/ci.yml) y [sdd-gate.yml](.github/workflows/sdd-gate.yml).
 

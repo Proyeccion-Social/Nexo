@@ -1,0 +1,79 @@
+import { ApiPropertyOptional } from '@nestjs/swagger';
+import { Transform, Type } from 'class-transformer';
+import {
+  ArrayMaxSize, ArrayUnique, IsArray, IsIn, IsInt, IsOptional, IsString, Matches, Max, MaxLength, Min,
+} from 'class-validator';
+import type { TimeBand } from './offer-search-rules.js';
+import { CURSOR_MAX_LENGTH } from './search-cursor.js';
+
+export type SearchType = 'OBLIGATORIA' | 'INTRINSECA' | 'EXTRINSECA';
+
+/** Las listas viajan separadas por comas. Un parámetro repetido llega como lista y no pasa la validación. */
+const CommaList = () => Transform(({ value }: { value: unknown }) =>
+  typeof value === 'string' ? value.split(',') : value === undefined ? undefined : false);
+const NOT_BLANK = /\S/;
+
+export class OfferSearchQuery {
+  @ApiPropertyOptional({ description: 'Palabras clave sobre nombre, código interno o SNIES.', maxLength: 100 })
+  @IsOptional() @IsString() @MaxLength(100)
+  q?: string;
+
+  @ApiPropertyOptional({ description: 'Grupos con al menos una sesión en esta sede.' })
+  @IsOptional() @Type(() => Number) @IsInt() @Min(1)
+  campusId?: number;
+
+  @ApiPropertyOptional({ description: 'Solo asignaturas del plan; agrega su tipo y su semestre.' })
+  @IsOptional() @Type(() => Number) @IsInt() @Min(1)
+  studyPlanId?: number;
+
+  @ApiPropertyOptional({ description: 'Semestre de la oferta; por defecto el activo.' })
+  @IsOptional() @Type(() => Number) @IsInt() @Min(1)
+  semesterId?: number;
+
+  @ApiPropertyOptional({ type: String, example: '2,4', description: 'Todas las sesiones en estos días (1 = lunes).' })
+  @IsOptional() @CommaList() @IsArray() @ArrayUnique() @IsIn(['1', '2', '3', '4', '5', '6', '7'], { each: true })
+  days?: string[];
+
+  @ApiPropertyOptional({ type: String, example: 'MANANA,TARDE',
+    description: 'Todas las sesiones en estas franjas: MANANA (6-12), TARDE (12-18), NOCHE (18-22).' })
+  @IsOptional() @CommaList() @IsArray() @ArrayUnique() @IsIn(['MANANA', 'TARDE', 'NOCHE'], { each: true })
+  bands?: TimeBand[];
+
+  @ApiPropertyOptional({ description: 'Palabras del nombre del docente, en cualquier orden.', maxLength: 100 })
+  @IsOptional() @IsString() @MaxLength(100) @Matches(/^\s*\S+(?:\s+\S+){0,5}\s*$/, { message: 'teacher admite de 1 a 6 palabras' })
+  teacher?: string;
+
+  @ApiPropertyOptional({ example: '020-81', description: 'Código completo del grupo o solo su número.' })
+  @IsOptional() @Matches(/^[A-Za-z0-9-]{1,20}$/)
+  group?: string;
+
+  @ApiPropertyOptional({ example: 'Facultad de Ingeniería', description: 'Facultad del proyecto que ofrece el grupo.' })
+  @IsOptional() @IsString() @MaxLength(120) @Matches(NOT_BLANK)
+  faculty?: string;
+
+  @ApiPropertyOptional({ enum: ['OBLIGATORIA', 'INTRINSECA', 'EXTRINSECA'], description: 'Exige studyPlanId.' })
+  @IsOptional() @IsIn(['OBLIGATORIA', 'INTRINSECA', 'EXTRINSECA'])
+  type?: SearchType;
+
+  @ApiPropertyOptional({ type: String, example: '12,40', description: 'Grupos del horario de un invitado (hasta 30).' })
+  @IsOptional() @CommaList() @IsArray() @ArrayMaxSize(30) @ArrayUnique() @Matches(/^[1-9]\d{0,14}$/, { each: true })
+  groupIds?: string[];
+
+  @ApiPropertyOptional({ type: String, example: '1-6-8,3-14-16',
+    description: 'Bloques personales de un invitado como día-inicio-fin (hasta 30).' })
+  @IsOptional() @CommaList() @IsArray() @ArrayMaxSize(30) @ArrayUnique()
+  @Matches(/^[1-7]-(?:1?\d|2[0-3])-(?:[1-9]|1\d|2[0-4])$/, { each: true })
+  blocks?: string[];
+
+  @ApiPropertyOptional({ description: 'Horario guardado propio para descartar cruces; exige token.' })
+  @IsOptional() @Type(() => Number) @IsInt() @Min(1)
+  scheduleId?: number;
+
+  @ApiPropertyOptional({ description: 'El nextCursor de la página anterior.' })
+  @IsOptional() @IsString() @MaxLength(CURSOR_MAX_LENGTH) @Matches(NOT_BLANK)
+  cursor?: string;
+
+  @ApiPropertyOptional({ minimum: 1, maximum: 50, default: 30 })
+  @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(50)
+  limit?: number;
+}

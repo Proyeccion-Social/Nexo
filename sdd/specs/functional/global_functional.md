@@ -22,11 +22,11 @@ Comprobación pública de liveness mediante GET /ping, con respuesta HTTP 200 y 
 
 ### academic-catalog
 
-Catálogo público de semestres, sedes, planes de estudio, asignaturas, grupos y sesiones, con búsqueda por palabras sin tildes y filtros por sede y plan. La aplicación no trae datos inventados: los datos de referencia solo cargan sedes y planes, y la oferta sale de las cargas.
+Catálogo público de semestres, sedes, planes de estudio, asignaturas, grupos y sesiones, con búsqueda por palabras sin tildes, paginada con cursor y totales, y filtros combinables por sede, plan, días, franja, docente, grupo, facultad, tipo y compatibilidad con un horario. Cada grupo indica su proyecto curricular y las sesiones en otra sede. La aplicación no trae datos inventados: los datos de referencia solo cargan sedes y planes, y la oferta sale de las cargas.
 
-- Requisitos: R011 — catálogo de referencia; R012 — búsqueda por palabras; R013 — filtros de oferta; R014 — códigos y tipo de electiva; R015 — sesiones de grupo; R073 — catálogo sin datos inventados.
+- Requisitos: R011 — catálogo de referencia; R012 — búsqueda por palabras; R013 — filtros de oferta; R014 — códigos y tipo de electiva; R015 — sesiones de grupo; R029 — búsqueda paginada; R030 — filtros combinados; R031 — búsqueda descrita por su URL; R033 — orden y proyecto curricular; R034 — sesiones en otra sede; R061 — tiempo de respuesta; R073 — catálogo sin datos inventados.
 - Especificación: [academic-catalog](../../../openspec/specs/academic-catalog/spec.md).
-- Features de origen: [5-academic-schedule-planner](../../features/5-academic-schedule-planner/functional/functional.md) (R011–R015) y [6-official-offer-import](../../features/6-official-offer-import/functional/functional.md) (R073).
+- Features de origen: [5-academic-schedule-planner](../../features/5-academic-schedule-planner/functional/functional.md) (R011–R015), [6-official-offer-import](../../features/6-official-offer-import/functional/functional.md) (R073) y [8-offer-search-pagination](../../features/8-offer-search-pagination/functional/functional.md) (R029–R031, R033, R034 y R061; R014 modificado).
 
 ### schedule-planner
 

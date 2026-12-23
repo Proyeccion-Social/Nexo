@@ -1,0 +1,425 @@
+{
+  "schema_version": 1,
+  "revision": 2,
+  "plan_revision": 2,
+  "tasks": [
+    {
+      "id": "T001",
+      "title": "Migración 0003 y tipo sin registrar (D062)",
+      "description": "Crear migrations/0003_offer_search.sql. test/support/database.mjs lee la carpeta migrations/. Actualizar las listas de migraciones en test/migrations.unit.test.mjs y test/postgres.integration.test.mjs.",
+      "requirement_ids": [
+        "R014"
+      ],
+      "depends_on": [],
+      "acceptance_criteria": [
+        "Prueba: con filas NINGUNA con y sin semestre antes de 0003, solo las que no tienen semestre pasan a null.",
+        "Prueba: una materia cargada desde los PDF tiene electiveType null.",
+        "test:unit y test:e2e pasan con las tres migraciones."
+      ],
+      "status": "done",
+      "evidence": [
+        "test:unit 72/72, test:e2e 94/94, test:db 3/3 (PostgreSQL 18.1 local)",
+        "migrations.unit y offer-search.unit cubren 0003 (NINGUNA sin semestre pasa a NULL)"
+      ],
+      "history": [
+        {
+          "at": "2026-12-23T05:13:46Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T002",
+      "title": "Macarena A y B, y nueva importación sin perder grupos (D063)",
+      "description": "campusFor distingue MACARENA - A y MACARENA - B; sin letra queda sin sede. Prueba con PGlite que parte del estado actual (sesiones de B guardadas en A) y vuelve a importar.",
+      "requirement_ids": [
+        "R034"
+      ],
+      "depends_on": [
+        "T001"
+      ],
+      "acceptance_criteria": [
+        "Prueba: tras importar otra vez, los id de todos los grupos son iguales, con y sin número en el PDF.",
+        "Prueba: el horario guardado conserva sus grupos y colores.",
+        "Prueba: las sesiones de B quedan en Macarena B, las de A no cambian y removedGroups es 0."
+      ],
+      "status": "done",
+      "evidence": [
+        "test/offer-reimport.e2e.test.mjs: ids, grupos y colores guardados iguales; B corregida; removedGroups 0"
+      ],
+      "history": [
+        {
+          "at": "2026-12-23T05:13:46Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T003",
+      "title": "Verificación del token reutilizable (D061)",
+      "description": "Extraer la verificación de JwtAuthGuard a AccessTokenService, exportado por AuthModule. El guard lo usa sin cambiar su comportamiento.",
+      "requirement_ids": [
+        "R030"
+      ],
+      "depends_on": [],
+      "acceptance_criteria": [
+        "Las pruebas de acceso existentes pasan sin modificarlas (401, 403, 200 y 503 sin JWT_SECRET)."
+      ],
+      "status": "done",
+      "evidence": [
+        "test:unit 72/72, test:e2e 94/94, test:db 3/3 (PostgreSQL 18.1 local)"
+      ],
+      "history": [
+        {
+          "at": "2026-12-23T05:13:46Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T004",
+      "title": "Reglas puras, parámetros y cursor (D056, D058, D059)",
+      "description": "Crear offer-search-rules.ts, search-cursor.ts y el DTO de la búsqueda, con pruebas unitarias.",
+      "requirement_ids": [
+        "R029",
+        "R030",
+        "R031"
+      ],
+      "depends_on": [],
+      "acceptance_criteria": [
+        "Unitarias: unión de franjas, incluidas mañana y noche separadas; grupo con código completo y con número; bloques; señal de sede.",
+        "Unitarias: el cursor se codifica y se lee; se rechaza si está mal formado, es demasiado largo o viene de otros filtros u otro semestre.",
+        "Unitarias: las listas con valores inválidos, repetidos o vacíos se rechazan."
+      ],
+      "status": "done",
+      "evidence": [
+        "test/offer-search.unit.test.mjs; corregido: un parámetro repetido ahora responde 400"
+      ],
+      "history": [
+        {
+          "at": "2026-12-23T05:13:46Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T005",
+      "title": "Consulta de búsqueda (D057, D058, D060)",
+      "description": "Crear offer-search.repository.ts: filtros, totales y página en una consulta, y el detalle de los grupos en otra. Todos los valores van como parámetros.",
+      "requirement_ids": [
+        "R029",
+        "R030",
+        "R033",
+        "R034"
+      ],
+      "depends_on": [
+        "T001",
+        "T004"
+      ],
+      "acceptance_criteria": [
+        "Prueba: los totales y los grupos coinciden con el mismo filtro calculado en JavaScript sobre los datos de prueba.",
+        "Prueba: la regla de cruce en SQL y TimeSlot.overlaps dan el mismo resultado para todos los grupos de prueba."
+      ],
+      "status": "done",
+      "evidence": [
+        "offer-search-compat.e2e: totales y grupos iguales al cálculo en JS"
+      ],
+      "history": [
+        {
+          "at": "2026-12-23T05:13:46Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T006",
+      "title": "Endpoint, horario guardado y cliente web (D055, D057, D060, D061, D064)",
+      "description": "Crear el módulo offer-search con controlador y servicio, y PlannerService.occupation, que reutiliza ScheduleRepository.read y el armado del invitado. PlannerModule exporta PlannerService. Retirar searchOffer de src/catalog. Adaptar searchSubjects en web/src/api/client.ts, el comentario de ElectiveType en types.ts y las pruebas que leían la lista, incluidas las de web/.",
+      "requirement_ids": [
+        "R029",
+        "R030",
+        "R031",
+        "R033",
+        "R034"
+      ],
+      "depends_on": [
+        "T003",
+        "T005"
+      ],
+      "acceptance_criteria": [
+        "GET /api/v1/catalog/subjects responde con semester, totals, nextCursor e items, y OpenAPI documenta los parámetros.",
+        "git diff de web/src muestra cambios solo en searchSubjects y en el comentario de ElectiveType.",
+        "test:e2e y web:test pasan; web:build compila."
+      ],
+      "status": "done",
+      "evidence": [
+        "test:unit 72/72, test:e2e 94/94, test:db 3/3 (PostgreSQL 18.1 local)",
+        "git diff de web/src: solo searchSubjects y el comentario de ElectiveType"
+      ],
+      "history": [
+        {
+          "at": "2026-12-23T05:13:46Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T007",
+      "title": "Pruebas e2e de filtros, páginas y orden",
+      "description": "Una prueba por filtro y las combinaciones del funcional. Los nombres de las pruebas citan el R-ID y el caso de uso.",
+      "requirement_ids": [
+        "R014",
+        "R029",
+        "R030",
+        "R031",
+        "R033",
+        "R034"
+      ],
+      "depends_on": [
+        "T002",
+        "T006"
+      ],
+      "acceptance_criteria": [
+        "Una prueba por cada escenario de R029, R031, R033, R034 y R014, y por cada filtro de R030.",
+        "Dos grupos que cumplen por separado, pero no juntos, no devuelven la materia.",
+        "Un grupo sin sesiones no cumple los filtros de días ni de franja."
+      ],
+      "status": "done",
+      "evidence": [
+        "test/offer-search.e2e.test.mjs"
+      ],
+      "history": [
+        {
+          "at": "2026-12-23T05:13:46Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T008",
+      "title": "Pruebas e2e de compatibilidad y privacidad",
+      "description": "Compatibilidad como invitado y con un horario guardado, sus rechazos y su comparación con las rutas de grupos.",
+      "requirement_ids": [
+        "R030",
+        "R031"
+      ],
+      "depends_on": [
+        "T006"
+      ],
+      "acceptance_criteria": [
+        "Invitado con grupos y bloques, horario propio y cambio de grupo de una materia ya puesta.",
+        "Horario ajeno e inexistente: 404 con el mismo cuerpo. Sin token o con uno inválido: 401. De otro semestre: 400. scheduleId con groupIds o blocks: 400.",
+        "La respuesta no incluye nombre, bloques ni choques del horario, y lleva Cache-Control private, no-store.",
+        "Con un horario válido, los grupos que devuelve la búsqueda son los CHOSEN y AVAILABLE de POST /planner/options y de GET /schedules/:id/subjects/:subjectId/groups, para todas las materias de prueba.",
+        "Las diferencias de D060 (tope de créditos, cruce previo y semestre cerrado) tienen cada una su prueba."
+      ],
+      "status": "done",
+      "evidence": [
+        "test/offer-search-compat.e2e.test.mjs"
+      ],
+      "history": [
+        {
+          "at": "2026-12-23T05:13:46Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T009",
+      "title": "Script de medición (D065)",
+      "description": "Crear scripts/measure-offer-search.mjs.",
+      "requirement_ids": [
+        "R061"
+      ],
+      "depends_on": [
+        "T006"
+      ],
+      "acceptance_criteria": [
+        "Informa base y versión, tamaño de la oferta, número de solicitudes, p50, p95 y la búsqueda más lenta, sin imprimir la conexión.",
+        "Termina con error si el p95 pasa de 300 ms."
+      ],
+      "status": "done",
+      "evidence": [
+        "scripts/measure-offer-search.mjs ejecutado sobre nexo_oferta"
+      ],
+      "history": [
+        {
+          "at": "2026-12-23T05:13:46Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T010",
+      "title": "Oferta completa en local: importar otra vez y medir R061",
+      "description": "En nexo_oferta (PostgreSQL 18 local): aplicar 0003, volver a importar los 8 PDF sin --prune y medir por HTTP.",
+      "requirement_ids": [
+        "R034",
+        "R061"
+      ],
+      "depends_on": [
+        "T002",
+        "T007",
+        "T008",
+        "T009"
+      ],
+      "acceptance_criteria": [
+        "Los 6043 id de grupo y un horario de prueba son iguales antes y después; 374 sesiones quedan en Macarena B.",
+        "El recorrido con cursor devuelve las 2325 materias una sola vez y las 77 del plan 020.",
+        "p95 de 300 ms o menos, con el informe del script como evidencia."
+      ],
+      "status": "done",
+      "evidence": [
+        "nexo_oferta en PostgreSQL 18.1: 6043 ids y horario de prueba iguales tras reimportar; 374 sesiones en Macarena B; cursor: 2325 sin repetir y 77 del plan 020",
+        "R061: 480 solicitudes, p50 11,3 ms, p95 23,5 ms; búsqueda más lenta p95 28,2 ms. Antes se corrigió el filtro de franja (p95 644 ms)"
+      ],
+      "history": [
+        {
+          "at": "2026-12-23T05:13:46Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T011",
+      "title": "Pruebas en navegador de web/ (D064)",
+      "description": "Adaptar test/browser/support.mjs y planner.spec.mjs a la nueva respuesta y correr web:test:browser. Instalar los navegadores de Playwright si faltan.",
+      "requirement_ids": [
+        "R029"
+      ],
+      "depends_on": [
+        "T006"
+      ],
+      "acceptance_criteria": [
+        "web:test y web:test:browser pasan en los proyectos que corre CI.",
+        "En /planificador, buscar, filtrar por plan y sede, abrir una materia y agregar un grupo funciona sin errores de consola y con el mismo aspecto."
+      ],
+      "status": "done",
+      "evidence": [
+        "web:test:browser 116/116 (--workers=2), con la vigilancia de errores de consola de support.mjs; web:build compila. Con 6 workers, la primera corrida tuvo además fallos por tiempo de espera",
+        "web:test 36/37: web/test/unit/planner.test.mjs simula la respuesta antigua y no está en D064. Con el mock cambiado en una copia desechable: 37/37. Falta permiso del usuario",
+        "Con permiso del usuario se cambió el mock de web/test/unit/planner.test.mjs: web:test 37/37, web:test:browser 116/116 (--workers=2), web:build compila"
+      ],
+      "history": [
+        {
+          "at": "2026-12-23T05:13:46Z",
+          "event": "blocked",
+          "detail": "Ver evidencia"
+        },
+        {
+          "at": "2026-12-23T05:34:51Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T012",
+      "title": "Documentación",
+      "description": "README: parámetros de la búsqueda, medición y necesidad de volver a importar la oferta. Incluir documentacion/nexo-1.0.md tal como lo entregó el usuario.",
+      "requirement_ids": [
+        "R030",
+        "R034",
+        "R061"
+      ],
+      "depends_on": [
+        "T006",
+        "T009"
+      ],
+      "acceptance_criteria": [
+        "El README explica los tres puntos con ejemplos que funcionan.",
+        "documentacion/nexo-1.0.md es idéntico al archivo entregado (SHA-256)."
+      ],
+      "status": "done",
+      "evidence": [
+        "README con parámetros, medición y reimportación; ejemplos públicos probados sobre la oferta completa; nexo-1.0.md con SHA-256 66282dce8e2b"
+      ],
+      "history": [
+        {
+          "at": "2026-12-23T05:13:46Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T013",
+      "title": "Verificación local completa",
+      "description": "Correr todas las pruebas en local y revisar que no entren secretos.",
+      "requirement_ids": [
+        "R014",
+        "R029",
+        "R030",
+        "R031",
+        "R033",
+        "R034",
+        "R061"
+      ],
+      "depends_on": [
+        "T010",
+        "T011",
+        "T012"
+      ],
+      "acceptance_criteria": [
+        "test:unit, test:e2e, web:test, web:test:browser y sdd-policy pasan; test:db pasa en nexo_integration_test local.",
+        "openspec validate --strict pasa y no hay .env ni secretos entre los archivos nuevos."
+      ],
+      "status": "done",
+      "evidence": [
+        "test:unit 72/72, test:e2e 94/94, test:db 3/3 (PostgreSQL 18.1 local), sdd-policy 15/15 y openspec validate --strict pasan; sin secretos en los archivos nuevos. Falta web:test (ver T011)",
+        "test:unit 72/72, test:e2e 94/94, test:db 3/3, web:test 37/37, web:test:browser 116/116, sdd-policy 15/15, openspec validate --strict OK; sin secretos en los archivos"
+      ],
+      "history": [
+        {
+          "at": "2026-12-23T05:13:46Z",
+          "event": "blocked",
+          "detail": "Ver evidencia"
+        },
+        {
+          "at": "2026-12-23T05:34:51Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T014",
+      "title": "Neon: migrar, importar y medir (D066)",
+      "description": "Seguir D066: aplicar 0003, guardar id y horarios, importar sin --prune, comparar y medir en solo lectura. Sin imprimir valores de .env y sin correr pruebas automáticas contra Neon. Ante un fallo o una diferencia, detenerse y avisar al usuario.",
+      "requirement_ids": [
+        "R034",
+        "R061"
+      ],
+      "depends_on": [
+        "T013"
+      ],
+      "acceptance_criteria": [
+        "0003 aplicada; una segunda ejecución no cambia nada.",
+        "Los id de grupo y los horarios son iguales antes y después; sesiones de Macarena B contadas.",
+        "Medición informada aparte. Su resultado no bloquea R061."
+      ],
+      "status": "done",
+      "evidence": [
+        "Neon, rama develop: 0003 aplicada; reimportados 8 PDF sin --prune; ids de 6043 grupos, 2 horarios, 4 grupos en horarios y 0 bloques idénticos; 374 sesiones en Macarena B; removedGroups 0",
+        "Medición en solo lectura desde el equipo local (ida y vuelta 76 ms): p50 259,9 ms, p95 419,6 ms; supera 300 ms por latencia. No bloquea R061"
+      ],
+      "history": [
+        {
+          "at": "2026-12-23T05:34:51Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 // src/catalog/catalog.types.ts y src/offer, porque web/ no importa código del servidor (D039). Si una cambia
 // allá, hay que cambiarla aquí.
 
-/** Tipo de electiva según el plan de estudios. NINGUNA es una asignatura obligatoria. */
+/** Tipo de electiva según el plan de estudios. NINGUNA es una asignatura obligatoria; sin registrar llega null. */
 export type ElectiveType = 'INTRINSECA' | 'EXTRINSECA' | 'NINGUNA';
 /** CHOSEN: es el grupo actual. AVAILABLE: se puede elegir. BLOCKED: una regla lo impide. */
 export type OptionStatus = 'CHOSEN' | 'AVAILABLE' | 'BLOCKED';
