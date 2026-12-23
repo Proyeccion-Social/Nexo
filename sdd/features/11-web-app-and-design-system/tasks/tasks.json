@@ -1,0 +1,947 @@
+{
+  "schema_version": 1,
+  "revision": 2,
+  "plan_revision": 2,
+  "tasks": [
+    {
+      "id": "T001",
+      "title": "Reglas del horario en un solo lugar (D049, D050)",
+      "description": "Crear src/planner/domain/ con TimeSlot, Schedule y SemesterPlan, sin importar Nest ni SQL. Pasan ahí las reglas de planner-rules.ts y las de PlannerService: semestre cerrado, cruces, tope de créditos, asignatura única y del semestre, solo se mueven los bloques y máximo de cinco horarios. Schedule.evaluate() devuelve todas las violaciones; los métodos que cambian el horario lanzan la primera, con el orden, los códigos y los mensajes de hoy. Se agregan changeGroup y optionsFor. planner-rules.ts sigue en uso hasta T002.",
+      "requirement_ids": [
+        "R035",
+        "R036"
+      ],
+      "depends_on": [],
+      "acceptance_criteria": [
+        "Las pruebas de planner-rules.unit pasan contra las clases nuevas con los mismos casos y los mismos mensajes.",
+        "Unitarias de changeGroup: cambio aceptado con el mismo color y posición, cruce con otra asignatura y con un bloque, horas que solo coinciden con el grupo reemplazado, asignatura ausente y semestre cerrado. Un cambio rechazado deja el horario idéntico.",
+        "Unitarias de optionsFor: CHOSEN, AVAILABLE y BLOCKED con el motivo, también para una asignatura que no está en el horario, sin modificarlo.",
+        "Una prueba lee los import y falla si src/planner/domain/ depende de Nest, SQL u otra capa."
+      ],
+      "status": "done",
+      "evidence": [
+        "planner-rules.unit: los 10 casos anteriores pasan contra Schedule y TimeSlot, con los textos exactos de los mensajes, más el sexto horario en SemesterPlan (11/11).",
+        "planner-schedule.unit: cambio aceptado con mismo color y lugar, cruce con asignatura y con bloque, horas que solo coinciden con el grupo reemplazado, asignatura ausente, grupo de otra asignatura, otro semestre y semestre cerrado; cada rechazo compara el horario antes y después (12/12).",
+        "planner-schedule.unit: optionsFor devuelve CHOSEN, AVAILABLE y BLOCKED con el motivo, también para una asignatura ausente y en semestre cerrado, sin modificar el horario.",
+        "planner-schedule.unit «D050»: lee los import de src/planner/domain/ y solo acepta archivos de la misma carpeta."
+      ],
+      "history": [
+        {
+          "at": "2026-12-22T20:18:25Z",
+          "event": "started"
+        },
+        {
+          "at": "2026-12-22T20:20:37Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T002",
+      "title": "El servicio y la persistencia usan esas reglas (D051)",
+      "description": "Llevar el SQL de PlannerService a ScheduleRepository, que guarda solo lo que cambió. Cada método del servicio abre la transacción, carga el horario, llama a un método de Schedule y guarda. Se conservan los métodos públicos, los bloqueos FOR UPDATE, planner.errors.ts y el cuerpo de los errores. Se elimina planner-rules.ts. La oferta se lee con CatalogRepository.findGroups, sin modificar src/catalog.",
+      "requirement_ids": [
+        "R035"
+      ],
+      "depends_on": [
+        "T001"
+      ],
+      "acceptance_criteria": [
+        "test/planner.e2e.test.mjs pasa completo sin editarlo (git diff vacío en ese archivo).",
+        "pnpm run test:unit y pnpm run test:e2e pasan.",
+        "pnpm run test:db pasa contra una base aislada nexo_integration_test: cinco horarios, 21 créditos y cruces con peticiones concurrentes.",
+        "git diff --stat -- src/catalog migrations no muestra cambios."
+      ],
+      "status": "done",
+      "evidence": [
+        "test/planner.e2e.test.mjs pasa completo y git diff lo muestra sin cambios.",
+        "test:unit 65/65 y test:e2e 62/62 (Node 26 local; la CI usa Node 24).",
+        "test:db 3/3 en un PostgreSQL 18 temporal con la base aislada nexo_integration_test: 5 horarios de 7 peticiones simultáneas, 21 créditos de 8 y un solo grupo de dos que se cruzan.",
+        "git diff --stat -- src/catalog migrations: vacío. src/planner/planner-rules.ts eliminado."
+      ],
+      "history": [
+        {
+          "at": "2026-12-22T20:20:37Z",
+          "event": "started"
+        },
+        {
+          "at": "2026-12-22T20:22:49Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T003",
+      "title": "API para cambiar de grupo y ver el estado de cada uno (D053)",
+      "description": "Agregar PUT /schedules/:id/subjects/:subjectId/group, GET /schedules/:id/subjects/:subjectId/groups y POST /planner/options (pública, con los límites de validate). El cambio se guarda con un UPDATE de group_id sobre la misma fila. Los identificadores de los grupos se leen con una consulta propia del planificador. Documentar las tres en Swagger.",
+      "requirement_ids": [
+        "R035",
+        "R036"
+      ],
+      "depends_on": [
+        "T002"
+      ],
+      "acceptance_criteria": [
+        "E2E con PGlite: 200 con el grupo nuevo, el mismo color, el mismo orden y los mismos créditos; 409 SCHEDULE_CONFLICT sin cambios; 404 si la asignatura no está; 400 si el grupo es de otra; 409 en semestre cerrado; 404 en un horario ajeno; 401 sin sesión.",
+        "El GET y planner/options dan los mismos estados y motivos para el mismo horario, y ninguna tabla cambia.",
+        "POST /schedules/:id/groups con una asignatura repetida sigue dando 409 SUBJECT_ALREADY_IN_SCHEDULE.",
+        "test:db: dos cambios de grupo simultáneos dejan un solo grupo de la asignatura y ningún cruce."
+      ],
+      "status": "done",
+      "evidence": [
+        "planner-change-group.e2e 8/8 con PGlite: 200 con mismo color, orden y créditos; 409 SCHEDULE_CONFLICT con clase y con bloque; 404 asignatura ausente, grupo inexistente u horario ajeno; 400 grupo de otra asignatura o datos inválidos; 409 SEMESTER_CLOSED; 401 sin sesión. Cada rechazo compara las tres tablas antes y después.",
+        "planner-change-group.e2e: GET y planner/options devuelven el mismo cuerpo para el mismo horario, el motivo es el mensaje que da el cambio, y las tablas no cambian.",
+        "planner-change-group.e2e «R019»: agregar una asignatura repetida sigue dando 409 SUBJECT_ALREADY_IN_SCHEDULE.",
+        "test:db 3/3 en tres corridas seguidas: de dos cambios simultáneos que se cruzan entra uno solo (200 y 409), y tres cambios simultáneos de la misma asignatura dejan un solo grupo.",
+        "Total: test:unit 65/65, test:e2e 70/70, política SDD 15/15; Swagger documenta las tres rutas."
+      ],
+      "history": [
+        {
+          "at": "2026-12-22T20:22:49Z",
+          "event": "started"
+        },
+        {
+          "at": "2026-12-22T20:24:16Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T004",
+      "title": "Paquete web/ con Vite, React y TypeScript (D035, D036, D037, D039)",
+      "description": "Agregar web/ al workspace con las versiones exactas de D036 y un solo pnpm-lock.yaml. Carpetas api, state, guest, format, ui y views. Vite en el puerto 5173 con strictPort y reenvío de /api a la API local. Comandos web:dev, web:build, web:test y web:test:browser en la raíz. index.html sin código ni estilos en línea.",
+      "requirement_ids": [
+        "R027",
+        "R074"
+      ],
+      "depends_on": [],
+      "acceptance_criteria": [
+        "pnpm install --frozen-lockfile --strict-peer-dependencies y pnpm run web:build terminan con código 0; la salida queda en web/dist/.",
+        "pnpm run build sigue compilando solo src/ y pnpm run test:e2e no cambia.",
+        "Con start:dev y web:dev activos, http://localhost:5173/api/v1/catalog/semesters responde lo mismo que la API en el puerto 3000.",
+        "Una prueba falla si web/src importa algo de src/ o si una carpeta importa otra que D039 no permite."
+      ],
+      "status": "done",
+      "evidence": [
+        "pnpm install --frozen-lockfile --strict-peer-dependencies y pnpm run web:build terminan con código 0; salida en web/dist/. El importador raíz del lockfile no cambia y ningún paquete de la API cambia de versión.",
+        "pnpm run build compila solo src/ a dist/; test:e2e 70/70 después de agregar web/.",
+        "Con start:dev y web:dev activos (PostgreSQL temporal), /api/v1/catalog/semesters responde el mismo cuerpo y 200 en los puertos 3000 y 5173.",
+        "web/test/unit/imports.test.mjs: 3/3; revisa los imports de cada carpeta y comprueba que detecta seis casos prohibidos y permitidos."
+      ],
+      "history": [
+        {
+          "at": "2026-12-22T20:24:16Z",
+          "event": "started"
+        },
+        {
+          "at": "2026-12-22T20:47:01Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T005",
+      "title": "Pruebas en navegador (D048)",
+      "description": "web/test/server.mjs sirve web/dist comprimido, devuelve index.html en las direcciones de la aplicación, reenvía /api a la API real sobre PGlite y aplica la CSP estricta. Configurar Playwright con Chromium, Firefox y WebKit, axe, datos de prueba y captura de errores de consola.",
+      "requirement_ids": [
+        "R060",
+        "R082"
+      ],
+      "depends_on": [
+        "T004"
+      ],
+      "acceptance_criteria": [
+        "Una prueba mínima abre la aplicación en los tres motores, sin errores de consola ni violaciones de la CSP.",
+        "Una prueba falla a propósito si se agrega un estilo en línea bloqueado por la CSP (comprobado una vez y revertido).",
+        "Las pruebas corren en paralelo y cada una parte de datos propios."
+      ],
+      "status": "done",
+      "evidence": [
+        "web/test/browser/main.spec.mjs abre la aplicación en Chromium 161, Firefox 162 y WebKit 27.2, sin errores de consola ni bloqueos de la CSP: 3/3.",
+        "Con un <style> en línea agregado a web/dist/index.html la prueba falla con el bloqueo de la CSP; revertido y comprobado (0 estilos en línea).",
+        "playwright.config.mjs usa fullyParallel; cada prueba crea su propia cuenta o usa el almacenamiento de su propio contexto, y administración tiene un servidor aparte."
+      ],
+      "history": [
+        {
+          "at": "2026-12-22T20:47:01Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T006",
+      "title": "Colores, modo claro y oscuro, tipografía y logotipo (D042, D043)",
+      "description": "Crear ui/tokens.css con paleta y roles, el modo oscuro, la escala de texto, los radios y los espacios. Geist servida por la propia aplicación. public/theme.js aplica el tema antes de los estilos. Logotipo propio en SVG y favicon. format/swatch.ts conserva las equivalencias de paletas anteriores y calcula los colores del horario en modo oscuro.",
+      "requirement_ids": [
+        "R056",
+        "R060"
+      ],
+      "depends_on": [
+        "T005"
+      ],
+      "acceptance_criteria": [
+        "Unitarias de contraste: texto 4,5:1 y bordes de controles 3:1 en ambos modos, y texto legible sobre todos los colores de horario.",
+        "Buscar Caveat, Open Sauce, Cabinet Grotesk, «By: Proyección Social» o «Universidad Distrital» en web/ no da resultados fuera de la prueba.",
+        "En navegador, con el tema oscuro guardado, la primera pintura ya es oscura y ninguna fuente sale de otro origen."
+      ],
+      "status": "done",
+      "evidence": [
+        "web/test/unit/colors.test.mjs: contraste de texto 4,5:1 y de bordes 3:1 en ambos modos, y texto legible sobre todos los colores de horario; pasa.",
+        "Búsqueda de Caveat, Open Sauce, Cabinet Grotesk, «By: Proyección Social» y «Universidad Distrital» en web/ (sin node_modules ni dist): 0 resultados.",
+        "theme.spec.mjs: con cada combinación de modo guardado y modo del sistema, la primera pintura ya sale en el modo correcto; la fuente es propia y no hay solicitudes a otro origen."
+      ],
+      "history": [
+        {
+          "at": "2026-12-22T20:47:01Z",
+          "event": "started"
+        },
+        {
+          "at": "2026-12-22T21:16:53Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T007",
+      "title": "Componentes base y página de muestra (D044)",
+      "description": "Botón, chip, combobox, popover, hoja, diálogo y toast, más el menú y el selector de días. Diálogo y hoja usan <dialog> nativo; popover, menú, toast y selector usan Radix. Cada uno con su CSS Module. La página /_componentes los muestra en todos sus estados y solo existe en desarrollo.",
+      "requirement_ids": [
+        "R056",
+        "R057"
+      ],
+      "depends_on": [
+        "T006"
+      ],
+      "acceptance_criteria": [
+        "En navegador: foco contenido en el diálogo, cierre con Escape, foco de vuelta al control que lo abrió, combobox completo con teclado y toast anunciado.",
+        "Con la CSP estricta no hay ninguna violación al abrir y cerrar cada componente.",
+        "axe no reporta errores A ni AA en la página de muestra, en ambos modos.",
+        "web/dist no contiene la página de muestra."
+      ],
+      "status": "done",
+      "evidence": [
+        "samples.spec.mjs: el foco queda dentro del diálogo y de la hoja, Escape cierra y devuelve el foco, combobox completo con teclado y aviso anunciado; 9/9.",
+        "main, planner, account y screens.spec corren con la CSP estricta sobre web/dist y fallan ante cualquier error de consola; diálogos, menús, popovers, combobox y avisos se abren y cierran sin violaciones.",
+        "samples.spec.mjs: axe sin errores A ni AA en claro y oscuro, con y sin diálogo.",
+        "grep de _componentes en web/dist: 0 archivos."
+      ],
+      "history": [
+        {
+          "at": "2026-12-22T21:16:53Z",
+          "event": "started"
+        },
+        {
+          "at": "2026-12-22T21:16:53Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T008",
+      "title": "Datos de la interfaz: API, sesión, horario e invitado (D040, D047, D049, D052)",
+      "description": "api/client.ts conserva el contrato de api.js y suma las rutas de T003. state/ guarda la sesión, el tema, la oferta y el horario actual, con un solo punto de salida send(operation). guest/ migra sin cambios la lógica de invitado de app.js y los topes de 21 créditos y cinco horarios, y suma cambiar de grupo. format/ reúne horas, plurales, días y visibleWeek.",
+      "requirement_ids": [
+        "R027",
+        "R035",
+        "R042"
+      ],
+      "depends_on": [
+        "T003",
+        "T004"
+      ],
+      "acceptance_criteria": [
+        "Unitarias de guest/: agregar, cambiar, quitar, color, bloques, notas, suma de créditos, descarte de otro semestre y lectura de un nexo.guest guardado por la interfaz actual.",
+        "Unitarias de visibleWeek: de lunes a sábado y de 7 a 18 por defecto, domingo solo si se usa, y horas ampliadas a lo ocupado.",
+        "Unitarias del cliente: prefijo /api/v1 en un solo lugar, ApiError con code y conflicts, y cierre de sesión ante un 401.",
+        "Los números 21 y 5 como topes aparecen en un solo archivo de web/src/guest/ (los textos de la guía aparte)."
+      ],
+      "status": "done",
+      "evidence": [
+        "web/test/unit/guest.test.mjs: agregar, cambiar, quitar, color, bloques, notas, suma de créditos, descarte de otro semestre y lectura de un nexo.guest de la interfaz anterior; pasa.",
+        "web/test/unit/format.test.mjs: visibleWeek de lunes a sábado y de 7 a 18, domingo solo si se usa y horas ampliadas a lo ocupado; pasa.",
+        "web/test/unit/client.test.mjs: prefijo en un solo lugar, ApiError con code y conflicts, y cierre de sesión ante un 401; pasa.",
+        "web/test/unit/imports.test.mjs comprueba que los topes 21 y 5 solo están en web/src/guest/limits.ts (la guía los menciona como texto)."
+      ],
+      "history": [
+        {
+          "at": "2026-12-22T21:16:53Z",
+          "event": "started"
+        },
+        {
+          "at": "2026-12-22T21:16:53Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T009",
+      "title": "Marco de la aplicación, avisos, términos y guía (D041)",
+      "description": "Direcciones del funcional con carga por partes. Cabecera y navegación, franja de aviso que se puede cerrar, pie con el aviso, los términos y el crédito a Proyección Social, /terminos, /guia y la vista no encontrada. Cada cambio de dirección actualiza el título y lleva el foco al encabezado. Progreso no aparece.",
+      "requirement_ids": [
+        "R027",
+        "R057",
+        "R059"
+      ],
+      "depends_on": [
+        "T007",
+        "T008"
+      ],
+      "acceptance_criteria": [
+        "En navegador: recargar cada dirección y usar Atrás conserva la vista.",
+        "La franja no vuelve después de cerrarla y el aviso sigue en el pie de todas las vistas.",
+        "/terminos abre sin sesión y la antigua dirección de Progreso muestra la vista no encontrada.",
+        "La guía conserva los seis pasos actuales."
+      ],
+      "status": "done",
+      "evidence": [
+        "frame.spec.mjs: cada dirección abre directo y se puede recargar; Atrás vuelve a la vista anterior y el foco va al encabezado.",
+        "frame.spec.mjs: la franja se cierra una vez y no vuelve; el aviso sigue en el pie de todas las vistas.",
+        "frame.spec.mjs: /terminos abre sin sesión y la antigua dirección de Progreso muestra la vista no encontrada, también con sesión.",
+        "frame.spec.mjs: la guía conserva sus seis pasos."
+      ],
+      "history": [
+        {
+          "at": "2026-12-22T21:16:53Z",
+          "event": "started"
+        },
+        {
+          "at": "2026-12-22T21:16:53Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T010",
+      "title": "Página de inicio (D041)",
+      "description": "Vista / con presentación, cuenta, cómo funciona y pie, como secciones independientes. La acción principal lleva al planificador con un clic. Sin huecos, textos de «próximamente» ni botones sin función.",
+      "requirement_ids": [
+        "R083"
+      ],
+      "depends_on": [
+        "T009"
+      ],
+      "acceptance_criteria": [
+        "En navegador: del inicio al planificador con un clic y sin cuenta; con sesión se ofrece «Mis horarios» en lugar de crear cuenta.",
+        "Con la API caída, el inicio se ve completo y solo omite el semestre.",
+        "Todos los enlaces y botones tienen destino."
+      ],
+      "status": "done",
+      "evidence": [
+        "home.spec.mjs: del inicio al planificador con un clic y sin cuenta; con sesión ofrece los horarios en lugar de crear cuenta.",
+        "home.spec.mjs: con la API caída el inicio se ve completo y solo omite el semestre.",
+        "home.spec.mjs: todos los enlaces y botones tienen destino y nada anuncia funciones futuras."
+      ],
+      "history": [
+        {
+          "at": "2026-12-22T21:16:53Z",
+          "event": "started"
+        },
+        {
+          "at": "2026-12-22T21:16:53Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T011",
+      "title": "Ingresar y crear cuenta (D047)",
+      "description": "Diálogos de ingreso y de registro con los campos y mensajes de hoy. El registro muestra primero los términos; se aceptan solo al llegar al final, y entonces aparece el formulario. Los errores salen dentro del diálogo. La API de registro no cambia.",
+      "requirement_ids": [
+        "R027",
+        "R059"
+      ],
+      "depends_on": [
+        "T009"
+      ],
+      "acceptance_criteria": [
+        "En navegador: el formulario no existe antes de aceptar, la casilla se habilita al llegar al final (o de una vez si el texto cabe completo) y cerrar el diálogo descarta la aceptación.",
+        "Registro e ingreso funcionan contra la API real; correo repetido, código inválido y clave incorrecta muestran el mensaje de la API.",
+        "git diff --stat -- src/auth no muestra cambios."
+      ],
+      "status": "done",
+      "evidence": [
+        "account.spec.mjs: el formulario no existe antes de aceptar, la casilla se habilita al llegar al final (o de una vez si el texto cabe) y cerrar descarta la aceptación.",
+        "account.spec.mjs: crear cuenta, salir e ingresar contra la API real; correo repetido, código inválido y clave incorrecta muestran el mensaje de la API.",
+        "git diff --stat -- src/auth: sin cambios."
+      ],
+      "history": [
+        {
+          "at": "2026-12-22T21:16:53Z",
+          "event": "started"
+        },
+        {
+          "at": "2026-12-22T21:16:53Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T012",
+      "title": "Calendario (D045)",
+      "description": "Componente de calendario semanal y vista de un día por debajo de 768 px, con los días y horas de visibleWeek. Clases y bloques como botones con nombre completo. Bloques personales: arrastrar, mover con flechas, doble clic para crear y devolución a su lugar si se rechaza. Detalle de cada bloque en un diálogo.",
+      "requirement_ids": [
+        "R042",
+        "R057",
+        "R081"
+      ],
+      "depends_on": [
+        "T007",
+        "T008"
+      ],
+      "acceptance_criteria": [
+        "En navegador: seis días; al crear un bloque en domingo aparece la séptima columna, y desaparece al quitarlo.",
+        "Las flechas mueven un bloque y envían solo el destino final; un destino con cruce lo devuelve a su lugar y se anuncia.",
+        "Un grupo no se puede mover, ni con el ratón ni con el teclado.",
+        "A 360 px se ve un día y se puede elegir cualquiera de los visibles."
+      ],
+      "status": "done",
+      "evidence": [
+        "calendar.spec.mjs: seis días; el domingo aparece al crear un bloque ese día y desaparece al quitarlo.",
+        "calendar.spec.mjs, como invitado y con cuenta: las flechas envían solo el destino final; con cruce, el bloque vuelve a su lugar y se anuncia.",
+        "calendar.spec.mjs: un grupo no se mueve ni con el ratón ni con el teclado.",
+        "calendar.spec.mjs: a 360 px se ve un día y se puede elegir cualquiera de los visibles."
+      ],
+      "history": [
+        {
+          "at": "2026-12-22T21:16:53Z",
+          "event": "started"
+        },
+        {
+          "at": "2026-12-22T21:16:53Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T013",
+      "title": "Planificador (D040, D045)",
+      "description": "Búsqueda con resaltado y filtros de sede y plan, en panel, hoja lateral u hoja inferior según el ancho; el panel se desplaza por su cuenta. Agregar y quitar grupos, tipo de asignatura, colores, notas, bloques personales, contador de créditos con aviso de créditos sin registrar, y crear, renombrar, eliminar y cambiar de horario.",
+      "requirement_ids": [
+        "R027"
+      ],
+      "depends_on": [
+        "T011",
+        "T012"
+      ],
+      "acceptance_criteria": [
+        "En navegador, como invitado y con cuenta, funciona cada punto de la fila «Planificador» de la tabla de vistas del funcional.",
+        "Cruce, tope de créditos y asignatura repetida muestran el motivo y no cambian el horario; el sexto horario no se puede crear.",
+        "Con la página abierta y la API caída, el invitado puede quitar, recolorear y escribir notas.",
+        "El horario de invitado sigue ahí después de recargar."
+      ],
+      "status": "done",
+      "evidence": [
+        "planner.spec.mjs, como invitado y con cuenta: búsqueda por nombre, código y SNIES con resaltado, filtros de sede y plan, agregar, cambiar, quitar, colores, notas, bloques, créditos con aviso de sin registrar, y crear, renombrar, eliminar y cambiar de horario.",
+        "planner.spec.mjs: cruce, tope y asignatura repetida muestran el motivo y no cambian el horario; el sexto horario no se puede crear.",
+        "planner.spec.mjs: con la API caída, el invitado puede quitar, recolorear y escribir notas.",
+        "planner.spec.mjs: el horario de invitado sigue ahí después de recargar."
+      ],
+      "history": [
+        {
+          "at": "2026-12-22T21:16:53Z",
+          "event": "started"
+        },
+        {
+          "at": "2026-12-22T21:16:53Z",
+          "event": "blocked",
+          "detail": "La tabla de vistas del funcional incluye la búsqueda por docente, pero GET /catalog/subjects nunca la ha tenido y src/catalog está fuera del alcance. Falta decidir si se corrige el funcional o si se agrega en el catálogo."
+        },
+        {
+          "at": "2026-12-22T21:36:05Z",
+          "event": "reopened",
+          "detail": "Revisión 7 del funcional.",
+          "previous_evidence": [
+            "planner.spec.mjs, como invitado y con cuenta: búsqueda por nombre, código y SNIES con resaltado, filtros de sede y plan, agregar, cambiar, quitar, colores, notas, bloques, créditos con aviso de sin registrar, y crear, renombrar, eliminar y cambiar de horario. Falta la búsqueda por docente.",
+            "planner.spec.mjs: cruce, tope y asignatura repetida muestran el motivo y no cambian el horario; el sexto horario no se puede crear.",
+            "planner.spec.mjs: con la API caída, el invitado puede quitar, recolorear y escribir notas.",
+            "planner.spec.mjs: el horario de invitado sigue ahí después de recargar."
+          ]
+        },
+        {
+          "at": "2026-12-22T21:38:36Z",
+          "event": "started"
+        },
+        {
+          "at": "2026-12-22T21:38:36Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T014",
+      "title": "Cambiar de grupo con vista previa (D053)",
+      "description": "En la tabla de materias, cada fila se abre y muestra sus grupos con estado, horario, docente, sede, salón y motivo. Cursor o foco dibujan la vista previa en el calendario; un clic cambia el grupo. Lo mismo desde la búsqueda («Cambiar») y desde el detalle del bloque. Desde 768 px la materia abierta va de primera, debajo del calendario. La tabla se acomoda al ancho de su contenedor.",
+      "requirement_ids": [
+        "R035",
+        "R036"
+      ],
+      "depends_on": [
+        "T013"
+      ],
+      "acceptance_criteria": [
+        "En navegador, como invitado y con cuenta: cambio aceptado desde la tabla, la búsqueda y el detalle, con el mismo color; un grupo con cruce dice con qué, qué día y a qué horas, y elegirlo no cambia nada.",
+        "La vista previa sale con el cursor y con el teclado, se quita al salir, distingue el grupo con cruce y no hace solicitudes ni cambia el tamaño del calendario.",
+        "Al abrir cualquier materia desde 768 px sus grupos quedan debajo del calendario, y al bajar por la página nada queda tapado.",
+        "En pantalla táctil se cambia de grupo con un toque."
+      ],
+      "status": "done",
+      "evidence": [
+        "groups.spec.mjs, como invitado y con cuenta: cambio desde la tabla, la búsqueda y el detalle con el mismo color y lugar; un grupo con cruce dice con qué, qué día y a qué horas, y elegirlo no cambia nada.",
+        "groups.spec.mjs: la vista previa sale con cursor y teclado, se quita al salir, distingue el cruce, no hace solicitudes y no cambia el tamaño del calendario.",
+        "groups.spec.mjs: desde 768 px los grupos quedan debajo del calendario y nada los tapa al desplazar la página.",
+        "groups.spec.mjs: en pantalla táctil se cambia de grupo con un toque."
+      ],
+      "history": [
+        {
+          "at": "2026-12-22T21:16:53Z",
+          "event": "blocked",
+          "detail": "Trabajo hecho y comprobado; espera a que se resuelva T013."
+        },
+        {
+          "at": "2026-12-22T21:36:05Z",
+          "event": "reopened",
+          "detail": "Revisión 7 del funcional.",
+          "previous_evidence": [
+            "groups.spec.mjs, como invitado y con cuenta: cambio desde la tabla, la búsqueda y el detalle con el mismo color y lugar; un grupo con cruce dice con qué, qué día y a qué horas, y elegirlo no cambia nada.",
+            "groups.spec.mjs: la vista previa sale con cursor y teclado, se quita al salir, distingue el cruce, no hace solicitudes y no cambia el tamaño del calendario.",
+            "groups.spec.mjs: desde 768 px los grupos quedan debajo del calendario y nada los tapa al desplazar la página.",
+            "groups.spec.mjs: en pantalla táctil se cambia de grupo con un toque."
+          ]
+        },
+        {
+          "at": "2026-12-22T21:38:36Z",
+          "event": "started"
+        },
+        {
+          "at": "2026-12-22T21:38:36Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T015",
+      "title": "Exportar e imprimir (D046)",
+      "description": "Menú «Exportar» con PDF, PNG, JPG e Imprimir. El dibujo usa los mismos días y horas del calendario, siempre en claro y con Geist cargada. Hoja de impresión en carta horizontal.",
+      "requirement_ids": [
+        "R028"
+      ],
+      "depends_on": [
+        "T012"
+      ],
+      "acceptance_criteria": [
+        "En navegador: el PNG y el JPG descargados tienen la firma de su formato, las mismas medidas y fondo blanco, también desde el modo oscuro.",
+        "Un horario con domingo sale con siete días en la imagen y en la impresión.",
+        "La hoja de impresión declara carta horizontal y oculta todo menos el horario; el PDF generado en Chromium tiene una página."
+      ],
+      "status": "done",
+      "evidence": [
+        "export.spec.mjs: PNG y JPG con la firma de su formato, las mismas medidas y fondo blanco, en claro y oscuro. Revisado a la vista: un lugar largo sale completo.",
+        "export.spec.mjs: con domingo, la imagen y la impresión tienen siete días.",
+        "export.spec.mjs: la impresión declara carta horizontal, oculta todo menos el horario y el PDF de Chromium tiene una página."
+      ],
+      "history": [
+        {
+          "at": "2026-12-22T21:16:53Z",
+          "event": "started"
+        },
+        {
+          "at": "2026-12-22T21:16:53Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T016",
+      "title": "Mis horarios y detalle de un horario",
+      "description": "Vista /horarios con la lista por semestre y los anteriores en solo lectura, y /horarios/:id con calendario, tabla, notas y exportación.",
+      "requirement_ids": [
+        "R027",
+        "R028"
+      ],
+      "depends_on": [
+        "T013",
+        "T015"
+      ],
+      "acceptance_criteria": [
+        "En navegador: abrir, renombrar y eliminar desde la lista; eliminar pide confirmación en el diálogo propio.",
+        "Un horario de un semestre anterior no tiene ninguna acción que lo cambie y sí se puede exportar.",
+        "Un horario ajeno o inexistente muestra un mensaje claro."
+      ],
+      "status": "done",
+      "evidence": [
+        "schedules.spec.mjs: abrir, renombrar y eliminar desde la lista; eliminar pide confirmación en el diálogo propio.",
+        "schedules.spec.mjs: un horario de un semestre anterior no tiene acciones que lo cambien y sí se exporta.",
+        "schedules.spec.mjs: uno ajeno, uno inexistente y una dirección mal escrita muestran un mensaje claro."
+      ],
+      "history": [
+        {
+          "at": "2026-12-22T21:16:53Z",
+          "event": "blocked",
+          "detail": "Trabajo hecho y comprobado; espera a que se resuelva T013."
+        },
+        {
+          "at": "2026-12-22T21:36:05Z",
+          "event": "reopened",
+          "detail": "Revisión 7 del funcional.",
+          "previous_evidence": [
+            "schedules.spec.mjs: abrir, renombrar y eliminar desde la lista; eliminar pide confirmación en el diálogo propio.",
+            "schedules.spec.mjs: un horario de un semestre anterior no tiene acciones que lo cambien y sí se exporta.",
+            "schedules.spec.mjs: uno ajeno, uno inexistente y una dirección mal escrita muestran un mensaje claro."
+          ]
+        },
+        {
+          "at": "2026-12-22T21:38:36Z",
+          "event": "started"
+        },
+        {
+          "at": "2026-12-22T21:38:36Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T017",
+      "title": "Administración",
+      "description": "Vista /admin solo para administradores: carga de PDF con seguimiento, activar semestre con confirmación, y créditos por asignatura o en bloque.",
+      "requirement_ids": [
+        "R027"
+      ],
+      "depends_on": [
+        "T011"
+      ],
+      "acceptance_criteria": [
+        "En navegador con una cuenta de administrador: carga de un PDF de prueba con su avance y su error, activación de semestre con confirmación, y créditos por asignatura y en bloque.",
+        "Una cuenta de estudiante no ve el enlace ni la vista.",
+        "git diff --stat -- src/offer src/catalog no muestra cambios."
+      ],
+      "status": "done",
+      "evidence": [
+        "admin.spec.mjs: carga de un PDF de prueba con avance, error y resultado; activación de semestre con confirmación; créditos por asignatura y en bloque.",
+        "admin.spec.mjs: una cuenta de estudiante no ve el enlace ni la vista.",
+        "git diff --stat -- src/offer src/catalog: sin cambios."
+      ],
+      "history": [
+        {
+          "at": "2026-12-22T21:16:53Z",
+          "event": "started"
+        },
+        {
+          "at": "2026-12-22T21:16:53Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T018",
+      "title": "Retirar la interfaz anterior (D038)",
+      "description": "Cuando T010 a T017 estén completas, comparar función por función contra public/app/ y eliminarla. src/app.ts deja de servir archivos estáticos. web.e2e y api-prefix.e2e pasan a exigir 404 en /app/, y web-ui.unit se traslada a web/.",
+      "requirement_ids": [
+        "R027",
+        "R074"
+      ],
+      "depends_on": [
+        "T010",
+        "T014",
+        "T016",
+        "T017"
+      ],
+      "acceptance_criteria": [
+        "Lista de funciones de public/app/ con el lugar donde queda cada una en web/, sin faltantes salvo Progreso, registrada como evidencia.",
+        "E2E: /app/ y / dan 404; /ping, /api y /api/v1 responden igual que antes.",
+        "git grep de public/app y WEB_ROOT no da resultados en src, test, scripts ni README; la API de progreso responde igual."
+      ],
+      "status": "done",
+      "evidence": [
+        "Funciones de public/app/ y su lugar en web/src: modo claro/oscuro (views/frame); ingresar, crear cuenta y salir (views/account, api/session); búsqueda, resaltado y filtros de sede y plan (views/planner/SearchPanel); agregar, quitar, tipo de electiva, colores, notas, créditos con aviso, bloques con formulario, arrastre, teclado y doble clic, y crear, cambiar, renombrar y eliminar hasta cinco horarios (views/planner, views/schedule); invitado (guest/); PNG, PDF e impresión, más JPG (views/schedule); Mis horarios y detalle (views/schedules); guía (views/guide); carga de oferta, semestres y créditos (views/admin). Solo se retira Progreso.",
+        "web.e2e y api-prefix.e2e: / y /app/ dan 404; /ping, /api y /api/v1 responden igual.",
+        "git grep de public/app y WEB_ROOT en src, test, scripts y README: 0 resultados; progress.e2e.test.mjs pasa sin cambios."
+      ],
+      "history": [
+        {
+          "at": "2026-12-22T21:16:53Z",
+          "event": "blocked",
+          "detail": "Trabajo hecho y comprobado; espera a que se resuelva T013."
+        },
+        {
+          "at": "2026-12-22T21:36:05Z",
+          "event": "reopened",
+          "detail": "Revisión 7 del funcional.",
+          "previous_evidence": [
+            "Funciones de public/app/ y su lugar en web/src: modo claro/oscuro (views/frame); ingresar, crear cuenta y salir (views/account, api/session); búsqueda, resaltado y filtros de sede y plan (views/planner/SearchPanel); agregar, quitar, tipo de electiva, colores, notas, créditos con aviso, bloques con formulario, arrastre, teclado y doble clic, y crear, cambiar, renombrar y eliminar hasta cinco horarios (views/planner, views/schedule); invitado (guest/); PNG, PDF e impresión, más JPG (views/schedule); Mis horarios y detalle (views/schedules); guía (views/guide); carga de oferta, semestres y créditos (views/admin). Solo se retira Progreso.",
+            "web.e2e y api-prefix.e2e: / y /app/ dan 404; /ping, /api y /api/v1 responden igual.",
+            "git grep de public/app y WEB_ROOT en src, test, scripts y README: 0 resultados; progress.e2e.test.mjs pasa sin cambios."
+          ]
+        },
+        {
+          "at": "2026-12-22T21:38:36Z",
+          "event": "started"
+        },
+        {
+          "at": "2026-12-22T21:38:36Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T019",
+      "title": "Pantallas, accesibilidad, navegadores y carga (D048)",
+      "description": "Prueba de barrido de todas las vistas: anchos, axe en ambos modos, recorrido completo con teclado, flujo principal en los tres motores y tiempo de carga con perfil 3G. Corregir lo que aparezca.",
+      "requirement_ids": [
+        "R057",
+        "R060",
+        "R081",
+        "R082"
+      ],
+      "depends_on": [
+        "T018"
+      ],
+      "acceptance_criteria": [
+        "Cada vista a 360, 390, 768, 1024, 1200, 1280, 1440 y 1920 px: sin desplazamiento horizontal y sin botones ni palabras cortados, medido contra su contenedor.",
+        "axe sin errores A ni AA en cada vista y modo; el flujo principal se completa solo con teclado y con prefers-reduced-motion.",
+        "Flujo principal sin errores de consola en Chromium, Firefox y WebKit, y una vez con los navegadores de una versión anterior de Playwright.",
+        "Inicio y planificador cargan en 5 s o menos y con 1 MB o menos en el perfil 3G, sin solicitudes a otro origen."
+      ],
+      "status": "done",
+      "evidence": [
+        "screens.spec.mjs: cada vista a 360, 390, 768, 1024, 1200, 1280, 1440 y 1920 px, sin desplazamiento horizontal y sin botones ni palabras cortados, medido contra su contenedor.",
+        "screens.spec.mjs: axe sin errores A ni AA en cada vista y modo; keyboard.spec.mjs completa el flujo principal y la creación de cuenta solo con teclado y movimiento reducido.",
+        "main.spec.mjs pasa en Chromium 161, Firefox 162 y WebKit 27.2 (Playwright 1.66.1), y una vez en Chromium 153, Firefox 155 y WebKit 26.6 (Playwright 1.63.0). Safari real no se probó.",
+        "screens.spec.mjs con el perfil 3G: inicio 2,5 s y 191 kB, planificador 2,5 s y 218 kB, sin solicitudes a otro origen."
+      ],
+      "history": [
+        {
+          "at": "2026-12-22T21:16:53Z",
+          "event": "blocked",
+          "detail": "Trabajo hecho y comprobado; espera a que se resuelva T013."
+        },
+        {
+          "at": "2026-12-22T21:36:05Z",
+          "event": "reopened",
+          "detail": "Revisión 7 del funcional.",
+          "previous_evidence": [
+            "screens.spec.mjs: cada vista a 360, 390, 768, 1024, 1200, 1280, 1440 y 1920 px, sin desplazamiento horizontal y sin botones ni palabras cortados, medido contra su contenedor.",
+            "screens.spec.mjs: axe sin errores A ni AA en cada vista y modo; keyboard.spec.mjs completa el flujo principal y la creación de cuenta solo con teclado y movimiento reducido.",
+            "main.spec.mjs pasa en Chromium 161, Firefox 162 y WebKit 27.2 (Playwright 1.66.1), y una vez en Chromium 153, Firefox 155 y WebKit 26.6 (Playwright 1.63.0). Safari real no se probó.",
+            "screens.spec.mjs con el perfil 3G: inicio 2,5 s y 191 kB, planificador 2,4 s y 218 kB, sin solicitudes a otro origen."
+          ]
+        },
+        {
+          "at": "2026-12-22T21:38:36Z",
+          "event": "started"
+        },
+        {
+          "at": "2026-12-22T21:38:36Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T020",
+      "title": "Integración continua",
+      "description": "Trabajo «Web» en ci.yml, en paralelo con el actual: instala, compila web/, corre las unitarias y las pruebas en navegador, y guarda el informe si fallan. El trabajo actual no cambia.",
+      "requirement_ids": [
+        "R060",
+        "R082"
+      ],
+      "depends_on": [
+        "T005"
+      ],
+      "acceptance_criteria": [
+        "El YAML es válido, conserva permissions: contents: read y no usa secretos.",
+        "Los mismos comandos del trabajo pasan en local desde una instalación limpia.",
+        "La primera ejecución real en GitHub se confirma cuando el usuario suba la rama; hasta entonces queda anotado como pendiente y no como comprobado."
+      ],
+      "status": "done",
+      "evidence": [
+        "js-yaml lee .github/workflows/ci.yml: trabajos ci y web, permissions contents: read, sin secretos; el trabajo ci no cambió.",
+        "Copia limpia del estado final con CI=1: pnpm install --frozen-lockfile --strict-peer-dependencies, web:test 36/36 y web:test:browser 109/109. La primera corrida limpia descubrió que la página de muestra dependía de una API en el puerto 3000; ahora las pruebas levantan su propio Vite en 5174 con la API de prueba.",
+        "Pendiente, no comprobado: la primera ejecución real en GitHub, incluida la instalación de navegadores con --with-deps en Ubuntu, cuando el usuario suba la rama."
+      ],
+      "history": [
+        {
+          "at": "2026-12-22T21:16:53Z",
+          "event": "started"
+        },
+        {
+          "at": "2026-12-22T21:16:53Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T021",
+      "title": "README",
+      "description": "Actualizar la puesta en marcha con las dos terminales, las direcciones nuevas, los comandos web:*, la instalación de los navegadores de prueba y la descripción de la interfaz. Quitar las menciones a /app/. Documentar Docker: todo Nexo o solo la base.",
+      "requirement_ids": [
+        "R027",
+        "R074",
+        "R079"
+      ],
+      "depends_on": [
+        "T018",
+        "T023"
+      ],
+      "acceptance_criteria": [
+        "Seguir el README desde una instalación limpia deja la interfaz funcionando en http://localhost:5173.",
+        "Todos los comandos citados existen en package.json."
+      ],
+      "status": "done",
+      "evidence": [
+        "Desde una instalación limpia y una base vacía: db:migrate, db:seed, start:dev y web:dev; http://localhost:5173 responde la interfaz y /api/v1/catalog/campuses devuelve las sedes.",
+        "Los 15 comandos pnpm citados en README.md existen en package.json. Los de Docker se ejecutaron en T023."
+      ],
+      "history": [
+        {
+          "at": "2026-12-22T21:16:53Z",
+          "event": "blocked",
+          "detail": "Trabajo hecho y comprobado; espera a que se resuelva T013."
+        },
+        {
+          "at": "2026-12-22T21:36:05Z",
+          "event": "reopened",
+          "detail": "Revisión 7 del funcional.",
+          "previous_evidence": [
+            "Desde una instalación limpia y una base vacía: db:migrate, db:seed, start:dev y web:dev; http://localhost:5173 responde la interfaz y /api/v1/catalog/campuses devuelve las sedes.",
+            "Los 15 comandos pnpm citados en README.md existen en package.json."
+          ]
+        },
+        {
+          "at": "2026-12-22T21:38:36Z",
+          "event": "started"
+        },
+        {
+          "at": "2026-12-22T21:38:36Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T022",
+      "title": "Verificación final",
+      "description": "Correr todas las comprobaciones del técnico y registrar la evidencia por requisito. Revisar que no haya cambios fuera del alcance ni archivos locales en la rama.",
+      "requirement_ids": [
+        "R027",
+        "R028",
+        "R035",
+        "R036",
+        "R042",
+        "R056",
+        "R057",
+        "R059",
+        "R060",
+        "R074",
+        "R079",
+        "R081",
+        "R082",
+        "R083"
+      ],
+      "depends_on": [
+        "T019",
+        "T020",
+        "T021",
+        "T023"
+      ],
+      "acceptance_criteria": [
+        "Política SDD, test:unit, test:e2e, test:db, web:build, web:test y web:test:browser pasan.",
+        "Cada una de las 18 comprobaciones del técnico tiene su evidencia.",
+        "git diff develop --stat no incluye src/catalog, migrations, mockups ni archivos locales.",
+        "openspec validate --strict pasa y el horario armado a mano en el navegador coincide con lo que devuelve la API."
+      ],
+      "status": "done",
+      "evidence": [
+        "sdd-policy 15/15, test:unit 65/65, test:e2e 67/67, test:db 3/3 (PostgreSQL 18 temporal), web:build sin errores, web:test 36/36 y web:test:browser 109/109.",
+        "Las 18 comprobaciones están cubiertas por la evidencia de T001 a T021 y T023.",
+        "git diff develop y archivos nuevos: nada de src/catalog, migrations, mockups ni archivos locales.",
+        "openspec validate --strict: válido. Horario armado a mano en el navegador (agregar, crear y arrastrar un bloque, cambiar de grupo): calendario, tabla y créditos coinciden con GET /schedules/:id."
+      ],
+      "history": [
+        {
+          "at": "2026-12-22T21:16:53Z",
+          "event": "blocked",
+          "detail": "Trabajo hecho y comprobado; espera a que se resuelva T013."
+        },
+        {
+          "at": "2026-12-22T21:36:05Z",
+          "event": "reopened",
+          "detail": "Revisión 7 del funcional.",
+          "previous_evidence": [
+            "sdd-policy 15/15, test:unit 64/64, test:e2e 67/67, test:db 3/3 (PostgreSQL 18 temporal), web:build sin errores, web:test 36/36 y web:test:browser 109/109.",
+            "Las 17 comprobaciones están cubiertas por la evidencia de T001 a T021, salvo la búsqueda por docente de la comprobación 1.",
+            "git diff develop y archivos nuevos: nada de src/catalog, migrations, mockups ni archivos locales.",
+            "openspec validate --strict: válido. Horario armado a mano en el navegador (agregar, crear y arrastrar un bloque, cambiar de grupo): calendario, tabla y créditos coinciden con GET /schedules/:id."
+          ]
+        },
+        {
+          "at": "2026-12-22T21:38:36Z",
+          "event": "started"
+        },
+        {
+          "at": "2026-12-22T21:38:36Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    },
+    {
+      "id": "T023",
+      "title": "Nexo completo en Docker, para local (D054)",
+      "description": "docker-compose.yml suma api y web al servicio db, con una sola imagen (Dockerfile y .dockerignore). api aplica las migraciones y los datos de referencia antes de servir, y genera su clave de sesiones en cada arranque. La prueba de docker-compose se ajusta a los tres servicios.",
+      "requirement_ids": [
+        "R079"
+      ],
+      "depends_on": [
+        "T018"
+      ],
+      "acceptance_criteria": [
+        "Con una base vacía, un solo comando deja los tres servicios listos, y desde la interfaz se crea una cuenta, un administrador carga un PDF y la búsqueda muestra sus materias.",
+        "Al detener e iniciar de nuevo, las cuentas y los horarios siguen ahí.",
+        "La imagen no contiene ningún .env, el repositorio no contiene claves de sesión y el proceso no corre como root.",
+        "docker compose up -d db sigue levantando solo la base, y db:migrate funciona contra ella."
+      ],
+      "status": "done",
+      "evidence": [
+        "docker compose up -d --build --wait con una base vacía: db, api y web sanos en 38 s. Desde Chromium se creó una cuenta, promote-admin le dio el rol, un PDF de prueba cargó 1 asignatura y 2 grupos, y la búsqueda permitió agregarla al horario, sin errores de consola.",
+        "docker compose down y up --wait (18 s): la misma cuenta ingresa y ve su horario; 0 migraciones nuevas.",
+        "En la imagen: 0 archivos .env y usuario node. docker-compose.yml no trae JWT_SECRET escrito; workflow.unit.test.mjs lo comprueba.",
+        "docker compose up -d --wait db levanta solo la base, y scripts/migrate.mjs responde contra ella (2 migraciones sin cambios)."
+      ],
+      "history": [
+        {
+          "at": "2026-12-22T21:36:05Z",
+          "event": "created",
+          "detail": "Revisión 7 del funcional y 6 del técnico."
+        },
+        {
+          "at": "2026-12-22T21:38:36Z",
+          "event": "started"
+        },
+        {
+          "at": "2026-12-22T21:38:36Z",
+          "event": "completed",
+          "detail": "Implementado y verificado"
+        }
+      ]
+    }
+  ]
+}

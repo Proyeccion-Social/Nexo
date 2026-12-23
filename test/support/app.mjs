@@ -9,12 +9,12 @@ import { sqlUsers } from './database.mjs';
 
 export const JWT_SECRET = 'test-secret-with-at-least-thirty-two-bytes-123';
 
-/** Arranca la aplicación con la configuración real y la base de prueba; extractor sustituye a OfferExtractor. */
-export async function startApp(executor, { extractor } = {}) {
+/** Arranca la aplicación con la configuración real y la base de prueba; extractor y users sustituyen a los reales. */
+export async function startApp(executor, { extractor, users = sqlUsers(executor) } = {}) {
   process.env.JWT_SECRET = JWT_SECRET;
   let builder = Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(SQL_EXECUTOR).useValue(executor)
-    .overrideProvider(USER_REPOSITORY).useValue(sqlUsers(executor));
+    .overrideProvider(USER_REPOSITORY).useValue(users);
   if (extractor) builder = builder.overrideProvider(OFFER_EXTRACTOR).useValue(extractor);
   const module = await builder.compile();
   const app = configureApplication(module.createNestApplication());
@@ -24,10 +24,12 @@ export async function startApp(executor, { extractor } = {}) {
   return { app, baseUrl, client: (token) => client(baseUrl, token) };
 }
 
+/** Token de una hora para un usuario de la base de prueba, sin pasar por el ingreso. */
 export function tokenFor(userId) {
   return new JwtService().signAsync({ sub: userId }, { secret: JWT_SECRET, expiresIn: '1h', algorithm: 'HS256' });
 }
 
+/** Cliente HTTP que devuelve el estado y el cuerpo sin lanzar por un rechazo, para poder comprobarlo. */
 function client(baseUrl, token) {
   const call = async (method, path, body) => {
     const response = await fetch(`${baseUrl}/api/v1${path}`, {

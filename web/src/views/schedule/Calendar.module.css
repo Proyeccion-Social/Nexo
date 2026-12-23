@@ -1,0 +1,70 @@
+.box { display: flex; flex-direction: column; gap: 16px; }
+
+/* El alto de la fila reparte la ventana entre las 11 horas de siempre (de 7 a 18) y deja 400 px para lo demás,
+   de modo que los grupos de la materia abierta se vean a la vez que el calendario. */
+.grid {
+  --row: clamp(29px, calc((100vh - 400px) / 11), 52px);
+  position: relative; display: grid; overflow: hidden;
+  grid-template-columns: 52px repeat(var(--days), minmax(0, 1fr));
+  grid-template-rows: 36px repeat(var(--hours), minmax(var(--row), auto));
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
+}
+.single { --row: 44px; grid-template-rows: repeat(var(--hours), minmax(var(--row), auto)); }
+.sample { --row: 36px; }
+
+.day {
+  display: flex; align-items: center; justify-content: center; min-width: 0; border-left: 1px solid var(--line);
+  color: var(--text-soft); font-size: 14px; line-height: 20px; font-weight: 600;
+}
+.hour {
+  grid-column: 1; padding: 4px 8px 0 0; border-top: 1px solid var(--line);
+  color: var(--text-muted); font-size: 12px; line-height: 16px; text-align: right; font-variant-numeric: tabular-nums;
+}
+.cell { border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+
+.item {
+  z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
+  min-width: 0; min-height: 0; margin: 2px; padding: 5px 8px; overflow: hidden;
+  border: 0; border-left: 3px solid var(--light-edge); border-radius: var(--radius-small);
+  background: var(--light-background); color: var(--light-text);
+  font-size: 12px; line-height: 16px; text-align: left; overflow-wrap: anywhere; transition: opacity 150ms;
+}
+.item strong { font-size: 13px; line-height: 16px; font-weight: 600; }
+.word { display: inline-block; max-width: 100%; hyphens: auto; }
+.item:focus-visible { z-index: 3; outline-offset: -2px; }
+.block { border: 1px dashed var(--light-edge); border-left: 3px dashed var(--light-edge); }
+.movable { cursor: grab; touch-action: none; }
+.item[data-dragging] { z-index: 4; opacity: 0.85; box-shadow: var(--shadow); cursor: grabbing; }
+.dimmed { opacity: 0.35; }
+/* «contain: size» evita que la vista previa cambie el alto de las filas. */
+.ghost {
+  z-index: 2; contain: size; border: 2px dashed var(--light-edge); background: var(--surface); color: var(--text);
+  pointer-events: none; animation: ghost 150ms;
+}
+.ghostBlocked, :global(:root[data-theme='dark']) .ghostBlocked { border-color: var(--danger); }
+.ghostBlocked span { color: var(--danger); font-weight: 600; }
+@keyframes ghost { from { opacity: 0; } }
+
+@media screen {
+  :global(:root[data-theme='dark']) .item { border-color: var(--dark-edge); background: var(--dark-background); color: var(--dark-text); }
+  :global(:root[data-theme='dark']) .ghost { background: var(--surface); color: var(--text); }
+}
+.single .item { margin: 3px; padding: 8px 12px; font-size: 14px; line-height: 20px; }
+.single .item strong { font-size: 16px; line-height: 20px; }
+
+@media screen and (min-width: 768px) and (max-width: 1279px) {
+  .grid:not(.sample) .item { padding: 5px; line-height: 15px; }
+  .grid:not(.sample) .item strong { font-size: 12px; line-height: 15px; }
+}
+@media screen and (max-width: 767px) {
+  .week { display: none; }
+  .sample .item { margin: 1px; padding: 4px; line-height: 14px; }
+  .sample .item strong { font-size: 12px; line-height: 14px; }
+}
+@media print {
+  .picker, .single, .ghost { display: none; }
+  .grid { --row: 25px; }
+  .item { padding: 3px 5px; font-size: 10px; line-height: 12px; }
+  .item strong { font-size: 10px; line-height: 12px; }
+  .dimmed { opacity: 1; }
+}

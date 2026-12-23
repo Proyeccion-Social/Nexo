@@ -1,12 +1,16 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { evaluate, findConflicts, MAX_CREDITS, MAX_SCHEDULES, overlaps } from '../dist/planner/planner-rules.js';
+import { MAX_CREDITS, Schedule } from '../dist/planner/domain/schedule.js';
+import { MAX_SCHEDULES, SemesterPlan } from '../dist/planner/domain/semester-plan.js';
+import { TimeSlot } from '../dist/planner/domain/time-slot.js';
 
 const group = (groupId, subjectId, credits, sessions, semesterId = 1) => ({
   groupId, subjectId, credits, semesterId, subjectName: `Asignatura ${subjectId}`, groupCode: `020-${groupId}`,
-  sessions: sessions.map(([day, startHour, endHour]) => ({ day, startHour, endHour })),
+  color: '#3F51B5', sessions: sessions.map(([day, startHour, endHour]) => ({ day, startHour, endHour })),
 });
-const block = (id, day, startHour, endHour) => ({ id, label: `Bloque ${id}`, day, startHour, endHour });
+const block = (id, day, startHour, endHour) => ({ id, label: `Bloque ${id}`, day, startHour, endHour, color: '#9E9E9E' });
+const evaluate = (groups, blocks, semesterId) => new Schedule({ semesterId, groups, blocks }).evaluate();
+const overlaps = (a, b) => new TimeSlot(a).overlaps(new TimeSlot(b));
 
 test('los límites son 21 créditos y cinco horarios', () => {
   assert.equal(MAX_CREDITS, 21);
@@ -21,7 +25,7 @@ test('detecta cruces el mismo día y acepta sesiones contiguas u otros días', (
 });
 
 test('el cruce entre un grupo y un bloque manual se reporta con ambos lados', () => {
-  const conflicts = findConflicts([group(1, 1, 3, [[1, 7, 9]])], [block(5, 1, 8, 10)]);
+  const { conflicts } = evaluate([group(1, 1, 3, [[1, 7, 9]])], [block(5, 1, 8, 10)], 1);
   assert.equal(conflicts.length, 1);
   assert.deepEqual(conflicts[0].first, { day: 1, startHour: 7, endHour: 9, kind: 'group', id: 1,
     label: 'Asignatura 1 (020-1)' });
@@ -30,7 +34,7 @@ test('el cruce entre un grupo y un bloque manual se reporta con ambos lados', ()
 });
 
 test('no compara sesiones del mismo grupo entre sí', () => {
-  assert.deepEqual(findConflicts([group(1, 1, 3, [[1, 7, 9], [1, 8, 10]])], []), []);
+  assert.deepEqual(evaluate([group(1, 1, 3, [[1, 7, 9], [1, 8, 10]])], [], 1).conflicts, []);
 });
 
 test('21 créditos son válidos y 22 exceden el límite', () => {
@@ -41,7 +45,8 @@ test('21 créditos son válidos y 22 exceden el límite', () => {
   const exceeded = evaluate([...seven, group(4, 4, 1, [[2, 7, 8]])], [], 1);
   assert.equal(exceeded.valid, false);
   assert.equal(exceeded.totalCredits, 22);
-  assert.deepEqual(exceeded.violations.map((v) => v.code), ['CREDIT_LIMIT_EXCEEDED']);
+  assert.deepEqual(exceeded.violations, [{ code: 'CREDIT_LIMIT_EXCEEDED',
+    message: 'El horario suma 22 créditos y el máximo por semestre es 21' }]);
 });
 
 test('R072: 0 créditos no cuentan para el tope', () => {
@@ -54,12 +59,14 @@ test('R072: 0 créditos no cuentan para el tope', () => {
 
 test('una asignatura solo puede aparecer una vez', () => {
   const result = evaluate([group(1, 9, 3, [[1, 7, 9]]), group(2, 9, 3, [[2, 7, 9]])], [], 1);
-  assert.deepEqual(result.violations.map((v) => v.code), ['SUBJECT_ALREADY_IN_SCHEDULE']);
+  assert.deepEqual(result.violations, [{ code: 'SUBJECT_ALREADY_IN_SCHEDULE',
+    message: 'Asignatura 9 ya está en el horario con el grupo 020-1' }]);
 });
 
 test('rechaza grupos de otro semestre y acepta asignaturas de planes distintos', () => {
   const result = evaluate([group(1, 1, 3, [[1, 7, 9]], 2)], [], 1);
-  assert.deepEqual(result.violations.map((v) => v.code), ['GROUP_NOT_IN_SEMESTER']);
+  assert.deepEqual(result.violations, [{ code: 'GROUP_NOT_IN_SEMESTER',
+    message: 'El grupo 020-1 de Asignatura 1 no pertenece al semestre del horario' }]);
   // Las reglas no conocen el plan: dos asignaturas de proyectos curriculares distintos son válidas.
   assert.equal(evaluate([group(1, 100, 3, [[1, 7, 9]]), group(2, 200, 3, [[2, 7, 9]])], [], 1).valid, true);
 });
@@ -69,10 +76,19 @@ test('reporta todas las violaciones a la vez para la validación pública', () =
   assert.equal(result.valid, false);
   assert.deepEqual(result.violations.map((v) => v.code).sort(), ['CREDIT_LIMIT_EXCEEDED', 'SCHEDULE_CONFLICT']);
   assert.equal(result.conflicts.length, 2);
-  assert.match(result.violations.find((v) => v.code === 'SCHEDULE_CONFLICT').message, /lunes/);
+  assert.equal(result.violations.find((v) => v.code === 'SCHEDULE_CONFLICT').message,
+    'Asignatura 1 (020-1) (7-9 h) se cruza con Asignatura 2 (020-2) (8-10 h) el lunes; '
+    + 'Asignatura 2 (020-2) (8-10 h) se cruza con Bloque null (9-11 h) el lunes');
 });
 
-test('no existe regla de prerrequisitos: evaluate no recibe ni valida historial académico', () => {
-  assert.equal(evaluate.length, 3);
+test('no existe regla de prerrequisitos: el horario no recibe ni valida historial académico', () => {
+  assert.deepEqual(Object.keys(new Schedule({ semesterId: 1 }).contents()).sort(), ['blocks', 'closed', 'groups', 'semesterId']);
   assert.equal(evaluate([group(1, 1051, 3, [[1, 7, 9]])], [], 1).valid, true);
+});
+
+test('R016: el sexto horario del semestre se rechaza', () => {
+  const semester = { id: 7, code: '2027-1' };
+  assert.deepEqual(new SemesterPlan(semester, 4).open(' Plan A ', 'n'), { semesterId: 7, name: 'Plan A', notes: 'n' });
+  assert.throws(() => new SemesterPlan(semester, 5).open('Plan F'), { code: 'SCHEDULE_LIMIT_REACHED',
+    message: 'Ya tienes 5 horarios en el semestre 2027-1; elimina uno para crear otro' });
 });

@@ -1,0 +1,10 @@
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 10px;
+  border: 1px solid transparent; border-radius: var(--radius-small);
+  background: var(--tint-strong); color: var(--text); font-size: 14px; line-height: 20px; font-weight: 600; white-space: nowrap;
+}
+.highlight { background: var(--highlight); color: var(--on-highlight); }
+.chosen { background: var(--primary); color: var(--on-primary); }
+.danger { border-color: var(--danger); background: none; color: var(--danger); }
+.plain { padding: 0; background: none; color: var(--text-soft); font-weight: 500; }
+.small { min-height: 22px; padding: 0 8px; border-radius: 4px; font-size: 12px; line-height: 18px; }

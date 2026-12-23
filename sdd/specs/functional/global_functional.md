@@ -30,11 +30,11 @@ Catálogo público de semestres, sedes, planes de estudio, asignaturas, grupos y
 
 ### schedule-planner
 
-Horarios propios por semestre con límite de 5 en el semestre activo, sin cruces, con un máximo de 21 créditos y un grupo por asignatura. Incluye bloques personales movibles, colores, historial de solo lectura y validación pública para visitantes. Las asignaturas sin créditos registrados (0) no cuentan para el tope y la interfaz lo advierte.
+Horarios propios por semestre con límite de 5 en el semestre activo, sin cruces, con un máximo de 21 créditos y un grupo por asignatura. Permite cambiar el grupo de una asignatura en una sola operación e informa qué grupos se pueden elegir. Incluye bloques personales movibles, colores, historial de solo lectura y validación pública para visitantes. Las asignaturas sin créditos registrados (0) no cuentan para el tope y la interfaz lo advierte.
 
-- Requisitos: R016 — límite de horarios; R017 — sin cruces; R018 — límite de créditos; R019 — un grupo por asignatura; R020 — solo bloques manuales movibles; R021 — colores; R022 — historial; R023 — propiedad; R024 — validación de visitantes; R025 — prerrequisitos verificados manualmente; R072 — asignaturas sin créditos registrados.
+- Requisitos: R016 — límite de horarios; R017 — sin cruces; R018 — límite de créditos; R019 — un grupo por asignatura; R020 — solo bloques manuales movibles; R021 — colores; R022 — historial; R023 — propiedad; R024 — validación de visitantes; R025 — prerrequisitos verificados manualmente; R035 — cambiar el grupo de una asignatura; R072 — asignaturas sin créditos registrados.
 - Especificación: [schedule-planner](../../../openspec/specs/schedule-planner/spec.md).
-- Features de origen: [5-academic-schedule-planner](../../features/5-academic-schedule-planner/functional/functional.md) (R016–R025) y [6-official-offer-import](../../features/6-official-offer-import/functional/functional.md) (R072).
+- Features de origen: [5-academic-schedule-planner](../../features/5-academic-schedule-planner/functional/functional.md) (R016–R025), [6-official-offer-import](../../features/6-official-offer-import/functional/functional.md) (R072) y [11-web-app-and-design-system](../../features/11-web-app-and-design-system/functional/functional.md) (R035).
 
 ### academic-progress
 
@@ -46,11 +46,19 @@ Plan de estudios del estudiante, asignaturas aprobadas y avance en créditos cal
 
 ### planner-web
 
-Interfaz web navegable en /app/ para buscar, planear, mover bloques, consultar el historial y el progreso, y exportar a PNG, a PDF carta horizontal o a impresión.
+Aplicación web propia, separada del servidor de la API, para buscar, planear, elegir grupos con vista previa, mover bloques, consultar el historial y exportar a PNG, JPG, PDF carta horizontal o impresión. Abre en una página de inicio, se usa sin cuenta, funciona de 360 a 1920 píxeles y cumple WCAG 2.2 AA. Progreso queda oculto.
 
-- Requisitos: R027 — interfaz navegable; R028 — exportación e impresión.
+- Requisitos: R027 — interfaz navegable; R028 — exportación e impresión; R036 — elegir un grupo con vista previa; R042 — días y horas del calendario; R057 — accesibilidad; R059 — avisos legales y términos; R060 — carga de las páginas; R081 — adaptación a la pantalla; R082 — navegadores compatibles; R083 — página de inicio.
 - Especificación: [planner-web](../../../openspec/specs/planner-web/spec.md).
-- Feature de origen: [5-academic-schedule-planner](../../features/5-academic-schedule-planner/functional/functional.md).
+- Features de origen: [5-academic-schedule-planner](../../features/5-academic-schedule-planner/functional/functional.md) (R027 y R028) y [11-web-app-and-design-system](../../features/11-web-app-and-design-system/functional/functional.md) (R027 y R028 modificados; R036, R042, R057, R059, R060 y R081–R083).
+
+### design-system
+
+Identidad visual propia de Nexo, con modos claro y oscuro y componentes base que todas las vistas reutilizan. De Atlas conserva solo la paleta.
+
+- Requisitos: R056 — sistema de diseño propio.
+- Especificación: [design-system](../../../openspec/specs/design-system/spec.md).
+- Feature de origen: [11-web-app-and-design-system](../../features/11-web-app-and-design-system/functional/functional.md).
 
 ### offer-administration
 
@@ -62,8 +70,8 @@ Carga de la oferta oficial del semestre desde los PDF de horarios, gestión del 
 
 ### deployment-platform
 
-Base de despliegue: API bajo `/api/v1` con `/ping` en la raíz, configuración validada por perfil, conexión a PostgreSQL gestionado (Neon), migraciones SQL controladas y aplicables desde GitHub Actions, y PostgreSQL local con Docker. El despliegue en Vercel (R080) queda para la feature 15.
+Base de despliegue: API bajo `/api/v1` con `/ping` en la raíz, configuración validada por perfil, conexión a PostgreSQL gestionado (Neon), migraciones SQL controladas y aplicables desde GitHub Actions, y PostgreSQL o la aplicación completa en local con Docker. El servidor de la API no sirve la interfaz. El despliegue en Vercel (R080) queda para la feature 15.
 
 - Requisitos: R074 — prefijo de la API; R075 — configuración validada; R076 — conexión gestionada; R077 — migraciones controladas; R078 — migraciones desde GitHub Actions; R079 — base local de desarrollo.
 - Especificación: [deployment-platform](../../../openspec/specs/deployment-platform/spec.md).
-- Feature de origen: [7-platform-atlas-alignment](../../features/7-platform-atlas-alignment/functional/functional.md).
+- Features de origen: [7-platform-atlas-alignment](../../features/7-platform-atlas-alignment/functional/functional.md) (R074–R079) y [11-web-app-and-design-system](../../features/11-web-app-and-design-system/functional/functional.md) (R074 y R079 modificados).

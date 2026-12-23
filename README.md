@@ -1,36 +1,65 @@
 # Nexo
 
-Base de aplicación NestJS con TypeScript y módulos ESM. Incluye `GET /ping` para comprobar que la aplicación responde. Toda la API vive bajo `/api/v1`; solo `/ping` y la documentación Swagger (`/api`) quedan fuera del prefijo.
+Planificador de horarios para estudiantes de la Universidad Distrital. No es un sistema oficial: la inscripción se hace en el SGA.
 
-## Registro y PostgreSQL
+- **API** (`src/`): NestJS con TypeScript y módulos ESM. Todo vive bajo `/api/v1`, salvo `/ping` y la documentación Swagger (`/api`).
+- **Interfaz** (`web/`): React con Vite, en su propio paquete. Solo se comunica con la API por HTTP.
 
-`POST /api/v1/auth/register` recibe JSON con `email`, `nickname`, `password` y `studentCode`.
-El correo debe terminar en `@udistrital.edu.co`. El apodo debe comenzar con una letra y tener entre 3 y 30 letras, números o guiones bajos. El código estudiantil tiene 11 dígitos: año (4), semestre (`1` o `3`), proyecto curricular (3) y consecutivo (`001` a `299`). La contraseña debe tener al menos 8 caracteres y no superar 72 bytes UTF-8; el mismo límite de bytes se aplica al iniciar sesión. Se devuelve `201` sin cuerpo, `400` para datos inválidos y `409` para identidad repetida. El rol siempre se asigna en el servidor como `ESTUDIANTE`; el cliente no puede solicitar `ADMINISTRADOR`. Se guarda un hash Bcrypt con coste 12. La cuenta queda activa, pues la verificación de propiedad del correo (RF-02) aún no forma parte de este módulo.
+Para verlo funcionando sin instalar nada más que Docker, ve a [Docker](#docker). Para programar, sigue aquí.
 
-`POST /api/v1/auth/login` recibe `email` y `password`; devuelve `accessToken`, `tokenType: Bearer` y `expiresIn: 3600`. Enviar `Authorization: Bearer <accessToken>` para consultar `GET /api/v1/auth/me`. Un guard global exige un token JWT válido en las rutas Nest salvo las marcadas explícitamente como públicas (`/ping`, `/api/v1/auth/register` y `/api/v1/auth/login`). La cuenta debe seguir activa para usar el token. Define `JWT_SECRET` con al menos 32 bytes antes de iniciar sesión. La especificación OpenAPI y su interfaz Swagger están en `GET /api`.
+## Requisitos
 
-Para asignar el segundo rol base, `ADMINISTRADOR`, configura `ADMIN_EMAIL` con el correo institucional de una cuenta activa existente y ejecuta `pnpm run admin:promote` en un entorno de mantenimiento con acceso a `DATABASE_URL`. La operación actualiza solamente esa cuenta. El registro público nunca permite elegir el rol; las rutas protegidas consultan el rol vigente en la base incluso para tokens ya emitidos.
+- Node.js 24 LTS, versión 24.15.0 o posterior de la línea 24 (`engines`: `>=24.15.0 <25`).
+- pnpm 11.25.0, fijado en `packageManager`.
+- PostgreSQL. Si no tienes uno, [levanta solo la base con Docker](#solo-la-base).
+- Python 3, solo para [cargar la oferta](#cargar-la-oferta).
 
-Para habilitar persistencia, crea una base PostgreSQL vacía (por ejemplo con Docker, ver más abajo) y define `DATABASE_URL`. Las migraciones se aplican con `pnpm run db:migrate` (ver "Migraciones"):
+## Instalar y ejecutar
 
-```powershell
-$env:DATABASE_URL = 'postgresql://nexo:nexo@localhost:5432/nexo'
-$env:JWT_SECRET = 'una-clave-aleatoria-de-al-menos-32-bytes'
-pnpm run db:migrate
-pnpm run db:seed
-# La oferta se carga desde los PDF (ver "Cargar la oferta").
-pnpm run start:dev
+Desde la raíz del repositorio, con una base PostgreSQL vacía:
+
+```sh
+pnpm install --frozen-lockfile
+export DATABASE_URL=postgresql://nexo:nexo@localhost:5432/nexo
+export JWT_SECRET=una-clave-aleatoria-de-al-menos-32-bytes
+pnpm run db:migrate          # crea las tablas
+pnpm run db:seed             # sedes y planes de estudio
+pnpm run start:dev           # API, en http://localhost:3000
+pnpm run web:dev             # interfaz, en http://localhost:5173 (en otra terminal)
 ```
 
-TypeORM usa esta conexión, la entidad `User` y `synchronize: false`; los cambios estructurales deben pasar por migraciones SQL. En local y en pruebas, sin `DATABASE_URL`, `/ping` y Swagger siguen disponibles y las rutas que necesitan base responden `503`; en producción la variable es obligatoria. Si la URL está definida pero PostgreSQL no responde, el arranque falla. La lógica de registro depende de interfaces inyectadas para persistencia y derivación de claves.
+En PowerShell, las variables se definen con `$env:DATABASE_URL = '…'` y `$env:JWT_SECRET = '…'`.
 
-La prueba `pnpm run test:db` usa una base aislada llamada `nexo_integration_test` indicada en `DATABASE_URL`, con ambas migraciones ya aplicadas. Además lanza dos `db:migrate` simultáneos contra una base temporal para comprobar que cada migración se aplica una sola vez. Registra un usuario, comprueba el hash y el rol en PostgreSQL, inicia sesión y consulta la ruta protegida. También ejecuta peticiones concurrentes contra el planeador para comprobar en PostgreSQL real el límite de 5 horarios, el tope de 21 créditos y el rechazo de cruces. Elimina sus datos de prueba al terminar.
+La oferta empieza vacía: ve a [Cargar la oferta](#cargar-la-oferta). Sin `DATABASE_URL`, la API arranca igual, pero las rutas que necesitan la base responden `503`. Si está definida y PostgreSQL no responde, el arranque falla.
 
-## Planeador académico
+`start:dev` y `web:dev` recargan al guardar. Para correr la versión compilada:
 
-`pnpm run db:seed` carga solo datos de referencia: sedes y planes de estudio ([migrations/seed/reference.sql](migrations/seed/reference.sql)). Las materias, grupos y horarios salen de los PDF de horarios.
+```sh
+pnpm run build && pnpm run start:prod   # API
+pnpm run web:build                      # interfaz, en web/dist/
+```
 
-### Cargar la oferta
+Para cambiar el puerto de la API, define `PORT`. `web:dev` reenvía `/api` a `http://localhost:3000`; si la API está en otra dirección, defínela en `NEXO_API_URL`.
+
+`curl -i http://localhost:3000/ping` responde `200` y el texto `pong` si la API está viva. No consulta la base.
+
+`pnpm-lock.yaml` fija las dependencias. Si las cambias a propósito, usa `pnpm install` y sube el lockfile junto con el `package.json`.
+
+## Vistas
+
+| Dirección | Vista |
+| --- | --- |
+| `/` | Inicio |
+| `/planificador` | Busca la oferta por nombre, código o SNIES, filtra por sede y plan, y arma el horario. Los grupos se cambian con un clic y se ve cómo quedarían antes de elegir. Los bloques personales se mueven arrastrándolos o con las flechas. |
+| `/horarios` y `/horarios/:id` | Horarios guardados, con los de semestres anteriores en solo lectura |
+| `/guia`, `/terminos` | Guía de inscripción en el SGA, y términos y condiciones |
+| `/admin` | Carga de oferta, semestres y créditos, solo para administradores |
+
+Los horarios se exportan a PDF, PNG o JPG, o se imprimen en carta horizontal. Sin iniciar sesión funciona un modo invitado: el horario se guarda en el navegador y se valida con el servidor. En desarrollo, `/_componentes` muestra los componentes base.
+
+## Cargar la oferta
+
+Las materias, los grupos y los horarios salen de los PDF de horarios. `db:seed` solo carga las sedes y los planes ([reference.sql](migrations/seed/reference.sql)).
 
 El extractor [scripts/pdf-extractor](scripts/pdf-extractor/extractor_horarios.py) (tomado de NEXO-UD) necesita Python 3 con `pdfplumber`:
 
@@ -41,14 +70,30 @@ scripts/pdf-extractor/.venv/Scripts/pip install -r scripts/pdf-extractor/require
 
 El servidor usa `PYTHON_BIN` si está definida; si no, ese entorno virtual y, por último, el Python del sistema. Hay dos formas de cargar:
 
-- **Interfaz:** una cuenta con rol `ADMINISTRADOR` (ver `admin:promote`) tiene la pestaña **Administrar**: sube hasta 10 PDF, elige el semestre, lo activa y registra créditos.
+- **Interfaz:** una cuenta con rol `ADMINISTRADOR` (ver `admin:promote`) tiene la vista **Administrar**: sube hasta 10 PDF, elige el semestre, lo activa y registra créditos.
 - **Consola:** `pnpm run db:import-offer 2026-1 --activate ruta/a/los/pdfs`.
 
 Recargar es idempotente y conserva los créditos. Los grupos que desaparecieron solo se retiran con la opción correspondiente (`--prune`), y nunca si están en el horario de alguien. **Los PDF no traen créditos**: las asignaturas entran con 0 («sin registrar») y el límite de 21 no se verifica para ellas hasta que el administrador los registre.
 
-Con el servidor activo, la interfaz web está en `http://localhost:3000/app/`. Permite buscar la oferta por nombre, código o docente y filtrar por sede y plan. También permite armar horarios en una cuadrícula semanal y añadir bloques personales que se mueven arrastrándolos. Además se puede cambiar colores, revisar el historial de semestres anteriores en solo lectura y registrar el avance en el plan de estudios. Los horarios se exportan a PNG o PDF (tamaño carta horizontal) o se imprimen. Sin iniciar sesión funciona un modo invitado: el horario se guarda en el navegador y se valida con el servidor.
+Para dar el rol `ADMINISTRADOR`, define `ADMIN_EMAIL` con el correo institucional de una cuenta activa existente y ejecuta `pnpm run admin:promote` en un entorno de mantenimiento con acceso a `DATABASE_URL`. La operación actualiza solamente esa cuenta. El registro público nunca permite elegir el rol; las rutas protegidas consultan el rol vigente en la base incluso para tokens ya emitidos.
 
-Reglas que aplica el servidor (respuesta `409` con un `code`):
+## API
+
+La especificación completa está en Swagger, en `http://localhost:3000/api`.
+
+**Rutas públicas:** `/ping`, `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, todo `GET /api/v1/catalog/…`, `POST /api/v1/planner/validate` y `POST /api/v1/planner/options`. Las demás exigen `Authorization: Bearer <accessToken>` y una cuenta activa.
+
+**Rutas con token:**
+
+- Horarios: `GET|POST /api/v1/schedules` y `GET|PATCH|DELETE /api/v1/schedules/:id`.
+- Grupos: `POST /api/v1/schedules/:id/groups`, `PATCH|DELETE /api/v1/schedules/:id/groups/:groupId`, `GET /api/v1/schedules/:id/subjects/:subjectId/groups` y `PUT /api/v1/schedules/:id/subjects/:subjectId/group`.
+- Bloques: `POST /api/v1/schedules/:id/blocks` y `PATCH|DELETE /api/v1/schedules/:id/blocks/:blockId`.
+- Cuenta: `GET /api/v1/auth/me`, `GET|PUT /api/v1/me/study-plan`, `PUT /api/v1/me/approved-subjects` y `GET /api/v1/me/progress`.
+- Administración: `/api/v1/admin/…`, solo con rol `ADMINISTRADOR`.
+
+### Reglas del horario
+
+El servidor las comprueba en cada cambio y responde `409` con un `code`:
 
 | Regla | `code` |
 | --- | --- |
@@ -59,16 +104,45 @@ Reglas que aplica el servidor (respuesta `409` con un `code`):
 | Los horarios de semestres cerrados son de solo lectura | `SEMESTER_CLOSED` |
 | El grupo debe pertenecer al semestre del horario | `GROUP_NOT_IN_SEMESTER` |
 
-Rutas principales, todas bajo `/api/v1` (la especificación completa está en `GET /api`):
+### Cuentas
 
-- Públicas: `GET /api/v1/catalog/semesters`, `/api/v1/catalog/campuses`, `/api/v1/catalog/study-plans`, `/api/v1/catalog/study-plans/:id/subjects`, `/api/v1/catalog/subjects?q=&campusId=&studyPlanId=&semesterId=&limit=` y `POST /api/v1/planner/validate`.
-- Con token: `GET|POST /api/v1/schedules`, `GET|PATCH|DELETE /api/v1/schedules/:id`, `POST /api/v1/schedules/:id/groups`, `PATCH|DELETE /api/v1/schedules/:id/groups/:groupId`, `POST /api/v1/schedules/:id/blocks`, `PATCH|DELETE /api/v1/schedules/:id/blocks/:blockId`, `GET|PUT /api/v1/me/study-plan`, `PUT /api/v1/me/approved-subjects` y `GET /api/v1/me/progress`.
+`POST /api/v1/auth/register` recibe JSON con `email`, `nickname`, `password` y `studentCode`.
+El correo debe terminar en `@udistrital.edu.co`. El apodo debe comenzar con una letra y tener entre 3 y 30 letras, números o guiones bajos. El código estudiantil tiene 11 dígitos: año (4), semestre (`1` o `3`), proyecto curricular (3) y consecutivo (`001` a `299`). La contraseña debe tener al menos 8 caracteres y no superar 72 bytes UTF-8; el mismo límite de bytes se aplica al iniciar sesión. Se devuelve `201` sin cuerpo, `400` para datos inválidos y `409` para identidad repetida. El rol siempre se asigna en el servidor como `ESTUDIANTE`; el cliente no puede solicitar `ADMINISTRADOR`. Se guarda un hash Bcrypt con coste 12. La cuenta queda activa, pues la verificación de propiedad del correo (R046) aún no forma parte de este módulo.
 
-Nexo no es un sistema oficial de la Universidad Distrital: la inscripción se hace en el SGA.
+`POST /api/v1/auth/login` recibe `email` y `password`; devuelve `accessToken`, `tokenType: Bearer` y `expiresIn: 3600`.
+
+## Cómo está organizado el código
+
+| Carpeta | Qué hay |
+| --- | --- |
+| `src/planner` | Horarios. `domain/` tiene las reglas; el servicio carga, pide el cambio y guarda; el repositorio tiene el SQL |
+| `src/catalog` | Consulta de semestres, sedes, planes y oferta |
+| `src/offer` | Lectura de los PDF y carga de la oferta |
+| `src/auth` | Registro, ingreso y el guard que protege las rutas |
+| `src/progress` | Plan de estudios y avance de cada estudiante |
+| `src/database`, `src/config` | Conexión a PostgreSQL y validación de las variables |
+| `web/src/api` | Único lugar que llama a la API, y las formas de sus respuestas |
+| `web/src/state` | Estado compartido: sesión, oferta, búsqueda y horario abierto |
+| `web/src/guest` | Horario de invitado, guardado en el navegador |
+| `web/src/format` | Funciones puras que preparan lo que se muestra |
+| `web/src/ui` | Colores y componentes base |
+| `web/src/views` | Una carpeta por vista |
+| `migrations` | Esquema de la base, en archivos numerados |
+
+Lo que siempre se cumple:
+
+- `src/planner/domain` no conoce Nest, HTTP ni SQL.
+- Las reglas del horario las decide el servidor. La interfaz muestra lo que él responde; los dos topes que conoce por su cuenta están en `web/src/guest/limits.ts`.
+- `web/` no importa código de `src/`. Tampoco puede cada carpeta de `web/src` importar cualquier otra: lo comprueba `web/test/unit/imports.test.mjs`.
+- El esquema cambia solo con migraciones, nunca desde TypeORM (`synchronize: false`).
+
+**Comentarios.** Explican lo que el código no dice por sí solo: por qué se hizo así, qué significa un valor vacío, qué se incluye en un rango, qué errores lanza. Si solo repiten el nombre, sobran. `/** */` es para quien usa la función; `//`, para quien la modifica. Se corrigen en el mismo cambio que el código.
+
+**Códigos entre paréntesis.** Llevan a la razón de cada cosa. `INI`, `HOR`, `ESTUD` y `ADMIN` son casos de uso del [Modelo Funcional](documentacion/Modelo_Funcional_NexoUD.pdf), igual que `RF-2.5` y los demás `RF` con punto; los que le faltaban, como `HOR-16`, y los `R` con tres cifras están en [nexo-1.0.md](documentacion/nexo-1.0.md) y `openspec/specs/`. `D` es una decisión, en el documento técnico de cada feature, dentro de `sdd/`.
 
 ## Configuración
 
-La configuración se valida al arrancar con Joi (`@nestjs/config`). Si falta una variable obligatoria o tiene un formato inválido, el proceso termina con un error que nombra la variable, **nunca su valor**. El perfil sale de `NODE_ENV` (`development` o vacío = local, `test`, `production`). En local se lee un archivo `.env` si existe; copia [.env.example](.env.example) y complétalo. `.env` está en `.gitignore`: nunca se sube.
+La configuración se valida al arrancar con Joi (`@nestjs/config`). Si falta una variable obligatoria o tiene un formato inválido, el proceso termina con un error que nombra la variable, **nunca su valor**. El perfil sale de `NODE_ENV` (`development` o vacío = local, `test`, `production`). En local, la API lee un archivo `.env` si existe; copia [.env.example](.env.example) y complétalo. Los comandos `db:*` y `admin:promote` no lo leen: necesitan las variables en la terminal. `.env` está en `.gitignore`: nunca se sube.
 
 | Variable | local | test | production | Descripción |
 | --- | --- | --- | --- | --- |
@@ -102,18 +176,59 @@ Antes de marcar comprueba que existan las tablas representativas (`users` para `
 
 ## Docker
 
-[docker-compose.yml](docker-compose.yml) levanta PostgreSQL 16 con un volumen con nombre y comprobación de salud:
+### Todo Nexo
+
+Solo hace falta Docker. [docker-compose.yml](docker-compose.yml) levanta PostgreSQL 16, la API y la interfaz, con las migraciones, las sedes y los planes ya cargados:
 
 ```sh
-docker compose up -d          # espera a que el servicio esté healthy
-export DATABASE_URL=postgres://nexo:nexo@localhost:5432/nexo
+docker compose up -d --build --wait
+```
+
+La interfaz queda en `http://localhost:5173`, y la API con Swagger en `http://localhost:3000/api`. La oferta empieza vacía. Para cargarla, crea una cuenta en la interfaz, dale el rol de administrador con su correo y sube los PDF desde **Administrar**:
+
+```sh
+docker compose exec -e ADMIN_EMAIL=correo@udistrital.edu.co api node scripts/promote-admin.mjs
+```
+
+```sh
+docker compose logs -f api    # mensajes de la API
+docker compose down           # detiene todo y conserva los datos; añade -v para borrarlos
+```
+
+Corre la versión compilada: después de cambiar el código, repite el primer comando. La clave de las sesiones se genera en cada arranque, así que al reiniciar la API hay que volver a ingresar. Es solo para local; no se usa para desplegar.
+
+Si el puerto 5432 está ocupado, define `NEXO_DB_PORT` antes de iniciar: `$env:NEXO_DB_PORT = 5433` en PowerShell o `export NEXO_DB_PORT=5433` en sh. También puede quedar fijo en `.env`.
+
+### Solo la base
+
+Para programar con recarga al guardar, levanta la base y corre la API y la interfaz con pnpm:
+
+```sh
+docker compose up -d --wait db
+export DATABASE_URL=postgres://nexo:nexo@localhost:5432/nexo   # con el puerto de NEXO_DB_PORT, si lo cambiaste
 export JWT_SECRET=una-clave-aleatoria-de-al-menos-32-bytes
 pnpm run db:migrate && pnpm run db:seed
 pnpm run start:dev
-docker compose down           # conserva los datos; añade -v para borrarlos
+pnpm run web:dev              # en otra terminal
 ```
 
-Si el puerto 5432 está ocupado, define `NEXO_DB_PORT` (por ejemplo `NEXO_DB_PORT=5433`) y usa ese puerto en `DATABASE_URL`. Las pruebas HTTP no necesitan Docker: usan PGlite.
+Las pruebas HTTP y las de navegador no necesitan Docker: usan PGlite.
+
+## Pruebas
+
+```sh
+pnpm run test:unit                                  # reglas y funciones, sin red ni base
+pnpm run test:e2e                                   # API por HTTP
+pnpm run web:test                                   # funciones de la interfaz, sin navegador
+pnpm --filter nexo-web exec playwright install      # una vez: descarga los navegadores de prueba
+pnpm run web:test:browser                           # compila todo y prueba en Chromium, Firefox y WebKit
+```
+
+Ninguna necesita `DATABASE_URL` ni un servidor activo: las que tocan la base usan PGlite (PostgreSQL en memoria), con las migraciones reales y un catálogo de demostración. Las de navegador corren con la política de seguridad de contenido (CSP) que tendrá producción.
+
+`pnpm run test:db` usa una base aislada llamada `nexo_integration_test` indicada en `DATABASE_URL`, con ambas migraciones ya aplicadas. Además lanza dos `db:migrate` simultáneos contra una base temporal para comprobar que cada migración se aplica una sola vez. Registra un usuario, comprueba el hash y el rol en PostgreSQL, inicia sesión y consulta la ruta protegida. También ejecuta peticiones concurrentes contra el planeador para comprobar en PostgreSQL real el límite de 5 horarios, el tope de 21 créditos y el rechazo de cruces. Elimina sus datos de prueba al terminar.
+
+Lo que corre en cada pull request está en [ci.yml](.github/workflows/ci.yml) y [sdd-gate.yml](.github/workflows/sdd-gate.yml).
 
 ## Despliegue en Vercel (Preview)
 
@@ -135,98 +250,4 @@ Alternativa sin integración de Git, con la CLI: `vercel deploy` crea la Preview
 
 ## Licencia
 
-Todos los derechos reservados. Este repositorio es visible, pero no es software de código abierto (RNF-16).
-
-## Requisitos
-
-- Node.js 24 LTS, versión 24.15.0 o posterior de la línea 24 (`engines`: `>=24.15.0 <25`).
-- pnpm 11.25.0, fijado en `packageManager`.
-
-Usa tu instalación habitual de Node.js y pnpm. El proyecto utiliza el CLI Nest local; no requiere un CLI global ni rutas del runtime de Codex.
-
-## Instalar dependencias
-
-Desde la raíz del repositorio:
-
-```sh
-pnpm install --frozen-lockfile
-```
-
-`pnpm-lock.yaml` fija la resolución de dependencias. Al modificar deliberadamente las dependencias, utiliza `pnpm install` y conserva los cambios del lockfile junto al manifiesto.
-
-## Ejecutar
-
-```sh
-pnpm run start:dev
-```
-
-El servidor utiliza el puerto `3000` por defecto. Este modo recompila y reinicia la aplicación cuando cambia el código. Detén el proceso con `Ctrl+C`.
-
-Para compilar y ejecutar la versión compilada:
-
-```sh
-pnpm run build
-pnpm run start:prod
-```
-
-`start:prod` ejecuta `dist/main.js` y requiere una compilación previa. `pnpm run start` también permite arrancar mediante el CLI local de Nest.
-
-## Configurar el puerto
-
-`PORT` debe ser un entero entre `1` y `65535`. Un valor inválido o un puerto ocupado provoca un error de arranque y salida no cero.
-
-PowerShell:
-
-```powershell
-$env:PORT = '3001'
-pnpm run start:dev
-```
-
-POSIX:
-
-```sh
-PORT=3001 pnpm run start:dev
-```
-
-Para recuperar el puerto por defecto en PowerShell, elimina la variable de esta sesión con `Remove-Item Env:PORT -ErrorAction SilentlyContinue`.
-
-## Ping
-
-Con el servidor activo, ejecuta en otra terminal:
-
-PowerShell:
-
-```powershell
-curl.exe -i http://localhost:3000/ping
-```
-
-POSIX:
-
-```sh
-curl -i http://localhost:3000/ping
-```
-
-La respuesta tiene estado `200`, `Content-Type: text/plain; charset=utf-8` y cuerpo exacto `pong`, sin JSON ni salto de línea. Si configuraste `PORT`, utiliza ese puerto en la URL.
-
-En PowerShell también puedes consultar cuerpo y media type:
-
-```powershell
-$response = Invoke-WebRequest http://localhost:3000/ping
-$response.StatusCode
-$response.Headers['Content-Type']
-$response.Content
-```
-
-El endpoint es público y comprueba únicamente **liveness**: que el servidor HTTP responde. No consulta base de datos, caché ni APIs externas y conserva su respuesta en texto plano aunque el cliente envíe `Accept: application/json`.
-
-## Comprobaciones
-
-El flujo de GitHub Actions y los requisitos de aprobación y cierre de features
-se describen en [ci.yml](.github/workflows/ci.yml) y [sdd-gate.yml](.github/workflows/sdd-gate.yml).
-
-```sh
-pnpm run test:e2e
-pnpm run test:unit
-```
-
-El comando compila y ejecuta pruebas HTTP con el runner nativo de Node.js. Utiliza puertos dinámicos, comprueba `/ping`, su representación ante `Accept: application/json`, errores de arranque y cierra los servidores al terminar. Las pruebas del catálogo, el planeador, el progreso y la interfaz web usan PGlite (PostgreSQL en memoria, sin servidor) con las migraciones y el catálogo de demostración, así que no necesitan `DATABASE_URL`.
+Todos los derechos reservados. Este repositorio es visible, pero no es software de código abierto.

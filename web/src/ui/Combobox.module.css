@@ -1,0 +1,4 @@
+.box { position: relative; }
+.box svg { position: absolute; top: 13px; right: 12px; pointer-events: none; }
+.input { padding-right: 40px; text-overflow: ellipsis; }
+.list { width: var(--radix-popper-anchor-width); min-width: min(260px, calc(100vw - 32px)); max-height: min(300px, var(--radix-popper-available-height)); }

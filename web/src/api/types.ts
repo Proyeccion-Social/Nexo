@@ -1,0 +1,168 @@
+// Formas de las respuestas de la API. Copian a mano las de src/planner/planner.types.ts,
+// src/catalog/catalog.types.ts y src/offer, porque web/ no importa código del servidor (D039). Si una cambia
+// allá, hay que cambiarla aquí.
+
+/** Tipo de electiva según el plan de estudios. NINGUNA es una asignatura obligatoria. */
+export type ElectiveType = 'INTRINSECA' | 'EXTRINSECA' | 'NINGUNA';
+/** CHOSEN: es el grupo actual. AVAILABLE: se puede elegir. BLOCKED: una regla lo impide. */
+export type OptionStatus = 'CHOSEN' | 'AVAILABLE' | 'BLOCKED';
+
+/** Persona con la sesión iniciada. */
+export interface User {
+  id: string;
+  email: string;
+  nickname: string;
+  role: 'ESTUDIANTE' | 'ADMINISTRADOR';
+}
+
+/** Semestre académico. `code` tiene la forma «2026-1» o «2026-3», y solo uno está activo. */
+export interface Semester {
+  id: number;
+  code: string;
+  active: boolean;
+}
+
+export interface Campus {
+  id: number;
+  name: string;
+  faculty: string;
+  address: string | null;
+}
+
+/** Plan de estudios. El mismo código puede existir en versión antigua y nueva (R032). */
+export interface StudyPlan {
+  id: number;
+  code: string;
+  name: string;
+  faculty: string;
+  version: 'ANTIGUO' | 'NUEVO';
+}
+
+/** Asignatura, sin sus grupos. */
+export interface Subject {
+  id: number;
+  internalCode: string;
+  sniesCode: string | null;
+  name: string;
+  /** 0 significa «sin registrar». */
+  credits: number;
+  /** Según el plan consultado; null si no se indicó uno o la asignatura no le pertenece. Igual para `level`. */
+  electiveType: ElectiveType | null;
+  level: number | null;
+}
+
+/** Día y horas en punto. La hora de fin no se incluye: de 7 a 9 son dos horas. */
+export interface SlotTime {
+  /** 1 = lunes … 7 = domingo. */
+  day: number;
+  startHour: number;
+  endHour: number;
+}
+
+/** Clase semanal de un grupo. La sede es null y el salón queda vacío si la oferta no los trae. */
+export interface Session extends SlotTime {
+  campus: { id: number; name: string } | null;
+  room: string;
+}
+
+export interface Group {
+  id: number;
+  code: string;
+  teacher: string;
+  semesterId: number;
+  sessions: Session[];
+}
+
+/** Grupo y si se puede elegir en un horario; `reason` es el mensaje de la regla que lo impide. */
+export interface GroupOption extends Group {
+  status: OptionStatus;
+  reason: string | null;
+}
+
+/** Resultado de la búsqueda. Si se filtra por sede, trae solo los grupos con clase en ella. */
+export interface OfferedSubject extends Subject {
+  groups: Group[];
+}
+
+/** Materia de un horario con el grupo elegido. */
+export interface Entry {
+  groupId: number;
+  color: string;
+  subject: Subject;
+  group: Group;
+}
+
+/** Bloque personal sin guardar. */
+export interface NewBlock extends SlotTime {
+  label: string;
+  color: string;
+}
+
+export interface Block extends NewBlock {
+  id: number;
+}
+
+/** Horario tal como lo usan las vistas, guardado en el servidor o en el navegador. */
+export interface Schedule {
+  id: number | 'guest';
+  name: string;
+  notes: string;
+  semester: Semester;
+  readOnly: boolean;
+  totalCredits: number;
+  maxCredits: number;
+  entries: Entry[];
+  blocks: Block[];
+}
+
+/** Horario guardado, sin su contenido. */
+export interface ScheduleSummary {
+  id: number;
+  name: string;
+  semester: Semester;
+  readOnly: boolean;
+  totalCredits: number;
+  groupCount: number;
+  blockCount: number;
+  updatedAt: string;
+}
+
+/** Dos franjas que se cruzan. El id es null en un bloque que aún no se guarda. */
+export interface Conflict {
+  day: number;
+  first: SlotTime & { kind: 'group' | 'block'; id: number | null; label: string };
+  second: SlotTime & { kind: 'group' | 'block'; id: number | null; label: string };
+}
+
+/** Validación de un horario de invitado. La API responde más datos; aquí están los que se usan. */
+export interface Validation {
+  valid: boolean;
+  violations: { code: string; message: string }[];
+}
+
+/** Resumen de una carga de oferta terminada. */
+export interface ImportReport {
+  semester: string;
+  subjects: number;
+  groups: number;
+  sessions: number;
+  removedGroups: number;
+  subjectsWithoutCredits: number;
+}
+
+/** Estado de una carga de oferta, que el servidor procesa en segundo plano. */
+export type ImportJob =
+  | { id: string; status: 'processing' }
+  | { id: string; status: 'done'; report: ImportReport }
+  | { id: string; status: 'failed'; error: string };
+
+/** Semestre con el tamaño de su oferta. */
+export interface AdminSemester extends Semester {
+  subjects: number;
+  groups: number;
+}
+
+export interface CreditItem {
+  internalCode: string;
+  credits: number;
+}

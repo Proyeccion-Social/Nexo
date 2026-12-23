@@ -1,4 +1,6 @@
-# PostgreSQL 16 local para desarrollo (R079). Uso: docker compose up -d
+# Nexo en local (R079).
+#   docker compose up -d --build --wait   todo: http://localhost:5173
+#   docker compose up -d db               solo PostgreSQL 16, para correr la API y la interfaz con pnpm
 # DATABASE_URL=postgres://nexo:nexo@localhost:5432/nexo   (cambia el puerto con NEXO_DB_PORT)
 services:
   db:
@@ -17,6 +19,51 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  api:
+    build: .
+    image: nexo-local
+    init: true
+    environment:
+      DATABASE_URL: postgres://nexo:nexo@db:5432/nexo
+    # La clave de las sesiones se genera en cada arranque, para no guardar ninguna en el repositorio.
+    command:
+      - sh
+      - -ec
+      - |
+        node scripts/migrate.mjs
+        node scripts/seed-reference.mjs
+        export JWT_SECRET="$$(node -p 'crypto.randomBytes(32).toString("hex")')"
+        exec node dist/main.js
+    ports:
+      - '127.0.0.1:3000:3000'
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'node', '-e', 'fetch("http://127.0.0.1:3000/ping").then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  web:
+    image: nexo-local # la construye api
+    pull_policy: never
+    init: true
+    working_dir: /app/web
+    environment:
+      NEXO_API_URL: http://api:3000
+    command: ['node_modules/.bin/vite', 'preview', '--host', '--port', '5173']
+    ports:
+      - '127.0.0.1:5173:5173'
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'node', '-e', 'fetch("http://127.0.0.1:5173/").then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))']
+      interval: 5s
+      timeout: 3s
+      retries: 12
 
 volumes:
   nexo-db-data:
