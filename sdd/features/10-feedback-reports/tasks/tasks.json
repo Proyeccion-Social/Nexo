@@ -1,0 +1,221 @@
+{
+  "schema_version": 1,
+  "revision": 9,
+  "plan_revision": 1,
+  "tasks": [
+    {
+      "id": "T001",
+      "title": "Migración 0006",
+      "description": "Crear `0006_reports.sql` con las dos tablas, índices y el disparador del historial (D120, D126).",
+      "requirement_ids": [
+        "R049",
+        "R053",
+        "R111"
+      ],
+      "depends_on": [],
+      "acceptance_criteria": [
+        "Se aplica sobre 0001–0004 y en una base vacía.",
+        "Una 0005 que llega después de la 0006 se aplica.",
+        "El historial rechaza ediciones."
+      ],
+      "status": "done",
+      "evidence": [
+        "0006 aplicada sobre 0001–0004 en PostgreSQL 18 local y en base vacía (PGlite y db:migrate simultáneo).",
+        "Prueba de una 0005 que llega después de la 0006."
+      ],
+      "history": [
+        {
+          "at": "2026-12-24T19:40:14Z",
+          "event": "done",
+          "detail": "0006 aplicada sobre 0001–0004 en PostgreSQL 18 local y en base vacía (PGlite y db:migrate simultáneo)."
+        }
+      ]
+    },
+    {
+      "id": "T002",
+      "title": "Enviar un reporte",
+      "description": "Módulo `feedback` con `POST /reports`: validación, copia de lo reportado, contexto y límite (D121–D123).",
+      "requirement_ids": [
+        "R049",
+        "R050",
+        "R051"
+      ],
+      "depends_on": [
+        "T001"
+      ],
+      "acceptance_criteria": [
+        "Pasan las pruebas e2e de R049, R050 y R051."
+      ],
+      "status": "done",
+      "evidence": [
+        "test/reports.e2e.test.mjs: R049, R050 y R051 en verde.",
+        "Se corrigió un borde: Length contaba menos caracteres que PostgreSQL en algunos emojis."
+      ],
+      "history": [
+        {
+          "at": "2026-12-24T19:40:14Z",
+          "event": "done",
+          "detail": "test/reports.e2e.test.mjs: R049, R050 y R051 en verde."
+        }
+      ]
+    },
+    {
+      "id": "T003",
+      "title": "Mis reportes",
+      "description": "`GET /me/reports` y `GET /me/reports/:id` (D124).",
+      "requirement_ids": [
+        "R052"
+      ],
+      "depends_on": [
+        "T002"
+      ],
+      "acceptance_criteria": [
+        "Un reporte ajeno responde igual que uno inexistente.",
+        "La vista no revela al administrador."
+      ],
+      "status": "done",
+      "evidence": [
+        "test/reports.e2e.test.mjs: R052 en verde."
+      ],
+      "history": [
+        {
+          "at": "2026-12-24T19:40:14Z",
+          "event": "done",
+          "detail": "test/reports.e2e.test.mjs: R052 en verde."
+        }
+      ]
+    },
+    {
+      "id": "T004",
+      "title": "Bandeja de administración",
+      "description": "Listado con filtros, detalle con historial y cambio de estado; `AdminGuard` pasa a `auth` (D124, D125, D128).",
+      "requirement_ids": [
+        "R053",
+        "R110"
+      ],
+      "depends_on": [
+        "T002"
+      ],
+      "acceptance_criteria": [
+        "Pasan las pruebas e2e de R053 y R110.",
+        "Un estudiante recibe 403."
+      ],
+      "status": "done",
+      "evidence": [
+        "test/reports.e2e.test.mjs: R053 y R110 en verde."
+      ],
+      "history": [
+        {
+          "at": "2026-12-24T19:40:14Z",
+          "event": "done",
+          "detail": "test/reports.e2e.test.mjs: R053 y R110 en verde."
+        }
+      ]
+    },
+    {
+      "id": "T005",
+      "title": "Marca en la búsqueda",
+      "description": "`openReport` en cada grupo de `GET /catalog/subjects` (D127).",
+      "requirement_ids": [
+        "R054"
+      ],
+      "depends_on": [
+        "T004"
+      ],
+      "acceptance_criteria": [
+        "Aparece y desaparece según el estado y el tipo."
+      ],
+      "status": "done",
+      "evidence": [
+        "test/reports.e2e.test.mjs: R054 en verde."
+      ],
+      "history": [
+        {
+          "at": "2026-12-24T19:40:14Z",
+          "event": "done",
+          "detail": "test/reports.e2e.test.mjs: R054 en verde."
+        }
+      ]
+    },
+    {
+      "id": "T006",
+      "title": "Pruebas en PostgreSQL real",
+      "description": "Concurrencia, borrado de cuentas, disparador y recarga de la oferta contra PostgreSQL 18.",
+      "requirement_ids": [
+        "R049",
+        "R051",
+        "R110",
+        "R111"
+      ],
+      "depends_on": [
+        "T005"
+      ],
+      "acceptance_criteria": [
+        "`test:db` pasa.",
+        "20 envíos simultáneos dejan exactamente 10."
+      ],
+      "status": "done",
+      "evidence": [
+        "test:db 9/9 en PostgreSQL 18: 20 envíos simultáneos dejan 10; 10 cambios simultáneos dejan 1; borrado de cuentas, historial y recarga con prune."
+      ],
+      "history": [
+        {
+          "at": "2026-12-24T19:40:14Z",
+          "event": "done",
+          "detail": "test:db 9/9 en PostgreSQL 18: 20 envíos simultáneos dejan 10; 10 cambios simultáneos dejan 1; borrado de cuentas, historial y recarga con prune."
+        }
+      ]
+    },
+    {
+      "id": "T007",
+      "title": "Medición de R061",
+      "description": "Medir la búsqueda con la oferta 2026-1 completa y miles de reportes.",
+      "requirement_ids": [
+        "R054"
+      ],
+      "depends_on": [
+        "T005"
+      ],
+      "acceptance_criteria": [
+        "p95 ≤ 300 ms y sin empeorar frente a la medición previa."
+      ],
+      "status": "done",
+      "evidence": [
+        "Oferta 2026-1 completa y 9065 reportes (3022 grupos marcados): p95 24,4 ms; código de la feature 9 en la misma base: 23,6 ms. Límite: 300 ms."
+      ],
+      "history": [
+        {
+          "at": "2026-12-24T19:40:14Z",
+          "event": "done",
+          "detail": "Oferta 2026-1 completa y 9065 reportes (3022 grupos marcados): p95 24,4 ms; código de la feature 9 en la misma base: 23,6 ms. Límite: 300 ms."
+        }
+      ]
+    },
+    {
+      "id": "T008",
+      "title": "Documentación y recorrido",
+      "description": "README, `nexo-1.0.md` y recorrido de la API en PostgreSQL local.",
+      "requirement_ids": [],
+      "depends_on": [
+        "T006",
+        "T007"
+      ],
+      "acceptance_criteria": [
+        "El README describe las rutas y los códigos.",
+        "El recorrido completo responde lo esperado."
+      ],
+      "status": "done",
+      "evidence": [
+        "README y nexo-1.0.md actualizados.",
+        "Recorrido de 20 solicitudes sobre la API real con PostgreSQL local, con las respuestas esperadas."
+      ],
+      "history": [
+        {
+          "at": "2026-12-24T19:40:15Z",
+          "event": "done",
+          "detail": "README y nexo-1.0.md actualizados."
+        }
+      ]
+    }
+  ]
+}

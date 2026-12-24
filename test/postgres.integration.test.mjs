@@ -302,6 +302,86 @@ test('R070: los créditos en bloque informan qué se actualizó, en PostgreSQL r
   }
 });
 
+test('R049–R054, R110, R111: reportes contra PostgreSQL real, con envíos y administradores simultáneos', async () => {
+  const url = process.env.DATABASE_URL;
+  assert.equal(new URL(url).pathname, '/nexo_integration_test');
+  process.env.JWT_SECRET = 'integration-test-secret-with-at-least-32-bytes';
+  const client = new pg.Client({ connectionString: url });
+  await client.connect();
+  const app = await createApplication();
+  app.useLogger(false);
+  await app.listen(0, '127.0.0.1');
+  const baseUrl = `http://127.0.0.1:${app.getHttpServer().address().port}/api/v1`;
+  const suffix = Date.now().toString().slice(-7);
+  const emails = [];
+  const code = `RP${suffix}`;
+  const send = async (token, method, path, body) => {
+    const response = await fetch(baseUrl + path, { method, body: body === undefined ? undefined : JSON.stringify(body),
+      headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) } });
+    const text = await response.text();
+    return { status: response.status, body: text ? JSON.parse(text) : null };
+  };
+  const password = 'ClaveSegura123';
+  const account = async (role) => {
+    const n = emails.length;
+    const email = `reporte${n}x${suffix}@udistrital.edu.co`;
+    emails.push(email);
+    assert.equal((await send(null, 'POST', '/auth/register', { email, nickname: `Rep${n}_${suffix}`, studentCode: `2023151506${n}`, password })).status, 201);
+    await client.query('UPDATE users SET email_verified_at = now(), verify_by = NULL, role = $2 WHERE email = $1', [email, role]);
+    return (await send(null, 'POST', '/auth/login', { email, password })).body.accessToken;
+  };
+  const report = { type: 'CAMBIO_SALON', description: 'La clase cambió de salón.',
+    context: { path: '/planificador?x=1#token=secreto', appVersion: '1.0.0', screen: { width: 360, height: 800 } } };
+  const offer = (room, groups) => [{ codigo: code, nombre: `Prueba ${code}`, facultad: 'Prueba', carrera: 'Carrera de prueba', carrera_codigo: '997',
+    grupos: groups.map((grupo) => ({ grupo, docente: 'X', horarios: [{ dia: 'LUNES', horaInicio: 6, horaFin: 8, ubicacion: room }] })) }];
+  try {
+    const [author, one, two] = [await account('ESTUDIANTE'), await account('ADMINISTRADOR'), await account('ADMINISTRADOR')];
+    const { rows: [{ code: semester }] } = await client.query('SELECT code FROM semesters WHERE active');
+    const sql = app.get(SQL_EXECUTOR);
+    await importOffer(sql, semester, offer('AULA 1', ['997-1', '997-2']), false);
+    const { rows: [{ id: groupId }] } = await client.query("SELECT g.id::int AS id FROM course_groups g JOIN subjects s ON s.id = g.subject_id WHERE s.internal_code = $1 AND g.code = '997-2'", [code]);
+
+    const sent = await Promise.all(Array.from({ length: 20 }, () => send(author, 'POST', '/reports', { ...report, groupId, session: { day: 1, startHour: 6 } })));
+    assert.equal(sent.filter((r) => r.status === 201).length, 10);
+    assert.ok(sent.filter((r) => r.status !== 201).every((r) => r.status === 429 && r.body.code === 'REPORT_LIMIT_REACHED'));
+    const [first] = sent.filter((r) => r.status === 201).map((r) => r.body);
+    assert.match(first.target.sessions[0].room, /AULA 1/);
+    const { rows: [stored] } = await client.query('SELECT context FROM reports WHERE id = $1', [first.id]);
+    assert.equal(stored.context.path, '/planificador');
+    const marked = async () => (await send(null, 'GET', `/catalog/subjects?q=${code}`)).body.items[0].groups.map((g) => [g.code, g.openReport]);
+    assert.deepEqual(await marked(), [['997-1', false], ['997-2', true]]);
+
+    // Todos a la vez sobre la misma versión: solo uno se aplica.
+    const race = await Promise.all(Array.from({ length: 10 }, (_, i) => send(i % 2 ? one : two, 'PATCH', `/admin/reports/${first.id}`,
+      { status: i % 2 ? 'RESUELTO' : 'DESCARTADO', note: `Intento ${i}`, version: 1 })));
+    assert.deepEqual(race.map((r) => r.status).sort(), [200, ...Array(9).fill(409)]);
+    assert.ok(race.filter((r) => r.status === 409).every((r) => r.body.code === 'REPORT_CHANGED'));
+    const winner = race.find((r) => r.status === 200).body;
+    assert.deepEqual([winner.version, winner.events.length], [2, 1]);
+    assert.equal((await send(one, 'GET', `/admin/reports?subject=${code}`)).body.total, 10);
+
+    // La oferta se recarga y el grupo desaparece: la copia no cambia.
+    assert.equal((await importOffer(sql, semester, offer('AULA 2', ['997-1']), false, true)).removedGroups, 1);
+    assert.deepEqual((await send(author, 'GET', `/me/reports/${first.id}`)).body.target, first.target);
+
+    await assert.rejects(client.query("UPDATE report_events SET note = 'otra' WHERE report_id = $1", [first.id]), /no se edita/);
+    for (const token of [one, two]) assert.equal((await send(token, 'DELETE', '/auth/me', { password })).status, 204);
+    const { rows: events } = await client.query('SELECT actor_id, note FROM report_events WHERE report_id = $1', [first.id]);
+    assert.deepEqual(events, [{ actor_id: null, note: winner.note }]);
+    assert.equal((await send(author, 'DELETE', '/auth/me', { password })).status, 204);
+    const { rows: [left] } = await client.query(`SELECT (SELECT count(*)::int FROM reports r WHERE r.target->'subject'->>'code' = $1) AS reports,
+      (SELECT count(*)::int FROM report_events WHERE report_id = $2) AS events`, [code, first.id]);
+    assert.deepEqual(left, { reports: 0, events: 0 });
+  } finally {
+    await client.query('DELETE FROM users WHERE email = ANY($1)', [emails]);
+    await client.query('DELETE FROM subjects WHERE internal_code = $1', [code]);
+    await client.query("DELETE FROM study_plans WHERE code = '997'");
+    await client.query('DELETE FROM auth_attempts');
+    await app.close();
+    await client.end();
+  }
+});
+
 test('dos db:migrate simultáneos aplican cada migración una sola vez', async () => {
   const url = new URL(process.env.DATABASE_URL);
   assert.equal(url.pathname, '/nexo_integration_test');
@@ -325,10 +405,10 @@ test('dos db:migrate simultáneos aplican cada migración una sola vez', async (
     assert.deepEqual(results.map((r) => r.code), [0, 0], results.map((r) => r.output).join('\n'));
     await client.connect();
     const rows = await client.query('SELECT filename FROM schema_migrations ORDER BY filename');
-    assert.deepEqual(rows.rows.map((r) => r.filename), ['0001_create_users.sql', '0002_academic_planner.sql', '0003_offer_search.sql', '0004_accounts.sql']);
+    assert.deepEqual(rows.rows.map((r) => r.filename), ['0001_create_users.sql', '0002_academic_planner.sql', '0003_offer_search.sql', '0004_accounts.sql', '0006_reports.sql']);
     const again = await run();
     assert.equal(again.code, 0, again.output);
-    assert.match(again.output, /0 aplicada\(s\), 4 sin cambios/);
+    assert.match(again.output, /0 aplicada\(s\), 5 sin cambios/);
   } finally {
     await client.end().catch(() => {});
     await admin.query(`DROP DATABASE IF EXISTS ${scratch} WITH (FORCE)`);

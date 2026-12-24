@@ -78,6 +78,17 @@ Decisiones técnicas vigentes consolidadas de la feature inicial. Los detalles y
 - `SqlExecutor.query()` devuelve siempre solo las filas. PGlite no pasa por TypeORM, así que todo lo que escriba en la base se prueba también con `test:db` (D089).
 - Decisiones de origen: [9-accounts-session-verification](../../features/9-accounts-session-verification/technical/technical.md) (D067–D089).
 
+## Reportes
+
+- `feedback` guarda en `reports` una copia de lo reportado (`target`), armada por el servidor: recargar la oferta recrea las sesiones y puede borrar grupos (D120, D121).
+- El contexto es una lista cerrada y de la ruta solo queda el camino (D122).
+- El límite de 10 cada 24 horas se cuenta sobre los propios reportes, con la fila del usuario bloqueada (D123). `RateLimited` es la base de todo 429 con `Retry-After`.
+- Un cambio de estado lleva la `version` que se estaba viendo; si no es la vigente, 409 (D125). Un disparador impide editar `report_events` (D126).
+- `openReport` se calcula una vez por página de resultados, fuera de la consulta que filtra (D127).
+- `AdminGuard` vive en `auth` y lo usan `offer` y `feedback` (D128).
+- La `0005` está reservada para la feature 12; el ejecutor la aplica aunque llegue después de la `0006`.
+- Decisiones de origen: [10-feedback-reports](../../features/10-feedback-reports/technical/technical.md) (D120–D128).
+
 ## Plataforma y despliegue
 
 - La configuración se valida con Joi por perfil (`local`, `test`, `production`) antes de importar la aplicación; los errores nombran variables y nunca valores. Las pruebas fijan `NODE_ENV=test` con `test/support/env.mjs` y no leen `.env`.

@@ -15,6 +15,8 @@ export interface SearchSessionView extends SessionView {
 export interface SearchGroupView extends GroupView {
   project: ProjectView | null;
   sessions: SearchSessionView[];
+  /** Tiene un reporte de horario sin cerrar (R054). No dice cuántos ni de quién. */
+  openReport: boolean;
 }
 
 export interface SearchSubjectView extends SubjectInfo {

@@ -15,17 +15,24 @@ export const LIMITS = {
 
 export type Action = keyof typeof LIMITS;
 
-export class TooManyAttempts extends HttpException {
-  constructor(readonly retryAfter: number) {
-    const minutes = Math.ceil(retryAfter / 60);
-    super({ statusCode: 429, error: 'Too Many Requests', code: 'TOO_MANY_ATTEMPTS',
-      message: `Demasiados intentos. Vuelve a intentarlo en ${minutes} ${minutes === 1 ? 'minuto' : 'minutos'}.` }, 429);
+/** 429 con código estable; el filtro global añade `Retry-After`. */
+export class RateLimited extends HttpException {
+  constructor(readonly retryAfter: number, code: string, message: string) {
+    super({ statusCode: 429, error: 'Too Many Requests', code, message }, 429);
   }
 }
 
-@Catch(TooManyAttempts)
-export class TooManyAttemptsFilter implements ExceptionFilter {
-  catch(error: TooManyAttempts, host: ArgumentsHost): void {
+export class TooManyAttempts extends RateLimited {
+  constructor(retryAfter: number) {
+    const minutes = Math.ceil(retryAfter / 60);
+    super(retryAfter, 'TOO_MANY_ATTEMPTS',
+      `Demasiados intentos. Vuelve a intentarlo en ${minutes} ${minutes === 1 ? 'minuto' : 'minutos'}.`);
+  }
+}
+
+@Catch(RateLimited)
+export class RateLimitedFilter implements ExceptionFilter {
+  catch(error: RateLimited, host: ArgumentsHost): void {
     const response = host.switchToHttp().getResponse<{
       setHeader(name: string, value: string): void; status(code: number): { json(body: unknown): void };
     }>();

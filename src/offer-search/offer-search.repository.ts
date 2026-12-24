@@ -138,7 +138,9 @@ export class OfferSearchRepository {
     if (ids.length === 0) return bySubject;
     const rows = await this.sql.query<Row>(`SELECT g.id, g.code, g.teacher, g.semester_id, g.subject_id, g.project_code,
         pr.name AS project_name, pr.faculty AS project_faculty,
-        cs.day, cs.start_hour, cs.end_hour, cs.room, c.id AS campus_id, c.name AS campus_name
+        cs.day, cs.start_hour, cs.end_hour, cs.room, c.id AS campus_id, c.name AS campus_name,
+        g.id = ANY(ARRAY(SELECT r.group_id FROM reports r WHERE r.group_id = ANY($1::bigint[])
+          AND r.type IN ('ERROR_HORARIO', 'CAMBIO_SALON') AND r.status IN ('PENDIENTE', 'EN_REVISION'))) AS open_report
       FROM course_groups g
       LEFT JOIN LATERAL (SELECT name, faculty FROM study_plans WHERE code = g.project_code
         ORDER BY (version = 'NUEVO') DESC LIMIT 1) pr ON TRUE
@@ -155,7 +157,7 @@ export class OfferSearchRepository {
           id, code: String(row.code), teacher: String(row.teacher), semesterId: Number(row.semester_id),
           project: row.project_name === null ? null
             : { code: String(row.project_code), name: String(row.project_name), faculty: String(row.project_faculty) },
-          sessions: [],
+          sessions: [], openReport: row.open_report === true,
         };
         byId.set(id, group);
         const subjectId = Number(row.subject_id);

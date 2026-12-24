@@ -1,10 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import {
-  BadRequestException, Body, CanActivate, ConflictException, Controller, ExecutionContext, ForbiddenException, Get,
-  HttpCode, Inject, Injectable, Module, NotFoundException, Param, ParseIntPipe, Post, Put, Query, UploadedFiles,
-  UseGuards, UseInterceptors,
+  BadRequestException, Body, ConflictException, Controller, Get, HttpCode, Inject, Injectable, Module, NotFoundException, Param,
+  ParseIntPipe, Post, Put, Query, UploadedFiles, UseGuards, UseInterceptors,
 } from '@nestjs/common';
-import { emailNotVerified } from '../auth/jwt-auth.guard.js';
+import { AdminGuard } from '../auth/admin.guard.js';
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth, ApiConflictResponse, ApiConsumes, ApiTags } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
@@ -38,17 +37,6 @@ class CreditDto {
 class CreditsDto {
   @IsArray() @ArrayNotEmpty() @ArrayMaxSize(3000) @ValidateNested({ each: true }) @Type(() => CreditDto)
   items!: CreditDto[];
-}
-
-/** El rol lo pone el guard JWT desde la base de datos, no el cliente. */
-@Injectable()
-export class AdminGuard implements CanActivate {
-  canActivate(context: ExecutionContext): boolean {
-    const { user, emailVerified } = context.switchToHttp().getRequest<{ user?: { role?: string }; emailVerified?: boolean }>();
-    if (user?.role !== 'ADMINISTRADOR') throw new ForbiddenException('Se requiere el rol administrador');
-    if (!emailVerified) throw emailNotVerified();
-    return true;
-  }
 }
 
 /** 409 con código estable, con el mismo formato que las reglas del planeador (D016). */
@@ -166,6 +154,6 @@ export class AdminController {
 
 @Module({
   controllers: [AdminController],
-  providers: [ImportJobs, AdminGuard, { provide: OFFER_EXTRACTOR, useClass: PythonProcessExtractor }],
+  providers: [ImportJobs, { provide: OFFER_EXTRACTOR, useClass: PythonProcessExtractor }],
 })
 export class OfferModule {}

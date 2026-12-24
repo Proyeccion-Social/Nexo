@@ -301,11 +301,13 @@ El navegador solo habla con `nexo.proysocial.org`. Vercel sirve la interfaz est�
 | `mail` | Implementado (feature 9), sin probar con SQS y SES reales | Interfaz `Mailer`: en producción publica en SQS; en local registra el correo en el log. |
 | `catalog` | Existe | Cursor + `total`; filtros `days`, `timeBand`, `teacher`, `type` y `compatibleWith`; proyecto dueño en cada materia. |
 | `planner` | Existe | Cambio de grupo atómico, duplicar horario, importar horario de invitado, materia sin grupo (canasta). |
-| `feedback` | Nuevo | `POST /reports`, `GET /me/reports`, `GET /admin/reports`, `PATCH /admin/reports/:id`. |
+| `feedback` | Implementado (feature 10), solo API | `POST /reports`, `GET /me/reports`, `GET /admin/reports`, `PATCH /admin/reports/:id` y la marca `openReport` en la búsqueda. |
 | `offer` | Existe | Importa JSON del extractor y CSV de planes (créditos, semestre, tipo, prerrequisitos). |
 | `progress` | Existe | Sin cambios; oculto con `FEATURE_PROGRESS=false`. |
 
-### Modelo de datos del feedback (migración 0003)
+### Modelo de datos del feedback (migración 0006)
+
+Propuesta original. La feature 10 la aplicó con cambios (D120): sin `semester_id`, `session_id`, `admin_note` ni `updated_at`; con `target` (copia de lo reportado) aparte de `context`, y con `version` para detectar cambios simultáneos.
 
 ```sql
 CREATE TABLE reports (
@@ -335,7 +337,7 @@ CREATE INDEX ix_reports_status ON reports (status, created_at DESC);
 CREATE INDEX ix_reports_user ON reports (user_id, created_at DESC);
 ```
 
-Recargar la oferta puede recrear grupos y sesiones, así que `context` guarda también una copia de lo que el usuario vio: código del grupo, docente, día, horas, sede y salón.
+Recargar la oferta puede recrear grupos y sesiones, así que `target` guarda una copia de lo que el usuario vio: código del grupo, docente, día, horas, sede y salón.
 
 ## Pasos a seguir
 
