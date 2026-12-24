@@ -39,7 +39,8 @@ export function PlanPreviewPanel({ preview, onApply, onDiscard }: PlanPreviewPan
   return (
     <form className={styles.card} noValidate onSubmit={submit} aria-label="Vista previa">
       <h2 ref={heading} tabIndex={-1}>Vista previa: {planName(plan)}</h2>
-      <p>{planSummary(preview)}</p>
+      {/* Con errores, el resumen contaría como ausentes las asignaturas de esas líneas. */}
+      {errors.length === 0 && <p>{planSummary(preview)}</p>}
       {plan.isNew && <p>Esta versión del plan no existe en Nexo: se creará al aplicar.</p>}
       {errors.length > 0 && (
         <section className={styles.section}>
