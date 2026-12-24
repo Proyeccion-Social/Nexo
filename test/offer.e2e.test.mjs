@@ -203,6 +203,43 @@ test('R066: una sola carga a la vez responde 409 IMPORT_IN_PROGRESS', async () =
   assert.equal((await waitForJob((await third.json()).id)).status, 'done');
 });
 
+test('R133: la carga se consulta por su id o como la última, y un id inválido responde 404', async () => {
+  const { job } = await (await call(admin, '/admin/offer/imports/latest')).json();
+  assert.deepEqual([job.status, job.semester, job.error], ['done', '2028-3', null]);
+  assert.ok(job.createdAt && job.finishedAt);
+  assert.deepEqual(await (await call(admin, `/admin/offer/imports/${job.id}`)).json(), job);
+  for (const id of ['no-es-un-id', '00000000-0000-4000-8000-000000000000']) {
+    assert.equal((await call(admin, `/admin/offer/imports/${id}`)).status, 404);
+  }
+  assert.equal((await call(closedStudent, '/admin/offer/imports/latest')).status, 403);
+});
+
+test('R133: una carga sin señal de vida queda como fallida, se puede repetir y la vieja ya no aplica nada', async () => {
+  const before = await snapshot();
+  const release = [];
+  extractImpl = () => new Promise((resolve) => { release.push(() => resolve(subjectWith('900133', [['020-1', 'LUNES', 7]]))); });
+  const start = async () => (await call(admin, '/admin/offer/imports', { method: 'POST', body: pdfForm('2033-1') }));
+  const abandoned = await (await start()).json();
+  assert.equal((await start()).status, 409);
+  // Como si el proceso se hubiera detenido hace un minuto.
+  await database.executor.query("UPDATE offer_imports SET heartbeat_at = now() - interval '1 minute' WHERE id = $1", [abandoned.id]);
+
+  const { job } = await (await call(admin, '/admin/offer/imports/latest')).json();
+  assert.deepEqual([job.id, job.status], [abandoned.id, 'failed']);
+  assert.match(job.error, /se interrumpió.*puedes repetirla/);
+  const repeated = await start();
+  assert.equal(repeated.status, 202);
+
+  release[0]();
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  assert.deepEqual(await snapshot(), before);
+  assert.equal((await waitForJob(abandoned.id)).status, 'failed');
+  release[1]();
+  assert.equal((await waitForJob((await repeated.json()).id)).status, 'done');
+  assert.equal((await snapshot()).semesters, before.semesters + 1);
+  extractImpl = async () => raw;
+});
+
 test('R069: activar otro semestre deja uno solo activo y cierra los horarios del anterior', async () => {
   const semesters = await (await call(admin, '/admin/offer/semesters')).json();
   assert.equal(semesters.filter((s) => s.active).map((s) => s.code).join(), '2029-1');

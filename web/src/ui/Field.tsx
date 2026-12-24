@@ -45,6 +45,11 @@ export function Checkbox({ children, ...props }: ComponentProps<'input'>) {
   return <label className={styles.check}><input type="checkbox" {...props} /><span>{children}</span></label>;
 }
 
+/** Una de varias opciones; las que comparten `name` van dentro de un `fieldset` con su `legend`. */
+export function Radio({ children, ...props }: ComponentProps<'input'>) {
+  return <label className={styles.check}><input type="radio" {...props} /><span>{children}</span></label>;
+}
+
 /** Mensaje de error de un formulario; la región existe siempre para que se anuncie al aparecer. */
 export function FormError({ message }: { message: string | null }) {
   return <div role="alert">{message && <p className={styles.error}><TriangleAlert size={16} aria-hidden="true" />{message}</p>}</div>;

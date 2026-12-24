@@ -160,6 +160,21 @@ export async function addSubject(page, subject, code) {
 /** Fila de una materia o de un bloque en la tabla. */
 export const row = (page, name) => page.getByRole('table').getByRole('row').filter({ has: page.getByRole('rowheader', { name }) });
 
+const PLAN_HEADER = 'codigo,nombre,snies,creditos,semestre,tipo,prerrequisitos';
+/** CSV de un plan ficticio: ni los códigos ni los créditos son de la universidad. */
+export const planCsv = (...lines) => ({ name: 'plan-ficticio.csv', mimeType: 'text/csv', buffer: Buffer.from([PLAN_HEADER, ...lines].join('\n')) });
+
+/** Abre la vista de planes y revisa un archivo. */
+export async function reviewPlan(page, project, file, version = 'Pensum nuevo') {
+  const combobox = page.getByRole('combobox', { name: 'Proyecto curricular' });
+  await combobox.click();
+  await combobox.fill(project);
+  await page.getByRole('listbox', { name: 'Opciones' }).getByRole('option').first().click();
+  await page.getByLabel('Versión').selectOption(version);
+  await page.getByLabel('Archivo CSV').setInputFiles(file);
+  await page.getByRole('button', { name: 'Revisar archivo' }).click();
+}
+
 /** Solicitudes a la API desde este momento, como «MÉTODO ruta». */
 export function watchRequests(page) {
   const seen = [];

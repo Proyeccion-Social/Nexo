@@ -33,6 +33,11 @@ export interface SubjectInfo {
   level: number | null;
 }
 
+/** Materia de un plan con sus prerrequisitos registrados. Solo informan (RF-2.5); una lista vacía es «sin datos». */
+export interface PlanSubjectView extends SubjectInfo {
+  prerequisites: { id: number; internalCode: string; name: string }[];
+}
+
 export interface SessionView {
   day: number;
   startHour: number;

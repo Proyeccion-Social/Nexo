@@ -1,4 +1,4 @@
-import { expect, expectAccessible, groupId, guestData, openPlanner, test } from './support.mjs';
+import { expect, expectAccessible, groupId, guestData, openPlanner, planCsv, reviewPlan, test } from './support.mjs';
 
 const WIDTHS = [360, 390, 768, 1024, 1200, 1280, 1440, 1920];
 // Nombres largos, un domingo y una franja llena: el caso más apretado de la oferta de prueba.
@@ -183,6 +183,24 @@ test('R057, R081: administrar', async ({ page, account }) => {
   await expect(page.getByRole('article').first()).toBeVisible();
   await sweep(page, 'administrar');
   await accessible(page);
+});
+
+test('R041, R057, R081: planes de estudio y su vista previa', async ({ page, account }) => {
+  await account.setup('promote');
+  await page.goto('/admin/planes');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Planes de estudio');
+  await page.getByText('Columnas del archivo').click();
+  await sweep(page, 'planes');
+  await accessible(page);
+  for (const [name, credits] of [['vista previa', 2], ['vista previa con errores', 99]]) {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    // Solo se revisa: la oferta de este servidor es de todas las pruebas.
+    await reviewPlan(page, '107', planCsv(`1001,Otro nombre ficticio,FICTICIO-1,${credits},1,NINGUNA,NOEXISTE`,
+      `F-ABCDEFGHIJKLMNOPQR,${'MATERIA FICTICIA CON NOMBRE LARGO '.repeat(4)},,3,2,EXTRINSECA,"1001;1002;1003;1004;1005"`));
+    await expect(page.getByRole('form', { name: 'Vista previa' })).toBeVisible();
+    await sweep(page, name);
+    await accessible(page);
+  }
 });
 
 // Texto sin espacios y con saltos de línea: el caso más apretado de un reporte.

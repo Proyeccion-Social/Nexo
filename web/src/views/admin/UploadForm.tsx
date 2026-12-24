@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { offerImport, uploadOffer } from '../../state/import.ts';
+import { momentText } from '../../format/text.ts';
+import { offerImport, resumeImport, uploadOffer } from '../../state/import.ts';
 import { useStore } from '../../state/store.ts';
 import { Button } from '../../ui/Button.tsx';
 import { Checkbox, Field, FormError, Input } from '../../ui/Field.tsx';
@@ -9,7 +10,7 @@ import styles from './admin.module.css';
 
 /** Carga de la oferta. El avance está en `offerImport`, así que se puede cambiar de vista mientras termina. */
 export function UploadForm() {
-  const { status, report, error: failure } = useStore(offerImport);
+  const { status, report, error: failure, finishedAt } = useStore(offerImport);
   const files = useRef<HTMLInputElement>(null);
   const [semester, setSemester] = useState('');
   const [activate, setActivate] = useState(true);
@@ -24,6 +25,7 @@ export function UploadForm() {
     await uploadOffer(form);
   });
 
+  useEffect(() => { void resumeImport(); }, []);
   // Avisa solo si termina con esta vista abierta, no al volver a una carga que ya había terminado.
   const before = useRef(status);
   useEffect(() => {
@@ -55,6 +57,7 @@ export function UploadForm() {
       <div><Button type="submit" variant="primary" disabled={processing} aria-disabled={sending || undefined}>Cargar horarios</Button></div>
       <div role="status" className={styles.status}>
         {processing && 'Procesando los PDF. Puede tardar varios minutos y puedes seguir usando la aplicación.'}
+        {finishedAt && <p className={styles.muted}>Última carga, {momentText(finishedAt)}:</p>}
         {status === 'done' && report && (
           `Semestre ${report.semester}: ${report.subjects} asignaturas, ${report.groups} grupos y ${report.sessions} sesiones. `
           + `Grupos retirados: ${report.removedGroups}. Asignaturas sin créditos: ${report.subjectsWithoutCredits}.`

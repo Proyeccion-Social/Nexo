@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "feature_id": "14-study-plan-and-offer-import",
+  "slug": "study-plan-and-offer-import",
+  "description": "14-study-plan-and-offer-import: ADMIN-01, ADMIN-04, ADMIN-05; R041",
+  "git": {
+    "branch": "feature/14-study-plan-and-offer-import",
+    "base_branch": "feature/13-account-and-feedback-ui",
+    "base_sha": "743033289f3b0881de965c529bc8ad2f7abfa58d",
+    "created_at": "2026-12-24T20:06:05Z"
+  },
+  "number": 14,
+  "revision": 14,
+  "status": "implementing",
+  "created_at": "2026-12-24T20:06:05Z",
+  "updated_at": "2026-12-24T21:09:13Z",
+  "openspec": {
+    "root": "openspec",
+    "change_name": "sdd-14-study-plan-and-offer-import",
+    "schema_name": "spec-driven",
+    "change_root": "openspec/changes/sdd-14-study-plan-and-offer-import",
+    "archive_path": null
+  },
+  "artifacts": {
+    "functional": {
+      "path": "functional/functional.md",
+      "path_scope": "feature",
+      "revision": 3,
+      "sha256": "63791dbdb7f1100cd64740dd5597aeffe4e027159bc84e6c18c7490e756787db",
+      "inputs": {
+        "description": "750cb048388b21f2fb1bccb2da7004b6bdbee7280e9686e280753c56de391c4b"
+      },
+      "valid": true,
+      "requirement_ids": [
+        "R041",
+        "R130",
+        "R131",
+        "R132",
+        "R133",
+        "R134",
+        "R135"
+      ]
+    },
+    "specs.offer-administration": {
+      "path": "openspec/changes/sdd-14-study-plan-and-offer-import/specs/offer-administration/spec.md",
+      "path_scope": "project",
+      "revision": 2,
+      "sha256": "abaaa1de272247229a773413b5e649f1be867f411ac4efd50af0929b08c82da2",
+      "inputs": {
+        "functional": "63791dbdb7f1100cd64740dd5597aeffe4e027159bc84e6c18c7490e756787db"
+      },
+      "valid": true
+    },
+    "specs.academic-catalog": {
+      "path": "openspec/changes/sdd-14-study-plan-and-offer-import/specs/academic-catalog/spec.md",
+      "path_scope": "project",
+      "revision": 1,
+      "sha256": "a27a0375e2e5b80055ce0a50b1aff4275a0dcf2062bdf6b120a1d9c7794e8610",
+      "inputs": {
+        "functional": "63791dbdb7f1100cd64740dd5597aeffe4e027159bc84e6c18c7490e756787db"
+      },
+      "valid": true
+    },
+    "proposal": {
+      "path": "openspec/changes/sdd-14-study-plan-and-offer-import/proposal.md",
+      "path_scope": "project",
+      "revision": 2,
+      "sha256": "ad9b4e84b305c047c41a05a8dbf91fac7480cd156698ca3ce2c6006fdd26e956",
+      "inputs": {
+        "functional": "63791dbdb7f1100cd64740dd5597aeffe4e027159bc84e6c18c7490e756787db"
+      },
+      "valid": true
+    },
+    "technical": {
+      "path": "technical/technical.md",
+      "path_scope": "feature",
+      "revision": 1,
+      "sha256": "ebe35682cb7847f7b4c1dd9f5c2a048e230b96dfff6be16baf146344eed36d74",
+      "inputs": {
+        "functional": "63791dbdb7f1100cd64740dd5597aeffe4e027159bc84e6c18c7490e756787db"
+      },
+      "valid": true
+    },
+    "design": {
+      "path": "openspec/changes/sdd-14-study-plan-and-offer-import/design.md",
+      "path_scope": "project",
+      "revision": 1,
+      "sha256": "3e42545b68d3bae8da3825d3f3a26897a4cf5340565a4fb469c1f4c46edb48e2",
+      "inputs": {
+        "technical": "ebe35682cb7847f7b4c1dd9f5c2a048e230b96dfff6be16baf146344eed36d74"
+      },
+      "valid": true
+    },
+    "tasks": {
+      "path": "tasks/tasks.json",
+      "path_scope": "feature",
+      "revision": 9,
+      "sha256": "dc33bf48358c46191c8b5f5913ae6b97bfcae95e80260a2bcd906bb2aff06f41",
+      "inputs": {
+        "technical": "ebe35682cb7847f7b4c1dd9f5c2a048e230b96dfff6be16baf146344eed36d74"
+      },
+      "valid": true
+    },
+    "tasks_md": {
+      "path": "openspec/changes/sdd-14-study-plan-and-offer-import/tasks.md",
+      "path_scope": "project",
+      "revision": 9,
+      "sha256": "5a71a280e79f9f3d6e25e19be8e6b05bf0aaa5b4c871e84e44b072c237d0c7c4",
+      "inputs": {
+        "tasks": "dc33bf48358c46191c8b5f5913ae6b97bfcae95e80260a2bcd906bb2aff06f41"
+      },
+      "valid": true
+    }
+  },
+  "approvals": {
+    "functional": {
+      "artifact_sha256": "63791dbdb7f1100cd64740dd5597aeffe4e027159bc84e6c18c7490e756787db",
+      "approved_at": "2026-12-24T20:09:13Z",
+      "source": "delegada por el usuario, 24-dic-2026. No es una revisión suya: Releído contra ADMIN-04, ADMIN-05 y RF-2.5 del Modelo Funcional, R041 y R065–R073 de nexo-1.0.md y offer.module.ts. Se corrigió: el formato del archivo pasó a su propio requisito (R135) y quedó escrito qué ocurre al conservar los créditos de Nexo y al no existir ningún prerrequisito."
+    },
+    "technical": {
+      "artifact_sha256": "ebe35682cb7847f7b4c1dd9f5c2a048e230b96dfff6be16baf146344eed36d74",
+      "approved_at": "2026-12-24T20:09:13Z",
+      "source": "delegada por el usuario, 24-dic-2026. No es una revisión suya: Releído contra offer-import.ts, sql-executor.ts, la 0002, la 0003 y el uso de poolers. Se comprobó que ningún bloqueo es de sesión y que la 0007 solo añade."
+    }
+  },
+  "operation": {
+    "id": "d4577d25-c672-46f9-a6c9-6b1ff368d9e0",
+    "command": "implement",
+    "phase": "implementing",
+    "started_at": "2026-12-24T20:09:13Z",
+    "current_task": "T008"
+  },
+  "verification": {
+    "status": "pending",
+    "inputs": [],
+    "evidence": []
+  },
+  "history": [
+    {
+      "at": "2026-12-24T20:06:05Z",
+      "event": "feature_initialized",
+      "status": "drafting_functional",
+      "detail": "Número fijado por el usuario (14). Base real: feature/13-account-and-feedback-ui 7430332, no develop, por instrucción del usuario."
+    },
+    {
+      "at": "2026-12-24T20:09:13Z",
+      "event": "functional_approved",
+      "status": "pending_technical_review",
+      "detail": "Aprobación delegada por el usuario, 24-dic-2026. Releído contra ADMIN-04, ADMIN-05 y RF-2.5 del Modelo Funcional, R041 y R065–R073 de nexo-1.0.md y offer.module.ts. Se corrigió: el formato del archivo pasó a su propio requisito (R135) y quedó escrito qué ocurre al conservar los créditos de Nexo y al no existir ningún prerrequisito."
+    },
+    {
+      "at": "2026-12-24T20:09:13Z",
+      "event": "technical_approved",
+      "status": "ready_for_implementation",
+      "detail": "Aprobación delegada por el usuario, 24-dic-2026. Releído contra offer-import.ts, sql-executor.ts, la 0002, la 0003 y el uso de poolers. Se comprobó que ningún bloqueo es de sesión y que la 0007 solo añade."
+    },
+    {
+      "at": "2026-12-24T20:09:13Z",
+      "event": "implementation_started",
+      "status": "implementing",
+      "detail": "Aprobación delegada por el usuario, 24-dic-2026. Nueve tareas; cada requisito tiene al menos una prueba."
+    }
+  ]
+}

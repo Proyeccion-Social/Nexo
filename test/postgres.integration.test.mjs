@@ -2,11 +2,14 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import pg from 'pg';
 import { createHash, randomBytes } from 'node:crypto';
-import { spawn, spawnSync } from 'node:child_process';
+import { fork, spawn, spawnSync } from 'node:child_process';
+import { once } from 'node:events';
 import { DataSource } from 'typeorm';
 import { createApplication } from '../dist/app.js';
 import { SQL_EXECUTOR } from '../dist/database/sql-executor.js';
+import { ImportJobs } from '../dist/offer/import-jobs.js';
 import { importOffer } from '../dist/offer/offer-import.js';
+import { fictitiousCsv, fictitiousOffer, planForm } from './support/plans.mjs';
 
 test('registro, login y token contra PostgreSQL real', async () => {
   const url = process.env.DATABASE_URL;
@@ -382,6 +385,139 @@ test('R049–R054, R110, R111: reportes contra PostgreSQL real, con envíos y ad
   }
 });
 
+test('R130, R131: el plan ficticio en PostgreSQL real, con confirmaciones y cargas de oferta simultáneas', async () => {
+  const url = process.env.DATABASE_URL;
+  assert.equal(new URL(url).pathname, '/nexo_integration_test');
+  process.env.JWT_SECRET = 'integration-test-secret-with-at-least-32-bytes';
+  const client = new pg.Client({ connectionString: url });
+  await client.connect();
+  const app = await createApplication();
+  app.useLogger(false);
+  await app.listen(0, '127.0.0.1');
+  const baseUrl = `http://127.0.0.1:${app.getHttpServer().address().port}/api/v1`;
+  const suffix = Date.now().toString().slice(-7);
+  const email = `planes${suffix}@udistrital.edu.co`;
+  const post = async (path, body) => {
+    const response = await fetch(baseUrl + path, { method: 'POST', body: JSON.stringify(body), headers: { 'content-type': 'application/json' } });
+    const text = await response.text();
+    return { status: response.status, body: text ? JSON.parse(text) : null };
+  };
+  const planCode = 'F97';
+  const csv = await fictitiousCsv();
+  let token;
+  const send = async (step, form) => {
+    const response = await fetch(`${baseUrl}/admin/study-plans/${step}`, { method: 'POST', body: form, headers: { authorization: `Bearer ${token}` } });
+    return { status: response.status, body: await response.json() };
+  };
+  const stored = async () => (await client.query(`SELECT s.internal_code AS code, s.credits, s.snies_code AS snies, ps.level, ps.elective_type AS type,
+      (SELECT count(*)::int FROM plan_prerequisites r WHERE r.study_plan_id = p.id AND r.subject_id = s.id) AS prerequisites
+    FROM plan_subjects ps JOIN subjects s ON s.id = ps.subject_id JOIN study_plans p ON p.id = ps.study_plan_id
+    WHERE p.code = $1 AND p.version = 'NUEVO' ORDER BY s.internal_code`, [planCode])).rows;
+  try {
+    assert.equal((await post('/auth/register', { email, nickname: `Plan_${suffix}`, studentCode: '20231515088', password: 'ClaveSegura123' })).status, 201);
+    await client.query("UPDATE users SET email_verified_at = now(), verify_by = NULL, role = 'ADMINISTRADOR' WHERE email = $1", [email]);
+    token = (await post('/auth/login', { email, password: 'ClaveSegura123' })).body.accessToken;
+    const sql = app.get(SQL_EXECUTOR);
+    await importOffer(sql, '2097-3', fictitiousOffer(planCode), false);
+
+    const preview = await send('preview', planForm(csv, { planCode }));
+    assert.equal(preview.status, 200, JSON.stringify(preview.body));
+    assert.equal(preview.body.changed.length, 7);
+    // La misma vista previa confirmada varias veces mientras se recarga la oferta con las mismas materias.
+    const answers = await Promise.all([
+      ...Array.from({ length: 6 }, () => send('import', planForm(csv, { planCode, token: preview.body.token }))),
+      ...Array.from({ length: 3 }, () => importOffer(sql, '2097-3', fictitiousOffer(planCode), false).then(() => ({ status: 'oferta' })))]);
+    assert.deepEqual(answers.map((answer) => answer.status).sort(), [200, 409, 409, 409, 409, 409, 'oferta', 'oferta', 'oferta']);
+    assert.ok(answers.filter((answer) => answer.status === 409).every((answer) => answer.body.code === 'PLAN_PREVIEW_CHANGED'));
+    const after = await stored();
+    assert.deepEqual(after[0], { code: '0990001', credits: 4, snies: 'FICTICIO-1', level: 1, type: 'NINGUNA', prerequisites: 0 });
+    assert.deepEqual(after.map((row) => row.prerequisites), [0, 0, 1, 2, 1, 0, 0]);
+
+    const again = await send('preview', planForm(csv, { planCode }));
+    assert.equal(again.body.unchanged, 7);
+    assert.equal((await send('import', planForm(csv, { planCode, token: again.body.token }))).status, 200);
+    assert.deepEqual(await stored(), after);
+
+    // Créditos que se contradicen, en la versión antigua que aún no existe.
+    const other = 'codigo;nombre;snies;creditos;semestre;tipo;prerrequisitos\n0990001;;;3;1;;0990002\n';
+    const old = { planCode, version: 'ANTIGUO' };
+    const { body: conflict } = await send('preview', planForm(other, old));
+    assert.deepEqual([conflict.plan.isNew, conflict.creditConflicts.length], [true, 1]);
+    assert.equal((await send('import', planForm(other, { ...old, token: conflict.token }))).body.code, 'CREDITS_DECISION_REQUIRED');
+    assert.equal((await client.query('SELECT 1 FROM study_plans WHERE code = $1', [planCode])).rowCount, 1);
+    assert.equal((await send('import', planForm(other, { ...old, token: conflict.token, decisions: { '0990001': 'ARCHIVO' } }))).status, 200);
+    assert.equal((await stored())[0].credits, 3);
+    assert.equal((await client.query('SELECT 1 FROM study_plans WHERE code = $1', [planCode])).rowCount, 2);
+  } finally {
+    await client.query('DELETE FROM users WHERE email = $1', [email]);
+    await client.query("DELETE FROM semesters WHERE code = '2097-3'");
+    await client.query("DELETE FROM subjects WHERE internal_code LIKE '099000%' AND name LIKE '%FICTICIA%'");
+    await client.query('DELETE FROM study_plans WHERE code = $1', [planCode]);
+    await app.close();
+    await client.end();
+  }
+});
+
+test('R133: una sola carga entre varios procesos, y una interrumpida a mitad se puede repetir, en PostgreSQL real', async () => {
+  assert.equal(new URL(process.env.DATABASE_URL).pathname, '/nexo_integration_test');
+  process.env.JWT_SECRET = 'integration-test-secret-with-at-least-32-bytes';
+  const app = await createApplication();
+  app.useLogger(false);
+  await app.init();
+  const sql = app.get(SQL_EXECUTOR);
+  const options = { semester: '2097-1', activate: false, prune: false };
+  const release = [];
+  const extractor = { extract: () => new Promise((resolve) => { release.push(() => resolve(fictitiousOffer('F96'))); }) };
+  // Cada uno es lo que tendría un proceso distinto de la API.
+  const processes = Array.from({ length: 6 }, () => new ImportJobs(sql, extractor));
+  const started = [];
+  const finished = async (id) => {
+    for (let i = 0; i < 200; i++) {
+      const job = await processes[0].find(id);
+      if (job.status !== 'processing') return job;
+      await new Promise((resolve) => { setTimeout(resolve, 25); });
+    }
+    throw new Error('La carga no terminó');
+  };
+  const semesters = async () => (await sql.query("SELECT code FROM semesters WHERE code = '2097-1'")).length;
+  try {
+    const results = await Promise.allSettled(processes.map((jobs) => jobs.start([], options)));
+    started.push(...results.filter((result) => result.status === 'fulfilled').map((result) => result.value.id));
+    assert.equal(started.length, 1);
+    assert.ok(results.filter((result) => result.status === 'rejected').every(({ reason }) => reason.getResponse().code === 'IMPORT_IN_PROGRESS'));
+    release.pop()();
+    const done = await finished(started[0]);
+    assert.deepEqual([done.status, done.report.groups, done.error], ['done', 7, null]);
+
+    // Un proceso real que se detiene sin avisar mientras carga.
+    await sql.query("DELETE FROM semesters WHERE code = '2097-1'");
+    const child = fork(new URL('./support/stuck-import.mjs', import.meta.url), { env: process.env, windowsHide: true });
+    const [id] = await once(child, 'message');
+    started.push(id);
+    child.kill('SIGKILL');
+    await once(child, 'exit');
+    assert.equal((await processes[0].find(id)).status, 'processing');
+    await assert.rejects(processes[0].start([], options), { status: 409 });
+    await sql.query("UPDATE offer_imports SET heartbeat_at = heartbeat_at - interval '30 seconds' WHERE id = $1", [id]);
+    const interrupted = await processes[1].latest();
+    assert.deepEqual([interrupted.id, interrupted.status], [id, 'failed']);
+    assert.match(interrupted.error, /se interrumpió/);
+    assert.equal(await semesters(), 0);
+
+    const repeated = await processes[2].start([], options);
+    started.push(repeated.id);
+    release.pop()();
+    assert.equal((await finished(repeated.id)).status, 'done');
+    assert.equal(await semesters(), 1);
+  } finally {
+    await sql.query('DELETE FROM offer_imports WHERE id = ANY($1::uuid[])', [started]);
+    await sql.query("DELETE FROM semesters WHERE code = '2097-1'");
+    await sql.query("DELETE FROM subjects WHERE internal_code LIKE '099000%' AND name LIKE '%FICTICIA%'");
+    await sql.query("DELETE FROM study_plans WHERE code = 'F96'");
+    await app.close();
+  }
+});
+
 test('dos db:migrate simultáneos aplican cada migración una sola vez', async () => {
   const url = new URL(process.env.DATABASE_URL);
   assert.equal(url.pathname, '/nexo_integration_test');
@@ -405,10 +541,10 @@ test('dos db:migrate simultáneos aplican cada migración una sola vez', async (
     assert.deepEqual(results.map((r) => r.code), [0, 0], results.map((r) => r.output).join('\n'));
     await client.connect();
     const rows = await client.query('SELECT filename FROM schema_migrations ORDER BY filename');
-    assert.deepEqual(rows.rows.map((r) => r.filename), ['0001_create_users.sql', '0002_academic_planner.sql', '0003_offer_search.sql', '0004_accounts.sql', '0006_reports.sql']);
+    assert.deepEqual(rows.rows.map((r) => r.filename), ['0001_create_users.sql', '0002_academic_planner.sql', '0003_offer_search.sql', '0004_accounts.sql', '0006_reports.sql', '0007_study_plan_and_offer_import.sql']);
     const again = await run();
     assert.equal(again.code, 0, again.output);
-    assert.match(again.output, /0 aplicada\(s\), 5 sin cambios/);
+    assert.match(again.output, /0 aplicada\(s\), 6 sin cambios/);
   } finally {
     await client.end().catch(() => {});
     await admin.query(`DROP DATABASE IF EXISTS ${scratch} WITH (FORCE)`);

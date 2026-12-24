@@ -1,4 +1,4 @@
-import { calendarItem, expect, newPerson, notice, row, test, emailedToken } from './support.mjs';
+import { calendarItem, expect, newPerson, notice, planCsv, row, test, emailedToken } from './support.mjs';
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
@@ -119,4 +119,28 @@ test('R057: crear la cuenta, solo con teclado', async ({ page, request, allowed 
   await page.keyboard.type(person.password);
   await page.keyboard.press('Enter');
   await expect(notice(page, 'Correo verificado. Ya iniciaste sesión.')).toBeVisible();
+});
+
+test('R041, R057: revisar un plan de estudios, solo con teclado', async ({ page, account }) => {
+  await account.setup('promote');
+  await page.goto('/admin/planes');
+  await tabTo(page, page.getByRole('combobox', { name: 'Proyecto curricular' }));
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.type('134');
+  await page.keyboard.press('Enter');
+  // Elegir el archivo abre una ventana del sistema: aquí se pone directamente.
+  await page.getByLabel('Archivo CSV').setInputFiles(planCsv('1001,Cálculo Diferencial,,2,1,NINGUNA,'));
+  await tabTo(page, page.getByRole('button', { name: 'Revisar archivo' }));
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: /^Vista previa/ })).toBeFocused();
+  await page.keyboard.press('Tab');
+  const keep = page.getByRole('radio', { name: /^Conservar 4/ });
+  await expect(keep).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(keep).toBeChecked();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('radio', { name: /^Cambiar a 2/ })).toBeChecked();
+  await tabTo(page, page.getByRole('button', { name: 'Descartar' }));
+  await page.keyboard.press('Enter');
+  await expect(page.getByLabel('Archivo CSV')).toBeFocused();
 });
