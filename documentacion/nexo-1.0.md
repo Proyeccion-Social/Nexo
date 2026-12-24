@@ -66,8 +66,8 @@ El planeador nuevo necesita seis casos de uso que el modelo no tiene. Se propone
 | HOR-03, HOR-16, HOR-17 | R035–R038, R040, R072 | 12 |
 | HOR-04 Exportar (agregar JPG) | R028 | 12 |
 | HOR-08 a HOR-11, HOR-18, HOR-19 | R016, R039, R044 | 12 |
-| HOR-15, ESTUD-06, ADMIN-07 | R049–R054 | 10 (API), 13 (interfaz) |
-| ESTUD-01, ESTUD-02, ESTUD-04 | R048 | 9 (API), 13 (pantalla Mi cuenta) |
+| HOR-15, ESTUD-06, ADMIN-07 | R049–R054 | 10 (API), 13 (interfaz; R122–R124), 12 (abrirlo desde un grupo y mostrar R054) |
+| ESTUD-01, ESTUD-02, ESTUD-04 | R048 | 9 (API), 13 (pantalla Mi cuenta); R120 y R121 |
 | ADMIN-01, ADMIN-04, ADMIN-05 | R041, R065–R073 | 6 (carga local), 14 (Vercel y CSV de planes) |
 
 ## Diagnóstico de la versión actual
@@ -301,7 +301,7 @@ El navegador solo habla con `nexo.proysocial.org`. Vercel sirve la interfaz est�
 | `mail` | Implementado (feature 9), sin probar con SQS y SES reales | Interfaz `Mailer`: en producción publica en SQS; en local registra el correo en el log. |
 | `catalog` | Existe | Cursor + `total`; filtros `days`, `timeBand`, `teacher`, `type` y `compatibleWith`; proyecto dueño en cada materia. |
 | `planner` | Existe | Cambio de grupo atómico, duplicar horario, importar horario de invitado, materia sin grupo (canasta). |
-| `feedback` | Implementado (feature 10), solo API | `POST /reports`, `GET /me/reports`, `GET /admin/reports`, `PATCH /admin/reports/:id` y la marca `openReport` en la búsqueda. |
+| `feedback` | Implementado (feature 10; pantallas en la 13) | `POST /reports`, `GET /me/reports`, `GET /admin/reports`, `PATCH /admin/reports/:id` y la marca `openReport` en la búsqueda. |
 | `offer` | Existe | Importa JSON del extractor y CSV de planes (créditos, semestre, tipo, prerrequisitos). |
 | `progress` | Existe | Sin cambios; oculto con `FEATURE_PROGRESS=false`. |
 
@@ -354,7 +354,7 @@ Cada paso es una feature SDD con su rama `feature/<id>` desde `develop`, y recor
 | 10 | `10-feedback-reports` | HOR-15, ESTUD-06, ADMIN-07 (API); R049–R054 | 9 | Un usuario verificado reporta un grupo, el admin cambia su estado, queda el evento, y el reporte 11 del día responde 429. |
 | 11 | `11-web-app-and-design-system` | INI-01; R056, R057, R059, R060 | 7 | `web/` se despliega como proyecto aparte con la reescritura `/api/*`. Hay tokens, tipografía propia y componentes base, y no queda nada visual de Atlas salvo la paleta. |
 | 12 | `12-planner-experience` | HOR-01 a HOR-04, HOR-07 a HOR-11, HOR-16 a HOR-19; R035–R044, R058 | 8, 11 | El flujo principal funciona en escritorio y móvil. Cambiar de grupo toma 1 clic, los choques se ven antes de agregar y todo cambio se puede deshacer. |
-| 13 | `13-account-and-feedback-ui` | ESTUD-01, ESTUD-06, ADMIN-07, HOR-15 (interfaz) | 9, 10, 12 | "Mi cuenta", "Mis reportes" y la bandeja de admin funcionan con teclado, y "¿Algo está mal?" abre el formulario ya lleno. |
+| 13 | `13-account-and-feedback-ui` | ESTUD-01, ESTUD-02, ESTUD-04, ESTUD-06, ADMIN-07, HOR-15 (interfaz); R120–R124 | 9, 10 | "Mi cuenta", "Mis reportes" y la bandeja de admin funcionan con teclado, y el formulario se puede abrir ya lleno. Se hizo antes que la 12, que lo conecta con "¿Algo está mal?" (ver el README). |
 | 14 | `14-study-plan-and-offer-import` | ADMIN-01, ADMIN-04, ADMIN-05; R041 | 6, 7 | El extractor Python corre como función aparte y el estado de la carga vive en Postgres. Los planes de ingeniería tienen créditos y semestre, y la regla de 21 créditos se aplica con datos reales. |
 | 15 | `15-release-1-0` | RNF-1 a RNF-11; R057, R062–R064 | todas | axe sin errores, Playwright en verde, respaldo restaurado de prueba y `nexo.proysocial.org` en producción. Luego `release/1.0` → `main`. |
 

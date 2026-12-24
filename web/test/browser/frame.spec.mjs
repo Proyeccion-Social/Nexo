@@ -2,7 +2,8 @@ import { expect, test } from './support.mjs';
 
 const VIEWS = [
   ['/', 'Arma tu horario antes de inscribirlo', 'Inicio'], ['/planificador', 'Horario de invitado', 'Planificador'],
-  ['/horarios', 'Mis horarios', 'Mis horarios'], ['/guia', 'Guía de inscripción en el SGA', 'Guía de inscripción en el SGA'],
+  ['/horarios', 'Mis horarios', 'Mis horarios'], ['/cuenta', 'Mi cuenta', 'Mi cuenta'], ['/mis-reportes', 'Mis reportes', 'Mis reportes'],
+  ['/guia', 'Guía de inscripción en el SGA', 'Guía de inscripción en el SGA'],
   ['/terminos', 'Términos y condiciones', 'Términos y condiciones'], ['/no-existe', 'Esta página no existe', 'Esta página no existe'],
 ];
 const heading = (page) => page.getByRole('heading', { level: 1 });
@@ -88,7 +89,7 @@ test('en el celular la navegación está en el menú', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto('/');
   await page.getByRole('button', { name: 'Abrir menú' }).click();
-  await expect(page.getByRole('menuitem')).toHaveText(['Planificador', 'Mis horarios', 'Guía SGA', 'Ingresar', 'Crear cuenta']);
+  await expect(page.getByRole('menuitem')).toHaveText(['Planificador', 'Mis horarios', 'Guía SGA', 'Ingresar', 'Crear cuenta', 'Reportar un problema']);
   await page.getByRole('menuitem', { name: 'Ingresar' }).click();
   await expect(page.getByRole('dialog', { name: 'Ingresar' })).toBeVisible();
   await page.keyboard.press('Escape');

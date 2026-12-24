@@ -2,6 +2,7 @@ import { useSession } from '../../state/context.ts';
 import { Heading } from '../frame/Heading.tsx';
 import frame from '../frame/frame.module.css';
 import MissingPage from '../missing/MissingPage.tsx';
+import { AdminNav } from './AdminNav.tsx';
 import { Credits } from './Credits.tsx';
 import { Semesters } from './Semesters.tsx';
 import { UploadForm } from './UploadForm.tsx';
@@ -14,6 +15,7 @@ export default function AdminPage() {
   return (
     <div className={frame.page}>
       <Heading title="Administrar" />
+      <AdminNav />
       <UploadForm />
       <Semesters />
       <Credits />

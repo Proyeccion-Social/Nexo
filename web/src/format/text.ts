@@ -41,6 +41,11 @@ export function dateText(iso: string): string {
   return new Date(iso).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
+/** «5 de enero de 2027, 3:05 p. m.». */
+export function momentText(iso: string): string {
+  return new Date(iso).toLocaleString('es-CO', { dateStyle: 'long', timeStyle: 'short' });
+}
+
 /** Texto sin tildes ni mayúsculas, para comparar. */
 export const fold = (text: string): string => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 

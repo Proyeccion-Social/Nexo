@@ -1,4 +1,13 @@
-import { expect, expectAccessible, notice, test } from './support.mjs';
+import { createAccount, expect, expectAccessible, notice, test as base } from './support.mjs';
+
+// La página la sirve Vite; los datos se preparan directamente en el servidor de prueba.
+const test = base.extend({
+  request: async ({ playwright }, use) => {
+    const context = await playwright.request.newContext({ baseURL: 'http://127.0.0.1:4173' });
+    await use(context);
+    await context.dispose();
+  },
+});
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/_componentes');
@@ -116,4 +125,39 @@ test('R056: con movimiento reducido no hay animaciones ni transiciones', async (
     return animationName !== 'none' || (transitionProperty !== 'none' && transitionDuration !== '0s');
   }).map((element) => element.outerHTML.slice(0, 80)));
   expect(moving).toEqual([]);
+});
+
+for (const [button, kind, text] of [['Reportar la materia', 'SUBJECT', null], ['Reportar el grupo', 'GROUP', 'Grupo'], ['Reportar la sesión', 'SESSION', /\d+:00 a \d+:00/]]) {
+  test(`R122: ${button.toLowerCase()} abre el formulario ya lleno y se envía sin volver a escribirlo`, async ({ page, account }) => {
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole('banner').getByRole('button', { name: account.nickname })).toBeVisible();
+    await page.getByRole('button', { name: button }).click();
+    const dialog = page.getByRole('dialog', { name: 'Reportar un problema' });
+    await expect(dialog).toContainText('Cálculo Diferencial');
+    if (text) await expect(dialog).toContainText(text);
+    await expectAccessible(page);
+    await dialog.getByLabel('¿Qué quieres reportar?').selectOption('Error en el horario');
+    await dialog.getByLabel('Descripción').fill('El horario publicado es otro.');
+    await dialog.getByRole('button', { name: 'Enviar reporte' }).click();
+    await expect(notice(page, 'Reporte enviado.')).toBeVisible();
+    const { items: [report] } = await account.call('GET', '/me/reports');
+    expect(report).toMatchObject({ type: 'ERROR_HORARIO', target: { kind, semester: '2027-1', subject: { name: 'Cálculo Diferencial' } } });
+    if (kind === 'SESSION') expect(report.target.sessions).toHaveLength(1);
+  });
+}
+
+test('R122: sin sesión, lo que se iba a reportar sigue ahí después de ingresar', async ({ page, request }) => {
+  const person = await createAccount(request);
+  await page.getByRole('button', { name: 'Reportar el grupo' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('Cálculo Diferencial');
+  await dialog.getByRole('button', { name: 'Ingresar' }).click();
+  await expect(dialog).toHaveAccessibleName('Ingresar');
+  await dialog.getByLabel('Correo institucional').fill(person.email);
+  await dialog.getByLabel('Contraseña').fill(person.password);
+  await dialog.getByRole('button', { name: 'Ingresar' }).click();
+  await expect(dialog).toHaveAccessibleName('Reportar un problema');
+  await expect(dialog).toContainText('Cálculo Diferencial');
+  await expect(dialog.getByLabel('Descripción')).toBeVisible();
 });

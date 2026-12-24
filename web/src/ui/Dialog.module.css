@@ -11,7 +11,7 @@
 .foot { padding: 10px 24px; border-top: 1px solid var(--line); }
 
 .sheet {
-  width: min(440px, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto;
+  width: min(440px, 100%); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto;
   border-radius: var(--radius) 0 0 var(--radius); animation-name: from-right;
 }
 .sheet .body { flex: 1; }
@@ -19,7 +19,7 @@
   .head { padding-left: 16px; }
   .body { padding-inline: 16px; }
   .foot { padding-inline: 16px; }
-  .sheet { width: 100vw; height: calc(100dvh - 40px); margin: auto 0 0; border-radius: 14px 14px 0 0; animation-name: from-bottom; }
+  .sheet { width: 100%; height: calc(100dvh - 40px); margin: auto 0 0; border-radius: 14px 14px 0 0; animation-name: from-bottom; }
 }
 @keyframes appear { from { opacity: 0; } }
 @keyframes from-right { from { transform: translateX(32px); opacity: 0; } }

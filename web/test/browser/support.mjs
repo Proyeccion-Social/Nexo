@@ -23,6 +23,15 @@ class Account {
     if (!response.ok()) throw new Error(`${method} ${path}: ${response.status()} ${await response.text()}`);
     return response.status() === 204 ? null : response.json();
   }
+  /** Envía un reporte; `about` puede traer subjectId, groupId y session. */
+  report(description, type = 'SUGERENCIA', about = {}) {
+    return this.call('POST', '/reports', { type, description, context: REPORT_CONTEXT, ...about });
+  }
+  /** Atiende un reporte como administrador. */
+  async attend(id, status, note) {
+    const { version } = await this.call('GET', `/admin/reports/${id}`);
+    return this.call('PATCH', `/admin/reports/${id}`, { status, note, version });
+  }
   setup(action) { return this.request.post(`/__test/${action}`, { data: { email: this.email } }); }
   /** Crea un horario con los grupos indicados, como [materia, código de grupo]. */
   async schedule(name, groups = [], blocks = []) {
@@ -37,9 +46,12 @@ class Account {
 
 const catalog = async (request, path) => (await request.get(`${API}/catalog/${path}`)).json();
 const subjectNamed = async (request, name) => (await catalog(request, `subjects?${new URLSearchParams({ q: name })}`)).items.find((subject) => subject.name === name);
-async function groupId(request, subject, code) {
+export async function groupId(request, subject, code) {
   return (await subjectNamed(request, subject)).groups.find((group) => group.code === code).id;
 }
+
+/** Contexto que acompaña a un reporte creado por la API. */
+const REPORT_CONTEXT = { path: '/planificador', appVersion: '0.1.0', screen: { width: 1366, height: 768 } };
 
 /** El enlace que habría llegado por correo a esa dirección. */
 export async function emailedToken(request, email) {
@@ -47,23 +59,29 @@ export async function emailedToken(request, email) {
   return token;
 }
 
+/** Cuenta nueva y confirmada. La cookie de su sesión queda en `owner`. */
+export async function createAccount(request, owner = request) {
+  const person = newPerson();
+  expect((await request.post(`${API}/auth/register`, { data: person })).status()).toBe(201);
+  const verified = await owner.post(`${API}/auth/verify`,
+    { data: { token: await emailedToken(request, person.email), password: person.password } });
+  const { accessToken } = await verified.json();
+  return new Account(request, { ...person, token: accessToken });
+}
+
 /**
  * Crea una cuenta por la API, confirma su correo y deja la sesión en la página: la cookie queda en el
  * navegador y la marca de sesión se pone una sola vez, para poder probar también el cierre.
  */
 async function signIn(page, request) {
-  const person = newPerson();
-  expect((await request.post(`${API}/auth/register`, { data: person })).status()).toBe(201);
-  const verified = await page.request.post(`${API}/auth/verify`,
-    { data: { token: await emailedToken(request, person.email), password: person.password } });
-  const { accessToken } = await verified.json();
+  const account = await createAccount(request, page.request);
   await page.addInitScript(() => {
     if (!sessionStorage.getItem('prueba')) {
       sessionStorage.setItem('prueba', '1');
       localStorage.setItem('nexo.session', '1');
     }
   });
-  return new Account(request, { ...person, token: accessToken });
+  return account;
 }
 
 /** Lo que guarda el navegador de un invitado con esos grupos y bloques. */

@@ -1,5 +1,6 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
+import web from './package.json' with { type: 'json' };
 
 /** Pide la fuente desde el HTML, sin esperar a los estilos, para que el texto no cambie de forma al cargar. */
 const preloadFont = {
@@ -16,6 +17,8 @@ const preloadFont = {
 
 export default defineConfig({
   plugins: [react(), preloadFont],
+  // Acompaña a cada reporte (R050).
+  define: { 'import.meta.env.VITE_APP_VERSION': JSON.stringify(web.version) },
   server: {
     port: 5173,
     strictPort: true,

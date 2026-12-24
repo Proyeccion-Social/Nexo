@@ -1,5 +1,5 @@
 // Formas de las respuestas de la API. Copian a mano las de src/planner/planner.types.ts,
-// src/catalog/catalog.types.ts y src/offer, porque web/ no importa código del servidor (D039). Si una cambia
+// src/catalog/catalog.types.ts, src/feedback/report.types.ts y src/offer, porque web/ no importa código del servidor (D039). Si una cambia
 // allá, hay que cambiarla aquí.
 
 /** Tipo de electiva según el plan de estudios. NINGUNA es una asignatura obligatoria; sin registrar llega null. */
@@ -12,7 +12,11 @@ export interface User {
   id: string;
   email: string;
   nickname: string;
+  studentCode: string;
+  /** Semestre de ingreso, como «2024-1». Sale del código estudiantil. */
+  entrySemester: string;
   role: 'ESTUDIANTE' | 'ADMINISTRADOR';
+  createdAt: string;
   /** Sin verificar se puede entrar y ver, pero no guardar. */
   emailVerified: boolean;
 }
@@ -167,4 +171,59 @@ export interface AdminSemester extends Semester {
 export interface CreditItem {
   internalCode: string;
   credits: number;
+}
+
+export type ReportType = 'ERROR_HORARIO' | 'CAMBIO_SALON' | 'INFORMACION_INCORRECTA' | 'FALLO_APP' | 'SUGERENCIA';
+export type ReportStatus = 'PENDIENTE' | 'EN_REVISION' | 'RESUELTO' | 'DESCARTADO';
+
+/** Reporte sin enviar. Lo reportado es una asignatura, o un grupo con o sin una de sus sesiones. */
+export interface NewReport {
+  type: ReportType;
+  description: string;
+  subjectId?: number;
+  groupId?: number;
+  session?: { day: number; startHour: number };
+  /** Lista cerrada: la API rechaza cualquier otro dato (R050). */
+  context: { path: string; appVersion: string; screen: { width: number; height: number } };
+}
+
+/** Copia de lo reportado, como estaba en la oferta al enviarlo. */
+export interface ReportedOffer {
+  kind: 'SUBJECT' | 'GROUP' | 'SESSION';
+  semester: string;
+  subject: { code: string; name: string };
+  group?: { code: string; teacher: string };
+  sessions?: (SlotTime & { campus: string | null; room: string })[];
+}
+
+/** Reporte tal como lo ve quien lo envió. */
+export interface Report {
+  id: number;
+  type: ReportType;
+  description: string;
+  target: ReportedOffer | null;
+  status: ReportStatus;
+  createdAt: string;
+  /** Última nota del administrador y su fecha; null si nadie lo ha atendido. */
+  note: string | null;
+  updatedAt: string | null;
+}
+
+/** Lo que ve un administrador. La API no dice quién lo envió. */
+export interface AdminReport extends Report {
+  context: { path: string; appVersion: string; browser: string; screen: { width: number; height: number } };
+  /** Cambia con cada atención; al guardar se envía la que se estaba viendo. */
+  version: number;
+}
+
+export interface AdminReportDetail extends AdminReport {
+  /** `by` es null si el administrador borró su cuenta. */
+  events: { from: ReportStatus; to: ReportStatus; note: string; at: string; by: string | null }[];
+}
+
+/** Página de una lista; `nextCursor` es null en la última. */
+export interface Page<T> {
+  total: number;
+  nextCursor: number | null;
+  items: T[];
 }

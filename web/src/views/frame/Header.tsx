@@ -1,4 +1,4 @@
-import { ChevronDown, LogOut, Menu as MenuIcon, Moon, Sun } from 'lucide-react';
+import { ChevronDown, CircleUser, Flag, LogOut, Menu as MenuIcon, MessageSquareText, Moon, Sun } from 'lucide-react';
 import { Link, NavLink, useNavigate } from 'react-router';
 import { useSession, useTheme } from '../../state/context.ts';
 import { logout } from '../../state/session.ts';
@@ -27,8 +27,15 @@ export function Header() {
     logout();
     toast('Sesión cerrada. Sigues en modo invitado.');
   }
-  const signOut = { label: 'Cerrar sesión', note: user?.email, icon: <LogOut size={18} />, onSelect: leave };
-  const guest = [{ label: 'Ingresar', onSelect: account.login }, { label: 'Crear cuenta', onSelect: account.register }];
+  const open = (path: string) => () => { void navigate(path); };
+  const report = { label: 'Reportar un problema', icon: <Flag size={18} />, onSelect: () => account.report() };
+  const own = [
+    { label: 'Mi cuenta', icon: <CircleUser size={18} />, onSelect: open('/cuenta') },
+    { label: 'Mis reportes', icon: <MessageSquareText size={18} />, onSelect: open('/mis-reportes') },
+    report,
+    { label: 'Cerrar sesión', note: user?.email, icon: <LogOut size={18} />, onSelect: leave },
+  ];
+  const guest = [{ label: 'Ingresar', onSelect: account.login }, { label: 'Crear cuenta', onSelect: account.register }, report];
 
   return (
     <header className={styles.header}>
@@ -43,13 +50,13 @@ export function Header() {
         {ready && (
           <div className={`${styles.actions} ${styles.account}`}>
             {user
-              ? <Menu options={[signOut]} trigger={<Button>{user.nickname}<ChevronDown size={16} /></Button>} />
+              ? <Menu options={own} trigger={<Button>{user.nickname}<ChevronDown size={16} /></Button>} />
               : <><Button variant="quiet" onClick={account.login}>Ingresar</Button><Button onClick={account.register}>Crear cuenta</Button></>}
           </div>
         )}
         <div className={styles.menu}>
           <Menu trigger={<IconButton label="Abrir menú"><MenuIcon size={20} /></IconButton>}
-            options={[...links.map(([to, label]) => ({ label, onSelect: () => { void navigate(to); } })), ...(user ? [signOut] : guest)]} />
+            options={[...links.map(([to, label]) => ({ label, onSelect: open(to) })), ...(user ? own : guest)]} />
         </div>
       </div>
     </header>

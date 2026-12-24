@@ -54,7 +54,9 @@ Para cambiar el puerto de la API, define `PORT`. `web:dev` reenvía `/api` a `ht
 | `/horarios` y `/horarios/:id` | Horarios guardados, con los de semestres anteriores en solo lectura |
 | `/guia`, `/terminos` | Guía de inscripción en el SGA, y términos y condiciones |
 | `/verificar`, `/recuperar`, `/restablecer` | Confirmar el correo o pedir otro enlace, recuperar la contraseña y definir una nueva |
-| `/admin` | Carga de oferta, semestres y créditos, solo para administradores |
+| `/cuenta` | Datos propios, cambiar la contraseña y eliminar la cuenta |
+| `/mis-reportes` | Reportes enviados, con su estado y la respuesta |
+| `/admin`, `/admin/reportes` | Carga de oferta, semestres y créditos, y bandeja de reportes, solo para administradores |
 
 Los horarios se exportan a PDF, PNG o JPG, o se imprimen en carta horizontal. Sin iniciar sesión funciona un modo invitado: el horario se guarda en el navegador y se valida con el servidor. En desarrollo, `/_componentes` muestra los componentes base.
 
@@ -195,6 +197,19 @@ El correo debe terminar en `@udistrital.edu.co`. El apodo debe comenzar con una 
 **Atenderlos (ADMIN-07).** `GET /api/v1/admin/reports` admite `status`, `type` y `subject` (palabras del nombre o el código). `GET /api/v1/admin/reports/:id` añade el historial. `PATCH /api/v1/admin/reports/:id` recibe `status` (`PENDIENTE`, `EN_REVISION`, `RESUELTO` o `DESCARTADO`), `note`, que lee quien reportó, y la `version` que se estaba viendo. Si otro administrador se adelantó responde `409 REPORT_CHANGED`; si ya tiene ese estado, `409 REPORT_STATUS_UNCHANGED`. El historial no se puede editar, ni siquiera desde la base.
 
 Ambas listas van de la más reciente a la más antigua, con `total`, `nextCursor`, `cursor` y `limit` (de 1 a 50, 20 por defecto).
+
+**Abrir el formulario desde la interfaz (D140).** Está en el menú y en el pie. Cualquier vista lo abre ya lleno con los mismos objetos que entrega la búsqueda o un horario:
+
+```tsx
+import { useAccount } from '../account/AccountDialogs.tsx';
+
+const { report } = useAccount();
+report({ subject });                   // una materia
+report({ subject, group });            // un grupo
+report({ subject, group, session });   // una sesión del grupo
+```
+
+El formulario resuelve solo la falta de sesión y el correo sin verificar. Lo reportado debe ser del semestre activo. En `/_componentes` se puede probar con una clase real. Falta que el calendario y la lista de grupos lo llamen y muestren `openReport`: es parte de la feature 12.
 
 ## Cómo está organizado el código
 

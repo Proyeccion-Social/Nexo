@@ -1,6 +1,6 @@
 import type {
-  AdminSemester, Campus, Conflict, CreditItem, GroupOption, ImportJob, NewBlock, OfferedSubject, Schedule, ScheduleSummary,
-  Semester, SlotTime, StudyPlan, User, Validation,
+  AdminReport, AdminReportDetail, AdminSemester, Campus, Conflict, CreditItem, GroupOption, ImportJob, NewBlock, NewReport,
+  OfferedSubject, Page, Report, ReportStatus, ReportType, Schedule, ScheduleSummary, Semester, SlotTime, StudyPlan, User, Validation,
 } from './types.ts';
 
 const SESSION_KEY = 'nexo.session';
@@ -166,6 +166,20 @@ function searchQuery({ q, campusId, studyPlanId }: Search): string {
   return query.toString();
 }
 
+/** Filtros de la bandeja; vacío es «todos». */
+export interface ReportFilter {
+  status: ReportStatus | '';
+  type: ReportType | '';
+  subject: string;
+}
+
+/** Parámetros de una lista por páginas, sin los que están vacíos. */
+function pageQuery(cursor: number | null, filter: Partial<ReportFilter> = {}): string {
+  const given = Object.entries({ ...filter, cursor: cursor ?? '' }).filter(([, value]) => value !== '');
+  const query = new URLSearchParams(given.map(([key, value]) => [key, String(value)])).toString();
+  return query && `?${query}`;
+}
+
 /** Una función por cada ruta de la API. Todas lanzan ApiError. */
 export const api = {
   login: (email: string, password: string) =>
@@ -181,6 +195,7 @@ export const api = {
   forgotPassword: (email: string) => request<null>('POST', '/auth/password/forgot', { email }),
   resetPassword: (link: string, password: string) =>
     request<null>('POST', '/auth/password/reset', { token: link, password }),
+  deleteAccount: (password: string) => request<null>('DELETE', '/auth/me', { password }),
   myStudyPlan: () => request<{ studyPlan: StudyPlan | null }>('GET', '/me/study-plan'),
 
   semesters: () => request<Semester[]>('GET', '/catalog/semesters'),
@@ -214,7 +229,15 @@ export const api = {
     request<Schedule>('PATCH', `/schedules/${id}/blocks/${blockId}`, changes),
   removeBlock: (id: number, blockId: number) => request<Schedule>('DELETE', `/schedules/${id}/blocks/${blockId}`),
 
+  sendReport: (report: NewReport) => request<Report>('POST', '/reports', report),
+  myReports: (cursor: number | null) => request<Page<Report>>('GET', `/me/reports${pageQuery(cursor)}`),
+
   admin: {
+    reports: (filter: ReportFilter, cursor: number | null) =>
+      request<Page<AdminReport>>('GET', `/admin/reports${pageQuery(cursor, filter)}`),
+    report: (id: number) => request<AdminReportDetail>('GET', `/admin/reports/${id}`),
+    attendReport: (id: number, change: { status: ReportStatus; note: string; version: number }) =>
+      request<AdminReportDetail>('PATCH', `/admin/reports/${id}`, change),
     upload: (form: FormData) => request<{ id: string }>('POST', '/admin/offer/imports', form),
     job: (id: string) => request<ImportJob>('GET', `/admin/offer/imports/${id}`),
     semesters: () => request<AdminSemester[]>('GET', '/admin/offer/semesters'),

@@ -1,4 +1,4 @@
-import { expect, expectAccessible, guestData, openPlanner, test } from './support.mjs';
+import { expect, expectAccessible, groupId, guestData, openPlanner, test } from './support.mjs';
 
 const WIDTHS = [360, 390, 768, 1024, 1200, 1280, 1440, 1920];
 // Nombres largos, un domingo y una franja llena: el caso más apretado de la oferta de prueba.
@@ -85,7 +85,8 @@ async function accessible(page) {
   }
 }
 
-for (const [path, heading] of [['/', 'Arma tu horario antes de inscribirlo'], ['/horarios', 'Mis horarios'], ['/guia', 'Guía de inscripción en el SGA'],
+for (const [path, heading] of [['/', 'Arma tu horario antes de inscribirlo'], ['/horarios', 'Mis horarios'], ['/cuenta', 'Mi cuenta'],
+  ['/mis-reportes', 'Mis reportes'], ['/guia', 'Guía de inscripción en el SGA'],
   ['/terminos', 'Términos y condiciones'], ['/no-existe', 'Esta página no existe'], ['/planificador', 'Horario de invitado']]) {
   test(`R057, R081: ${path} sin sesión`, async ({ page }) => {
     await page.goto(path);
@@ -181,6 +182,65 @@ test('R057, R081: administrar', async ({ page, account }) => {
   await page.goto('/admin');
   await expect(page.getByRole('article').first()).toBeVisible();
   await sweep(page, 'administrar');
+  await accessible(page);
+});
+
+// Texto sin espacios y con saltos de línea: el caso más apretado de un reporte.
+const LONG_REPORT = `El salón cambió.\nVer https://ejemplo.invalid/${'ruta-muy-larga-'.repeat(8)}\n\nGracias.`;
+
+test('R120, R121, R122: mi cuenta y sus diálogos', async ({ page, account }) => {
+  const dialog = page.getByRole('dialog');
+  await page.goto('/cuenta');
+  await expect(page.getByText(account.studentCode)).toBeVisible();
+  await sweep(page, 'mi cuenta');
+  await accessible(page);
+  for (const name of ['Eliminar cuenta', 'Reportar un problema']) {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.getByRole('main').getByRole('button', { name }).click();
+    await dialog.getByRole('button', { name: /^(Eliminar mi cuenta|Enviar reporte)$/ }).click();
+    await expect(dialog.getByRole('alert')).not.toBeEmpty();
+    await sweep(page, name);
+    await accessible(page);
+    await page.keyboard.press('Escape');
+  }
+  await account.setup('unverify');
+  await page.reload();
+  await page.getByRole('main').getByRole('button', { name: 'Reportar un problema' }).click();
+  await expect(dialog.getByRole('button', { name: 'Reenviar enlace' })).toBeVisible();
+  await sweep(page, 'reporte sin verificar');
+  await accessible(page);
+});
+
+test('R122: reporte sin sesión', async ({ page }) => {
+  await page.goto('/guia');
+  await page.getByRole('button', { name: 'Reportar un problema' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await sweep(page, 'reporte sin sesión');
+  await accessible(page);
+});
+
+test('R123, R124: mis reportes, bandeja y detalle', async ({ page, request, account }) => {
+  await page.goto('/mis-reportes');
+  await expect(page.getByText('Aún no has enviado reportes.')).toBeVisible();
+  await sweep(page, 'sin reportes');
+  await accessible(page);
+  const about = { groupId: await groupId(request, 'Física I: Mecánica Newtoniana', '020-83') };
+  const { id } = await account.report(LONG_REPORT, 'INFORMACION_INCORRECTA', about);
+  await account.setup('promote');
+  await account.attend(id, 'EN_REVISION', LONG_REPORT);
+  await account.report(LONG_REPORT);
+  await page.reload();
+  await expect(page.getByRole('article')).toHaveCount(2);
+  await sweep(page, 'mis reportes');
+  await accessible(page);
+  await page.goto('/admin/reportes');
+  await expect(page.getByRole('article').first()).toBeVisible();
+  await sweep(page, 'bandeja');
+  await accessible(page);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.getByRole('button', { name: `Atender el reporte ${id}`, exact: true }).click();
+  await expect(page.getByRole('dialog').getByRole('heading', { name: 'Historial' })).toBeVisible();
+  await sweep(page, 'atender');
   await accessible(page);
 });
 

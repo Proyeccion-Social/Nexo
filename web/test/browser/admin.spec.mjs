@@ -1,4 +1,4 @@
-import { expect, notice, REJECTED, test } from './support.mjs';
+import { createAccount, expect, groupId, notice, REJECTED, test, watchRequests } from './support.mjs';
 
 // La oferta es de todos: estas pruebas van en orden, en su propio servidor.
 test.describe.configure({ mode: 'serial' });
@@ -11,6 +11,13 @@ test('una cuenta de estudiante no ve el enlace ni la vista', async ({ page, acco
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Esta página no existe');
   await expect(page.getByRole('banner').getByRole('button', { name: account.nickname })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Administrar' })).toHaveCount(0);
+});
+
+test('R124: un estudiante no ve la bandeja ni se pide ningún reporte', async ({ page }) => {
+  const seen = watchRequests(page);
+  await page.goto('/admin/reportes');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Esta página no existe');
+  expect(seen.filter((request) => request.includes('/admin/'))).toEqual([]);
 });
 
 test.describe('con cuenta de administrador', () => {
@@ -87,5 +94,84 @@ test.describe('con cuenta de administrador', () => {
     await page.getByRole('button', { name: 'Guardar en bloque' }).click();
     await expect(notice(page, '2 asignaturas actualizadas. No encontradas: 777777.')).toBeVisible();
     await expect(bulk).toHaveValue('');
+  });
+
+  const inbox = async (page) => {
+    await page.getByRole('navigation', { name: 'Administración' }).getByRole('link', { name: 'Reportes' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Reportes recibidos');
+  };
+  const count = (page, text) => expect(page.getByRole('main').getByRole('status')).toHaveText(text);
+
+  test('R124: la bandeja se filtra por estado, tipo y asignatura', async ({ page, request }) => {
+    await inbox(page);
+    await expect(page.getByText('Aún no hay reportes.')).toBeVisible();
+    const student = await createAccount(request);
+    await student.report('El aula del grupo cambió.', 'CAMBIO_SALON', { groupId: await groupId(request, 'Cálculo Diferencial', '020-81') });
+    await student.report('Agreguen un mapa de las sedes.');
+    const { id } = await student.report('La página tarda en abrir.', 'FALLO_APP');
+    await page.reload();
+    await count(page, '3 de 3 reportes');
+    await expect(page.getByRole('main')).not.toContainText(student.nickname);
+    await page.getByLabel('Tipo').selectOption('Falla de Nexo');
+    await count(page, '1 de 1 reporte');
+    await expect(page.getByRole('article')).toContainText(`N.º ${id}`);
+    await page.getByLabel('Tipo').selectOption('Todos');
+    await page.getByLabel('Asignatura').fill('calculo');
+    await count(page, '1 de 1 reporte');
+    await expect(page.getByRole('article')).toContainText('grupo 020-81');
+    await expect(page.getByLabel('Asignatura')).toBeFocused();
+    await page.getByLabel('Estado').selectOption('Resuelto');
+    await expect(page.getByText('Ningún reporte coincide con los filtros.')).toBeVisible();
+    await page.getByRole('button', { name: 'Quitar filtros' }).click();
+    await count(page, '3 de 3 reportes');
+    await expect(page.getByLabel('Asignatura')).toHaveValue('');
+  });
+
+  test('R124: cambiar el estado exige una nota y queda en el historial', async ({ page, request, account }) => {
+    const student = await createAccount(request);
+    const { id } = await student.report('El docente publicado no es el del grupo.', 'INFORMACION_INCORRECTA');
+    await inbox(page);
+    const card = page.getByRole('article').filter({ hasText: `N.º ${id}` });
+    const open = card.getByRole('button', { name: `Atender el reporte ${id}` });
+    const sheet = page.getByRole('dialog', { name: `Reporte ${id}` });
+    await open.click();
+    await expect(sheet).toContainText('desde /planificador');
+    await sheet.getByRole('button', { name: 'Guardar cambio' }).click();
+    await expect(sheet.getByRole('alert').last()).toHaveText('Elige el estado nuevo.');
+    await sheet.getByLabel('Estado nuevo').selectOption('En revisión');
+    await sheet.getByRole('button', { name: 'Guardar cambio' }).click();
+    await expect(sheet.getByRole('alert').last()).toHaveText('Escribe una nota para quien reportó.');
+    await sheet.getByLabel('Nota').fill('Lo consultamos con el proyecto.');
+    await sheet.getByRole('button', { name: 'Guardar cambio' }).click();
+    await expect(notice(page, `Reporte ${id}: en revisión.`)).toBeVisible();
+    await expect(card).toContainText('En revisión');
+    await expect(open).toBeFocused();
+    await open.click();
+    await expect(sheet.getByRole('listitem').first()).toContainText('Pendiente → En revisión');
+    await expect(sheet.getByRole('listitem').first()).toContainText(account.nickname);
+    await expect(sheet.getByRole('listitem').first()).toContainText('Lo consultamos con el proyecto.');
+    await expect(sheet.getByLabel('Estado nuevo').getByRole('option', { name: 'En revisión' })).toHaveCount(0);
+    expect((await student.call('GET', `/me/reports/${id}`)).note).toBe('Lo consultamos con el proyecto.');
+  });
+
+  test('R124: si otro administrador se adelantó, se ve su cambio y la nota escrita sigue ahí', async ({ page, request }) => {
+    const student = await createAccount(request);
+    const { id } = await student.report('El grupo aparece dos veces.', 'ERROR_HORARIO');
+    const other = await createAccount(request);
+    await other.setup('promote');
+    await inbox(page);
+    await page.getByRole('button', { name: `Atender el reporte ${id}` }).click();
+    const sheet = page.getByRole('dialog');
+    await sheet.getByLabel('Estado nuevo').selectOption('Descartado');
+    await sheet.getByLabel('Nota').fill('No lo encontramos.');
+    await other.attend(id, 'EN_REVISION', 'Lo estoy revisando.');
+    await sheet.getByRole('button', { name: 'Guardar cambio' }).click();
+    await expect(sheet.getByRole('alert').last()).toContainText('Otro administrador cambió este reporte.');
+    await expect(sheet).toContainText('Lo estoy revisando.');
+    await expect(sheet.getByLabel('Nota')).toHaveValue('No lo encontramos.');
+    await sheet.getByLabel('Estado nuevo').selectOption('Resuelto');
+    await sheet.getByRole('button', { name: 'Guardar cambio' }).click();
+    await expect(notice(page, `Reporte ${id}: resuelto.`)).toBeVisible();
+    expect((await student.call('GET', `/me/reports/${id}`)).status).toBe('RESUELTO');
   });
 });

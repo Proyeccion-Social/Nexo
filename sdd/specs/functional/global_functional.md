@@ -48,9 +48,9 @@ Plan de estudios del estudiante, asignaturas aprobadas y avance en créditos cal
 
 Aplicación web propia, separada del servidor de la API, para buscar, planear, elegir grupos con vista previa, mover bloques, consultar el historial y exportar a PNG, JPG, PDF carta horizontal o impresión. Abre en una página de inicio, se usa sin cuenta, funciona de 360 a 1920 píxeles y cumple WCAG 2.2 AA. Progreso queda oculto.
 
-- Requisitos: R027 — interfaz navegable; R028 — exportación e impresión; R036 — elegir un grupo con vista previa; R042 — días y horas del calendario; R057 — accesibilidad; R059 — avisos legales y términos; R060 — carga de las páginas; R081 — adaptación a la pantalla; R082 — navegadores compatibles; R083 — página de inicio; R087 — la cuenta en la interfaz.
+- Requisitos: R027 — interfaz navegable; R028 — exportación e impresión; R036 — elegir un grupo con vista previa; R042 — días y horas del calendario; R057 — accesibilidad; R059 — avisos legales y términos; R060 — carga de las páginas; R081 — adaptación a la pantalla; R082 — navegadores compatibles; R083 — página de inicio; R087 — la cuenta en la interfaz; R120 — mi cuenta; R121 — eliminar la cuenta desde la interfaz; R122 — formulario de reporte; R123 — mis reportes en la interfaz; R124 — bandeja de reportes en la interfaz.
 - Especificación: [planner-web](../../../openspec/specs/planner-web/spec.md).
-- Features de origen: [5-academic-schedule-planner](../../features/5-academic-schedule-planner/functional/functional.md) (R027 y R028) y [11-web-app-and-design-system](../../features/11-web-app-and-design-system/functional/functional.md) (R027 y R028 modificados; R036, R042, R057, R059, R060 y R081–R083) y [9-accounts-session-verification](../../features/9-accounts-session-verification/functional/functional.md) (R087).
+- Features de origen: [5-academic-schedule-planner](../../features/5-academic-schedule-planner/functional/functional.md) (R027 y R028), [11-web-app-and-design-system](../../features/11-web-app-and-design-system/functional/functional.md) (R027 y R028 modificados; R036, R042, R057, R059, R060 y R081–R083), [9-accounts-session-verification](../../features/9-accounts-session-verification/functional/functional.md) (R087) y [13-account-and-feedback-ui](../../features/13-account-and-feedback-ui/functional/functional.md) (R120–R124).
 
 ### user-accounts
 
@@ -62,7 +62,7 @@ Cuentas con correo institucional verificado: sesión que sigue al cerrar el nave
 
 ### feedback-reports
 
-Reportes de estudiantes con el correo verificado sobre la oferta o la aplicación, con copia de lo reportado y contexto limitado; seguimiento por su autor y bandeja de administración con historial que no se edita. Por ahora, solo API.
+Reportes de estudiantes con el correo verificado sobre la oferta o la aplicación, con copia de lo reportado y contexto limitado; seguimiento por su autor y bandeja de administración con historial que no se edita. Sus pantallas están en `planner-web`.
 
 - Requisitos: R049 — enviar un reporte; R050 — contexto del reporte; R051 — límite de reportes; R052 — mis reportes; R053 — atender reportes; R110 — administradores simultáneos; R111 — reportes al borrar la cuenta.
 - Especificación: [feedback-reports](../../../openspec/specs/feedback-reports/spec.md).

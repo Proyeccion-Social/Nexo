@@ -115,4 +115,6 @@ Decisiones técnicas vigentes consolidadas de la feature inicial. Los detalles y
 - Cambiar de grupo: `PUT /schedules/:id/subjects/:subjectId/group`. Estados de los grupos: `GET /schedules/:id/subjects/:subjectId/groups` y, para el invitado, `POST /planner/options`. La vista previa no hace solicitudes (D053).
 - Pruebas: `node:test` para `format/` y `guest/`; Playwright contra la interfaz compilada, la API real sobre PGlite y una CSP estricta. El flujo principal corre en Chromium, Firefox y WebKit (D048).
 - Pendiente para la feature 15: ajustes de tipografía, logotipo y tonos, y comprobar en un Safari real antes de la 1.0.
-- Decisiones de origen: [11-web-app-and-design-system](../../features/11-web-app-and-design-system/technical/technical.md) (D035–D054).
+- `useAccount()` abre el ingreso, el registro y el formulario de reporte desde cualquier vista; `report({ subject, group, session })` lo abre ya lleno (D140, D141).
+- `usePages` atiende las listas por páginas con cursor (D143). Los filtros de la bandeja son estado de la vista, no de la dirección (D144).
+- Decisiones de origen: [11-web-app-and-design-system](../../features/11-web-app-and-design-system/technical/technical.md) (D035–D054) y [13-account-and-feedback-ui](../../features/13-account-and-feedback-ui/technical/technical.md) (D140–D147).

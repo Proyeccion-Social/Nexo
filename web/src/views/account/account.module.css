@@ -9,3 +9,10 @@
 .list { display: flex; flex-direction: column; gap: 10px; padding-left: 18px; list-style: disc; }
 .narrow { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 420px; }
 .address { font-weight: 600; overflow-wrap: anywhere; }
+.section { display: flex; flex-direction: column; gap: 12px; max-width: 784px; }
+.data {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 16px 24px; margin: 0; padding: 20px;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
+}
+.data dt { color: var(--text-muted); font-size: 14px; line-height: 20px; }
+.data dd { margin: 0; overflow-wrap: anywhere; }
