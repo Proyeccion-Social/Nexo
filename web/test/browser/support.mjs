@@ -134,8 +134,12 @@ export const test = base.extend({
 /** Respuestas de error que la API da a propósito; el navegador las anota en la consola. */
 export const REJECTED = /status of (400|401|403|404|409)/;
 
-/** Falla si axe encuentra algún incumplimiento de WCAG 2.2, niveles A y AA. */
+/**
+ * Falla si axe encuentra algún incumplimiento de WCAG 2.2, niveles A y AA.
+ * Espera a que terminen las animaciones: a medio aparecer, los colores no son los finales.
+ */
 export async function expectAccessible(page) {
+  await page.evaluate(() => Promise.allSettled(document.getAnimations().map(({ finished }) => finished)));
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
   expect(violations.map(({ id, nodes }) => `${id}: ${nodes.map(({ target, failureSummary }) => `${target} ${failureSummary}`).join(' | ')}`)).toEqual([]);
 }
