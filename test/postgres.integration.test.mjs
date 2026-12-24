@@ -385,7 +385,7 @@ test('R049–R054, R110, R111: reportes contra PostgreSQL real, con envíos y ad
   }
 });
 
-test('R130, R131: el plan ficticio en PostgreSQL real, con confirmaciones y cargas de oferta simultáneas', async () => {
+test('R130, R131, R132: el plan ficticio en PostgreSQL real, con confirmaciones y cargas de oferta simultáneas', async () => {
   const url = process.env.DATABASE_URL;
   assert.equal(new URL(url).pathname, '/nexo_integration_test');
   process.env.JWT_SECRET = 'integration-test-secret-with-at-least-32-bytes';
@@ -438,6 +438,31 @@ test('R130, R131: el plan ficticio en PostgreSQL real, con confirmaciones y carg
     assert.equal((await send('import', planForm(csv, { planCode, token: again.body.token }))).status, 200);
     assert.deepEqual(await stored(), after);
 
+    // Sin sus ceros a la izquierda, ni el código ni el prerrequisito se confunden con materias nuevas (R132).
+    const header = 'codigo;nombre;snies;creditos;semestre;tipo;prerrequisitos\n';
+    const count = async () => (await client.query('SELECT count(*)::int AS n FROM subjects')).rows[0].n;
+    const subjects = await count();
+    const trimmed = `${header}990001;MATERIA FICTICIA UNO;;4;1;;\n0990003;;;;;;990002\n`;
+    const { body: rejected } = await send('preview', planForm(trimmed, { planCode }));
+    assert.deepEqual(rejected.errors.map(({ line, message }) => [line, message.match(/\d{6,}/g)]), [[2, ['990001', '0990001']], [3, ['990002', '0990002']]]);
+    const refused = await send('import', planForm(trimmed, { planCode, token: rejected.token }));
+    assert.deepEqual([refused.status, refused.body.code], [400, 'PLAN_FILE_INVALID']);
+    // Tampoco si la materia con ceros aparece entre la vista previa y la confirmación.
+    const fresh = `${header}990008;MATERIA FICTICIA OCHO;;2;;;\n`;
+    const { body: clean } = await send('preview', planForm(fresh, { planCode }));
+    assert.deepEqual(clean.errors, []);
+    await client.query("INSERT INTO subjects (internal_code, name, credits) VALUES ('0990008', 'MATERIA FICTICIA OCHO', 0)");
+    assert.equal((await send('import', planForm(fresh, { planCode, token: clean.token }))).body.code, 'PLAN_FILE_INVALID');
+    assert.equal(await count(), subjects + 1);
+    assert.deepEqual(await stored(), after);
+    // Si el código exacto existe, se acepta aunque haya otro parecido.
+    await client.query("INSERT INTO subjects (internal_code, name, credits) VALUES ('990008', 'MATERIA FICTICIA PARECIDA', 0)");
+    const { body: exact } = await send('preview', planForm(fresh, { planCode }));
+    assert.deepEqual([exact.errors, exact.added.map(({ code }) => code)], [[], ['990008']]);
+    assert.equal((await send('import', planForm(fresh, { planCode, token: exact.token }))).status, 200);
+    assert.deepEqual((await client.query("SELECT internal_code AS code, credits FROM subjects WHERE internal_code IN ('990008', '0990008') ORDER BY 1")).rows,
+      [{ code: '0990008', credits: 0 }, { code: '990008', credits: 2 }]);
+
     // Créditos que se contradicen, en la versión antigua que aún no existe.
     const other = 'codigo;nombre;snies;creditos;semestre;tipo;prerrequisitos\n0990001;;;3;1;;0990002\n';
     const old = { planCode, version: 'ANTIGUO' };
@@ -452,6 +477,7 @@ test('R130, R131: el plan ficticio en PostgreSQL real, con confirmaciones y carg
     await client.query('DELETE FROM users WHERE email = $1', [email]);
     await client.query("DELETE FROM semesters WHERE code = '2097-3'");
     await client.query("DELETE FROM subjects WHERE internal_code LIKE '099000%' AND name LIKE '%FICTICIA%'");
+    await client.query("DELETE FROM subjects WHERE internal_code = '990008' AND name LIKE '%FICTICIA%'");
     await client.query('DELETE FROM study_plans WHERE code = $1', [planCode]);
     await app.close();
     await client.end();

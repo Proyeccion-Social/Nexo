@@ -101,15 +101,46 @@ test('R131: los créditos que se contradicen no se anuncian como cambio y exigen
 });
 
 test('R132: avisa del nombre, la oferta, los prerrequisitos y las asignaturas nuevas', () => {
-  const file = rows('A1,MATERIA  Á1,,,,,', 'A2,Otro nombre,,,,,ZZ', 'A3,Materia A3,,,,,"A1;ZZ"', '913,Nueva,,,,,', 'A5,,,,,,');
+  const file = rows('A1,MATERIA  Á1,,,,,', 'A2,Otro nombre,,,,,ZZ', 'A3,Materia A3,,,,,"A1;ZZ"', '914,Nueva,,,,,', 'A5,,,,,,');
   const changes = planChanges(file, state([known('A1'), known('A2'), known('A3', { offered: false }), known('0913')]));
   assert.deepEqual(changes.warnings.map(({ line, kind }) => [line, kind]), [
     [3, 'NAME'], [3, 'UNKNOWN_PREREQUISITE'], [4, 'NOT_OFFERED'], [4, 'UNKNOWN_PREREQUISITE'], [5, 'NEW_SUBJECT'], [6, 'NEW_SUBJECT']]);
-  assert.match(changes.warnings[4].message, /Existe 0913, Materia 0913: revisa los ceros/);
+  assert.match(changes.warnings[4].message, /^914 no está en la oferta ni en Nexo: se creará/);
   assert.deepEqual(messages(changes), ['6: La asignatura A5 no existe en Nexo y le falta el nombre para crearla.']);
   assert.deepEqual(changes.added.find(({ code }) => code === 'A3').changes, [{ field: 'prerequisites', before: null, after: ['A1'] }]);
   // Sin semestre activo no hay oferta con la que comparar.
   assert.deepEqual(planChanges(file, { ...state([known('A3', { offered: false })]), semester: null }).warnings.filter((w) => w.kind === 'NOT_OFFERED'), []);
+});
+
+test('R132: un código que solo se diferencia en los ceros de uno de Nexo es un error, no una asignatura nueva', () => {
+  const file = rows('913,Nueva,,3,1,,', '0914,,,,,,', '915,Otra,,,,,');
+  const changes = planChanges(file, state([known('0913'), known('914')]));
+  assert.deepEqual(messages(changes), [
+    '2: El código 913 no existe en Nexo y solo se diferencia de 0913, Materia 0913, en los ceros a la izquierda. Excel suele quitarlos: corrige el código en el archivo.',
+    '3: El código 0914 no existe en Nexo y solo se diferencia de 914, Materia 914, en los ceros a la izquierda. Excel suele quitarlos: corrige el código en el archivo.']);
+  // No se anuncian como altas ni se avisa de que se crearán.
+  assert.deepEqual(changes.added.map(({ code }) => code), ['915']);
+  assert.deepEqual(changes.warnings.map(({ line, kind }) => [line, kind]), [[4, 'NEW_SUBJECT']]);
+});
+
+test('R132: un prerrequisito que solo se diferencia en los ceros también es un error', () => {
+  // Aunque el archivo traiga ese mismo código, que también es un error en su línea.
+  const file = rows('A1,Materia A1,,,,,"913;ZZ"', '913,Nueva,,,,,914');
+  const changes = planChanges(file, state([known('A1'), known('0913'), known('0914')]));
+  assert.deepEqual(messages(changes).map((text) => text.split(',')[0]), [
+    '2: El prerrequisito 913 no existe en Nexo y solo se diferencia de 0913',
+    '3: El código 913 no existe en Nexo y solo se diferencia de 0913',
+    '3: El prerrequisito 914 no existe en Nexo y solo se diferencia de 0914']);
+  assert.deepEqual(changes.warnings.map(({ line, kind }) => [line, kind]), [[2, 'UNKNOWN_PREREQUISITE']]);
+});
+
+test('R132: si el código exacto existe en Nexo se acepta aunque haya otro parecido', () => {
+  const file = rows('913,Materia 913,,3,,,', '0913,Materia 0913,,4,,,913');
+  const now = state([known('0913'), known('913')]);
+  const changes = planChanges(file, now);
+  assert.deepEqual([changes.errors, changes.warnings], [[], []]);
+  assert.deepEqual(changes.added.map(({ code }) => code), ['913', '0913']);
+  assert.deepEqual(planWrites(file, now, new Map()).map((row) => row.prerequisites), [null, ['913']]);
 });
 
 test('R132: si ningún prerrequisito existe se conservan los que hubiera', () => {
