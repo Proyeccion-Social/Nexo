@@ -8,6 +8,7 @@ import { useSession } from '../../state/context.ts';
 import { refreshUser } from '../../state/session.ts';
 import { Button } from '../../ui/Button.tsx';
 import { Dialog } from '../../ui/Dialog.tsx';
+import { EmailText } from '../../ui/EmailText.tsx';
 import { Field, FormError, Select, Textarea } from '../../ui/Field.tsx';
 import { toast } from '../../ui/Toast.tsx';
 import { useSubmit } from '../../ui/useSubmit.ts';
@@ -63,7 +64,7 @@ function UnverifiedStep({ email }: { email: string }) {
   return (
     <div className={styles.step}>
       <p>Para reportar, primero confirma tu correo. Te enviamos un enlace a:</p>
-      <p className={styles.address}>{email}</p>
+      <p className={styles.address}><EmailText email={email} /></p>
       <p className={styles.muted}>Ábrelo y vuelve aquí. Si no lo encuentras, revisa el correo no deseado o pide otro.</p>
       <div><Button variant="primary" data-autofocus aria-disabled={sending} onClick={() => { void resend(email); }}>Reenviar enlace</Button></div>
     </div>
