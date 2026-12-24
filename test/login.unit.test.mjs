@@ -13,7 +13,7 @@ test('compara una vez con Bcrypt tanto si el usuario falta como si está inactiv
         calls.push({ password, passwordHash });
         return true;
       } },
-      { signAsync: async () => { throw new Error('No debe emitir un token'); } },
+      { open: async () => { throw new Error('No debe abrir una sesión'); } },
     );
     await assert.rejects(service.login(input), (error) => error.getStatus() === 401);
     assert.equal(calls.length, 1);
@@ -34,9 +34,9 @@ test('una cuenta activa compara su hash real antes de emitir el token', async ()
         calls.push({ password, passwordHash });
         return true;
       } },
-      { signAsync: async () => 'signed-token' },
+      { open: async (userId) => ({ accessToken: `token-de-${userId}` }) },
     );
-    assert.equal((await service.login(input)).accessToken, 'signed-token');
+    assert.equal((await service.login(input)).accessToken, 'token-de-1');
     assert.deepEqual(calls, [{ password: input.password, passwordHash: 'stored-hash' }]);
   } finally {
     if (previousSecret === undefined) delete process.env.JWT_SECRET;

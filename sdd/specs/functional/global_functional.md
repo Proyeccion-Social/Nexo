@@ -48,9 +48,17 @@ Plan de estudios del estudiante, asignaturas aprobadas y avance en créditos cal
 
 Aplicación web propia, separada del servidor de la API, para buscar, planear, elegir grupos con vista previa, mover bloques, consultar el historial y exportar a PNG, JPG, PDF carta horizontal o impresión. Abre en una página de inicio, se usa sin cuenta, funciona de 360 a 1920 píxeles y cumple WCAG 2.2 AA. Progreso queda oculto.
 
-- Requisitos: R027 — interfaz navegable; R028 — exportación e impresión; R036 — elegir un grupo con vista previa; R042 — días y horas del calendario; R057 — accesibilidad; R059 — avisos legales y términos; R060 — carga de las páginas; R081 — adaptación a la pantalla; R082 — navegadores compatibles; R083 — página de inicio.
+- Requisitos: R027 — interfaz navegable; R028 — exportación e impresión; R036 — elegir un grupo con vista previa; R042 — días y horas del calendario; R057 — accesibilidad; R059 — avisos legales y términos; R060 — carga de las páginas; R081 — adaptación a la pantalla; R082 — navegadores compatibles; R083 — página de inicio; R087 — la cuenta en la interfaz.
 - Especificación: [planner-web](../../../openspec/specs/planner-web/spec.md).
-- Features de origen: [5-academic-schedule-planner](../../features/5-academic-schedule-planner/functional/functional.md) (R027 y R028) y [11-web-app-and-design-system](../../features/11-web-app-and-design-system/functional/functional.md) (R027 y R028 modificados; R036, R042, R057, R059, R060 y R081–R083).
+- Features de origen: [5-academic-schedule-planner](../../features/5-academic-schedule-planner/functional/functional.md) (R027 y R028) y [11-web-app-and-design-system](../../features/11-web-app-and-design-system/functional/functional.md) (R027 y R028 modificados; R036, R042, R057, R059, R060 y R081–R083) y [9-accounts-session-verification](../../features/9-accounts-session-verification/functional/functional.md) (R087).
+
+### user-accounts
+
+Cuentas con correo institucional verificado: sesión que sigue al cerrar el navegador, verificación y recuperación por enlaces de un solo uso, consulta y borrado de la propia cuenta, y límite de intentos. Ninguna respuesta revela si un correo tiene cuenta. Una cuenta nueva no entra hasta verificar y se borra a las 24 horas; las anteriores a la `0004` entran y ven, pero no guardan hasta verificar.
+
+- Requisitos: R045 — sesión persistente; R046 — verificación del correo; R047 — recuperación de contraseña; R048 — eliminar la cuenta; R062 — límite de intentos; R084 — envío de correos; R085 — no revelar qué correos existen; R086 — consultar los datos propios.
+- Especificación: [user-accounts](../../../openspec/specs/user-accounts/spec.md).
+- Feature de origen: [9-accounts-session-verification](../../features/9-accounts-session-verification/functional/functional.md).
 
 ### design-system
 
@@ -72,6 +80,6 @@ Carga de la oferta oficial del semestre desde los PDF de horarios, gestión del 
 
 Base de despliegue: API bajo `/api/v1` con `/ping` en la raíz, configuración validada por perfil, conexión a PostgreSQL gestionado (Neon), migraciones SQL controladas y aplicables desde GitHub Actions, y PostgreSQL o la aplicación completa en local con Docker. El servidor de la API no sirve la interfaz. El despliegue en Vercel (R080) queda para la feature 15.
 
-- Requisitos: R074 — prefijo de la API; R075 — configuración validada; R076 — conexión gestionada; R077 — migraciones controladas; R078 — migraciones desde GitHub Actions; R079 — base local de desarrollo.
+- Requisitos: R074 — prefijo de la API; R075 — configuración validada; R076 — conexión gestionada; R077 — migraciones controladas; R078 — migraciones desde GitHub Actions; R079 — base local de desarrollo; R088 — dependencias sin avisos conocidos.
 - Especificación: [deployment-platform](../../../openspec/specs/deployment-platform/spec.md).
-- Features de origen: [7-platform-atlas-alignment](../../features/7-platform-atlas-alignment/functional/functional.md) (R074–R079) y [11-web-app-and-design-system](../../features/11-web-app-and-design-system/functional/functional.md) (R074 y R079 modificados).
+- Features de origen: [7-platform-atlas-alignment](../../features/7-platform-atlas-alignment/functional/functional.md) (R074–R079), [11-web-app-and-design-system](../../features/11-web-app-and-design-system/functional/functional.md) (R074 y R079 modificados) y [9-accounts-session-verification](../../features/9-accounts-session-verification/functional/functional.md) (R088).

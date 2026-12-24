@@ -19,23 +19,12 @@ export async function createTestDatabase({ seed = true } = {}) {
   return { db, executor };
 }
 
-/** USER_REPOSITORY sobre la misma base, para que el guard JWT lea usuarios reales. */
-export function sqlUsers(executor) {
-  const select = 'SELECT id::text AS id, email, nickname, role, active FROM users';
-  return {
-    async exists() { return null; },
-    async save() { throw new Error('No usado en estas pruebas'); },
-    async findByEmail(email) { return (await executor.query(`${select} WHERE email = $1`, [email]))[0] ?? null; },
-    async findById(id) { return (await executor.query(`${select} WHERE id = $1`, [id]))[0] ?? null; },
-  };
-}
-
 let sequence = 0;
-/** Inserta un estudiante activo y devuelve su id como texto. */
-export async function insertStudent(executor, nickname = `Alumno_${++sequence}`) {
+/** Inserta un estudiante activo y devuelve su id como texto. Verificado, salvo que se pida lo contrario. */
+export async function insertStudent(executor, nickname = `Alumno_${++sequence}`, { verified = true } = {}) {
   const code = `2023${1}${String(515 + sequence).padStart(3, '0')}${String(sequence % 299 + 1).padStart(3, '0')}`;
-  const [row] = await executor.query(`INSERT INTO users (email, nickname, password_hash, student_code, entry_semester, role, active)
-    VALUES ($1, $2, 'x', $3, '2023-1', 'ESTUDIANTE', TRUE) RETURNING id::text AS id`,
-  [`${nickname.toLowerCase()}@udistrital.edu.co`, nickname, code]);
+  const [row] = await executor.query(`INSERT INTO users (email, nickname, password_hash, student_code, entry_semester, role, active, email_verified_at)
+    VALUES ($1, $2, 'x', $3, '2023-1', 'ESTUDIANTE', TRUE, CASE WHEN $4 THEN now() END) RETURNING id::text AS id`,
+  [`${nickname.toLowerCase()}@udistrital.edu.co`, nickname, code, verified]);
   return row.id;
 }

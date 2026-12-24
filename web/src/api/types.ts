@@ -13,6 +13,8 @@ export interface User {
   email: string;
   nickname: string;
   role: 'ESTUDIANTE' | 'ADMINISTRADOR';
+  /** Sin verificar se puede entrar y ver, pero no guardar. */
+  emailVerified: boolean;
 }
 
 /** Semestre académico. `code` tiene la forma «2026-1» o «2026-3», y solo uno está activo. */

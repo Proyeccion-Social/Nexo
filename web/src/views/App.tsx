@@ -6,6 +6,7 @@ import { Footer } from './frame/Footer.tsx';
 import { Header } from './frame/Header.tsx';
 import { Notice } from './frame/Notice.tsx';
 import { SkipLink } from './frame/SkipLink.tsx';
+import { VerifyNotice } from './frame/VerifyNotice.tsx';
 import styles from './frame/frame.module.css';
 import { HomePage } from './home/HomePage.tsx';
 import { PlannerPage } from './planner/PlannerPage.tsx';
@@ -17,6 +18,9 @@ const GuidePage = lazy(() => import('./guide/GuidePage.tsx'));
 const TermsPage = lazy(() => import('./terms/TermsPage.tsx'));
 const AdminPage = lazy(() => import('./admin/AdminPage.tsx'));
 const MissingPage = lazy(() => import('./missing/MissingPage.tsx'));
+const VerifyPage = lazy(() => import('./account/VerifyPage.tsx'));
+const RecoverPage = lazy(() => import('./account/RecoverPage.tsx'));
+const ResetPage = lazy(() => import('./account/ResetPage.tsx'));
 const SamplesPage = import.meta.env.DEV ? lazy(() => import('./samples/SamplesPage.tsx')) : null;
 
 /** Direcciones de la aplicación y lo que rodea a todas las vistas. */
@@ -32,6 +36,7 @@ export function App() {
     <AccountDialogs>
       <SkipLink />
       <Notice />
+      <VerifyNotice />
       <Header />
       <main id="contenido" className={styles.main} tabIndex={-1}>
         <Suspense>
@@ -43,6 +48,9 @@ export function App() {
             <Route path="/guia" element={<GuidePage />} />
             <Route path="/terminos" element={<TermsPage />} />
             <Route path="/admin" element={<AdminPage />} />
+            <Route path="/verificar" element={<VerifyPage />} />
+            <Route path="/recuperar" element={<RecoverPage />} />
+            <Route path="/restablecer" element={<ResetPage />} />
             {SamplesPage && <Route path="/_componentes" element={<SamplesPage />} />}
             <Route path="*" element={<MissingPage />} />
           </Routes>

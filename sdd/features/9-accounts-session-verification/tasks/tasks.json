@@ -1,0 +1,477 @@
+{
+  "schema_version": 1,
+  "revision": 28,
+  "plan_revision": 1,
+  "tasks": [
+    {
+      "id": "T001",
+      "title": "Dependencias sin avisos (D087)",
+      "description": "Subir @nestjs/* a las últimas menores y actualizar el lockfile; overrides solo si un aviso no se resuelve así. Si hiciera falta una mayor de una dependencia directa, detenerse y avisar.",
+      "requirement_ids": [
+        "R088"
+      ],
+      "depends_on": [],
+      "acceptance_criteria": [
+        "pnpm audit no informa avisos.",
+        "Compilación y las pruebas unitarias, e2e, de web y de navegador pasan antes de tocar código."
+      ],
+      "status": "done",
+      "evidence": [
+        "pnpm audit sin avisos; sin versiones mayores en dependencias directas",
+        "unit 72/72, e2e 94/94 (4 ejecuciones; una primera con un fallo intermitente en planner-change-group), web 37/37, navegador 116/116, sdd-policy 15/15",
+        "Aviso de pnpm: par opcional chokidar ^6 de @angular-devkit/core 22.3.0 (desarrollo)"
+      ],
+      "history": [
+        {
+          "at": "2026-12-23T19:22:06Z",
+          "event": "done",
+          "detail": "pnpm audit sin avisos; sin versiones mayores en dependencias directas"
+        }
+      ]
+    },
+    {
+      "id": "T002",
+      "title": "Migración 0004 (D067)",
+      "description": "Crear migrations/0004 con las columnas de users y las tablas sessions, email_tokens, signup_reservations y auth_attempts. Actualizar las listas de migraciones de las pruebas. Solo en local.",
+      "requirement_ids": [
+        "R045",
+        "R046",
+        "R047",
+        "R062"
+      ],
+      "depends_on": [
+        "T001"
+      ],
+      "acceptance_criteria": [
+        "Prueba: las cuentas previas quedan con email_verified_at y verify_by en NULL y conservan sus horarios.",
+        "test:unit, test:e2e y test:db local pasan con 0001 a 0004."
+      ],
+      "status": "done",
+      "evidence": [
+        "migrations/0004_accounts.sql; unit 73/73, e2e 94/94, test:db 3/3 en PostgreSQL local con 0001-0004",
+        "Prueba R046 en migrations.unit: cuenta previa sin verificar, sin plazo y con su horario"
+      ],
+      "history": [
+        {
+          "at": "2026-12-23T19:26:03Z",
+          "event": "done",
+          "detail": "migrations/0004_accounts.sql; unit 73/73, e2e 94/94, test:db 3/3 en PostgreSQL local con 0001-0004"
+        }
+      ]
+    },
+    {
+      "id": "T003",
+      "title": "Mailer y configuración (D083, D084)",
+      "description": "Interfaz Mailer, ConsoleMailer, SqsMailer con cliente inyectable y doble en memoria; APP_URL, SQS_QUEUE_URL, AWS_REGION y SUPPORT_EMAIL en env.ts; .env.example y README. SUPPORT_EMAIL sin definir: opcional en local, obligatoria en producción.",
+      "requirement_ids": [
+        "R084"
+      ],
+      "depends_on": [
+        "T001"
+      ],
+      "acceptance_criteria": [
+        "Unitarias: SqsMailer publica to, subject y html con HTML escapado y sin llamar a AWS.",
+        "Unitarias: production no arranca sin APP_URL https, cola o SUPPORT_EMAIL, y ningún registro contiene enlace ni token."
+      ],
+      "status": "done",
+      "evidence": [
+        "src/mail: Mailer, ConsoleMailer, SqsMailer (@aws-sdk/client-sqs 3.1195.0, sin saltar la antigüedad mínima de pnpm), plantillas; env.ts, .env.example y README",
+        "unit 79/79: cola con doble, escape, perfil y arranque de production; audit sin avisos"
+      ],
+      "history": [
+        {
+          "at": "2026-12-23T19:26:03Z",
+          "event": "in_progress",
+          "detail": ""
+        },
+        {
+          "at": "2026-12-23T19:28:18Z",
+          "event": "done",
+          "detail": "src/mail: Mailer, ConsoleMailer, SqsMailer (@aws-sdk/client-sqs 3.1195.0, sin saltar la antigüedad mínima de pnpm), plantillas; env.ts, .env.example y README"
+        }
+      ]
+    },
+    {
+      "id": "T004",
+      "title": "Repositorio de cuentas en SQL (D068)",
+      "description": "Sustituir USER_REPOSITORY y la entidad TypeORM por AccountRepository sobre SQL_EXECUTOR, sin cambiar el comportamiento. Adaptar ayudas de pruebas y web/test/server.mjs.",
+      "requirement_ids": [
+        "R045"
+      ],
+      "depends_on": [
+        "T002"
+      ],
+      "acceptance_criteria": [
+        "Las pruebas existentes de registro, ingreso, horarios y administración pasan usando el repositorio real sobre PGlite."
+      ],
+      "status": "done",
+      "evidence": [
+        "src/auth/account.repository.ts sustituye a la entidad TypeORM; unit 79/79 y e2e 94/94 sobre el repositorio real en PGlite"
+      ],
+      "history": [
+        {
+          "at": "2026-12-23T19:28:18Z",
+          "event": "in_progress",
+          "detail": ""
+        },
+        {
+          "at": "2026-12-23T19:30:20Z",
+          "event": "done",
+          "detail": "src/auth/account.repository.ts sustituye a la entidad TypeORM; unit 79/79 y e2e 94/94 sobre el repositorio real en PGlite"
+        }
+      ]
+    },
+    {
+      "id": "T005",
+      "title": "Sesión persistente en la API (D069–D072)",
+      "description": "Token de acceso de 15 minutos con sid, cookie de renovación con rotación y margen de 10 s, logout, exigencia de JSON contra CSRF, guard con sesión e ingreso con mensaje único. tokenFor crea una sesión real. README.",
+      "requirement_ids": [
+        "R045",
+        "R085"
+      ],
+      "depends_on": [
+        "T004"
+      ],
+      "acceptance_criteria": [
+        "e2e: rotación, margen, reutilización, cierre, vencimiento, atributos de la cookie por perfil y 401 inmediato tras cerrar.",
+        "e2e: correo inexistente y contraseña mala dan la misma respuesta."
+      ],
+      "status": "done",
+      "evidence": [
+        "SessionService, cookie de renovación, guard con sesión, logout y exigencia de JSON; README",
+        "test/session.e2e: rotación, margen, reutilización, cierre, vencimiento, atributos, 415 y mensaje único; unit 79/79, e2e 102/102"
+      ],
+      "history": [
+        {
+          "at": "2026-12-23T19:30:20Z",
+          "event": "in_progress",
+          "detail": ""
+        },
+        {
+          "at": "2026-12-23T19:34:14Z",
+          "event": "done",
+          "detail": "SessionService, cookie de renovación, guard con sesión, logout y exigencia de JSON; README"
+        }
+      ]
+    },
+    {
+      "id": "T006",
+      "title": "Límites de intentos (D079, D080)",
+      "description": "auth_attempts con HMAC, bloqueo por clave, 429 con Retry-After y TRUST_PROXY_HOPS. Aplicar a ingreso y registro; las tareas 7 a 9 lo aplican a sus rutas.",
+      "requirement_ids": [
+        "R062"
+      ],
+      "depends_on": [
+        "T005"
+      ],
+      "acceptance_criteria": [
+        "e2e: cada límite de ingreso y registro, ventana cumplida y mismo resultado exista o no la cuenta.",
+        "test:db: intentos concurrentes no superan el límite."
+      ],
+      "status": "done",
+      "evidence": [
+        "src/auth/rate-limit.ts, 429 TOO_MANY_ATTEMPTS con Retry-After, TRUST_PROXY_HOPS",
+        "test/rate-limit.e2e (7) y test:db 4/4 con 20 intentos concurrentes; e2e 109/109, unit 79/79"
+      ],
+      "history": [
+        {
+          "at": "2026-12-23T19:34:14Z",
+          "event": "in_progress",
+          "detail": ""
+        },
+        {
+          "at": "2026-12-23T19:37:53Z",
+          "event": "done",
+          "detail": "src/auth/rate-limit.ts, 429 TOO_MANY_ATTEMPTS con Retry-After, TRUST_PROXY_HOPS"
+        }
+      ]
+    },
+    {
+      "id": "T007",
+      "title": "Verificación, plazo y bloqueo de guardado (D073, D074, D076, D081)",
+      "description": "Enlaces de un solo uso que no duran más que la cuenta, confirmar con contraseña, reenvío que no extiende el plazo, cuenta nueva sin ingreso, borrado a las 24 horas y 403 EMAIL_NOT_VERIFIED por defecto.",
+      "requirement_ids": [
+        "R046",
+        "R062",
+        "R084",
+        "R085"
+      ],
+      "depends_on": [
+        "T003",
+        "T006"
+      ],
+      "acceptance_criteria": [
+        "e2e: cuenta nueva y anterior, enlace usado, vencido y reemplazado, reenvío sin extender verify_by, borrado a las 24 horas sin tocar cuentas anteriores.",
+        "e2e: recorre el enrutador y toda ruta que guarda responde 403 sin verificar; el planificador de invitado sigue igual."
+      ],
+      "status": "done",
+      "evidence": [
+        "Links, VerificationService, AccountCleanup, guard con 403 EMAIL_NOT_VERIFIED y AdminGuard",
+        "test/verification.e2e (9), incluida la que recorre el enrutador; unit 79/79, e2e 109/109 antes de añadirlas"
+      ],
+      "history": [
+        {
+          "at": "2026-12-23T19:37:53Z",
+          "event": "in_progress",
+          "detail": ""
+        },
+        {
+          "at": "2026-12-23T19:40:35Z",
+          "event": "done",
+          "detail": "Links, VerificationService, AccountCleanup, guard con 403 EMAIL_NOT_VERIFIED y AdminGuard"
+        }
+      ]
+    },
+    {
+      "id": "T008",
+      "title": "Registro sin enumeración (D077, D078)",
+      "description": "Respuesta 201 única, reservas de 24 horas, avisos por caso, apodo en uso informado y tiempo mínimo de respuesta. README.",
+      "requirement_ids": [
+        "R085",
+        "R046"
+      ],
+      "depends_on": [
+        "T007"
+      ],
+      "acceptance_criteria": [
+        "e2e: mismo código y cuerpo para correo nuevo, usado y código usado; el aviso llega al correo correcto sin datos ajenos; SUPPORT_EMAIL omitido si no está.",
+        "e2e: el apodo de un registro que no creó cuenta queda ocupado 24 horas; el tiempo mínimo se cumple."
+      ],
+      "status": "done",
+      "evidence": [
+        "signUp transaccional, reservas de 24 h, avisos por caso y tiempo mínimo; 409 solo por apodo",
+        "test/registration.e2e (7); unit 77/77, e2e 124/124, test:db 4/4. Las pruebas unitarias antiguas del registro pasaron a e2e sobre PGlite"
+      ],
+      "history": [
+        {
+          "at": "2026-12-23T19:40:35Z",
+          "event": "in_progress",
+          "detail": ""
+        },
+        {
+          "at": "2026-12-23T19:42:30Z",
+          "event": "done",
+          "detail": "signUp transaccional, reservas de 24 h, avisos por caso y tiempo mínimo; 409 solo por apodo"
+        }
+      ]
+    },
+    {
+      "id": "T009",
+      "title": "Recuperación de contraseña (D075)",
+      "description": "forgot y reset: cambia la contraseña, verifica y borra sesiones, enlaces e intentos en una transacción.",
+      "requirement_ids": [
+        "R047",
+        "R062",
+        "R085"
+      ],
+      "depends_on": [
+        "T007"
+      ],
+      "acceptance_criteria": [
+        "e2e: enlace de un solo uso de 1 hora, sesiones y tokens de acceso invalidados al instante, correo sin cuenta con la misma respuesta."
+      ],
+      "status": "done",
+      "evidence": [
+        "RecoveryService, password/forgot y password/reset",
+        "test/recovery.e2e (6) y el mínimo de tiempo de forgot en registration.e2e"
+      ],
+      "history": [
+        {
+          "at": "2026-12-23T19:42:30Z",
+          "event": "in_progress",
+          "detail": ""
+        },
+        {
+          "at": "2026-12-23T19:43:21Z",
+          "event": "done",
+          "detail": "RecoveryService, password/forgot y password/reset"
+        }
+      ]
+    },
+    {
+      "id": "T010",
+      "title": "Cuenta propia: consultar y borrar (D082)",
+      "description": "GET /auth/me ampliado y DELETE /auth/me con contraseña. README.",
+      "requirement_ids": [
+        "R086",
+        "R048"
+      ],
+      "depends_on": [
+        "T007"
+      ],
+      "acceptance_criteria": [
+        "e2e: los campos sin secretos; tras borrar no queda ninguna fila del usuario en ninguna tabla; contraseña mala da 403 y conserva la cuenta."
+      ],
+      "status": "done",
+      "evidence": [
+        "OwnAccountService: GET /auth/me ampliado y DELETE /auth/me; README",
+        "test/own-account.e2e (3): sin filas en ninguna tabla tras borrar; unit 77/77, e2e 133/133"
+      ],
+      "history": [
+        {
+          "at": "2026-12-23T19:43:21Z",
+          "event": "in_progress",
+          "detail": ""
+        },
+        {
+          "at": "2026-12-23T19:46:56Z",
+          "event": "done",
+          "detail": "OwnAccountService: GET /auth/me ampliado y DELETE /auth/me; README"
+        }
+      ]
+    },
+    {
+      "id": "T011",
+      "title": "Web: sesión persistente y cierre (D085)",
+      "description": "Token en memoria, renovación única entre pestañas y marca en localStorage, en api/ y state/. Adaptar web/test/browser/support.mjs y server.mjs.",
+      "requirement_ids": [
+        "R087",
+        "R045"
+      ],
+      "depends_on": [
+        "T005"
+      ],
+      "acceptance_criteria": [
+        "Unitarias del cliente: renueva una vez ante 401 y no guarda tokens.",
+        "Navegador: la sesión sigue al recargar y en dos pestañas, y cerrar sesión la termina."
+      ],
+      "status": "done",
+      "evidence": [
+        "Token en memoria, renovación única entre pestañas, marca sin datos, cierre en el servidor",
+        "web unit 40/40; test/browser/session.spec (3) pasa; quedan 5 casos de registro que resuelve T012"
+      ],
+      "history": [
+        {
+          "at": "2026-12-23T19:46:56Z",
+          "event": "in_progress",
+          "detail": ""
+        },
+        {
+          "at": "2026-12-23T19:51:36Z",
+          "event": "done",
+          "detail": "Token en memoria, renovación única entre pestañas, marca sin datos, cierre en el servidor"
+        }
+      ]
+    },
+    {
+      "id": "T012",
+      "title": "Web: verificar, reenviar y recuperar (D085)",
+      "description": "Páginas /verificar, /recuperar y /restablecer, confirmación del correo escrito antes de registrar, enlaces en el ingreso y aviso en views/frame. En views/frame y ayudas de navegador, solo lo necesario; sin tocar views/planner ni views/schedule.",
+      "requirement_ids": [
+        "R087"
+      ],
+      "depends_on": [
+        "T008",
+        "T009",
+        "T011"
+      ],
+      "acceptance_criteria": [
+        "Playwright en los tres navegadores: registrar (con Corregir), verificar, ingresar, reenviar y recuperar; accesibilidad y ancho móvil.",
+        "git diff no toca views/planner ni views/schedule; la carga inicial sigue en 200 KB o menos."
+      ],
+      "status": "done",
+      "evidence": [
+        "Páginas /verificar, /recuperar y /restablecer, confirmación del correo al registrar, enlaces en el ingreso y aviso en views/frame; views/planner y views/schedule sin cambios; inicio 193 kB",
+        "account, recovery y session en Chromium, y en Firefox y WebKit con configuración temporal (2 casos de foco al cerrar diálogo fallan en WebKit igual que en develop); accesibilidad y 320 px; main.spec R082 con test.slow: 20/20 en WebKit"
+      ],
+      "history": [
+        {
+          "at": "2026-12-23T19:51:36Z",
+          "event": "in_progress",
+          "detail": ""
+        },
+        {
+          "at": "2026-12-23T20:15:59Z",
+          "event": "done",
+          "detail": "Páginas /verificar, /recuperar y /restablecer, confirmación del correo al registrar, enlaces en el ingreso y aviso en views/frame; views/planner y views/schedule sin cambios; inicio 193 kB"
+        }
+      ]
+    },
+    {
+      "id": "T013",
+      "title": "Verificación completa",
+      "description": "Ejecutar toda la batería en local y revisar la documentación.",
+      "requirement_ids": [
+        "R045",
+        "R046",
+        "R047",
+        "R048",
+        "R062",
+        "R084",
+        "R085",
+        "R086",
+        "R087",
+        "R088"
+      ],
+      "depends_on": [
+        "T010",
+        "T012"
+      ],
+      "acceptance_criteria": [
+        "test:unit, test:e2e, test:db local, web:test, web:test:browser, sdd-policy, openspec validate --strict y pnpm audit pasan."
+      ],
+      "status": "done",
+      "evidence": [
+        "build, unit 77/77, e2e 133/133, web 40/40, test:db 4/4 (PostgreSQL 18 local), sdd-policy 15/15, openspec --strict, pnpm audit sin avisos e instalación estricta del CI: pasan. Navegador 123/124: falla keyboard.spec 'crear la cuenta, solo con teclado', que necesita autorización para cambiarse",
+        "build y web:build: exit 0",
+        "unit 77/77, e2e 133/133, web unit 40/40, test:db local 4/4, sdd-policy 15/15",
+        "navegador 124/124 (configuración temporal con --bypass-lock por el Vite del usuario; borrada)",
+        "openspec validate --strict: valid; pnpm audit: sin vulnerabilidades; instalación estricta en copia limpia: exit 0",
+        "tras la revisión: consume() corregido para PostgreSQL real (src/auth/links.ts) y prueba nueva en test/postgres.integration.test.mjs",
+        "repetidas: unit 77/77, e2e 133/133, test:db local 5/5, navegador 124/124",
+        "revisión en navegador: 8 pasos en computador y 360 px, claro y oscuro; capturas en ../revision-9",
+        "planner-change-group: 20/20"
+      ],
+      "history": [
+        {
+          "at": "2026-12-23T20:15:59Z",
+          "event": "in_progress",
+          "detail": ""
+        },
+        {
+          "at": "2026-12-23T20:21:23Z",
+          "event": "blocked",
+          "detail": "build, unit 77/77, e2e 133/133, web 40/40, test:db 4/4 (PostgreSQL 18 local), sdd-policy 15/15, openspec --strict, pnpm audit sin avisos e instalación estricta del CI: pasan. Navegador 123/124: falla keyboard.spec 'crear la cuenta, solo con teclado', que necesita autorización para cambiarse"
+        },
+        {
+          "at": "2026-12-24T18:47:35Z",
+          "event": "done",
+          "detail": "build y web:build: exit 0"
+        },
+        {
+          "at": "2026-12-24T19:11:03Z",
+          "event": "done",
+          "detail": "tras la revisión: consume() corregido para PostgreSQL real (src/auth/links.ts) y prueba nueva en test/postgres.integration.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "T014",
+      "title": "Aplicar 0004 en Neon develop (D088)",
+      "description": "Solo si T013 pasa. Comprobar sin imprimir valores que el .env apunta a la rama develop de Neon y que ya tiene la 0003; si no, detenerse. Aplicar 0004 por conexión directa. Sin pruebas automáticas contra Neon.",
+      "requirement_ids": [
+        "R046"
+      ],
+      "depends_on": [
+        "T013"
+      ],
+      "acceptance_criteria": [
+        "Las comprobaciones previas pasan y 0004 queda registrada; una segunda ejecución no cambia nada.",
+        "El número de usuarios y horarios es igual antes y después."
+      ],
+      "status": "done",
+      "evidence": [
+        "servidor del .env = develop (comparado sin mostrarlo); 0001-0003 presentes",
+        "0004 aplicada por conexión directa (un primer intento expiró al conectar, sin cambios); repetición: sin cambios",
+        "conteos iguales: users 1, schedules 2, schedule_groups 4; users.email_verified_at existe"
+      ],
+      "history": [
+        {
+          "at": "2026-12-24T18:48:46Z",
+          "event": "done",
+          "detail": "servidor del .env = develop (comparado sin mostrarlo); 0001-0003 presentes"
+        }
+      ]
+    }
+  ]
+}

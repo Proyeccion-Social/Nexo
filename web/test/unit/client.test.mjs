@@ -56,3 +56,39 @@ test('los archivos viajan como formulario, sin content-type propio', async () =>
   assert.ok(calls[0].body instanceof FormData);
   assert.equal(calls[0].headers['content-type'], undefined);
 });
+
+/** Token con la forma de un JWT, del que la interfaz solo lee a quién pertenece. */
+const jwt = (sub, n) => `x.${Buffer.from(JSON.stringify({ sub, n })).toString('base64url')}.x`;
+
+test('un 401 renueva la sesión una sola vez, aunque fallen dos solicitudes, y las repite', async () => {
+  const [old, fresh] = [jwt('1', 1), jwt('1', 2)];
+  const calls = fakeApi(({ url, headers }) => {
+    if (url.endsWith('/auth/refresh')) return { body: { accessToken: fresh } };
+    return headers.authorization === `Bearer ${fresh}` ? { body: [] } : { status: 401, body: { message: 'Vencido' } };
+  });
+  token.set(old);
+  await Promise.all([api.schedules(), api.campuses()]);
+  const refreshes = calls.filter(({ url }) => url.endsWith('/auth/refresh'));
+  assert.equal(refreshes.length, 1);
+  assert.equal(refreshes[0].headers['content-type'], 'application/json');
+  assert.equal(calls.length, 5);
+});
+
+test('si en otra pestaña ingresó otra persona, no se sigue con su cuenta', async () => {
+  let closed = 0;
+  handleUnauthorized(() => { closed += 1; });
+  const calls = fakeApi(({ url }) => url.endsWith('/auth/refresh')
+    ? { body: { accessToken: jwt('2', 1) } } : { status: 401, body: { message: 'Vencido' } });
+  token.set(jwt('1', 1));
+  await assert.rejects(api.createSchedule('Nuevo', ''), { status: 401 });
+  assert.equal(calls.length, 2, 'la solicitud no se repite con la otra cuenta');
+  assert.deepEqual([closed, token.get(), token.saved()], [1, null, true]);
+});
+
+test('el token de acceso no se guarda en el navegador: solo una marca sin datos', () => {
+  token.set('secreto-de-prueba');
+  assert.equal(localStorage.getItem('nexo.session'), '1');
+  assert.equal(sessionStorage.getItem('nexo.token'), null);
+  token.clear();
+  assert.equal(localStorage.getItem('nexo.session'), null);
+});

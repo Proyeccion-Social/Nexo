@@ -7,3 +7,5 @@
   color: var(--text-soft); font-size: 14px; line-height: 21px;
 }
 .list { display: flex; flex-direction: column; gap: 10px; padding-left: 18px; list-style: disc; }
+.narrow { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 420px; }
+.address { font-weight: 600; overflow-wrap: anywhere; }

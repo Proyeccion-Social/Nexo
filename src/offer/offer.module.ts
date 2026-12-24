@@ -4,6 +4,7 @@ import {
   HttpCode, Inject, Injectable, Module, NotFoundException, Param, ParseIntPipe, Post, Put, Query, UploadedFiles,
   UseGuards, UseInterceptors,
 } from '@nestjs/common';
+import { emailNotVerified } from '../auth/jwt-auth.guard.js';
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth, ApiConflictResponse, ApiConsumes, ApiTags } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
@@ -43,8 +44,9 @@ class CreditsDto {
 @Injectable()
 export class AdminGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {
-    const { user } = context.switchToHttp().getRequest<{ user?: { role?: string } }>();
+    const { user, emailVerified } = context.switchToHttp().getRequest<{ user?: { role?: string }; emailVerified?: boolean }>();
     if (user?.role !== 'ADMINISTRADOR') throw new ForbiddenException('Se requiere el rol administrador');
+    if (!emailVerified) throw emailNotVerified();
     return true;
   }
 }

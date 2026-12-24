@@ -1,4 +1,4 @@
-import { expect, newPerson, notice, REJECTED, test } from './support.mjs';
+import { emailedToken, expect, expectAccessible, newPerson, notice, REJECTED, test } from './support.mjs';
 
 test.use({ allowed: [REJECTED] });
 
@@ -57,16 +57,42 @@ test('R059: si el texto cabe completo, se puede aceptar de una vez', async ({ pa
   await expect(dialog(page).getByRole('checkbox')).toBeEnabled();
 });
 
-test('crear cuenta, salir y volver a ingresar contra la API real', async ({ page }) => {
+/** Envía el formulario de registro y confirma el correo que muestra la interfaz. */
+async function sendRegistration(page) {
+  await dialog(page).getByRole('button', { name: 'Crear cuenta' }).click();
+  await expect(dialog(page)).toHaveAccessibleName('Confirma tu correo');
+  await dialog(page).getByRole('button', { name: 'Sí, es mi correo' }).click();
+}
+
+test('crear cuenta, confirmar el correo, salir y volver a ingresar contra la API real', async ({ page, request }) => {
   const person = newPerson();
   await page.goto('/planificador');
   await openRegister(page);
   await acceptTerms(page);
-  await fill(page, person);
+  await fill(page, { ...person, email: `mal.${person.email}` });
   await dialog(page).getByRole('button', { name: 'Crear cuenta' }).click();
-  await expect(notice(page, 'Cuenta creada. ¡Bienvenido a Nexo!')).toBeVisible();
-  await expect(dialog(page)).toHaveCount(0);
+  // Antes de enviar se ve el correo escrito y se puede corregir.
+  await expect(dialog(page)).toContainText(`mal.${person.email}`);
+  await expectAccessible(page);
+  await dialog(page).getByRole('button', { name: 'Corregir' }).click();
+  await dialog(page).getByLabel('Correo institucional').fill(person.email);
+  await sendRegistration(page);
+  await expect(dialog(page)).toHaveAccessibleName('Revisa tu correo');
+  await expect(dialog(page)).toContainText(person.email);
+  await dialog(page).getByRole('button', { name: 'Entendido' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Horario de invitado');
+
+  await page.goto(`/verificar#token=${await emailedToken(request, person.email)}`);
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Confirmar' }).click();
+  await page.getByLabel('Contraseña').fill('otra-clave');
+  await page.getByRole('button', { name: 'Confirmar' }).click();
+  await expect(page.getByRole('main').getByRole('alert')).toHaveText('Correo o contraseña incorrectos, o cuenta sin verificar');
+  await page.getByLabel('Contraseña').fill(person.password);
+  await page.getByRole('button', { name: 'Confirmar' }).click();
+  await expect(notice(page, 'Correo verificado. Ya iniciaste sesión.')).toBeVisible();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Aún no tienes horarios en este semestre');
+
   await banner(page).getByRole('button', { name: person.nickname }).click();
   await page.getByRole('menuitem', { name: 'Cerrar sesión' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Horario de invitado');
@@ -86,16 +112,17 @@ test('los errores salen dentro del diálogo, con el mensaje de la API', async ({
   await banner(page).getByRole('button', { name: 'Ingresar' }).click();
   await fill(page, { email: account.email, password: 'otra-clave' });
   await dialog(page).getByRole('button', { name: 'Ingresar' }).click();
-  await expect(dialog(page).getByRole('alert')).toHaveText('Credenciales inválidas');
+  await expect(dialog(page).getByRole('alert')).toHaveText('Correo o contraseña incorrectos, o cuenta sin verificar');
+  await expect(dialog(page).getByRole('link', { name: 'Reenviar el enlace de verificación' })).toBeVisible();
+  await expect(dialog(page).getByRole('link', { name: '¿Olvidaste tu contraseña?' })).toBeVisible();
   // Pasar a registro cierra este diálogo y conserva a dónde vuelve el foco.
   await dialog(page).getByRole('button', { name: 'Crear cuenta' }).click();
   await acceptTerms(page);
-  await fill(page, { ...newPerson(), email: account.email });
-  const send = dialog(page).getByRole('button', { name: 'Crear cuenta' });
-  await send.click();
-  await expect(dialog(page).getByRole('alert')).toHaveText('Ya existe un usuario con ese email');
+  await fill(page, { ...newPerson(), nickname: account.nickname });
+  await sendRegistration(page);
+  await expect(dialog(page).getByRole('alert')).toHaveText('Ese apodo ya está en uso');
   await fill(page, { ...newPerson(), studentCode: '123' });
-  await send.click();
+  await sendRegistration(page);
   await expect(dialog(page).getByRole('alert')).toContainText('El código debe tener 11 dígitos');
   await page.keyboard.press('Escape');
   await expect(banner(page).getByRole('button', { name: 'Ingresar' })).toBeFocused();

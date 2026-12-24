@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { login } from '../../state/session.ts';
 import { Button, TextButton } from '../../ui/Button.tsx';
 import { Dialog } from '../../ui/Dialog.tsx';
@@ -28,8 +29,10 @@ export function LoginDialog({ onClose, onRegister }: { onClose: () => void; onRe
             value={password} onChange={(event) => setPassword(event.target.value)} />}
         </Field>
         <FormError message={error} />
+        {error && <p className={styles.small}><Link to="/verificar" onClick={onClose}>Reenviar el enlace de verificación</Link></p>}
         <Button type="submit" variant="primary" aria-disabled={sending}>Ingresar</Button>
       </form>
+      <p className={styles.small}><Link to="/recuperar" onClick={onClose}>¿Olvidaste tu contraseña?</Link></p>
       <p className={styles.small}>¿No tienes cuenta? <TextButton onClick={onRegister}>Crear cuenta</TextButton></p>
     </Dialog>
   );

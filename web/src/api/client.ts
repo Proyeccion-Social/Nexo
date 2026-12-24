@@ -3,7 +3,7 @@ import type {
   Semester, SlotTime, StudyPlan, User, Validation,
 } from './types.ts';
 
-const TOKEN_KEY = 'nexo.token';
+const SESSION_KEY = 'nexo.session';
 
 // Toda la API cuelga de /api/v1 (D026); aquí es el único lugar donde se escribe el prefijo.
 const API_PREFIX = '/api/v1';
@@ -31,11 +31,24 @@ export class ApiError extends Error {
   }
 }
 
-/** Token de la sesión. Está en sessionStorage, así que se borra al cerrar la pestaña. */
+/**
+ * El token de acceso solo vive en memoria: ningún script puede leer uno guardado. La sesión dura en una
+ * cookie HttpOnly; aquí queda apenas una marca, sin datos, para saber si hay que intentar recuperarla.
+ */
+let accessToken: string | null = null;
+
 export const token = {
-  get: (): string | null => sessionStorage.getItem(TOKEN_KEY),
-  set: (value: string): void => sessionStorage.setItem(TOKEN_KEY, value),
-  clear: (): void => sessionStorage.removeItem(TOKEN_KEY),
+  get: (): string | null => accessToken,
+  set: (value: string): void => {
+    accessToken = value;
+    localStorage.setItem(SESSION_KEY, '1');
+  },
+  clear: (): void => {
+    accessToken = null;
+    localStorage.removeItem(SESSION_KEY);
+  },
+  /** Este navegador inició una sesión y no la ha cerrado. */
+  saved: (): boolean => localStorage.getItem(SESSION_KEY) !== null,
 };
 
 let onUnauthorized = (): void => {};
@@ -43,6 +56,11 @@ let onUnauthorized = (): void => {};
 /** Define qué hacer cuando el servidor deja de aceptar la sesión. Al llamarla, el token ya está borrado. */
 export function handleUnauthorized(callback: () => void): void {
   onUnauthorized = callback;
+}
+
+/** Avisa que la sesión que había en este navegador ya no sirve. */
+export function sessionExpired(): void {
+  onUnauthorized();
 }
 
 function parse(text: string): unknown {
@@ -55,16 +73,12 @@ function parse(text: string): unknown {
   }
 }
 
-/**
- * Única salida a la red. Devuelve el cuerpo de la respuesta, o null si no trae; lanza ApiError en cualquier
- * otro caso.
- */
-async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+/** Única salida a la red. Lanza ApiError solo si la solicitud no llega. */
+async function send(method: string, path: string, body: unknown, bearer: string | null) {
   const form = body instanceof FormData; // el navegador pone el boundary
-  const sent = token.get();
   const headers: Record<string, string> = {};
   if (body !== undefined && !form) headers['content-type'] = 'application/json';
-  if (sent) headers.authorization = `Bearer ${sent}`;
+  if (bearer) headers.authorization = `Bearer ${bearer}`;
   let response: Response;
   try {
     response = await fetch(`${API_PREFIX}${path}`,
@@ -72,14 +86,65 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   } catch {
     throw new ApiError(0, { message: 'No hay conexión con el servidor. Inténtalo de nuevo.' });
   }
-  const data = parse(await response.text());
-  // Si entretanto se ingresó de nuevo, este 401 es de la sesión anterior y no cierra la actual.
-  if (response.status === 401 && sent && token.get() === sent) {
-    token.clear();
-    onUnauthorized();
+  return { status: response.status, ok: response.ok, data: parse(await response.text()) };
+}
+
+/** Las pestañas de un navegador comparten la cookie: la usan de una en una. */
+function withSessionLock<T>(work: () => Promise<T>): Promise<T> {
+  return navigator.locks ? navigator.locks.request(SESSION_KEY, work) as Promise<T> : work();
+}
+
+/** Id de la persona a la que pertenece un token, para no seguir con la cuenta de otra. */
+function ownerOf(jwt: string): string {
+  try {
+    return String((JSON.parse(atob(jwt.split('.')[1].replaceAll('-', '+').replaceAll('_', '/'))) as { sub?: string }).sub);
+  } catch {
+    return jwt;
   }
-  if (!response.ok) throw new ApiError(response.status, data as ErrorBody | null);
-  return data as T;
+}
+
+let renewal: Promise<boolean> | null = null;
+
+/**
+ * Pide un token de acceso nuevo con la cookie. `false` si no hay sesión; si la había y ya no vale, avisa.
+ * Varias solicitudes a la vez comparten la misma renovación.
+ */
+export function renew(): Promise<boolean> {
+  renewal ??= withSessionLock(async () => {
+    if (!token.saved()) return false;
+    const previous = accessToken;
+    const answer = await send('POST', '/auth/refresh', {}, null);
+    if (!token.saved()) return false; // se cerró mientras tanto
+    if (answer.status === 401) {
+      token.clear();
+      onUnauthorized();
+      return false;
+    }
+    if (!answer.ok) throw new ApiError(answer.status, answer.data as ErrorBody | null);
+    const next = (answer.data as { accessToken: string }).accessToken;
+    if (previous && ownerOf(previous) !== ownerOf(next)) {
+      // En otra pestaña ingresó otra persona: esta no sigue con su cuenta sin decirlo.
+      accessToken = null;
+      onUnauthorized();
+      return false;
+    }
+    token.set(next);
+    return true;
+  }).finally(() => { renewal = null; });
+  return renewal;
+}
+
+/** Devuelve el cuerpo de la respuesta, o null si no trae; lanza ApiError en cualquier otro caso. */
+async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const sent = accessToken;
+  let answer = await send(method, path, body, sent);
+  if (answer.status === 401 && sent) {
+    // El token de acceso dura 15 minutos: se renueva una vez y se repite la solicitud.
+    if (accessToken === sent) await renew();
+    if (accessToken && accessToken !== sent) answer = await send(method, path, body, accessToken);
+  }
+  if (!answer.ok) throw new ApiError(answer.status, answer.data as ErrorBody | null);
+  return answer.data as T;
 }
 
 /** Filtros de la búsqueda; null es «sin filtrar». */
@@ -108,6 +173,14 @@ export const api = {
   register: (input: { email: string; nickname: string; studentCode: string; password: string }) =>
     request<unknown>('POST', '/auth/register', input),
   me: () => request<User>('GET', '/auth/me'),
+  logout: () => withSessionLock(() => request<null>('POST', '/auth/logout', {})),
+  /** Devuelve la sesión si la cuenta era nueva, o null si ya existía antes de la verificación. */
+  verify: (link: string, password?: string) =>
+    request<{ accessToken: string } | null>('POST', '/auth/verify', { token: link, password }),
+  resendVerification: (email: string) => request<null>('POST', '/auth/verification', { email }),
+  forgotPassword: (email: string) => request<null>('POST', '/auth/password/forgot', { email }),
+  resetPassword: (link: string, password: string) =>
+    request<null>('POST', '/auth/password/reset', { token: link, password }),
   myStudyPlan: () => request<{ studyPlan: StudyPlan | null }>('GET', '/me/study-plan'),
 
   semesters: () => request<Semester[]>('GET', '/catalog/semesters'),

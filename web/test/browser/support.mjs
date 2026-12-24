@@ -41,21 +41,28 @@ async function groupId(request, subject, code) {
   return (await subjectNamed(request, subject)).groups.find((group) => group.code === code).id;
 }
 
+/** El enlace que habría llegado por correo a esa dirección. */
+export async function emailedToken(request, email) {
+  const { token } = await (await request.post('/__test/link', { data: { email: email.toLowerCase() } })).json();
+  return token;
+}
+
 /**
- * Crea una cuenta por la API y deja su sesión en la página. La marca «prueba» evita que vuelva a ingresar en
- * cada carga, para poder probar también el cierre de sesión.
+ * Crea una cuenta por la API, confirma su correo y deja la sesión en la página: la cookie queda en el
+ * navegador y la marca de sesión se pone una sola vez, para poder probar también el cierre.
  */
 async function signIn(page, request) {
   const person = newPerson();
-  const { email, password } = person;
   expect((await request.post(`${API}/auth/register`, { data: person })).status()).toBe(201);
-  const { accessToken } = await (await request.post(`${API}/auth/login`, { data: { email, password } })).json();
-  await page.addInitScript((token) => {
+  const verified = await page.request.post(`${API}/auth/verify`,
+    { data: { token: await emailedToken(request, person.email), password: person.password } });
+  const { accessToken } = await verified.json();
+  await page.addInitScript(() => {
     if (!sessionStorage.getItem('prueba')) {
       sessionStorage.setItem('prueba', '1');
-      sessionStorage.setItem('nexo.token', token);
+      localStorage.setItem('nexo.session', '1');
     }
-  }, accessToken);
+  });
   return new Account(request, { ...person, token: accessToken });
 }
 
