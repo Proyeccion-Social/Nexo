@@ -92,7 +92,7 @@ export class ImportJobs {
       });
     } catch (error) {
       console.error('Carga de oferta:', error);
-      const message = error instanceof Error && /horarios|PDF/.test(error.message) ? error.message : 'No se pudo cargar la oferta.';
+      const message = error instanceof Error && /horarios|PDF/.test(error.message) ? error.message.slice(0, 500) : 'No se pudo cargar la oferta.';
       await this.sql.query("UPDATE offer_imports SET status = 'failed', error = $2, finished_at = now() WHERE id = $1 AND status = 'processing'",
         [id, message]).catch((failure: unknown) => console.error('Carga de oferta, sin poder guardar el fallo:', failure));
     }

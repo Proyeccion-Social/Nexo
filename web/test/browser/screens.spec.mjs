@@ -1,4 +1,4 @@
-import { expect, expectAccessible, groupId, guestData, openPlanner, planCsv, reviewPlan, test } from './support.mjs';
+import { createAccount, expect, expectAccessible, groupId, guestData, openPlanner, planCsv, reviewPlan, test } from './support.mjs';
 
 const WIDTHS = [360, 390, 768, 1024, 1200, 1280, 1440, 1920];
 // Nombres largos, un domingo y una franja llena: el caso más apretado de la oferta de prueba.
@@ -227,6 +227,20 @@ test('R120, R121, R122: mi cuenta y sus diálogos', async ({ page, account }) =>
   await expect(dialog.getByRole('button', { name: 'Reenviar enlace' })).toBeVisible();
   await sweep(page, 'reporte sin verificar');
   await accessible(page);
+});
+
+test('R081, R120, R122: un correo ancho no se parte a mitad de palabra', async ({ page, request }) => {
+  // Las letras más anchas, para que no dependa del correo aleatorio de las demás pruebas.
+  const account = await createAccount(request, page.request, { email: `wmwmwmwm.${Date.now()}@udistrital.edu.co` });
+  await page.addInitScript(() => localStorage.setItem('nexo.session', '1'));
+  await page.goto('/cuenta');
+  await expect(page.getByRole('main')).toContainText(account.email);
+  await sweep(page, 'mi cuenta con correo ancho');
+  await account.setup('unverify');
+  await page.reload();
+  await page.getByRole('main').getByRole('button', { name: 'Reportar un problema' }).click();
+  await expect(page.getByRole('dialog')).toContainText(account.email);
+  await sweep(page, 'reporte sin verificar con correo ancho');
 });
 
 test('R122: reporte sin sesión', async ({ page }) => {

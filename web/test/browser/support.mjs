@@ -60,8 +60,8 @@ export async function emailedToken(request, email) {
 }
 
 /** Cuenta nueva y confirmada. La cookie de su sesión queda en `owner`. */
-export async function createAccount(request, owner = request) {
-  const person = newPerson();
+export async function createAccount(request, owner = request, data = {}) {
+  const person = { ...newPerson(), ...data };
   expect((await request.post(`${API}/auth/register`, { data: person })).status()).toBe(201);
   const verified = await owner.post(`${API}/auth/verify`,
     { data: { token: await emailedToken(request, person.email), password: person.password } });

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { register } from '../../state/session.ts';
 import { Button, TextButton } from '../../ui/Button.tsx';
 import { Dialog } from '../../ui/Dialog.tsx';
+import { EmailText } from '../../ui/EmailText.tsx';
 import { Checkbox, Field, FormError, Input } from '../../ui/Field.tsx';
 import { useSubmit } from '../../ui/useSubmit.ts';
 import styles from './account.module.css';
@@ -41,7 +42,7 @@ export function RegisterDialog({ onClose, onLogin }: { onClose: () => void; onLo
       {step === 'confirm' && <ConfirmStep email={email} onConfirm={send} onBack={() => { setProblem(null); setStep('form'); }} />}
       {step === 'sent' && (
         <>
-          <p>Enviamos un mensaje a <strong>{email}</strong>. Ábrelo para continuar; revisa también el correo no deseado.</p>
+          <p>Enviamos un mensaje a <strong><EmailText email={email} /></strong>. Ábrelo para continuar; revisa también el correo no deseado.</p>
           <Button variant="primary" data-autofocus onClick={onClose}>Entendido</Button>
         </>
       )}
@@ -55,7 +56,7 @@ function ConfirmStep({ email, onConfirm, onBack }: { email: string; onConfirm: (
   return (
     <form className={styles.form} onSubmit={submit}>
       <p>Vamos a enviar el enlace de confirmación a:</p>
-      <p className={styles.address}>{email}</p>
+      <p className={styles.address}><EmailText email={email} /></p>
       <p className={styles.muted}>Revisa que esté bien escrito: sin ese enlace no podrás entrar.</p>
       <Button type="submit" variant="primary" data-autofocus aria-disabled={sending}>Sí, es mi correo</Button>
       <Button onClick={onBack}>Corregir</Button>

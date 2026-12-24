@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import type { User } from '../../api/types.ts';
 import { dateText } from '../../format/text.ts';
@@ -6,6 +6,7 @@ import { useSession } from '../../state/context.ts';
 import { deleteAccount } from '../../state/session.ts';
 import { Button, ButtonLink } from '../../ui/Button.tsx';
 import { Dialog } from '../../ui/Dialog.tsx';
+import { EmailText } from '../../ui/EmailText.tsx';
 import { Field, FormError, Input } from '../../ui/Field.tsx';
 import { toast } from '../../ui/Toast.tsx';
 import { useSubmit } from '../../ui/useSubmit.ts';
@@ -49,9 +50,10 @@ export default function AccountPage() {
 }
 
 function Data({ user }: { user: User }) {
-  const data = [['Apodo', user.nickname], ['Correo', `${user.email} (${user.emailVerified ? 'confirmado' : 'sin confirmar'})`],
+  const data: [string, ReactNode][] = [['Apodo', user.nickname],
+    ['Correo', <><EmailText email={user.email} /> ({user.emailVerified ? 'confirmado' : 'sin confirmar'})</>],
     ['Código estudiantil', user.studentCode], ['Semestre de ingreso', user.entrySemester], ['Cuenta creada', dateText(user.createdAt)],
-    ...(user.role === 'ADMINISTRADOR' ? [['Rol', 'Administrador']] : [])];
+    ...(user.role === 'ADMINISTRADOR' ? [['Rol', 'Administrador'] satisfies [string, ReactNode]] : [])];
   return <dl className={styles.data}>{data.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>;
 }
 
