@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 9,
+  "revision": 10,
   "plan_revision": 1,
   "tasks": [
     {
@@ -230,9 +230,17 @@
         "La función Python aparte queda anotada en la feature 15.",
         "Capturas revisadas en computador y 360 px, claro y oscuro."
       ],
-      "status": "pending",
-      "evidence": [],
-      "history": []
+      "status": "done",
+      "evidence": [
+        "README, nexo-1.0.md y specs globales actualizados. Recorrido en PostgreSQL 18 local con la oferta 2026-1, 1280 y 360 px, claro y oscuro; reinicio real a mitad de una carga."
+      ],
+      "history": [
+        {
+          "at": "2026-12-24T21:19:09Z",
+          "event": "done",
+          "detail": "README, nexo-1.0.md y specs globales actualizados. Recorrido en PostgreSQL 18 local con la oferta 2026-1, 1280 y 360 px, claro y oscuro; reinicio real a mitad de una carga."
+        }
+      ]
     }
   ]
 }

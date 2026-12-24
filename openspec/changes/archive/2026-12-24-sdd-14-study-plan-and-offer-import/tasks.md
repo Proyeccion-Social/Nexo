@@ -36,4 +36,4 @@ Proyección de `sdd/wip/14-study-plan-and-offer-import/tasks/tasks.json`; el JSO
 
 ## 9. T009 — Documentación y recorrido real
 
-- [ ] 9.1 T009: README, `nexo-1.0.md` y recorrido en PostgreSQL local. Requisitos: soporte técnico. Verificación: La función Python aparte queda anotada en la feature 15. Capturas revisadas en computador y 360 px, claro y oscuro.
+- [x] 9.1 T009: README, `nexo-1.0.md` y recorrido en PostgreSQL local. Requisitos: soporte técnico. Verificación: La función Python aparte queda anotada en la feature 15. Capturas revisadas en computador y 360 px, claro y oscuro.

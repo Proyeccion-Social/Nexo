@@ -22,11 +22,11 @@ Comprobación pública de liveness mediante GET /ping, con respuesta HTTP 200 y 
 
 ### academic-catalog
 
-Catálogo público de semestres, sedes, planes de estudio, asignaturas, grupos y sesiones, con búsqueda por palabras sin tildes, paginada con cursor y totales, y filtros combinables por sede, plan, días, franja, docente, grupo, facultad, tipo y compatibilidad con un horario. Cada grupo indica su proyecto curricular, las sesiones en otra sede y si tiene un reporte de horario abierto. La aplicación no trae datos inventados: los datos de referencia solo cargan sedes y planes, y la oferta sale de las cargas.
+Catálogo público de semestres, sedes, planes de estudio, asignaturas, grupos y sesiones, con búsqueda por palabras sin tildes, paginada con cursor y totales, y filtros combinables por sede, plan, días, franja, docente, grupo, facultad, tipo y compatibilidad con un horario. Cada grupo indica su proyecto curricular, las sesiones en otra sede y si tiene un reporte de horario abierto. La aplicación no trae datos inventados: los datos de referencia solo cargan sedes y planes, y la oferta sale de las cargas. Los prerrequisitos de un plan solo informan.
 
-- Requisitos: R011 — catálogo de referencia; R012 — búsqueda por palabras; R013 — filtros de oferta; R014 — códigos y tipo de electiva; R015 — sesiones de grupo; R029 — búsqueda paginada; R030 — filtros combinados; R031 — búsqueda descrita por su URL; R033 — orden y proyecto curricular; R034 — sesiones en otra sede; R054 — grupos con reportes abiertos; R061 — tiempo de respuesta; R073 — catálogo sin datos inventados.
+- Requisitos: R011 — catálogo de referencia; R012 — búsqueda por palabras; R013 — filtros de oferta; R014 — códigos y tipo de electiva; R015 — sesiones de grupo; R029 — búsqueda paginada; R030 — filtros combinados; R031 — búsqueda descrita por su URL; R033 — orden y proyecto curricular; R034 — sesiones en otra sede; R054 — grupos con reportes abiertos; R061 — tiempo de respuesta; R073 — catálogo sin datos inventados; R134 — prerrequisitos informativos.
 - Especificación: [academic-catalog](../../../openspec/specs/academic-catalog/spec.md).
-- Features de origen: [5-academic-schedule-planner](../../features/5-academic-schedule-planner/functional/functional.md) (R011–R015), [6-official-offer-import](../../features/6-official-offer-import/functional/functional.md) (R073), [8-offer-search-pagination](../../features/8-offer-search-pagination/functional/functional.md) (R029–R031, R033, R034 y R061; R014 modificado) y [10-feedback-reports](../../features/10-feedback-reports/functional/functional.md) (R054).
+- Features de origen: [5-academic-schedule-planner](../../features/5-academic-schedule-planner/functional/functional.md) (R011–R015), [6-official-offer-import](../../features/6-official-offer-import/functional/functional.md) (R073), [8-offer-search-pagination](../../features/8-offer-search-pagination/functional/functional.md) (R029–R031, R033, R034 y R061; R014 modificado), [10-feedback-reports](../../features/10-feedback-reports/functional/functional.md) (R054) y [14-study-plan-and-offer-import](../../features/14-study-plan-and-offer-import/functional/functional.md) (R134).
 
 ### schedule-planner
 
@@ -78,11 +78,11 @@ Identidad visual propia de Nexo, con modos claro y oscuro y componentes base que
 
 ### offer-administration
 
-Carga de la oferta oficial del semestre desde los PDF de horarios, gestión del semestre activo y registro de créditos por asignatura, reservada a cuentas con rol ADMINISTRADOR (ADMIN-01, ADMIN-05 y parte adelantada de ADMIN-04). La carga es atómica y repetible, y el retiro de grupos es opcional y nunca toca grupos que estén en un horario.
+Carga de la oferta oficial del semestre desde los PDF de horarios, gestión del semestre activo, registro de créditos por asignatura y carga de planes de estudio desde CSV con vista previa, reservada a cuentas con rol ADMINISTRADOR (ADMIN-01, ADMIN-04 y ADMIN-05). La carga es atómica y repetible, y el retiro de grupos es opcional y nunca toca grupos que estén en un horario.
 
-- Requisitos: R065 — acceso de administración; R066 — carga de PDF de horarios; R067 — carga atómica y repetible; R068 — retiro opcional de grupos ausentes; R069 — semestre activo; R070 — registro de créditos; R071 — carga por consola.
+- Requisitos: R065 — acceso de administración; R066 — carga de PDF de horarios; R067 — carga atómica y repetible; R068 — retiro opcional de grupos ausentes; R069 — semestre activo; R070 — registro de créditos; R071 — carga por consola; R041 — plan de estudios desde un CSV; R130 — vista previa y confirmación; R131 — créditos que se contradicen; R132 — avisos y ciclos; R133 — cargas que sobreviven a un reinicio; R135 — formato del archivo.
 - Especificación: [offer-administration](../../../openspec/specs/offer-administration/spec.md).
-- Feature de origen: [6-official-offer-import](../../features/6-official-offer-import/functional/functional.md).
+- Features de origen: [6-official-offer-import](../../features/6-official-offer-import/functional/functional.md) (R065–R071) y [14-study-plan-and-offer-import](../../features/14-study-plan-and-offer-import/functional/functional.md) (R041, R130–R133 y R135).
 
 ### deployment-platform
 

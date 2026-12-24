@@ -1,4 +1,4 @@
-# Design
+# Técnico — 14-study-plan-and-offer-import
 
 ## Context
 
@@ -72,7 +72,7 @@ Se descartó marcar como fallidas las cargas al arrancar: con varios procesos, u
 ## Risks / Trade-offs
 
 - Con un CSV no se borra un dato: para eso habría que corregir a mano en la base.
-- Los avisos de «no está en la oferta» pueden ser muchos; se agrupan por tipo.
+- Los avisos de «no está en la oferta» pueden ser muchos; se agrupan por tipo y una lista de más de diez empieza cerrada.
 - Una materia que ya está en horarios guardados puede llevarlos a más de 21 créditos al registrar los suyos. El horario se conserva, no admite más materias y se puede reducir, como ya ocurría al registrar créditos a mano.
 
 ## Migration Plan
