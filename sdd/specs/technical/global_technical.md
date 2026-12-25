@@ -6,7 +6,7 @@ Decisiones técnicas vigentes consolidadas de la feature inicial. Los detalles y
 
 - Usar Node.js 24 LTS, con soporte del proyecto para `>=24.15.0 <25`.
 - Usar pnpm 11.25.0 fijado en `packageManager` y mantener `pnpm-lock.yaml` como lockfile reproducible.
-- La base implementada fija NestJS 12.1.2, Nest CLI 12.0.8, TypeScript 6.0.3 y `@types/node` 24.19.2. Mantener las versiones exactas y revisar compatibilidad antes de actualizarlas.
+- La base implementada fija NestJS 12.7.6, Nest CLI 12.1.0, TypeScript 6.0.3 y `@types/node` 24.19.2. Mantener las versiones exactas y revisar compatibilidad antes de actualizarlas.
 
 ## Aplicación y módulos
 
@@ -66,6 +66,17 @@ Decisiones técnicas vigentes consolidadas de la feature inicial. Los detalles y
 - `scripts/measure-offer-search.mjs` mide el p95 por HTTP, por búsqueda y global (D065).
 - En Neon (rama develop), medido el 23-dic-2026 desde el equipo local en solo lectura, el p95 global fue de 420 ms: cada consulta cuesta unos 76 ms de ida y vuelta y una búsqueda hace hasta cinco seguidas. R061 se cumple en PostgreSQL local (p95 35 ms). Hay que volver a medirlo con la API desplegada (feature 15). Reducir las consultas por búsqueda queda como mejora posible.
 - Decisiones de origen: [8-offer-search-pagination](../../features/8-offer-search-pagination/technical/technical.md) (D055–D066).
+
+## Cuentas, sesión y correo
+
+- `auth` usa `SqlExecutor` como el resto de la API; ya no hay entidades TypeORM (D068).
+- El token de acceso dura 15 minutos y lleva el id de sesión, que se comprueba en cada solicitud: cerrar sesión o cambiar la contraseña surte efecto al instante. La cookie `nexo_refresh` rota en cada uso, con 10 segundos de margen, y sus rutas exigen `Content-Type: application/json` (D069–D072).
+- Verificar y recuperar usan enlaces de un solo uso con el token tras `#`; en la base solo está su resumen (D073–D076).
+- El guard niega por defecto toda ruta que no sea `GET` a una cuenta sin verificar (D081).
+- Registro, reenvío y recuperación responden igual exista o no la cuenta, con un tiempo mínimo (D077, D078). Los límites se cuentan en `auth_attempts`, con correo e IP como HMAC (D079, D080).
+- `Mailer` escribe en la consola en local y publica en SQS en producción, que no arranca sin su configuración (D083, D084).
+- `SqlExecutor.query()` devuelve siempre solo las filas. PGlite no pasa por TypeORM, así que todo lo que escriba en la base se prueba también con `test:db` (D089).
+- Decisiones de origen: [9-accounts-session-verification](../../features/9-accounts-session-verification/technical/technical.md) (D067–D089).
 
 ## Plataforma y despliegue
 

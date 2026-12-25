@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import pg from 'pg';
+import { createHash, randomBytes } from 'node:crypto';
 import { spawn, spawnSync } from 'node:child_process';
 import { DataSource } from 'typeorm';
 import { createApplication } from '../dist/app.js';
+import { SQL_EXECUTOR } from '../dist/database/sql-executor.js';
+import { importOffer } from '../dist/offer/offer-import.js';
 
 test('registro, login y token contra PostgreSQL real', async () => {
   const url = process.env.DATABASE_URL;
@@ -32,7 +35,9 @@ test('registro, login y token contra PostgreSQL real', async () => {
     assert.equal(row.rows[0].role, 'ESTUDIANTE');
     assert.equal(row.rows[0].active, true);
     assert.notEqual(row.rows[0].password_hash, password);
-    assert.equal((await post('/auth/register', { email, nickname, studentCode, password })).status, 409);
+    assert.equal((await post('/auth/register', { email: `otro${suffix}@udistrital.edu.co`, nickname, studentCode, password })).status, 409);
+    // Sin correo real: la confirmación se hace en la base.
+    await client.query('UPDATE users SET email_verified_at = now(), verify_by = NULL WHERE email = $1', [email]);
     const login = await post('/auth/login', { email, password });
     assert.equal(login.status, 200);
     const token = (await login.json()).accessToken;
@@ -50,6 +55,30 @@ test('registro, login y token contra PostgreSQL real', async () => {
     assert.equal((await asAdmin.json()).role, 'ADMINISTRADOR');
   } finally {
     await client.query('DELETE FROM users WHERE email = $1', [email]);
+    await app.close();
+    await client.end();
+  }
+});
+
+test('R062: intentos concurrentes no superan el límite en PostgreSQL real', async () => {
+  const url = process.env.DATABASE_URL;
+  assert.equal(new URL(url).pathname, '/nexo_integration_test');
+  process.env.JWT_SECRET = 'integration-test-secret-with-at-least-32-bytes';
+  const client = new pg.Client({ connectionString: url });
+  await client.connect();
+  await client.query('DELETE FROM auth_attempts');
+  const app = await createApplication();
+  app.useLogger(false);
+  await app.listen(0, '127.0.0.1');
+  const baseUrl = `http://127.0.0.1:${app.getHttpServer().address().port}`;
+  try {
+    const statuses = await Promise.all(Array.from({ length: 20 }, async () => (await fetch(`${baseUrl}/api/v1/auth/login`, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email: 'limite@udistrital.edu.co', password: 'ClaveSegura123' }) })).status));
+    assert.equal(statuses.filter((status) => status === 401).length, 5);
+    assert.equal(statuses.filter((status) => status === 429).length, 15);
+  } finally {
+    await client.query('DELETE FROM auth_attempts');
     await app.close();
     await client.end();
   }
@@ -79,6 +108,7 @@ test('planeador contra PostgreSQL real: límites con peticiones concurrentes y b
   try {
     assert.equal((await call('POST', '/auth/register', { email, nickname: `Planner_${suffix}`,
       studentCode: '20231515099', password: 'ClaveSegura123' })).status, 201);
+    await client.query('UPDATE users SET email_verified_at = now(), verify_by = NULL WHERE email = $1', [email]);
     token = (await call('POST', '/auth/login', { email, password: 'ClaveSegura123' })).body.accessToken;
 
     // Ocho asignaturas de 3 créditos sin cruces (24 créditos) y dos grupos que se cruzan entre sí.
@@ -148,6 +178,130 @@ test('planeador contra PostgreSQL real: límites con peticiones concurrentes y b
   }
 });
 
+test('R046, R048: los enlaces de verificación y de recuperación se gastan una vez en PostgreSQL real', async () => {
+  const url = process.env.DATABASE_URL;
+  assert.equal(new URL(url).pathname, '/nexo_integration_test');
+  process.env.JWT_SECRET = 'integration-test-secret-with-at-least-32-bytes';
+  const client = new pg.Client({ connectionString: url });
+  await client.connect();
+  const app = await createApplication();
+  app.useLogger(false);
+  await app.listen(0, '127.0.0.1');
+  const baseUrl = `http://127.0.0.1:${app.getHttpServer().address().port}`;
+  const email = `enlaces${Date.now().toString().slice(-7)}@udistrital.edu.co`;
+  const post = async (path, body) => (await fetch(`${baseUrl}/api/v1${path}`, { method: 'POST',
+    headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })).status;
+  // El enlace viaja por correo: aquí se inserta su resumen para conocer el secreto.
+  const link = async (purpose) => {
+    const token = randomBytes(32).toString('base64url');
+    await client.query(`INSERT INTO email_tokens (user_id, purpose, token_hash, expires_at)
+      SELECT id, $2, $3, now() + interval '1 hour' FROM users WHERE email = $1`,
+    [email, purpose, createHash('sha256').update(token).digest('hex')]);
+    return token;
+  };
+  try {
+    assert.equal(await post('/auth/register', { email, nickname: `Enlaces_${Date.now().toString().slice(-7)}`,
+      studentCode: '20231515077', password: 'ClaveSegura123' }), 201);
+    await client.query('DELETE FROM email_tokens WHERE user_id = (SELECT id FROM users WHERE email = $1)', [email]);
+    const verify = await link('VERIFY');
+    assert.equal(await post('/auth/verify', { token: verify, password: 'ClaveSegura123' }), 200);
+    assert.equal(await post('/auth/verify', { token: verify, password: 'ClaveSegura123' }), 400);
+    const reset = await link('RESET');
+    assert.equal(await post('/auth/password/reset', { token: reset, password: 'OtraClave456' }), 204);
+    assert.equal(await post('/auth/password/reset', { token: reset, password: 'OtraClave789' }), 400);
+    assert.equal(await post('/auth/login', { email, password: 'OtraClave456' }), 200);
+  } finally {
+    await client.query('DELETE FROM users WHERE email = $1', [email]);
+    await client.query('DELETE FROM auth_attempts');
+    await app.close();
+    await client.end();
+  }
+});
+
+test('el ejecutor devuelve solo las filas en UPDATE y DELETE con RETURNING, dentro y fuera de una transacción', async () => {
+  assert.equal(new URL(process.env.DATABASE_URL).pathname, '/nexo_integration_test');
+  process.env.JWT_SECRET = 'integration-test-secret-with-at-least-32-bytes';
+  const app = await createApplication();
+  app.useLogger(false);
+  await app.init();
+  const sql = app.get(SQL_EXECUTOR);
+  const code = `EJ${Date.now().toString().slice(-7)}`;
+  try {
+    const run = async (tx) => {
+      assert.deepEqual(await tx.query('INSERT INTO subjects (internal_code, name, credits) VALUES ($1, $1, 0) RETURNING internal_code AS code', [code]), [{ code }]);
+      assert.deepEqual(await tx.query('SELECT credits FROM subjects WHERE internal_code = $1', [code]), [{ credits: 0 }]);
+      assert.deepEqual(await tx.query('UPDATE subjects SET credits = 3 WHERE internal_code = $1 RETURNING credits', [code]), [{ credits: 3 }]);
+      assert.deepEqual(await tx.query('UPDATE subjects SET credits = 4 WHERE internal_code = $1', [code]), []);
+      assert.deepEqual(await tx.query('DELETE FROM subjects WHERE internal_code = $1 RETURNING internal_code AS code', [code]), [{ code }]);
+      assert.deepEqual(await tx.query('DELETE FROM subjects WHERE internal_code = $1 RETURNING internal_code AS code', [code]), []);
+    };
+    await run(sql);
+    await sql.transaction(run);
+  } finally {
+    await sql.query('DELETE FROM subjects WHERE internal_code = $1', [code]);
+    await app.close();
+  }
+});
+
+test('R068: una nueva importación con retiro cuenta los grupos que retiró, en PostgreSQL real', async () => {
+  assert.equal(new URL(process.env.DATABASE_URL).pathname, '/nexo_integration_test');
+  process.env.JWT_SECRET = 'integration-test-secret-with-at-least-32-bytes';
+  const app = await createApplication();
+  app.useLogger(false);
+  await app.init();
+  const sql = app.get(SQL_EXECUTOR);
+  const code = `RT${Date.now().toString().slice(-7)}`;
+  const offer = (groups) => [{ codigo: code, nombre: `Prueba ${code}`, facultad: 'Prueba', carrera: 'Carrera de prueba', carrera_codigo: '998',
+    grupos: groups.map((grupo, index) => ({ grupo, docente: 'X',
+      horarios: [{ dia: 'LUNES', horaInicio: 6 + index * 2, horaFin: 8 + index * 2, ubicacion: '' }] })) }];
+  try {
+    await importOffer(sql, '2098-1', offer(['998-1', '998-2', '998-3', '998-4']), false);
+    assert.equal((await importOffer(sql, '2098-1', offer(['998-1']), false, true)).removedGroups, 3);
+    assert.equal((await importOffer(sql, '2098-1', offer(['998-1']), false, true)).removedGroups, 0);
+  } finally {
+    await sql.query("DELETE FROM course_groups WHERE semester_id = (SELECT id FROM semesters WHERE code = '2098-1')");
+    await sql.query("DELETE FROM semesters WHERE code = '2098-1'");
+    await sql.query('DELETE FROM subjects WHERE internal_code = $1', [code]);
+    await sql.query("DELETE FROM study_plans WHERE code = '998'");
+    await app.close();
+  }
+});
+
+test('R070: los créditos en bloque informan qué se actualizó, en PostgreSQL real', async () => {
+  const url = process.env.DATABASE_URL;
+  assert.equal(new URL(url).pathname, '/nexo_integration_test');
+  process.env.JWT_SECRET = 'integration-test-secret-with-at-least-32-bytes';
+  const client = new pg.Client({ connectionString: url });
+  await client.connect();
+  const app = await createApplication();
+  app.useLogger(false);
+  await app.listen(0, '127.0.0.1');
+  const baseUrl = `http://127.0.0.1:${app.getHttpServer().address().port}/api/v1`;
+  const suffix = Date.now().toString().slice(-7);
+  const email = `creditos${suffix}@udistrital.edu.co`;
+  const code = `CR${suffix}`;
+  const send = async (method, path, body, token) => {
+    const response = await fetch(baseUrl + path, { method, body: JSON.stringify(body),
+      headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) } });
+    const text = await response.text();
+    return { status: response.status, body: text ? JSON.parse(text) : null };
+  };
+  try {
+    await client.query('INSERT INTO subjects (internal_code, name, credits) VALUES ($1, $1, 0)', [code]);
+    assert.equal((await send('POST', '/auth/register', { email, nickname: `Cred_${suffix}`, studentCode: '20231515055', password: 'ClaveSegura123' })).status, 201);
+    await client.query("UPDATE users SET email_verified_at = now(), verify_by = NULL, role = 'ADMINISTRADOR' WHERE email = $1", [email]);
+    const token = (await send('POST', '/auth/login', { email, password: 'ClaveSegura123' })).body.accessToken;
+    const saved = await send('PUT', '/admin/subjects/credits', { items: [{ internalCode: code, credits: 4 }, { internalCode: 'NO-EXISTE', credits: 2 }] }, token);
+    assert.deepEqual(saved, { status: 200, body: { updated: 1, notFound: ['NO-EXISTE'] } });
+    assert.equal((await client.query('SELECT credits FROM subjects WHERE internal_code = $1', [code])).rows[0].credits, 4);
+  } finally {
+    await client.query('DELETE FROM users WHERE email = $1', [email]);
+    await client.query('DELETE FROM subjects WHERE internal_code = $1', [code]);
+    await app.close();
+    await client.end();
+  }
+});
+
 test('dos db:migrate simultáneos aplican cada migración una sola vez', async () => {
   const url = new URL(process.env.DATABASE_URL);
   assert.equal(url.pathname, '/nexo_integration_test');
@@ -171,10 +325,10 @@ test('dos db:migrate simultáneos aplican cada migración una sola vez', async (
     assert.deepEqual(results.map((r) => r.code), [0, 0], results.map((r) => r.output).join('\n'));
     await client.connect();
     const rows = await client.query('SELECT filename FROM schema_migrations ORDER BY filename');
-    assert.deepEqual(rows.rows.map((r) => r.filename), ['0001_create_users.sql', '0002_academic_planner.sql', '0003_offer_search.sql']);
+    assert.deepEqual(rows.rows.map((r) => r.filename), ['0001_create_users.sql', '0002_academic_planner.sql', '0003_offer_search.sql', '0004_accounts.sql']);
     const again = await run();
     assert.equal(again.code, 0, again.output);
-    assert.match(again.output, /0 aplicada\(s\), 3 sin cambios/);
+    assert.match(again.output, /0 aplicada\(s\), 4 sin cambios/);
   } finally {
     await client.end().catch(() => {});
     await admin.query(`DROP DATABASE IF EXISTS ${scratch} WITH (FORCE)`);

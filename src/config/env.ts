@@ -34,11 +34,29 @@ const secret = Joi.string().custom((value: string, helpers) =>
   Buffer.byteLength(value) >= MIN_SECRET_BYTES ? value : helpers.error('secret.short'))
   .messages({ 'secret.short': `debe tener al menos ${MIN_SECRET_BYTES} bytes` });
 
-/** Esquema de cada perfil: obligatoria, opcional o ausente según D024. */
+/** Dirección pública de la interfaz en local; en production APP_URL es obligatoria. */
+export const LOCAL_APP_URL = 'http://localhost:5173';
+
+/** Proxies de confianza para leer la IP del cliente: el de Vercel en production y ninguno fuera (D080). */
+export function trustProxyHops(env: Record<string, unknown>): number {
+  const value = env.TRUST_PROXY_HOPS;
+  return value === undefined || value === '' ? (profileOf(env) === 'production' ? 1 : 0) : Number(value);
+}
+
+/** Esquema de cada perfil: obligatoria, opcional o ausente según D024 y D084. */
 function schemaFor(profile: Profile): Joi.ObjectSchema {
   const databaseUrl = profile === 'production' ? postgresUrl.required() : postgresUrl.optional();
   const jwtSecret = profile === 'test' ? secret.optional() : secret.required();
+  const production = profile === 'production';
+  const appUrl = Joi.string().uri({ scheme: production ? ['https'] : ['http', 'https'] });
+  const queueUrl = Joi.string().uri({ scheme: ['https'] });
+  const supportEmail = Joi.string().email({ tlds: false });
   return Joi.object({
+    APP_URL: production ? appUrl.required() : appUrl.optional(),
+    SQS_QUEUE_URL: production ? queueUrl.required() : Joi.string().optional(),
+    AWS_REGION: Joi.string().optional(),
+    SUPPORT_EMAIL: production ? supportEmail.required() : supportEmail.optional(),
+    TRUST_PROXY_HOPS: Joi.number().integer().min(0).max(5).optional(),
     DATABASE_URL: databaseUrl,
     JWT_SECRET: jwtSecret,
     PYTHON_BIN: Joi.string().optional(),
@@ -52,7 +70,7 @@ function schemaFor(profile: Profile): Joi.ObjectSchema {
 export function validateEnv(env: Record<string, unknown>): Record<string, unknown> {
   const profile = profileOf(env);
   const normalized: Record<string, unknown> = { ...env };
-  for (const name of ['DATABASE_URL', 'JWT_SECRET', 'PYTHON_BIN']) {
+  for (const name of ['DATABASE_URL', 'JWT_SECRET', 'PYTHON_BIN', 'APP_URL', 'SQS_QUEUE_URL', 'AWS_REGION', 'SUPPORT_EMAIL', 'TRUST_PROXY_HOPS']) {
     if (normalized[name] === '') delete normalized[name];
   }
   const { error } = schemaFor(profile).validate(normalized, { abortEarly: false });

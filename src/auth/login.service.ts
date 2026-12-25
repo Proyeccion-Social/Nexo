@@ -1,8 +1,8 @@
-import { Inject, Injectable, ServiceUnavailableException, UnauthorizedException } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
+import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
+import { SessionService, type Grant } from './session.service.js';
 import type { LoginDto } from './login.dto.js';
-import { USER_REPOSITORY, type UserRepository } from './user.repository.js';
-import type { UserRole } from './user.entity.js';
+import { AccountRepository } from './account.repository.js';
+import type { UserRole } from './user-role.js';
 import { PASSWORD_HASHER, type PasswordHasher } from './password-hasher.js';
 
 const DUMMY_PASSWORD_HASH = '$2b$12$cU8b3VCDT2cvk8PFvXu3C.wi5Ie/.h.rCoj6WV6fZG2u.ixed9Dx6';
@@ -14,32 +14,25 @@ export interface AuthenticatedUser {
   role: UserRole;
 }
 
-export function signingSecret(): string {
-  const secret = process.env.JWT_SECRET;
-  if (!secret || Buffer.byteLength(secret) < 32) {
-    throw new ServiceUnavailableException('JWT_SECRET debe contener al menos 32 bytes');
-  }
-  return secret;
-}
+/** La misma respuesta para correo inexistente, contraseña mala y cuenta nueva sin verificar (R085). */
+export const LOGIN_REJECTED = 'Correo o contraseña incorrectos, o cuenta sin verificar';
 
 @Injectable()
 export class LoginService {
   constructor(
-    @Inject(USER_REPOSITORY) private readonly users: UserRepository,
+    private readonly users: AccountRepository,
     @Inject(PASSWORD_HASHER) private readonly passwords: PasswordHasher,
-    private readonly jwt: JwtService,
+    private readonly sessions: SessionService,
   ) {}
 
-  async login(input: LoginDto): Promise<{ accessToken: string; tokenType: 'Bearer'; expiresIn: number }> {
+  async login(input: LoginDto): Promise<Grant> {
     const user = await this.users.findByEmail(input.email.toLowerCase());
     const validPassword = await this.passwords.verify(
-      input.password, user?.active ? user.passwordHash : DUMMY_PASSWORD_HASH,
+      input.password, user?.active && !user.pending ? user.passwordHash : DUMMY_PASSWORD_HASH,
     );
-    if (!user?.active || !validPassword) {
-      throw new UnauthorizedException('Credenciales inválidas');
+    if (!user?.active || user.pending || !validPassword) {
+      throw new UnauthorizedException(LOGIN_REJECTED);
     }
-    const accessToken = await this.jwt.signAsync({ sub: user.id },
-      { secret: signingSecret(), expiresIn: '1h', algorithm: 'HS256' });
-    return { accessToken, tokenType: 'Bearer', expiresIn: 3600 };
+    return this.sessions.open(user.id);
   }
 }

@@ -1,5 +1,5 @@
 import { ServiceUnavailableException } from '@nestjs/common';
-import type { DataSource } from 'typeorm';
+import type { DataSource, QueryRunner } from 'typeorm';
 
 export const SQL_EXECUTOR = Symbol('SQL_EXECUTOR');
 
@@ -20,11 +20,24 @@ export function sqlState(error: unknown): string | undefined {
   return typeof code === 'string' ? code : undefined;
 }
 
+/**
+ * Sin el resultado estructurado, TypeORM devuelve `[filas, conteo]` en un UPDATE o DELETE en lugar de
+ * las filas. PGlite no pasa por aquí: esto solo lo cubre `test:db` (D089).
+ */
+async function rowsOf<T>(runner: QueryRunner, sql: string, params: unknown[]): Promise<T[]> {
+  return (await runner.query(sql, params, true)).records;
+}
+
 export class TypeOrmSqlExecutor implements SqlExecutor {
   constructor(private readonly dataSource: DataSource) {}
 
-  query<T>(sql: string, params: unknown[] = []): Promise<T[]> {
-    return this.dataSource.query(sql, params);
+  async query<T>(sql: string, params: unknown[] = []): Promise<T[]> {
+    const runner = this.dataSource.createQueryRunner();
+    try {
+      return await rowsOf<T>(runner, sql, params);
+    } finally {
+      await runner.release();
+    }
   }
 
   async transaction<T>(work: (tx: SqlQuery) => Promise<T>): Promise<T> {
@@ -32,7 +45,7 @@ export class TypeOrmSqlExecutor implements SqlExecutor {
     await runner.connect();
     try {
       await runner.startTransaction();
-      const result = await work({ query: (sql, params = []) => runner.query(sql, params) });
+      const result = await work({ query: (sql, params = []) => rowsOf(runner, sql, params) });
       await runner.commitTransaction();
       return result;
     } catch (error) {

@@ -1,33 +1,59 @@
-import { api, token } from '../api/client.ts';
+import { api, renew, sessionExpired, token } from '../api/client.ts';
 import type { User } from '../api/types.ts';
 import { createStore } from './store.ts';
 
 /** `ready` es falso mientras se comprueba una sesión guardada. */
 export const session = createStore<{ ready: boolean; user: User | null }>({ ready: false, user: null });
 
-/** Recupera la sesión que quedó guardada en el navegador, si todavía vale. */
+/** Recupera la sesión que quedó en el navegador, si todavía vale. */
 export async function loadUser(): Promise<void> {
-  // Si el servidor no responde, el token se conserva para la próxima vez; un 401 ya lo borra el cliente.
-  session.set({ ready: true, user: token.get() ? await api.me().catch(() => null) : null });
+  // La versión anterior guardaba aquí su token, que ya no sirve: hay que ingresar de nuevo.
+  if (sessionStorage.getItem('nexo.token') !== null) {
+    sessionStorage.removeItem('nexo.token');
+    if (!token.saved()) sessionExpired();
+  }
+  // Un visitante no pide nada. Si el servidor no responde, la marca se conserva para la próxima vez.
+  const renewed = token.saved() && await renew().catch(() => false);
+  session.set({ ready: true, user: renewed ? await api.me().catch(() => null) : null });
+}
+
+async function start(accessToken: string): Promise<void> {
+  token.set(accessToken);
+  session.set({ ready: true, user: await api.me() });
 }
 
 /** Ingresa. Si la API lo rechaza, lanza su mensaje para mostrarlo en el formulario. */
 export async function login(email: string, password: string): Promise<void> {
   const { accessToken } = await api.login(email.trim(), password);
-  token.set(accessToken);
-  session.set({ user: await api.me() });
+  await start(accessToken);
 }
 
-/** Crea la cuenta e ingresa con ella. */
+/** Pide la cuenta. No ingresa: antes hay que confirmar el correo. */
 export async function register(input: { email: string; nickname: string; studentCode: string; password: string }): Promise<void> {
   await api.register({ ...input, email: input.email.trim(), nickname: input.nickname.trim(), studentCode: input.studentCode.trim() });
-  await login(input.email, input.password);
 }
 
-/**
- * Cierra la sesión en este navegador. La API no tiene cierre de sesión: el token deja de valer cuando vence.
- */
+/** Confirma el correo con el enlace. Devuelve si además quedó la sesión iniciada. */
+export async function verifyEmail(link: string, password?: string): Promise<boolean> {
+  const grant = await api.verify(link, password);
+  if (grant) {
+    await start(grant.accessToken);
+    return true;
+  }
+  // Una cuenta anterior ya podía estar dentro: se vuelve a leer para quitar el aviso.
+  if (session.get().user) session.set({ user: await api.me() });
+  return false;
+}
+
+/** La sesión dejó de valer: solo se actualiza la vista. */
+export function endSession(): void {
+  session.set({ user: null });
+}
+
+/** Cierra la sesión aquí y en el servidor. */
 export function logout(): void {
   token.clear();
-  session.set({ user: null });
+  endSession();
+  // Si no hay conexión, sin la marca este navegador no vuelve a usar la cookie.
+  void api.logout().catch(() => {});
 }

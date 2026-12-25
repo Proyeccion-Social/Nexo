@@ -14,25 +14,6 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 // La política que tendrá producción (R062): nada en línea y nada de otro origen.
 const CSP = "default-src 'self'; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'";
 
-/** Usuarios con clave real, para que las pruebas se registren e ingresen como cualquier persona. */
-function userRepository(sql) {
-  const find = async (column, value) => (await sql.query(`SELECT id::text AS id, email, nickname, role, active, student_code AS "studentCode",
-    password_hash AS "passwordHash" FROM users WHERE ${column} = $1`, [value]))[0] ?? null;
-  return {
-    async exists(email, nickname, studentCode) {
-      if (await find('email', email)) return 'email';
-      if (await find('nickname', nickname)) return 'nickname';
-      return await find('student_code', studentCode) ? 'studentCode' : null;
-    },
-    async save({ email, nickname, studentCode, entrySemester, passwordHash, role, active }) {
-      await sql.query(`INSERT INTO users (email, nickname, student_code, entry_semester, password_hash, role, active)
-        VALUES ($1, $2, $3, $4, $5, $6, $7)`, [email, nickname, studentCode, entrySemester, passwordHash, role, active]);
-    },
-    findByEmail: (email) => find('email', email),
-    findById: (id) => find('id', id),
-  };
-}
-
 /** El PDF de prueba decide el resultado: uno que contiene «dañado» falla como fallaría el extractor real. */
 const extractor = {
   async extract(files) {
@@ -45,10 +26,14 @@ const extractor = {
 
 const database = await createTestDatabase();
 const sql = database.executor;
-const { baseUrl } = await startApp(sql, { extractor, users: userRepository(sql) });
+const { baseUrl, mailer } = await startApp(sql, { extractor });
+// El correo no sale: las pruebas leen aquí el enlace que habría llegado.
 
 /** Preparación que la API no ofrece. Solo existe en este servidor de prueba. */
 const setup = {
+  async link({ email }) { return { token: mailer.token(email) ?? null }; },
+  /** Deja la cuenta como las anteriores a la verificación: sin verificar y sin plazo. */
+  async unverify({ email }) { await sql.query("UPDATE users SET email_verified_at = NULL, verify_by = NULL WHERE email = $1", [email]); },
   async promote({ email }) { await sql.query("UPDATE users SET role = 'ADMINISTRADOR' WHERE email = $1", [email]); },
   /** Pasa los horarios de una persona al semestre anterior, que es de solo lectura. */
   async archive({ email }) {
@@ -76,6 +61,8 @@ async function staticFile(path) {
 const server = createServer(async (request, response) => {
   const { pathname } = new URL(request.url, 'http://localhost');
   if (pathname.startsWith('/api/')) {
+    // Todas las pruebas salen de la misma IP; los límites se prueban en test/rate-limit.e2e.test.mjs.
+    if (pathname.startsWith('/api/v1/auth/')) await sql.query('DELETE FROM auth_attempts');
     const { hostname, port } = new URL(baseUrl);
     const upstream = forward({ hostname, port, path: request.url, method: request.method, headers: request.headers }, (answer) => {
       response.writeHead(answer.statusCode, answer.headers);
@@ -86,8 +73,9 @@ const server = createServer(async (request, response) => {
     return;
   }
   if (pathname.startsWith('/__test/') && request.method === 'POST') {
-    await setup[pathname.slice('/__test/'.length)](JSON.parse(await readBody(request)));
-    response.writeHead(204).end();
+    const result = await setup[pathname.slice('/__test/'.length)](JSON.parse(await readBody(request)));
+    if (result) response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(result));
+    else response.writeHead(204).end();
     return;
   }
   const path = normalize(decodeURIComponent(pathname)).replaceAll('\\', '/').slice(1);

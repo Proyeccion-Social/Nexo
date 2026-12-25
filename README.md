@@ -53,6 +53,7 @@ Para cambiar el puerto de la API, define `PORT`. `web:dev` reenvía `/api` a `ht
 | `/planificador` | Busca la oferta por nombre, código o SNIES, filtra por sede y plan, y arma el horario. Los grupos se cambian con un clic y se ve cómo quedarían antes de elegir. Los bloques personales se mueven arrastrándolos o con las flechas. |
 | `/horarios` y `/horarios/:id` | Horarios guardados, con los de semestres anteriores en solo lectura |
 | `/guia`, `/terminos` | Guía de inscripción en el SGA, y términos y condiciones |
+| `/verificar`, `/recuperar`, `/restablecer` | Confirmar el correo o pedir otro enlace, recuperar la contraseña y definir una nueva |
 | `/admin` | Carga de oferta, semestres y créditos, solo para administradores |
 
 Los horarios se exportan a PDF, PNG o JPG, o se imprimen en carta horizontal. Sin iniciar sesión funciona un modo invitado: el horario se guarda en el navegador y se valida con el servidor. En desarrollo, `/_componentes` muestra los componentes base.
@@ -83,14 +84,14 @@ Para dar el rol `ADMINISTRADOR`, define `ADMIN_EMAIL` con el correo instituciona
 
 La especificación completa está en Swagger, en `http://localhost:3000/api`.
 
-**Rutas públicas:** `/ping`, `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, todo `GET /api/v1/catalog/…`, `POST /api/v1/planner/validate` y `POST /api/v1/planner/options`. Las demás exigen `Authorization: Bearer <accessToken>` y una cuenta activa.
+**Rutas públicas:** `/ping`, `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `refresh`, `logout`, `verify`, `verification`, `password/forgot` y `password/reset`, todo `GET /api/v1/catalog/…`, `POST /api/v1/planner/validate` y `POST /api/v1/planner/options`. Las demás exigen `Authorization: Bearer <accessToken>` y una cuenta activa.
 
 **Rutas con token:**
 
 - Horarios: `GET|POST /api/v1/schedules` y `GET|PATCH|DELETE /api/v1/schedules/:id`.
 - Grupos: `POST /api/v1/schedules/:id/groups`, `PATCH|DELETE /api/v1/schedules/:id/groups/:groupId`, `GET /api/v1/schedules/:id/subjects/:subjectId/groups` y `PUT /api/v1/schedules/:id/subjects/:subjectId/group`.
 - Bloques: `POST /api/v1/schedules/:id/blocks` y `PATCH|DELETE /api/v1/schedules/:id/blocks/:blockId`.
-- Cuenta: `GET /api/v1/auth/me`, `GET|PUT /api/v1/me/study-plan`, `PUT /api/v1/me/approved-subjects` y `GET /api/v1/me/progress`.
+- Cuenta: `GET|DELETE /api/v1/auth/me`, `GET|PUT /api/v1/me/study-plan`, `PUT /api/v1/me/approved-subjects` y `GET /api/v1/me/progress`.
 - Administración: `/api/v1/admin/…`, solo con rol `ADMINISTRADOR`.
 
 ### Buscar en la oferta
@@ -153,9 +154,19 @@ El servidor las comprueba en cada cambio y responde `409` con un `code`:
 ### Cuentas
 
 `POST /api/v1/auth/register` recibe JSON con `email`, `nickname`, `password` y `studentCode`.
-El correo debe terminar en `@udistrital.edu.co`. El apodo debe comenzar con una letra y tener entre 3 y 30 letras, números o guiones bajos. El código estudiantil tiene 11 dígitos: año (4), semestre (`1` o `3`), proyecto curricular (3) y consecutivo (`001` a `299`). La contraseña debe tener al menos 8 caracteres y no superar 72 bytes UTF-8; el mismo límite de bytes se aplica al iniciar sesión. Se devuelve `201` sin cuerpo, `400` para datos inválidos y `409` para identidad repetida. El rol siempre se asigna en el servidor como `ESTUDIANTE`; el cliente no puede solicitar `ADMINISTRADOR`. Se guarda un hash Bcrypt con coste 12. La cuenta queda activa, pues la verificación de propiedad del correo (R046) aún no forma parte de este módulo.
+El correo debe terminar en `@udistrital.edu.co`. El apodo debe comenzar con una letra y tener entre 3 y 30 letras, números o guiones bajos. El código estudiantil tiene 11 dígitos: año (4), semestre (`1` o `3`), proyecto curricular (3) y consecutivo (`001` a `299`). La contraseña debe tener al menos 8 caracteres y no superar 72 bytes UTF-8; el mismo límite de bytes se aplica al iniciar sesión. Se devuelve `201` sin cuerpo, `400` para datos inválidos y `409` solo si el apodo está en uso: que un correo o un código ya existan no se dice en la respuesta, sino por correo a la dirección escrita. El rol siempre se asigna en el servidor como `ESTUDIANTE`; el cliente no puede solicitar `ADMINISTRADOR`. Se guarda un hash Bcrypt con coste 12.
 
-`POST /api/v1/auth/login` recibe `email` y `password`; devuelve `accessToken`, `tokenType: Bearer` y `expiresIn: 3600`.
+`POST /api/v1/auth/login` recibe `email` y `password`; devuelve `accessToken` (15 minutos), `tokenType: Bearer` y `expiresIn: 900`, y deja la cookie de renovación `nexo_refresh` (`HttpOnly`, `SameSite=Lax`, `Secure` en `production`, 7 días desde el último uso). `POST /api/v1/auth/refresh` cambia esa cookie y devuelve un token nuevo; `POST /api/v1/auth/logout` cierra la sesión. Ambas exigen `Content-Type: application/json`. Reutilizar una cookie ya reemplazada, pasados 10 segundos, cierra la sesión.
+
+**Verificación.** La cuenta nueva no entra hasta confirmar su correo con el enlace recibido y su contraseña (`POST /api/v1/auth/verify`); si no lo hace en 24 horas, se borra. `POST /api/v1/auth/verification` reenvía el enlace sin alargar ese plazo. Las cuentas anteriores a la migración `0004` entran y consultan sin verificar, pero toda operación que guarde responde `403 EMAIL_NOT_VERIFIED`, y nunca se borran por plazo.
+
+**Recuperación.** `POST /api/v1/auth/password/forgot` envía un enlace de una hora y `POST /api/v1/auth/password/reset` cambia la contraseña y cierra todas las sesiones.
+
+**Cuenta propia.** `GET /api/v1/auth/me` entrega los datos de la cuenta y `DELETE /api/v1/auth/me` con `password` la elimina junto con sus horarios y su progreso.
+
+**Límites.** Ingreso, registro, reenvío, recuperación y confirmación de enlaces tienen un máximo de intentos, contado en PostgreSQL. Al superarlo se responde `429 TOO_MANY_ATTEMPTS` con `Retry-After`.
+
+**Correo en local.** No se envía nada: cada mensaje, con su enlace, aparece en la consola de la API.
 
 ## Cómo está organizado el código
 
@@ -196,6 +207,11 @@ La configuración se valida al arrancar con Joi (`@nestjs/config`). Si falta una
 | `JWT_SECRET` | **obligatoria** | opcional | **obligatoria** | Al menos 32 bytes. |
 | `PORT` | opcional | opcional | opcional | Entero entre 1 y 65535 (3000 por defecto). |
 | `PYTHON_BIN` | opcional | opcional | opcional | Intérprete del extractor de PDF. |
+| `APP_URL` | opcional | opcional | **obligatoria** (`https`) | Dirección pública de la interfaz para los enlaces de los correos. En local, `http://localhost:5173`. |
+| `SQS_QUEUE_URL` | no se usa | no se usa | **obligatoria** | Cola de correo que consume la función de Atlas. |
+| `AWS_REGION` | — | — | opcional | `us-east-1` por defecto. |
+| `SUPPORT_EMAIL` | opcional | opcional | **obligatoria** | Contacto que aparece en el aviso de código estudiantil en uso. |
+| `TRUST_PROXY_HOPS` | opcional | opcional | opcional | Proxies de confianza delante de la API: 0 en local y 1 en `production` por defecto. |
 
 ## Migraciones
 
@@ -282,7 +298,7 @@ Lo que corre en cada pull request está en [ci.yml](.github/workflows/ci.yml) y 
 El backend se despliega como una función de Vercel (Node 24; Vercel detecta `src/main.ts`). Para una Preview con una cuenta personal:
 
 1. Crea una base gratuita en Neon, copia su URL directa y aplica las migraciones con `DATABASE_URL='…' pnpm run db:migrate`.
-2. En Vercel, importa el repositorio de GitHub (integración de Git). En *Settings → Environment Variables* define `DATABASE_URL` (URL con pooler), `JWT_SECRET` y `ENABLE_EXPERIMENTAL_COREPACK=1`; en *Settings → General* fija Node.js 24.x.
+2. En Vercel, importa el repositorio de GitHub (integración de Git). En *Settings → Environment Variables* define `DATABASE_URL` (URL con pooler), `JWT_SECRET`, `APP_URL`, `SQS_QUEUE_URL`, `SUPPORT_EMAIL` (sin ellas la API no arranca en `production`) y `ENABLE_EXPERIMENTAL_COREPACK=1`; en *Settings → General* fija Node.js 24.x.
 3. Cada push a una rama genera una Preview. En el plan Hobby solo despliegan los commits cuyo autor es el dueño de la cuenta.
 4. Comprueba `https://<preview>.vercel.app/ping` (responde `pong`) y `/api/v1/catalog/semesters`.
 

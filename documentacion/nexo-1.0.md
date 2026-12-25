@@ -26,8 +26,9 @@ El *Modelo Funcional de Nexo UD* (16-dic-2026) es un buen documento base y se ad
 | Ubicación | Problema | Propuesta |
 | --- | --- | --- |
 | RF-1.1 | Quedó una nota informal entre corchetes (“esta en colorcitos… meh”). | Borrar la nota y nombrar los roles: Estudiante, Administrador y Radicador (con especialidad). |
-| RF-1.3 e INI-02 | Solo piden correo y contraseña, pero el registro actual también exige apodo y código estudiantil de 11 dígitos (README). | Decidir si se conservan y reflejarlo en el RF y en el caso de uso. |
+| RF-1.3 e INI-02 | Solo piden correo y contraseña, pero el registro actual también exige apodo y código estudiantil de 11 dígitos (README). | Decidido (23-dic-2026): se conservan. RF-1.3 e INI-02 deben incluir apodo y código estudiantil. |
 | INI-02 e INI-06 | Uno habla de “mensaje para confirmar” y el otro de “enlace”. | Unificar en enlace con token de un solo uso, como ya lo hace Atlas (`email-verification-token`, `password-reset-token`). |
+| INI-02 e INI-06 | Piden informar al usuario que el correo ya está registrado (INI-02) o que no lo está (INI-06), lo que permite averiguar quién tiene cuenta. | No informar si un correo existe: responder siempre igual y avisar al dueño por correo (decisión del 23-dic-2026). |
 | RF-2.12 | La descripción dice “portal de inicio” (copiada de RF-1.6). | Cambiar por “planificador de horarios”. |
 | HOR-03 y HOR-09 | Incluyen siempre HOR-05 (rutas), que queda fuera de la 1.0; además RF-2.8 tiene prioridad Alta aunque RF-46 y RF-47 se descartaron en la revisión entidad-relación. | Cambiar «include» por «extend» y bajar RF-2.8 a Baja (versión 1.3). |
 | RF-2.5 | “Validación de prerrequisitos” puede leerse como bloqueo, pero RF-27 dice que es manual. | Renombrar a “Información de prerrequisitos”: se muestran si el plan cargado los trae y nunca bloquean. |
@@ -296,8 +297,8 @@ El navegador solo habla con `nexo.proysocial.org`. Vercel sirve la interfaz est�
 | Módulo | Estado | Cambios para la 1.0 |
 | --- | --- | --- |
 | `config` | Nuevo | Validación de variables con Joi; perfiles local, test y production. |
-| `auth` | Existe | Sesiones de refresh en tabla (`sessions`), verificación y reset por enlace, `audit_log`, límites en Postgres, eliminación de cuenta. |
-| `mail` | Nuevo | Interfaz `Mailer`: en producción publica en SQS; en local registra el correo en el log. |
+| `auth` | Implementado (feature 9) | Sesiones de refresh en tabla (`sessions`), verificación y reset por enlace, límites en Postgres, eliminación de cuenta. |
+| `mail` | Implementado (feature 9), sin probar con SQS y SES reales | Interfaz `Mailer`: en producción publica en SQS; en local registra el correo en el log. |
 | `catalog` | Existe | Cursor + `total`; filtros `days`, `timeBand`, `teacher`, `type` y `compatibleWith`; proyecto dueño en cada materia. |
 | `planner` | Existe | Cambio de grupo atómico, duplicar horario, importar horario de invitado, materia sin grupo (canasta). |
 | `feedback` | Nuevo | `POST /reports`, `GET /me/reports`, `GET /admin/reports`, `PATCH /admin/reports/:id`. |

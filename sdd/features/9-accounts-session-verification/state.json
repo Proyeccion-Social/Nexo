@@ -1,0 +1,290 @@
+{
+  "schema_version": 1,
+  "feature_id": "9-accounts-session-verification",
+  "slug": "accounts-session-verification",
+  "description": "9-accounts-session-verification: INI-02, INI-03, INI-06, ESTUD-02,\nESTUD-04; R045–R048 y el límite de intentos de R062.",
+  "git": {
+    "branch": "feature/9-accounts-session-verification",
+    "base_branch": "develop",
+    "base_sha": "01dea50e3b398cf5c3fbf89db8dcd534ee554ac3",
+    "created_at": "2026-12-23T18:57:39Z"
+  },
+  "number": 9,
+  "revision": 40,
+  "status": "archived",
+  "created_at": "2026-12-23T18:57:39Z",
+  "updated_at": "2026-12-24T19:23:38Z",
+  "openspec": {
+    "root": "openspec",
+    "change_name": "sdd-9-accounts-session-verification",
+    "schema_name": "spec-driven",
+    "change_root": "openspec/changes/archive/2026-12-24-sdd-9-accounts-session-verification",
+    "archive_path": "openspec/changes/archive/2026-12-24-sdd-9-accounts-session-verification",
+    "synced_specs": [
+      {
+        "capability": "user-accounts",
+        "path": "openspec/specs/user-accounts/spec.md",
+        "sha256": "6c97af2c9d1e08feae24cec684b277a4e1b6355908bfddfa6e456316853bc843"
+      },
+      {
+        "capability": "planner-web",
+        "path": "openspec/specs/planner-web/spec.md",
+        "sha256": "10ef345fc2bb67912f397551595e94dd29808d77318437c0fd52c6ca5c34d12f"
+      },
+      {
+        "capability": "deployment-platform",
+        "path": "openspec/specs/deployment-platform/spec.md",
+        "sha256": "21982a9601b92ad13ccad957255eca7a6b2b317d649b9f41978ed0e734e4f90f"
+      }
+    ]
+  },
+  "artifacts": {
+    "functional": {
+      "path": "functional/functional.md",
+      "path_scope": "feature",
+      "revision": 3,
+      "sha256": "fa0bcf7c49c3834d211dfb0f21af3c0eeb58f9033bf2c836c42378f7b7db86fd",
+      "inputs": {
+        "description": "9a45fdfacb85c3b3aa796f98f31cef50007282eb9927a220efd65c93e2dc0841"
+      },
+      "valid": true,
+      "requirement_ids": [
+        "R045",
+        "R046",
+        "R047",
+        "R048",
+        "R062",
+        "R084",
+        "R085",
+        "R086",
+        "R087",
+        "R088"
+      ]
+    },
+    "proposal": {
+      "path": "openspec/changes/archive/2026-12-24-sdd-9-accounts-session-verification/proposal.md",
+      "path_scope": "project",
+      "revision": 3,
+      "sha256": "499da5b4ea1501eed6e5b0f3f3b98c5dc7d5a78baa8600f079caeb765c22a176",
+      "inputs": {
+        "functional": "fa0bcf7c49c3834d211dfb0f21af3c0eeb58f9033bf2c836c42378f7b7db86fd"
+      },
+      "valid": true
+    },
+    "specs.user-accounts": {
+      "path": "openspec/changes/archive/2026-12-24-sdd-9-accounts-session-verification/specs/user-accounts/spec.md",
+      "path_scope": "project",
+      "revision": 3,
+      "sha256": "2821f29af06028ac809c925e431244fee9b664962bf0e5f6a58d52e8b8dda6ba",
+      "inputs": {
+        "functional": "fa0bcf7c49c3834d211dfb0f21af3c0eeb58f9033bf2c836c42378f7b7db86fd"
+      },
+      "valid": true
+    },
+    "specs.planner-web": {
+      "path": "openspec/changes/archive/2026-12-24-sdd-9-accounts-session-verification/specs/planner-web/spec.md",
+      "path_scope": "project",
+      "revision": 3,
+      "sha256": "847b08d8687c94d8f2afac0ae1536e3bc57b8c999446923f7a35ecd162d23f05",
+      "inputs": {
+        "functional": "fa0bcf7c49c3834d211dfb0f21af3c0eeb58f9033bf2c836c42378f7b7db86fd"
+      },
+      "valid": true
+    },
+    "specs.deployment-platform": {
+      "path": "openspec/changes/archive/2026-12-24-sdd-9-accounts-session-verification/specs/deployment-platform/spec.md",
+      "path_scope": "project",
+      "revision": 2,
+      "sha256": "63db80e365364cc0e58d2394d9f9a49e94f1fdeac7cc6e0c75769ca06f4f9e51",
+      "inputs": {
+        "functional": "fa0bcf7c49c3834d211dfb0f21af3c0eeb58f9033bf2c836c42378f7b7db86fd"
+      },
+      "valid": true
+    },
+    "technical": {
+      "path": "technical/technical.md",
+      "path_scope": "feature",
+      "revision": 3,
+      "sha256": "cbdf39621338c94c22fb619aa8f885b2816810696f01ce48111884ce8cd3f6cc",
+      "inputs": {
+        "functional": "fa0bcf7c49c3834d211dfb0f21af3c0eeb58f9033bf2c836c42378f7b7db86fd"
+      },
+      "valid": true
+    },
+    "design": {
+      "path": "openspec/changes/archive/2026-12-24-sdd-9-accounts-session-verification/design.md",
+      "path_scope": "project",
+      "revision": 3,
+      "sha256": "82a7071b63994fb73628bcd4ce593ecc1be352b529b265de59c91757d7ccf485",
+      "inputs": {
+        "technical": "cbdf39621338c94c22fb619aa8f885b2816810696f01ce48111884ce8cd3f6cc"
+      },
+      "valid": true
+    },
+    "tasks": {
+      "path": "tasks/tasks.json",
+      "path_scope": "feature",
+      "revision": 28,
+      "sha256": "d29bd81db151c954a4b5d256405b10948ef7df679135982e8c80e651e7ede266",
+      "inputs": {
+        "technical": "cbdf39621338c94c22fb619aa8f885b2816810696f01ce48111884ce8cd3f6cc"
+      },
+      "valid": true
+    },
+    "tasks_md": {
+      "path": "openspec/changes/archive/2026-12-24-sdd-9-accounts-session-verification/tasks.md",
+      "path_scope": "project",
+      "revision": 2,
+      "sha256": "abb591fc73c012cd2e0a9e790a3562b9433bc607cf5a972a514cc09acca99fbf",
+      "inputs": {
+        "tasks": "d29bd81db151c954a4b5d256405b10948ef7df679135982e8c80e651e7ede266"
+      },
+      "valid": true
+    }
+  },
+  "approvals": {
+    "functional": {
+      "artifact_sha256": "fa0bcf7c49c3834d211dfb0f21af3c0eeb58f9033bf2c836c42378f7b7db86fd",
+      "approved_at": "2026-12-23T19:11:11Z",
+      "source": "Mensaje del usuario: \"sdd_kit.approve_technical 9-accounts-session-verification. Apruebo el técnico con estas precisiones\" (plazo y reservas de 24 h, confirmar el correo escrito, SUPPORT_EMAIL sin definir, D081 igual, D088 autorizado con condiciones, cambios mínimos en web/). \"La aprobación vale para ese texto corregido, siempre que no cambie nada más.\""
+    },
+    "technical": {
+      "artifact_sha256": "a41243e37d0326dec7ae12365ddd02e7f57b147b8b1f1167ea375adbb6b25e7d",
+      "approved_at": "2026-12-23T19:11:11Z",
+      "source": "Mensaje del usuario: \"sdd_kit.approve_technical 9-accounts-session-verification. Apruebo el técnico con estas precisiones\" (plazo y reservas de 24 h, confirmar el correo escrito, SUPPORT_EMAIL sin definir, D081 igual, D088 autorizado con condiciones, cambios mínimos en web/). \"La aprobación vale para ese texto corregido, siempre que no cambie nada más.\""
+    },
+    "technical_adjustment": {
+      "artifact_sha256": "cbdf39621338c94c22fb619aa8f885b2816810696f01ce48111884ce8cd3f6cc",
+      "approved_at": "2026-12-24T19:23:23Z",
+      "source": "Ajuste D089 pedido por el usuario en su mensaje del 24-dic-2026; texto delegado, no revisado por el usuario. El resto del técnico es el que aprobó el 23-dic-2026."
+    }
+  },
+  "operation": {
+    "id": "a99855e2-f9c5-45f5-a512-ab441539bee9",
+    "command": "archive",
+    "phase": "complete",
+    "started_at": "2026-12-24T19:23:37Z",
+    "input_hashes": [
+      {
+        "name": "tasks",
+        "sha256": "d29bd81db151c954a4b5d256405b10948ef7df679135982e8c80e651e7ede266"
+      },
+      {
+        "name": "functional",
+        "sha256": "fa0bcf7c49c3834d211dfb0f21af3c0eeb58f9033bf2c836c42378f7b7db86fd"
+      },
+      {
+        "name": "technical",
+        "sha256": "cbdf39621338c94c22fb619aa8f885b2816810696f01ce48111884ce8cd3f6cc"
+      }
+    ],
+    "error": null,
+    "completed_at": "2026-12-24T19:23:38Z",
+    "receipts": [
+      {
+        "action": "openspec_archive",
+        "at": "2026-12-24T19:23:37Z",
+        "command": "openspec archive sdd-9-accounts-session-verification --yes",
+        "result": "openspec validate --specs --strict: 8 specs válidas",
+        "output": "openspec/changes/archive/2026-12-24-sdd-9-accounts-session-verification"
+      },
+      {
+        "action": "global_specs",
+        "at": "2026-12-24T19:23:38Z",
+        "global_functional_sha256": "b54049410a25be1677305e819d76fd0b9d870f6e02f811cc99dfd8e5a18c65d4",
+        "global_technical_sha256": "08824311a5f2d9e0114a4889b859dd9b4b034734acec03e8eef591efa9ef7aeb"
+      },
+      {
+        "action": "move_feature",
+        "at": "2026-12-24T19:23:38Z",
+        "from": "sdd/wip/9-accounts-session-verification",
+        "to": "sdd/features/9-accounts-session-verification"
+      }
+    ]
+  },
+  "verification": {
+    "status": "pass",
+    "inputs": [
+      {
+        "name": "tasks",
+        "sha256": "d29bd81db151c954a4b5d256405b10948ef7df679135982e8c80e651e7ede266"
+      },
+      {
+        "name": "functional",
+        "sha256": "fa0bcf7c49c3834d211dfb0f21af3c0eeb58f9033bf2c836c42378f7b7db86fd"
+      },
+      {
+        "name": "technical",
+        "sha256": "cbdf39621338c94c22fb619aa8f885b2816810696f01ce48111884ce8cd3f6cc"
+      }
+    ],
+    "evidence": [
+      "24-dic-2026, Windows: unit 77/77, e2e 133/133, test:db 8/8 en PostgreSQL 18 local, web 40/40, navegador 124/124, sdd-policy 15/15, pnpm audit sin avisos, instalación con lockfile congelado",
+      "Los 8 pasos en el navegador, computador y 360 px, claro y oscuro (Chromium)",
+      "0004 aplicada en Neon develop el 24-dic-2026 con autorización del usuario"
+    ],
+    "verified_at": "2026-12-24T19:23:38Z"
+  },
+  "history": [
+    {
+      "at": "2026-12-23T18:57:39Z",
+      "event": "feature_initialized",
+      "status": "drafting_functional",
+      "detail": "Identidad fijada por el usuario (9) desde develop 01dea50. Reservados: 0004, D067-D089, R084-R089."
+    },
+    {
+      "at": "2026-12-23T18:58:25Z",
+      "event": "init_completed",
+      "status": "pending_functional_review",
+      "detail": "Funcional generado y proyectado. Pendientes del usuario: enumeración por ingreso, apodo repetido y auditoría."
+    },
+    {
+      "at": "2026-12-23T19:04:27Z",
+      "event": "functional_approved",
+      "status": "pending_functional_review",
+      "detail": "Revisión 2 con las precisiones del usuario; correcciones anotadas en documentacion/nexo-1.0.md."
+    },
+    {
+      "at": "2026-12-23T19:05:27Z",
+      "event": "technical_drafted",
+      "status": "pending_technical_review",
+      "detail": "Técnico D067-D088 proyectado a design.md. Pendiente del usuario: dirección de SUPPORT_EMAIL."
+    },
+    {
+      "at": "2026-12-23T19:11:11Z",
+      "event": "technical_approved",
+      "status": "ready_for_implementation",
+      "detail": "Precisiones aplicadas y 14 tareas generadas; el usuario pidió verlas y aprobarlas antes de implementar."
+    },
+    {
+      "at": "2026-12-23T19:13:00Z",
+      "event": "implementation_started",
+      "status": "implementing",
+      "detail": "El usuario aprobó las 14 tareas."
+    },
+    {
+      "at": "2026-12-23T20:21:23Z",
+      "event": "implementation_paused",
+      "status": "implementing",
+      "detail": "T001-T012 hechas. T013 bloqueada por keyboard.spec.mjs, fuera de los archivos autorizados. T014 sin ejecutar."
+    },
+    {
+      "at": "2026-12-24T19:11:19Z",
+      "event": "implementation_completed",
+      "status": "implementing",
+      "detail": "T001-T014 hechas; 0004 aplicada en Neon develop; revisión en navegador local y corrección de consume() para PostgreSQL. Sin archivar ni commit."
+    },
+    {
+      "at": "2026-12-24T19:23:23Z",
+      "event": "adjustment_recorded",
+      "status": "implementing",
+      "detail": "D089: TypeOrmSqlExecutor devuelve solo las filas, pedido por el usuario el 24-dic-2026. Técnico revisado con esa única sección; aprobación técnica delegada por el usuario, 24-dic-2026."
+    },
+    {
+      "at": "2026-12-24T19:23:38Z",
+      "event": "archived",
+      "status": "archived",
+      "detail": "Archivada por delegación del usuario (24-dic-2026). Specs sincronizadas y specs globales actualizadas."
+    }
+  ]
+}

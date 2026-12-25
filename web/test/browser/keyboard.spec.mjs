@@ -1,4 +1,4 @@
-import { calendarItem, expect, newPerson, notice, row, test } from './support.mjs';
+import { calendarItem, expect, newPerson, notice, row, test, emailedToken } from './support.mjs';
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
@@ -51,7 +51,9 @@ test('R057: el recorrido principal completo, solo con teclado y con movimiento r
   await expect(page.getByRole('table').getByRole('rowheader')).toHaveText(['Trabajo']);
 });
 
-test('R057: crear la cuenta, solo con teclado', async ({ page }) => {
+test('R057: crear la cuenta, solo con teclado', async ({ page, request, allowed }) => {
+  // Al confirmar una cuenta nueva, la API pide la contraseña con un 400 que el navegador anota.
+  allowed.push(/status of 400/);
   const person = newPerson();
   await page.goto('/planificador');
   await tabTo(page, page.getByRole('banner').getByRole('button', { name: 'Crear cuenta' }));
@@ -68,5 +70,17 @@ test('R057: crear la cuenta, solo con teclado', async ({ page }) => {
     await page.keyboard.type(value);
   }
   await page.keyboard.press('Enter');
-  await expect(notice(page, 'Cuenta creada. ¡Bienvenido a Nexo!')).toBeVisible();
+  // Antes de enviar se confirma el correo, con el foco ya puesto en el botón.
+  await expect(page.getByRole('button', { name: 'Sí, es mi correo' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', { name: 'Entendido' })).toBeFocused();
+  await page.keyboard.press('Enter');
+
+  await page.goto(`/verificar#token=${await emailedToken(request, person.email)}`);
+  await tabTo(page, page.getByRole('button', { name: 'Confirmar' }));
+  await page.keyboard.press('Enter');
+  await expect(page.getByLabel('Contraseña')).toBeFocused();
+  await page.keyboard.type(person.password);
+  await page.keyboard.press('Enter');
+  await expect(notice(page, 'Correo verificado. Ya iniciaste sesión.')).toBeVisible();
 });

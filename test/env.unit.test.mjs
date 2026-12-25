@@ -4,6 +4,8 @@ import { test } from 'node:test';
 import { ConfigError, profileOf, validateEnv } from '../dist/config/env.js';
 
 const secret = 'a'.repeat(32);
+const mailSettings = { APP_URL: 'https://nexo.example.org', SQS_QUEUE_URL: 'https://sqs.us-east-1.amazonaws.com/1/cola',
+  SUPPORT_EMAIL: 'soporte@example.org' };
 const db = 'postgresql://nexo:clave@localhost:5432/nexo';
 const problems = (env) => { try { validateEnv(env); } catch (error) { return error; } assert.fail('debía fallar'); };
 
@@ -22,7 +24,7 @@ test('production exige DATABASE_URL y JWT_SECRET y las nombra', () => {
   assert.match(error.message, /JWT_SECRET/);
   assert.match(problems({ NODE_ENV: 'production', JWT_SECRET: secret }).message, /DATABASE_URL/);
   assert.doesNotMatch(problems({ NODE_ENV: 'production', JWT_SECRET: secret }).message, /JWT_SECRET/);
-  assert.equal(validateEnv({ NODE_ENV: 'production', DATABASE_URL: db, JWT_SECRET: secret }).DATABASE_URL, db);
+  assert.equal(validateEnv({ NODE_ENV: 'production', DATABASE_URL: db, JWT_SECRET: secret, ...mailSettings }).DATABASE_URL, db);
 });
 
 test('local exige JWT_SECRET pero no DATABASE_URL', () => {
@@ -66,4 +68,16 @@ test('conserva el resto de variables (PORT, PATH) en el entorno devuelto', () =>
   const env = validateEnv({ JWT_SECRET: secret, PORT: '3010', OTRA: 'x' });
   assert.equal(env.PORT, '3010');
   assert.equal(env.OTRA, 'x');
+});
+
+test('R084: production exige la dirección pública https, la cola y el correo de soporte', () => {
+  const base = { NODE_ENV: 'production', DATABASE_URL: db, JWT_SECRET: secret };
+  const { message } = problems(base);
+  for (const name of ['APP_URL', 'SQS_QUEUE_URL', 'SUPPORT_EMAIL']) assert.match(message, new RegExp(name));
+  assert.match(problems({ ...base, ...mailSettings, APP_URL: 'http://nexo.example.org' }).message, /APP_URL/);
+  assert.doesNotThrow(() => validateEnv({ ...base, ...mailSettings }));
+});
+
+test('R084: en local ninguna variable de correo es obligatoria, y vacía cuenta como ausente', () => {
+  assert.doesNotThrow(() => validateEnv({ JWT_SECRET: secret, APP_URL: '', SQS_QUEUE_URL: '', SUPPORT_EMAIL: '' }));
 });

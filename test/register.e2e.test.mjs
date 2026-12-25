@@ -1,36 +1,18 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
-import { Test } from '@nestjs/testing';
 import { JwtService } from '@nestjs/jwt';
 import { compare } from 'bcrypt';
-import { configureApplication } from '../dist/app.js';
-import { AppModule } from '../dist/app.module.js';
-import { USER_REPOSITORY } from '../dist/auth/user.repository.js';
+import { createTestDatabase } from './support/database.mjs';
+import { startApp } from './support/app.mjs';
 
 let app;
 let baseUrl;
-const saved = [];
-const users = {
-  async exists(email, nickname, studentCode) {
-    if (saved.some((user) => user.email === email)) return 'email';
-    if (saved.some((user) => user.nickname === nickname)) return 'nickname';
-    if (saved.some((user) => user.studentCode === studentCode)) return 'studentCode';
-    return null;
-  },
-  async save(user) { saved.push(user); },
-  async findByEmail(email) { const user = saved.find((item) => item.email === email);
-    return user ? { ...user, id: '1' } : null; },
-  async findById(id) { return id === '1' && saved[0] ? { ...saved[0], id } : null; },
-};
+let sql;
+let mailer;
 
 before(async () => {
-  process.env.JWT_SECRET = 'test-secret-with-at-least-thirty-two-bytes-123';
-  const module = await Test.createTestingModule({ imports: [AppModule] })
-    .overrideProvider(USER_REPOSITORY).useValue(users).compile();
-  app = configureApplication(module.createNestApplication());
-  app.useLogger(false);
-  await app.listen(0, '127.0.0.1');
-  baseUrl = `http://127.0.0.1:${app.getHttpServer().address().port}`;
+  ({ executor: sql } = await createTestDatabase({ seed: false }));
+  ({ app, baseUrl, mailer } = await startApp(sql));
 });
 
 after(async () => { await app?.close(); });
@@ -43,13 +25,18 @@ async function post(path, body) {
     headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
 }
 
+/** Confirma el correo de una cuenta recién creada, como haría quien recibe el mensaje. */
+const verify = (email, password) => post('/auth/verify', { token: mailer.token(email.toLowerCase()), password });
+
 test('POST /auth/register valida, crea estudiante y deriva la contraseña', async () => {
   const response = await post('/auth/register', valid);
   assert.equal(response.status, 201);
   assert.equal(await response.text(), '');
-  const { passwordHash, ...user } = saved[0];
+  const [{ passwordHash, ...user }] = await sql.query(`SELECT email, nickname, student_code AS "studentCode",
+    entry_semester AS "entrySemester", password_hash AS "passwordHash", role, active, email_verified_at AS "verifiedAt",
+    verify_by IS NOT NULL AS pending FROM users`);
   assert.deepEqual(user, { email: 'alumno@udistrital.edu.co', nickname: 'Alumno_1',
-    studentCode: valid.studentCode, entrySemester: '2023-1', role: 'ESTUDIANTE', active: true });
+    studentCode: valid.studentCode, entrySemester: '2023-1', role: 'ESTUDIANTE', active: true, verifiedAt: null, pending: true });
   assert.equal(await compare(valid.password, passwordHash), true);
 });
 
@@ -63,37 +50,32 @@ test('rechaza dominio, apodo, código, contraseña y propiedades ajenas en HTTP'
     const response = await post('/auth/register', { ...valid, ...patch });
     assert.equal(response.status, 400, JSON.stringify(patch));
   }
-  assert.equal(saved.length, 1);
-});
-
-test('rechaza identidades duplicadas', async () => {
-  for (const patch of [
-    { nickname: 'Otro_1', studentCode: '20231515043' },
-    { email: 'otro@udistrital.edu.co', studentCode: '20231515043' },
-    { email: 'otro@udistrital.edu.co', nickname: 'Otro_1' },
-  ]) assert.equal((await post('/auth/register', { ...valid, ...patch })).status, 409);
+  assert.equal((await sql.query('SELECT 1 FROM users')).length, 1);
 });
 
 test('login emite un token y /auth/me exige firma válida y cuenta activa', async () => {
+  assert.equal((await verify(valid.email, valid.password)).status, 200);
   assert.equal((await fetch(`${baseUrl}/api/v1/auth/me`)).status, 401);
   assert.equal((await fetch(`${baseUrl}/api/v1/auth/me`, { headers: { authorization: 'Bearer incorrecto' } })).status, 401);
   const login = await post('/auth/login', { email: valid.email, password: valid.password });
   assert.equal(login.status, 200);
   const { accessToken, tokenType, expiresIn } = await login.json();
   assert.equal(tokenType, 'Bearer');
-  assert.equal(expiresIn, 3600);
+  assert.equal(expiresIn, 900);
   const identity = await fetch(`${baseUrl}/api/v1/auth/me`, { headers: { authorization: `Bearer ${accessToken}` } });
   assert.equal(identity.status, 200);
-  assert.deepEqual(await identity.json(), { id: '1', email: 'alumno@udistrital.edu.co',
-    nickname: 'Alumno_1', role: 'ESTUDIANTE' });
+  const { createdAt, ...account } = await identity.json();
+  assert.ok(!Number.isNaN(Date.parse(createdAt)));
+  assert.deepEqual(account, { id: '1', email: 'alumno@udistrital.edu.co', nickname: 'Alumno_1',
+    studentCode: valid.studentCode, entrySemester: '2023-1', role: 'ESTUDIANTE', emailVerified: true });
   assert.equal((await fetch(`${baseUrl}/api/v1/auth/me`,
     { headers: { authorization: `Bearer ${accessToken}x` } })).status, 401);
   assert.equal((await post('/auth/login', { email: valid.email, password: 'claveIncorrecta' })).status, 401);
-  saved[0].active = false;
+  await sql.query('UPDATE users SET active = FALSE');
   assert.equal((await fetch(`${baseUrl}/api/v1/auth/me`,
     { headers: { authorization: `Bearer ${accessToken}` } })).status, 401);
-  saved[0].active = true;
-  const expired = await new JwtService().signAsync({ sub: '1' },
+  await sql.query('UPDATE users SET active = TRUE');
+  const expired = await new JwtService().signAsync({ sub: '1', sid: '00000000-0000-0000-0000-000000000000' },
     { secret: process.env.JWT_SECRET, expiresIn: -1 });
   assert.equal((await fetch(`${baseUrl}/api/v1/auth/me`,
     { headers: { authorization: `Bearer ${expired}` } })).status, 401);
@@ -105,6 +87,7 @@ test('acepta 72 bytes UTF-8 y rechaza 73 bytes en registro y login', async () =>
   const identity = { email: 'bytes@udistrital.edu.co', nickname: 'ByteLimit_1',
     studentCode: '20231515043', password: password72Bytes };
   assert.equal((await post('/auth/register', identity)).status, 201);
+  assert.equal((await verify(identity.email, password72Bytes)).status, 200);
   assert.equal((await post('/auth/login',
     { email: identity.email, password: password72Bytes })).status, 200);
 

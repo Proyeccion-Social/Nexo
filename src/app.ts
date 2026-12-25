@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { RequestMethod, type INestApplication } from '@nestjs/common';
 import { AppModule } from './app.module.js';
+import { trustProxyHops } from './config/env.js';
 import { ValidationPipe } from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 
@@ -10,6 +11,7 @@ export const API_PREFIX = 'api/v1';
 
 /** Configuración compartida por el arranque real y las pruebas. */
 export function configureApplication(app: INestApplication): INestApplication {
+  (app.getHttpAdapter().getInstance() as { set(name: string, value: unknown): void }).set('trust proxy', trustProxyHops(process.env));
   app.setGlobalPrefix(API_PREFIX, { exclude: [{ path: 'ping', method: RequestMethod.GET }] });
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
   SwaggerModule.setup('api', app, SwaggerModule.createDocument(app,
