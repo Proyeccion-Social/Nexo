@@ -96,7 +96,7 @@ En **Administrar → Planes** se elige el proyecto, la versión y un CSV por pla
 | `tipo` | `NINGUNA` (obligatoria), `INTRINSECA` o `EXTRINSECA` |
 | `prerrequisitos` | Códigos separados por punto y coma; entre comillas si son varios |
 
-- El archivo va en UTF-8, separado por coma o punto y coma, con las siete columnas en la primera línea y hasta 1000 asignaturas. En Excel: «CSV UTF-8». Excel quita los ceros a la izquierda si la columna de códigos no tiene formato de texto; la vista previa avisa si encuentra un código parecido.
+- El archivo va en UTF-8, separado por coma o punto y coma, con las siete columnas en la primera línea y hasta 1000 asignaturas. En Excel: «CSV UTF-8». Excel quita los ceros a la izquierda si la columna de códigos no tiene formato de texto; si Nexo no tiene un código, o un prerrequisito, pero sí uno igual salvo por esos ceros, la línea es un error y el plan no se puede aplicar.
 - **Una celda vacía es «sin dato»: conserva lo que hubiera.** Por eso un CSV no puede borrar un dato, y las asignaturas del plan que no nombra tampoco se quitan.
 - Los créditos son de la asignatura, no del plan. Si el archivo trae otros, hay que elegir cuáles valen.
 - Los prerrequisitos solo informan: nunca impiden agregar una materia. Salen en `GET /api/v1/catalog/study-plans/:id/subjects`, en `prerequisites` (una lista vacía es «sin datos»). Mostrarlos en el planificador es parte de la feature 12.

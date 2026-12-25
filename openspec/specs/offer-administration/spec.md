@@ -168,15 +168,23 @@ Los créditos SHALL ser de la materia y no del plan. Cuando el archivo traiga un
 - **THEN** se aplica el resto del archivo y los créditos no cambian
 
 ### Requirement: R132 - Avisos y ciclos
-La vista previa SHALL avisar, sin impedir la carga, cuando el nombre no coincida con el de Nexo sin contar tildes, mayúsculas ni espacios, cuando la materia no esté en la oferta del semestre activo y cuando un prerrequisito no exista ni en Nexo ni en el archivo; ese prerrequisito no se guarda. SHALL rechazar los prerrequisitos que formen un ciclo, contando los que ya tenía el plan. (ADMIN-04, RF-2.5)
+La vista previa SHALL avisar, sin impedir la carga, cuando el nombre no coincida con el de Nexo sin contar tildes, mayúsculas ni espacios, cuando la materia no esté en la oferta del semestre activo y cuando un prerrequisito no exista ni en Nexo ni en el archivo; ese prerrequisito no se guarda. SHALL rechazar los códigos que solo se diferencien de uno de Nexo en los ceros a la izquierda y los prerrequisitos que formen un ciclo, contando los que ya tenía el plan. (ADMIN-04, RF-2.5)
 
 #### Scenario: Ciclo
 - **WHEN** el archivo dice que A requiere B y el plan ya decía que B requiere A
 - **THEN** la vista previa lo muestra como error con el recorrido completo
 
 #### Scenario: Materia nueva
-- **WHEN** el código no existe en Nexo
+- **WHEN** el código no existe en Nexo, ni otro que solo se diferencie en los ceros a la izquierda
 - **THEN** la vista previa avisa que se creará; si no trae nombre, es un error
+
+#### Scenario: Ceros que quitó Excel
+- **WHEN** el archivo trae `913`, como código o como prerrequisito, y Nexo solo tiene `0913`
+- **THEN** la línea es un error que muestra los dos códigos y explica que Excel suele quitar los ceros, y no se puede aplicar
+
+#### Scenario: Código exacto con otro parecido
+- **WHEN** Nexo tiene `913` y `0913`, y el archivo trae `913`
+- **THEN** se usa `913`, sin error
 
 ### Requirement: R133 - Cargas de oferta que sobreviven a un reinicio
 El estado de cada carga de oferta SHALL guardarse en PostgreSQL. SHALL haber una sola carga a la vez aunque haya varios procesos de la API. Si el proceso que la atiende se interrumpe, la carga SHALL quedar como fallida en menos de un minuto, sin cambios en la oferta, y SHALL poder repetirse. (ADMIN-05, R066, R067)

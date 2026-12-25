@@ -177,6 +177,18 @@ test('R132: un ciclo con lo que ya tenía el plan no se puede confirmar', async 
   assert.equal(await snapshot(), before);
 });
 
+test('R132: un código o un prerrequisito sin sus ceros a la izquierda no se puede confirmar', async () => {
+  const before = await snapshot();
+  const { preview, applied } = await load(`${HEADER}\n990001,MATERIA FICTICIA UNO,,4,1,,\n0990003,,,,,,990002\n`);
+  assert.equal(preview.errors.length, 2);
+  assert.deepEqual(preview.errors.map(({ line }) => line), [2, 3]);
+  assert.match(preview.errors[0].message, /^El código 990001 .*0990001.*Excel suele quitarlos/);
+  assert.match(preview.errors[1].message, /^El prerrequisito 990002 .*0990002.*Excel suele quitarlos/);
+  assert.deepEqual([preview.added, preview.warnings], [[], []]);
+  assert.deepEqual([applied.status, applied.body.code], [400, 'PLAN_FILE_INVALID']);
+  assert.equal(await snapshot(), before);
+});
+
 test('R130: si algo cambió desde la vista previa, hay que volver a revisar', async () => {
   const text = `${HEADER}\n0990006,,,,4,,\n`;
   const { body: { token } } = await send('preview', planForm(text));

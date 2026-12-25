@@ -34,6 +34,8 @@ Se escribió a mano, en unas cincuenta líneas, en lugar de añadir una dependen
 
 `plan-changes.ts` recibe las filas y el estado actual, y devuelve la vista previa: lo que entra, lo que cambia, los créditos que se contradicen, los avisos y los errores. No usa la base. La confirmación escribe a partir de ese mismo resultado, así que no puede hacer algo distinto de lo que se mostró.
 
+Un código que Nexo no tiene, pero que solo se diferencia de uno existente en los ceros a la izquierda, es un error y no una materia nueva; lo mismo con un prerrequisito. Al principio era un aviso, y con un CSV reabierto en Excel se podían crear materias duplicadas sin querer. El código exacto siempre gana: si Nexo lo tiene, no se busca otro parecido. (Ajuste pedido por el usuario después de archivar.)
+
 ### D163 — Vista previa sin estado
 
 | Ruta | Recibe | Responde |

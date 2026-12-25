@@ -64,6 +64,14 @@ export function planChanges(file: PlanFile, state: PlanState): PlanChanges {
   const subjects = new Map(state.subjects.map((subject) => [subject.code, subject]));
   const plan = new Map(state.plan.map((subject) => [subject.code, subject]));
   const exists = existing(file, state);
+  const byDigits = new Map(state.subjects.map((subject) => [withoutZeros(subject.code), subject]));
+  /** Error si Nexo no tiene el código pero sí uno igual salvo por los ceros: crearlo duplicaría la asignatura (R132). */
+  const lostZeros = (line: number, label: string, code: string): boolean => {
+    const similar = subjects.has(code) ? undefined : byDigits.get(withoutZeros(code));
+    if (similar) result.errors.push({ line, message: `${label} ${code} no existe en Nexo y solo se diferencia de ${similar.code}, `
+      + `${similar.name}, en los ceros a la izquierda. Excel suele quitarlos: corrige el código en el archivo.` });
+    return Boolean(similar);
+  };
 
   for (const row of file.rows) {
     const { line, code } = row;
@@ -72,20 +80,22 @@ export function planChanges(file: PlanFile, state: PlanState): PlanChanges {
     const name = subject?.name ?? row.name ?? '';
     const warn = (kind: Warning['kind'], message: string) => result.warnings.push({ line, kind, message });
 
-    if (!subject) {
+    const mistyped = lostZeros(line, 'El código', code);
+    if (!subject && !mistyped) {
       if (!row.name) result.errors.push({ line, message: `La asignatura ${code} no existe en Nexo y le falta el nombre para crearla.` });
-      const similar = state.subjects.find((other) => withoutZeros(other.code) === withoutZeros(code));
-      warn('NEW_SUBJECT', `${code} no está en ${state.semester ? 'la oferta ni en ' : ''}Nexo: se creará la asignatura.`
-        + (similar ? ` Existe ${similar.code}, ${similar.name}: revisa los ceros a la izquierda.` : ''));
-    } else {
+      warn('NEW_SUBJECT', `${code} no está en ${state.semester ? 'la oferta ni en ' : ''}Nexo: se creará la asignatura.`);
+    } else if (subject) {
       if (row.name && fold(row.name) !== fold(subject.name)) {
         warn('NAME', `${code} se llama «${subject.name}» en Nexo y «${row.name}» en el archivo. Se conserva el de Nexo.`);
       }
       if (state.semester && !subject.offered) warn('NOT_OFFERED', `${code}, ${name}, no está en la oferta ${state.semester}.`);
     }
-    for (const missing of (row.prerequisites ?? []).filter((item) => !exists.has(item))) {
-      warn('UNKNOWN_PREREQUISITE', `${missing}, prerrequisito de ${code}, no existe en Nexo ni en el archivo. No se guardará.`);
+    for (const item of row.prerequisites ?? []) {
+      if (!lostZeros(line, 'El prerrequisito', item) && !exists.has(item)) {
+        warn('UNKNOWN_PREREQUISITE', `${item}, prerrequisito de ${code}, no existe en Nexo ni en el archivo. No se guardará.`);
+      }
     }
+    if (mistyped) continue;
 
     const changes: FieldChange[] = [];
     const compare = (field: FieldChange['field'], before: Value, after: Value) => {

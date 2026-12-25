@@ -10,10 +10,10 @@
     "created_at": "2026-12-24T20:06:05Z"
   },
   "number": 14,
-  "revision": 18,
+  "revision": 19,
   "status": "archived",
   "created_at": "2026-12-24T20:06:05Z",
-  "updated_at": "2026-12-24T21:19:10Z",
+  "updated_at": "2026-12-24T21:59:35Z",
   "openspec": {
     "root": "openspec",
     "change_name": "sdd-14-study-plan-and-offer-import",
@@ -24,7 +24,7 @@
       {
         "capability": "offer-administration",
         "path": "openspec/specs/offer-administration/spec.md",
-        "sha256": "619720f3f1cfd76a856c7ffe2f8d257bcff407397b4fa753cdbce87645f79e22"
+        "sha256": "48e5eff9e071e601a0ed981add856e1f869e52775cb9d573bf91480fa3622903"
       },
       {
         "capability": "academic-catalog",
@@ -37,8 +37,8 @@
     "functional": {
       "path": "functional/functional.md",
       "path_scope": "feature",
-      "revision": 4,
-      "sha256": "d6805b2bb3d365b15060f5f0e8dab7e85201320397ebc0ceb854e63ebfbb4ea1",
+      "revision": 5,
+      "sha256": "5385e27b19050acdaa3a28e8d5ed19376c0a8e1e5ec15f2cdb82efab4f277fb9",
       "inputs": {
         "description": "750cb048388b21f2fb1bccb2da7004b6bdbee7280e9686e280753c56de391c4b"
       },
@@ -56,10 +56,10 @@
     "specs.offer-administration": {
       "path": "openspec/changes/archive/2026-12-24-sdd-14-study-plan-and-offer-import/specs/offer-administration/spec.md",
       "path_scope": "project",
-      "revision": 2,
-      "sha256": "abaaa1de272247229a773413b5e649f1be867f411ac4efd50af0929b08c82da2",
+      "revision": 3,
+      "sha256": "c61f816e9493f7102d45f52e0a9b02bd801141fb3409f0f1483ff36d6d28078e",
       "inputs": {
-        "functional": "d6805b2bb3d365b15060f5f0e8dab7e85201320397ebc0ceb854e63ebfbb4ea1"
+        "functional": "5385e27b19050acdaa3a28e8d5ed19376c0a8e1e5ec15f2cdb82efab4f277fb9"
       },
       "valid": true
     },
@@ -69,7 +69,7 @@
       "revision": 1,
       "sha256": "a27a0375e2e5b80055ce0a50b1aff4275a0dcf2062bdf6b120a1d9c7794e8610",
       "inputs": {
-        "functional": "d6805b2bb3d365b15060f5f0e8dab7e85201320397ebc0ceb854e63ebfbb4ea1"
+        "functional": "5385e27b19050acdaa3a28e8d5ed19376c0a8e1e5ec15f2cdb82efab4f277fb9"
       },
       "valid": true
     },
@@ -79,27 +79,27 @@
       "revision": 3,
       "sha256": "ff28480baa1636ed99f4a91fab803d544caa1f97e111b786003854b2b09d250b",
       "inputs": {
-        "functional": "d6805b2bb3d365b15060f5f0e8dab7e85201320397ebc0ceb854e63ebfbb4ea1"
+        "functional": "5385e27b19050acdaa3a28e8d5ed19376c0a8e1e5ec15f2cdb82efab4f277fb9"
       },
       "valid": true
     },
     "technical": {
       "path": "technical/technical.md",
       "path_scope": "feature",
-      "revision": 2,
-      "sha256": "540993ddf5219d363c891cee7d78f88cb2428e8e0229343db71735e5cc2af9b1",
+      "revision": 3,
+      "sha256": "bf71afea5b7fad48be15c2bcef893d482458c47ad449a542d89a4f7651f90f4b",
       "inputs": {
-        "functional": "d6805b2bb3d365b15060f5f0e8dab7e85201320397ebc0ceb854e63ebfbb4ea1"
+        "functional": "5385e27b19050acdaa3a28e8d5ed19376c0a8e1e5ec15f2cdb82efab4f277fb9"
       },
       "valid": true
     },
     "design": {
       "path": "openspec/changes/archive/2026-12-24-sdd-14-study-plan-and-offer-import/design.md",
       "path_scope": "project",
-      "revision": 2,
-      "sha256": "713d6f2b074426333623940c3163295b8bfb37b6eeca9e8441eb367e22385321",
+      "revision": 3,
+      "sha256": "d34f0eae9a084e095cb805d3fd956bf0847233fbd7238a6f61916ac7ba61af99",
       "inputs": {
-        "technical": "540993ddf5219d363c891cee7d78f88cb2428e8e0229343db71735e5cc2af9b1"
+        "technical": "bf71afea5b7fad48be15c2bcef893d482458c47ad449a542d89a4f7651f90f4b"
       },
       "valid": true
     },
@@ -109,7 +109,7 @@
       "revision": 11,
       "sha256": "69d04964a35d8faef6c50fec7bd5f96a1f4700eebd0e5952384c4358822ef377",
       "inputs": {
-        "technical": "540993ddf5219d363c891cee7d78f88cb2428e8e0229343db71735e5cc2af9b1"
+        "technical": "bf71afea5b7fad48be15c2bcef893d482458c47ad449a542d89a4f7651f90f4b"
       },
       "valid": true
     },
@@ -238,6 +238,12 @@
       "event": "archived",
       "status": "archived",
       "detail": "Archivada por delegación del usuario (24-dic-2026). Specs sincronizadas y specs globales actualizadas."
+    },
+    {
+      "at": "2026-12-24T21:59:35Z",
+      "event": "scope_adjusted",
+      "status": "archived",
+      "detail": "Pedido por el usuario el 24-dic-2026, después de archivar y fusionar: un código o prerrequisito que solo se diferencia en los ceros a la izquierda de uno de Nexo pasa de aviso a error (R132, D162)."
     }
   ]
 }
