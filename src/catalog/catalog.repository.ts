@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { SQL_EXECUTOR, type SqlExecutor, type SqlQuery } from '../database/sql-executor.js';
 import type {
-  CampusView, ElectiveType, GroupDetail, GroupView, PlanVersion, SemesterView,
+  CampusView, ElectiveType, GroupDetail, GroupView, PlanSubjectView, PlanVersion, SemesterView,
   StudyPlanView, SubjectInfo,
 } from './catalog.types.js';
 
@@ -90,6 +90,20 @@ export class CatalogRepository {
       FROM plan_subjects ps JOIN subjects s ON s.id = ps.subject_id
       WHERE ps.study_plan_id = $1 ORDER BY ps.level NULLS LAST, s.name`, [studyPlanId]);
     return rows.map(subjectFrom);
+  }
+
+  /** Prerrequisitos del plan, por id de la materia que los pide (R134). */
+  async listPrerequisites(studyPlanId: number): Promise<Map<number, PlanSubjectView['prerequisites']>> {
+    const rows = await this.sql.query<Row>(`SELECT r.subject_id AS requires, s.id, s.internal_code, s.name
+      FROM plan_prerequisites r JOIN subjects s ON s.id = r.prerequisite_id
+      WHERE r.study_plan_id = $1 ORDER BY s.name, s.internal_code`, [studyPlanId]);
+    const bySubject = new Map<number, PlanSubjectView['prerequisites']>();
+    for (const row of rows) {
+      const list = bySubject.get(num(row.requires)) ?? [];
+      list.push({ id: num(row.id), internalCode: String(row.internal_code), name: String(row.name) });
+      bySubject.set(num(row.requires), list);
+    }
+    return bySubject;
   }
 
   /** Grupos con su asignatura; el tipo de electiva se resuelve respecto de studyPlanId. */

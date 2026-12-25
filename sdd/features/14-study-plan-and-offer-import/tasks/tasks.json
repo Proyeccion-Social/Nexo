@@ -1,0 +1,246 @@
+{
+  "schema_version": 1,
+  "revision": 10,
+  "plan_revision": 1,
+  "tasks": [
+    {
+      "id": "T001",
+      "title": "Migración 0007",
+      "description": "`plan_prerequisites` y `offer_imports` (D160).",
+      "requirement_ids": [
+        "R041",
+        "R133"
+      ],
+      "depends_on": [],
+      "acceptance_criteria": [
+        "Se aplica en PGlite y en PostgreSQL local sobre una base con datos."
+      ],
+      "status": "done",
+      "evidence": [
+        "Aplicada con scripts/migrate.mjs sobre nexo_integration_test (con datos) y en PGlite; pruebas de migraciones actualizadas."
+      ],
+      "history": [
+        {
+          "at": "2026-12-24T20:40:27Z",
+          "event": "done",
+          "detail": "Aplicada con scripts/migrate.mjs sobre nexo_integration_test (con datos) y en PGlite; pruebas de migraciones actualizadas."
+        }
+      ]
+    },
+    {
+      "id": "T002",
+      "title": "Lectura del CSV",
+      "description": "`plan-csv.ts` (D161).",
+      "requirement_ids": [
+        "R135"
+      ],
+      "depends_on": [],
+      "acceptance_criteria": [
+        "Pruebas unitarias de BOM, separadores, comillas, codificación, límites, repetidos y números de línea."
+      ],
+      "status": "done",
+      "evidence": [
+        "test/study-plan.unit.test.mjs: R135. Las pruebas destaparon que un nombre con coma sin comillas podía correr las columnas; ahora se exige el número de celdas del encabezado."
+      ],
+      "history": [
+        {
+          "at": "2026-12-24T20:40:27Z",
+          "event": "done",
+          "detail": "test/study-plan.unit.test.mjs: R135. Las pruebas destaparon que un nombre con coma sin comillas podía correr las columnas; ahora se exige el número de celdas del encabezado."
+        }
+      ]
+    },
+    {
+      "id": "T003",
+      "title": "Cálculo de los cambios",
+      "description": "`plan-changes.ts` (D162).",
+      "requirement_ids": [
+        "R041",
+        "R130",
+        "R131",
+        "R132"
+      ],
+      "depends_on": [
+        "T002"
+      ],
+      "acceptance_criteria": [
+        "Pruebas unitarias de altas, cambios, campos vacíos, contradicciones, avisos y ciclos."
+      ],
+      "status": "done",
+      "evidence": [
+        "test/study-plan.unit.test.mjs: R130, R131, R132."
+      ],
+      "history": [
+        {
+          "at": "2026-12-24T20:40:27Z",
+          "event": "done",
+          "detail": "test/study-plan.unit.test.mjs: R130, R131, R132."
+        }
+      ]
+    },
+    {
+      "id": "T004",
+      "title": "Rutas del plan",
+      "description": "Vista previa y confirmación con token, decisiones y bloqueo (D163, D164).",
+      "requirement_ids": [
+        "R041",
+        "R130",
+        "R131",
+        "R132"
+      ],
+      "depends_on": [
+        "T001",
+        "T003"
+      ],
+      "acceptance_criteria": [
+        "Pruebas HTTP de cada código de error, repetición y falla a mitad.",
+        "Con el CSV ficticio se comprueban el tope de 21 créditos, el filtro por tipo y el orden por semestre."
+      ],
+      "status": "done",
+      "evidence": [
+        "test/study-plan.e2e.test.mjs: 12 pruebas, con tope de 21 créditos, filtro por tipo y orden por semestre usando el CSV ficticio."
+      ],
+      "history": [
+        {
+          "at": "2026-12-24T20:40:27Z",
+          "event": "done",
+          "detail": "test/study-plan.e2e.test.mjs: 12 pruebas, con tope de 21 créditos, filtro por tipo y orden por semestre usando el CSV ficticio."
+        }
+      ]
+    },
+    {
+      "id": "T005",
+      "title": "Cargas de oferta en PostgreSQL",
+      "description": "`import-jobs.ts`, señal de vida y última carga (D165, D166).",
+      "requirement_ids": [
+        "R133"
+      ],
+      "depends_on": [
+        "T001"
+      ],
+      "acceptance_criteria": [
+        "Pasan sin cambios las pruebas de R066 y R067.",
+        "Una carga abandonada queda como fallida y se puede repetir."
+      ],
+      "status": "done",
+      "evidence": [
+        "test/offer.e2e.test.mjs: R066 y R067 pasan sin cambios; R133 nuevas."
+      ],
+      "history": [
+        {
+          "at": "2026-12-24T20:40:28Z",
+          "event": "done",
+          "detail": "test/offer.e2e.test.mjs: R066 y R067 pasan sin cambios; R133 nuevas."
+        }
+      ]
+    },
+    {
+      "id": "T006",
+      "title": "Prerrequisitos en el catálogo",
+      "description": "Campo `prerequisites` en la consulta del plan (D167).",
+      "requirement_ids": [
+        "R134"
+      ],
+      "depends_on": [
+        "T004"
+      ],
+      "acceptance_criteria": [
+        "Pruebas HTTP con y sin prerrequisitos."
+      ],
+      "status": "done",
+      "evidence": [
+        "test/study-plan.e2e.test.mjs: R134."
+      ],
+      "history": [
+        {
+          "at": "2026-12-24T20:40:28Z",
+          "event": "done",
+          "detail": "test/study-plan.e2e.test.mjs: R134."
+        }
+      ]
+    },
+    {
+      "id": "T007",
+      "title": "PostgreSQL real",
+      "description": "Carga, confirmaciones simultáneas, una sola carga entre dos procesos y reinicio a mitad.",
+      "requirement_ids": [
+        "R130",
+        "R133"
+      ],
+      "depends_on": [
+        "T004",
+        "T005"
+      ],
+      "acceptance_criteria": [
+        "Pasa `test:db`."
+      ],
+      "status": "done",
+      "evidence": [
+        "test:db en PostgreSQL 18 local: confirmaciones simultáneas, seis procesos y uno detenido con SIGKILL."
+      ],
+      "history": [
+        {
+          "at": "2026-12-24T20:40:28Z",
+          "event": "done",
+          "detail": "test:db en PostgreSQL 18 local: confirmaciones simultáneas, seis procesos y uno detenido con SIGKILL."
+        }
+      ]
+    },
+    {
+      "id": "T008",
+      "title": "Interfaz",
+      "description": "`/admin/planes` y recuperación de la carga en curso (D166, D168).",
+      "requirement_ids": [
+        "R041",
+        "R130",
+        "R131",
+        "R132",
+        "R133"
+      ],
+      "depends_on": [
+        "T004",
+        "T005"
+      ],
+      "acceptance_criteria": [
+        "Pruebas de navegador del recorrido, con teclado, sin errores de axe y sin desplazamiento horizontal de 360 a 1920 px."
+      ],
+      "status": "done",
+      "evidence": [
+        "Pruebas de navegador de R041, R130, R131, R132 y R133; barrido de anchos, axe y teclado."
+      ],
+      "history": [
+        {
+          "at": "2026-12-24T21:09:13Z",
+          "event": "done",
+          "detail": "Pruebas de navegador de R041, R130, R131, R132 y R133; barrido de anchos, axe y teclado."
+        }
+      ]
+    },
+    {
+      "id": "T009",
+      "title": "Documentación y recorrido real",
+      "description": "README, `nexo-1.0.md` y recorrido en PostgreSQL local.",
+      "requirement_ids": [],
+      "depends_on": [
+        "T006",
+        "T007",
+        "T008"
+      ],
+      "acceptance_criteria": [
+        "La función Python aparte queda anotada en la feature 15.",
+        "Capturas revisadas en computador y 360 px, claro y oscuro."
+      ],
+      "status": "done",
+      "evidence": [
+        "README, nexo-1.0.md y specs globales actualizados. Recorrido en PostgreSQL 18 local con la oferta 2026-1, 1280 y 360 px, claro y oscuro; reinicio real a mitad de una carga."
+      ],
+      "history": [
+        {
+          "at": "2026-12-24T21:19:09Z",
+          "event": "done",
+          "detail": "README, nexo-1.0.md y specs globales actualizados. Recorrido en PostgreSQL 18 local con la oferta 2026-1, 1280 y 360 px, claro y oscuro; reinicio real a mitad de una carga."
+        }
+      ]
+    }
+  ]
+}

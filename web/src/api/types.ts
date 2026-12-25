@@ -159,8 +159,8 @@ export interface ImportReport {
 /** Estado de una carga de oferta, que el servidor procesa en segundo plano. */
 export type ImportJob =
   | { id: string; status: 'processing' }
-  | { id: string; status: 'done'; report: ImportReport }
-  | { id: string; status: 'failed'; error: string };
+  | { id: string; status: 'done'; report: ImportReport; finishedAt: string }
+  | { id: string; status: 'failed'; error: string; finishedAt: string };
 
 /** Semestre con el tamaño de su oferta. */
 export interface AdminSemester extends Semester {
@@ -171,6 +171,52 @@ export interface AdminSemester extends Semester {
 export interface CreditItem {
   internalCode: string;
   credits: number;
+}
+
+export type PlanField = 'snies' | 'credits' | 'level' | 'type' | 'prerequisites';
+
+/** Datos de una asignatura que cambiarían en el plan. `before` es null si Nexo no lo tenía. */
+export interface PlanSubjectChange {
+  line: number;
+  code: string;
+  name: string;
+  changes: { field: PlanField; before: string | number | string[] | null; after: string | number | string[] }[];
+}
+
+/** El archivo y Nexo tienen créditos distintos: el administrador elige (R131). */
+export interface CreditConflict {
+  line: number;
+  code: string;
+  name: string;
+  current: number;
+  proposed: number;
+  plans: Pick<StudyPlan, 'code' | 'name' | 'version'>[];
+}
+export type CreditDecision = 'ARCHIVO' | 'NEXO';
+
+export interface PlanWarning {
+  line: number;
+  kind: 'NEW_SUBJECT' | 'NAME' | 'NOT_OFFERED' | 'UNKNOWN_PREREQUISITE';
+  message: string;
+}
+
+/** Qué cambiaría un CSV en un plan. */
+export interface PlanChanges {
+  added: PlanSubjectChange[];
+  changed: PlanSubjectChange[];
+  creditConflicts: CreditConflict[];
+  unchanged: number;
+  /** Las del plan que el archivo no nombra. */
+  untouched: number;
+  warnings: PlanWarning[];
+  errors: { line: number; message: string }[];
+}
+
+export interface PlanPreview extends PlanChanges {
+  /** `isNew`: esa versión se crea al aplicar. */
+  plan: Pick<StudyPlan, 'code' | 'name' | 'version'> & { isNew: boolean };
+  /** Se devuelve al aplicar: la API comprueba que nada cambió desde la vista previa. */
+  token: string;
 }
 
 export type ReportType = 'ERROR_HORARIO' | 'CAMBIO_SALON' | 'INFORMACION_INCORRECTA' | 'FALLO_APP' | 'SUGERENCIA';

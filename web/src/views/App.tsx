@@ -18,6 +18,7 @@ const GuidePage = lazy(() => import('./guide/GuidePage.tsx'));
 const TermsPage = lazy(() => import('./terms/TermsPage.tsx'));
 const AdminPage = lazy(() => import('./admin/AdminPage.tsx'));
 const InboxPage = lazy(() => import('./admin/InboxPage.tsx'));
+const PlansPage = lazy(() => import('./admin/PlansPage.tsx'));
 const AccountPage = lazy(() => import('./account/AccountPage.tsx'));
 const MyReportsPage = lazy(() => import('./reports/MyReportsPage.tsx'));
 const MissingPage = lazy(() => import('./missing/MissingPage.tsx'));
@@ -52,6 +53,7 @@ export function App() {
             <Route path="/terminos" element={<TermsPage />} />
             <Route path="/admin" element={<AdminPage />} />
             <Route path="/admin/reportes" element={<InboxPage />} />
+            <Route path="/admin/planes" element={<PlansPage />} />
             <Route path="/cuenta" element={<AccountPage />} />
             <Route path="/mis-reportes" element={<MyReportsPage />} />
             <Route path="/verificar" element={<VerifyPage />} />

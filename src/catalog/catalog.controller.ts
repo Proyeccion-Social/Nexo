@@ -2,7 +2,7 @@ import { Controller, Get, NotFoundException, Param, ParseIntPipe } from '@nestjs
 import { ApiNotFoundResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Public } from '../auth/public.decorator.js';
 import { CatalogRepository } from './catalog.repository.js';
-import type { CampusView, SemesterView, StudyPlanView, SubjectInfo } from './catalog.types.js';
+import type { CampusView, PlanSubjectView, SemesterView, StudyPlanView } from './catalog.types.js';
 
 @ApiTags('catalog')
 @Public()
@@ -29,10 +29,11 @@ export class CatalogController {
   }
 
   @Get('study-plans/:id/subjects')
-  @ApiOperation({ summary: 'Pensum de un plan con créditos, SNIES y tipo de electiva' })
+  @ApiOperation({ summary: 'Pensum de un plan con créditos, SNIES, tipo de electiva y prerrequisitos informativos' })
   @ApiNotFoundResponse({ description: 'Plan inexistente.' })
-  async planSubjects(@Param('id', ParseIntPipe) id: number): Promise<SubjectInfo[]> {
+  async planSubjects(@Param('id', ParseIntPipe) id: number): Promise<PlanSubjectView[]> {
     if (!(await this.catalog.findStudyPlan(id))) throw new NotFoundException('Plan de estudios no encontrado');
-    return this.catalog.listPlanSubjects(id);
+    const [subjects, prerequisites] = await Promise.all([this.catalog.listPlanSubjects(id), this.catalog.listPrerequisites(id)]);
+    return subjects.map((subject) => ({ ...subject, prerequisites: prerequisites.get(subject.id) ?? [] }));
   }
 }

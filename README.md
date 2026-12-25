@@ -56,7 +56,7 @@ Para cambiar el puerto de la API, define `PORT`. `web:dev` reenvía `/api` a `ht
 | `/verificar`, `/recuperar`, `/restablecer` | Confirmar el correo o pedir otro enlace, recuperar la contraseña y definir una nueva |
 | `/cuenta` | Datos propios, cambiar la contraseña y eliminar la cuenta |
 | `/mis-reportes` | Reportes enviados, con su estado y la respuesta |
-| `/admin`, `/admin/reportes` | Carga de oferta, semestres y créditos, y bandeja de reportes, solo para administradores |
+| `/admin`, `/admin/planes`, `/admin/reportes` | Carga de oferta, semestres y créditos, planes de estudio y bandeja de reportes, solo para administradores |
 
 Los horarios se exportan a PDF, PNG o JPG, o se imprimen en carta horizontal. Sin iniciar sesión funciona un modo invitado: el horario se guarda en el navegador y se valida con el servidor. En desarrollo, `/_componentes` muestra los componentes base.
 
@@ -79,6 +79,27 @@ El servidor usa `PYTHON_BIN` si está definida; si no, ese entorno virtual y, po
 **Tras aplicar `0003`, vuelve a importar la oferta** con todos los PDF y sin `--prune`: las cargas anteriores guardaron las sedes de Macarena B como Macarena A. La nueva importación lo corrige sin cambiar los identificadores de los grupos ni sacarlos de los horarios guardados.
 
 Recargar es idempotente y conserva los créditos. Los grupos que desaparecieron solo se retiran con la opción correspondiente (`--prune`), y nunca si están en el horario de alguien. **Los PDF no traen créditos**: las asignaturas entran con 0 («sin registrar») y el límite de 21 no se verifica para ellas hasta que el administrador los registre.
+
+El estado de cada carga queda en la base. Si el servidor se detiene a mitad, la carga aparece como fallida a los 30 segundos, la oferta no cambia y se puede repetir. Solo hay una a la vez, aunque haya varios procesos de la API; la carga por consola no cuenta en ese límite, pero espera su turno para escribir.
+
+## Cargar un plan de estudios
+
+En **Administrar → Planes** se elige el proyecto, la versión y un CSV por plan. Primero se ve qué cambiaría y los errores por línea; nada se guarda hasta confirmar, y se aplica todo o nada. Un ejemplo ficticio está en [plan-ficticio.csv](test/fixtures/plan-ficticio.csv): **sus códigos y créditos son inventados, no lo cargues en la base real**.
+
+| Columna | Valores |
+| --- | --- |
+| `codigo` | El de la asignatura, con sus ceros a la izquierda. Es la única obligatoria en cada fila |
+| `nombre` | Solo se usa para crear asignaturas que no estén en Nexo |
+| `snies` | Hasta 30 caracteres |
+| `creditos` | De 1 a 30 |
+| `semestre` | De 1 a 12 |
+| `tipo` | `NINGUNA` (obligatoria), `INTRINSECA` o `EXTRINSECA` |
+| `prerrequisitos` | Códigos separados por punto y coma; entre comillas si son varios |
+
+- El archivo va en UTF-8, separado por coma o punto y coma, con las siete columnas en la primera línea y hasta 1000 asignaturas. En Excel: «CSV UTF-8». Excel quita los ceros a la izquierda si la columna de códigos no tiene formato de texto; la vista previa avisa si encuentra un código parecido.
+- **Una celda vacía es «sin dato»: conserva lo que hubiera.** Por eso un CSV no puede borrar un dato, y las asignaturas del plan que no nombra tampoco se quitan.
+- Los créditos son de la asignatura, no del plan. Si el archivo trae otros, hay que elegir cuáles valen.
+- Los prerrequisitos solo informan: nunca impiden agregar una materia. Salen en `GET /api/v1/catalog/study-plans/:id/subjects`, en `prerequisites` (una lista vacía es «sin datos»). Mostrarlos en el planificador es parte de la feature 12.
 
 Para dar el rol `ADMINISTRADOR`, define `ADMIN_EMAIL` con el correo institucional de una cuenta activa existente y ejecuta `pnpm run admin:promote` en un entorno de mantenimiento con acceso a `DATABASE_URL`. La operación actualiza solamente esa cuenta. El registro público nunca permite elegir el rol; las rutas protegidas consultan el rol vigente en la base incluso para tokens ya emitidos.
 
@@ -133,7 +154,7 @@ curl -H "Authorization: Bearer $TOKEN" "http://localhost:3000/api/v1/catalog/sub
 
 Cada grupo trae `openReport`: `true` si tiene un reporte de horario sin cerrar (R054). No dice cuántos ni de quién.
 
-Los PDF no traen tipo, semestre del plan ni SNIES: mientras no se registren, `type` no devuelve resultados y el orden con plan es por nombre.
+Los PDF no traen tipo, semestre del plan ni SNIES: mientras no se [cargue el plan](#cargar-un-plan-de-estudios), `type` no devuelve resultados y el orden con plan es por nombre.
 
 **Medición (R061).** Con la API en marcha y `DATABASE_URL` apuntando a su misma base (solo se lee):
 

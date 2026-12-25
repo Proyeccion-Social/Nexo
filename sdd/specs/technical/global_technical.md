@@ -50,12 +50,19 @@ Decisiones técnicas vigentes consolidadas de la feature inicial. Los detalles y
 - Las rutas `/api/v1/admin/*` exigen el rol `ADMINISTRADOR` leído de la base por el guard JWT. La carga simultánea responde 409 con `code: 'IMPORT_IN_PROGRESS'`.
 - Los créditos sin registrar se guardan como 0, que no es un valor válido de créditos (1–30). Suman 0 al tope de 21.
 - Decisiones **PROVISIONALES**, válidas solo para correr en local:
-  - D018: extractor como subproceso Python con `PYTHON_BIN`. Lo reemplaza la feature 14 con una función Python aparte y `HttpExtractor`, un PDF de hasta 4,5 MB por solicitud y el mismo contrato.
-  - D019: estado de la carga en memoria y respuesta 202. Lo reemplaza la feature 14 con una tabla `import_jobs` en Postgres.
-  - D020: una sola carga a la vez, controlada en memoria. Lo reemplaza la feature 14 con `pg_try_advisory_xact_lock` y un índice único parcial.
-  - D021: PDF de hasta 10 MB y 10 archivos por solicitud. Lo reemplaza la feature 14 con un PDF de hasta 4,5 MB por solicitud.
+  - D018: extractor como subproceso Python con `PYTHON_BIN`. Lo reemplaza la feature 15 con una función Python aparte y `HttpExtractor`, un PDF de hasta 4,5 MB por solicitud y el mismo contrato.
+  - D021: PDF de hasta 10 MB y 10 archivos por solicitud. Lo reemplaza la feature 15 con un PDF de hasta 4,5 MB por solicitud.
+- El estado de las cargas está en `offer_imports`: un índice único parcial permite una sola en proceso y, sin señal de vida en 30 segundos, pasa a fallida. La importación y el cambio a `done` van en la misma transacción (D165, D166; reemplazan D019 y D020).
 - D022 (identidad visual de Atlas) ya no rige: la feature 11 la reemplazó con el sistema de diseño propio (R056, R060).
 - Decisiones de origen: [6-official-offer-import](../../features/6-official-offer-import/technical/technical.md) (D011–D023).
+
+## Planes de estudio
+
+- `plan-csv.ts` lee el archivo y `plan-changes.ts` calcula los cambios; son funciones puras y la vista previa y la confirmación usan el mismo resultado (D161, D162).
+- No se guarda nada entre los dos pasos: al confirmar se vuelve a calcular y se compara con el `token` de la vista previa. Si algo cambió, 409 `PLAN_PREVIEW_CHANGED` (D163).
+- Toda escritura de asignaturas o planes toma `lockCatalog` antes de leer (D164).
+- `plan_prerequisites` depende del plan y solo informa (D160, D167).
+- Decisiones de origen: [14-study-plan-and-offer-import](../../features/14-study-plan-and-offer-import/technical/technical.md) (D160–D168).
 
 ## Búsqueda de la oferta
 

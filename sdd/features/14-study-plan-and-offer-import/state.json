@@ -1,0 +1,243 @@
+{
+  "schema_version": 1,
+  "feature_id": "14-study-plan-and-offer-import",
+  "slug": "study-plan-and-offer-import",
+  "description": "14-study-plan-and-offer-import: ADMIN-01, ADMIN-04, ADMIN-05; R041",
+  "git": {
+    "branch": "feature/14-study-plan-and-offer-import",
+    "base_branch": "feature/13-account-and-feedback-ui",
+    "base_sha": "743033289f3b0881de965c529bc8ad2f7abfa58d",
+    "created_at": "2026-12-24T20:06:05Z"
+  },
+  "number": 14,
+  "revision": 18,
+  "status": "archived",
+  "created_at": "2026-12-24T20:06:05Z",
+  "updated_at": "2026-12-24T21:19:10Z",
+  "openspec": {
+    "root": "openspec",
+    "change_name": "sdd-14-study-plan-and-offer-import",
+    "schema_name": "spec-driven",
+    "change_root": "openspec/changes/archive/2026-12-24-sdd-14-study-plan-and-offer-import",
+    "archive_path": "openspec/changes/archive/2026-12-24-sdd-14-study-plan-and-offer-import",
+    "synced_specs": [
+      {
+        "capability": "offer-administration",
+        "path": "openspec/specs/offer-administration/spec.md",
+        "sha256": "619720f3f1cfd76a856c7ffe2f8d257bcff407397b4fa753cdbce87645f79e22"
+      },
+      {
+        "capability": "academic-catalog",
+        "path": "openspec/specs/academic-catalog/spec.md",
+        "sha256": "2989364a00b95bcbd83d18a3761a08697de7e70b5439e780798ed63915accb2a"
+      }
+    ]
+  },
+  "artifacts": {
+    "functional": {
+      "path": "functional/functional.md",
+      "path_scope": "feature",
+      "revision": 4,
+      "sha256": "d6805b2bb3d365b15060f5f0e8dab7e85201320397ebc0ceb854e63ebfbb4ea1",
+      "inputs": {
+        "description": "750cb048388b21f2fb1bccb2da7004b6bdbee7280e9686e280753c56de391c4b"
+      },
+      "valid": true,
+      "requirement_ids": [
+        "R041",
+        "R130",
+        "R131",
+        "R132",
+        "R133",
+        "R134",
+        "R135"
+      ]
+    },
+    "specs.offer-administration": {
+      "path": "openspec/changes/archive/2026-12-24-sdd-14-study-plan-and-offer-import/specs/offer-administration/spec.md",
+      "path_scope": "project",
+      "revision": 2,
+      "sha256": "abaaa1de272247229a773413b5e649f1be867f411ac4efd50af0929b08c82da2",
+      "inputs": {
+        "functional": "d6805b2bb3d365b15060f5f0e8dab7e85201320397ebc0ceb854e63ebfbb4ea1"
+      },
+      "valid": true
+    },
+    "specs.academic-catalog": {
+      "path": "openspec/changes/archive/2026-12-24-sdd-14-study-plan-and-offer-import/specs/academic-catalog/spec.md",
+      "path_scope": "project",
+      "revision": 1,
+      "sha256": "a27a0375e2e5b80055ce0a50b1aff4275a0dcf2062bdf6b120a1d9c7794e8610",
+      "inputs": {
+        "functional": "d6805b2bb3d365b15060f5f0e8dab7e85201320397ebc0ceb854e63ebfbb4ea1"
+      },
+      "valid": true
+    },
+    "proposal": {
+      "path": "openspec/changes/archive/2026-12-24-sdd-14-study-plan-and-offer-import/proposal.md",
+      "path_scope": "project",
+      "revision": 3,
+      "sha256": "ff28480baa1636ed99f4a91fab803d544caa1f97e111b786003854b2b09d250b",
+      "inputs": {
+        "functional": "d6805b2bb3d365b15060f5f0e8dab7e85201320397ebc0ceb854e63ebfbb4ea1"
+      },
+      "valid": true
+    },
+    "technical": {
+      "path": "technical/technical.md",
+      "path_scope": "feature",
+      "revision": 2,
+      "sha256": "540993ddf5219d363c891cee7d78f88cb2428e8e0229343db71735e5cc2af9b1",
+      "inputs": {
+        "functional": "d6805b2bb3d365b15060f5f0e8dab7e85201320397ebc0ceb854e63ebfbb4ea1"
+      },
+      "valid": true
+    },
+    "design": {
+      "path": "openspec/changes/archive/2026-12-24-sdd-14-study-plan-and-offer-import/design.md",
+      "path_scope": "project",
+      "revision": 2,
+      "sha256": "713d6f2b074426333623940c3163295b8bfb37b6eeca9e8441eb367e22385321",
+      "inputs": {
+        "technical": "540993ddf5219d363c891cee7d78f88cb2428e8e0229343db71735e5cc2af9b1"
+      },
+      "valid": true
+    },
+    "tasks": {
+      "path": "tasks/tasks.json",
+      "path_scope": "feature",
+      "revision": 11,
+      "sha256": "69d04964a35d8faef6c50fec7bd5f96a1f4700eebd0e5952384c4358822ef377",
+      "inputs": {
+        "technical": "540993ddf5219d363c891cee7d78f88cb2428e8e0229343db71735e5cc2af9b1"
+      },
+      "valid": true
+    },
+    "tasks_md": {
+      "path": "openspec/changes/archive/2026-12-24-sdd-14-study-plan-and-offer-import/tasks.md",
+      "path_scope": "project",
+      "revision": 10,
+      "sha256": "eff28561eb97a2c80f59c8153ca12ce36b3ad9469322782d1b634368fa1c5438",
+      "inputs": {
+        "tasks": "69d04964a35d8faef6c50fec7bd5f96a1f4700eebd0e5952384c4358822ef377"
+      },
+      "valid": true
+    }
+  },
+  "approvals": {
+    "functional": {
+      "artifact_sha256": "63791dbdb7f1100cd64740dd5597aeffe4e027159bc84e6c18c7490e756787db",
+      "approved_at": "2026-12-24T20:09:13Z",
+      "source": "delegada por el usuario, 24-dic-2026. No es una revisión suya: Releído contra ADMIN-04, ADMIN-05 y RF-2.5 del Modelo Funcional, R041 y R065–R073 de nexo-1.0.md y offer.module.ts. Se corrigió: el formato del archivo pasó a su propio requisito (R135) y quedó escrito qué ocurre al conservar los créditos de Nexo y al no existir ningún prerrequisito."
+    },
+    "technical": {
+      "artifact_sha256": "ebe35682cb7847f7b4c1dd9f5c2a048e230b96dfff6be16baf146344eed36d74",
+      "approved_at": "2026-12-24T20:09:13Z",
+      "source": "delegada por el usuario, 24-dic-2026. No es una revisión suya: Releído contra offer-import.ts, sql-executor.ts, la 0002, la 0003 y el uso de poolers. Se comprobó que ningún bloqueo es de sesión y que la 0007 solo añade."
+    }
+  },
+  "operation": {
+    "id": "2b763448-8f6b-4f1b-9c8f-c0418068a558",
+    "command": "archive",
+    "phase": "complete",
+    "started_at": "2026-12-24T21:19:09Z",
+    "input_hashes": [
+      {
+        "name": "tasks",
+        "sha256": "69d04964a35d8faef6c50fec7bd5f96a1f4700eebd0e5952384c4358822ef377"
+      },
+      {
+        "name": "functional",
+        "sha256": "d6805b2bb3d365b15060f5f0e8dab7e85201320397ebc0ceb854e63ebfbb4ea1"
+      },
+      {
+        "name": "technical",
+        "sha256": "540993ddf5219d363c891cee7d78f88cb2428e8e0229343db71735e5cc2af9b1"
+      }
+    ],
+    "error": null,
+    "completed_at": "2026-12-24T21:19:10Z",
+    "receipts": [
+      {
+        "action": "openspec_archive",
+        "at": "2026-12-24T21:19:09Z",
+        "command": "openspec archive sdd-14-study-plan-and-offer-import --yes",
+        "result": "openspec validate --specs --strict: 9 specs válidas",
+        "output": "openspec/changes/archive/2026-12-24-sdd-14-study-plan-and-offer-import"
+      },
+      {
+        "action": "global_specs",
+        "at": "2026-12-24T21:19:10Z",
+        "global_functional_sha256": "edab67667ce210ca9ef9b13b2b7ae89eed0e207ccec81af003fdefbe3172a3b1",
+        "global_technical_sha256": "76ce04d0286242c28455b8f36410e442e513388a606c3f7ddadd28a67f88d8a2"
+      },
+      {
+        "action": "move_feature",
+        "at": "2026-12-24T21:19:10Z",
+        "from": "sdd/wip/14-study-plan-and-offer-import",
+        "to": "sdd/features/14-study-plan-and-offer-import"
+      }
+    ]
+  },
+  "verification": {
+    "status": "pass",
+    "inputs": [
+      {
+        "name": "tasks",
+        "sha256": "69d04964a35d8faef6c50fec7bd5f96a1f4700eebd0e5952384c4358822ef377"
+      },
+      {
+        "name": "functional",
+        "sha256": "d6805b2bb3d365b15060f5f0e8dab7e85201320397ebc0ceb854e63ebfbb4ea1"
+      },
+      {
+        "name": "technical",
+        "sha256": "540993ddf5219d363c891cee7d78f88cb2428e8e0229343db71735e5cc2af9b1"
+      }
+    ],
+    "evidence": [
+      "unit 92/92, e2e 162/162, db 11/11 (PostgreSQL 18 local), web 50/50, navegador 158/158, sdd-policy 15/15",
+      "openspec validate --strict, pnpm audit sin avisos, instalación congelada correcta",
+      "Recorrido real con reinicio a mitad de una carga"
+    ],
+    "verified_at": "2026-12-24T21:19:10Z"
+  },
+  "history": [
+    {
+      "at": "2026-12-24T20:06:05Z",
+      "event": "feature_initialized",
+      "status": "drafting_functional",
+      "detail": "Número fijado por el usuario (14). Base real: feature/13-account-and-feedback-ui 7430332, no develop, por instrucción del usuario."
+    },
+    {
+      "at": "2026-12-24T20:09:13Z",
+      "event": "functional_approved",
+      "status": "pending_technical_review",
+      "detail": "Aprobación delegada por el usuario, 24-dic-2026. Releído contra ADMIN-04, ADMIN-05 y RF-2.5 del Modelo Funcional, R041 y R065–R073 de nexo-1.0.md y offer.module.ts. Se corrigió: el formato del archivo pasó a su propio requisito (R135) y quedó escrito qué ocurre al conservar los créditos de Nexo y al no existir ningún prerrequisito."
+    },
+    {
+      "at": "2026-12-24T20:09:13Z",
+      "event": "technical_approved",
+      "status": "ready_for_implementation",
+      "detail": "Aprobación delegada por el usuario, 24-dic-2026. Releído contra offer-import.ts, sql-executor.ts, la 0002, la 0003 y el uso de poolers. Se comprobó que ningún bloqueo es de sesión y que la 0007 solo añade."
+    },
+    {
+      "at": "2026-12-24T20:09:13Z",
+      "event": "implementation_started",
+      "status": "implementing",
+      "detail": "Aprobación delegada por el usuario, 24-dic-2026. Nueve tareas; cada requisito tiene al menos una prueba."
+    },
+    {
+      "at": "2026-12-24T21:19:08Z",
+      "event": "scope_adjusted",
+      "status": "implementing",
+      "detail": "Tras el recorrido real: con errores en el archivo no se muestra el resumen de cambios. Se incorporó por merge la corrección del correo ancho hecha en la 13."
+    },
+    {
+      "at": "2026-12-24T21:19:10Z",
+      "event": "archived",
+      "status": "archived",
+      "detail": "Archivada por delegación del usuario (24-dic-2026). Specs sincronizadas y specs globales actualizadas."
+    }
+  ]
+}

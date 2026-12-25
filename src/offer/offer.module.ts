@@ -1,7 +1,6 @@
-import { randomUUID } from 'node:crypto';
 import {
-  BadRequestException, Body, ConflictException, Controller, Get, HttpCode, Inject, Injectable, Module, NotFoundException, Param,
-  ParseIntPipe, Post, Put, Query, UploadedFiles, UseGuards, UseInterceptors,
+  BadRequestException, Body, Controller, Get, HttpCode, Inject, Module, NotFoundException, Param, ParseIntPipe,
+  Post, Put, Query, UploadedFiles, UseGuards, UseInterceptors,
 } from '@nestjs/common';
 import { AdminGuard } from '../auth/admin.guard.js';
 import { FilesInterceptor } from '@nestjs/platform-express';
@@ -9,8 +8,11 @@ import { ApiBearerAuth, ApiConflictResponse, ApiConsumes, ApiTags } from '@nestj
 import { Type } from 'class-transformer';
 import { ArrayMaxSize, ArrayNotEmpty, IsArray, IsIn, IsInt, IsString, Matches, Max, MaxLength, Min, ValidateNested } from 'class-validator';
 import { SQL_EXECUTOR, type SqlExecutor } from '../database/sql-executor.js';
-import { OFFER_EXTRACTOR, PythonProcessExtractor, type OfferExtractor, type OfferPdf } from './extractor.js';
-import { importOffer, type ImportReport } from './offer-import.js';
+import { lockCatalog } from './catalog-lock.js';
+import { OFFER_EXTRACTOR, PythonProcessExtractor } from './extractor.js';
+import { ImportJobs, type ImportJob } from './import-jobs.js';
+import { StudyPlanImport } from './study-plan-import.js';
+import { StudyPlanController } from './study-plan.controller.js';
 
 const MAX_FILES = 10;
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
@@ -39,56 +41,6 @@ class CreditsDto {
   items!: CreditDto[];
 }
 
-/** 409 con código estable, con el mismo formato que las reglas del planeador (D016). */
-export class ImportInProgressException extends ConflictException {
-  constructor() {
-    super({ statusCode: 409, error: 'Conflict', code: 'IMPORT_IN_PROGRESS', message: 'Ya hay una carga en proceso' });
-  }
-}
-
-export interface ImportJob { id: string; status: 'processing' | 'done' | 'failed'; report?: ImportReport; error?: string }
-
-/** Cargas en segundo plano, una a la vez. PROVISIONAL (D019): el estado vive en memoria del proceso. */
-@Injectable()
-export class ImportJobs {
-  private readonly jobs = new Map<string, ImportJob>();
-  private running = false;
-
-  constructor(
-    @Inject(SQL_EXECUTOR) private readonly sql: SqlExecutor,
-    @Inject(OFFER_EXTRACTOR) private readonly extractor: OfferExtractor,
-  ) {}
-
-  find(id: string): ImportJob {
-    const job = this.jobs.get(id);
-    if (!job) throw new NotFoundException('Carga no encontrada');
-    return job;
-  }
-
-  async start(files: OfferPdf[], semester: string, activate: boolean, prune: boolean): Promise<ImportJob> {
-    // PROVISIONAL (D020): el bloqueo vive en memoria; la feature 14 lo pasa a Postgres.
-    if (this.running) throw new ImportInProgressException();
-    this.running = true;
-    const job: ImportJob = { id: randomUUID(), status: 'processing' };
-    this.jobs.set(job.id, job);
-    void this.process(job, files, semester, activate, prune);
-    return { ...job };
-  }
-
-  private async process(job: ImportJob, files: OfferPdf[], semester: string, activate: boolean, prune: boolean): Promise<void> {
-    try {
-      job.report = await importOffer(this.sql, semester, await this.extractor.extract(files), activate, prune);
-      job.status = 'done';
-    } catch (error) {
-      console.error('Carga de oferta:', error);
-      job.status = 'failed';
-      job.error = error instanceof Error && /horarios|PDF/.test(error.message) ? error.message : 'No se pudo cargar la oferta.';
-    } finally {
-      this.running = false;
-    }
-  }
-}
-
 @ApiTags('administración')
 @ApiBearerAuth()
 @UseGuards(AdminGuard)
@@ -106,11 +58,18 @@ export class AdminController {
     if (files.some((file) => file.buffer.subarray(0, 5).toString('latin1') !== '%PDF-')) {
       throw new BadRequestException('Todos los archivos deben ser PDF');
     }
-    return this.jobs.start(files.map((file, index) => ({ name: file.originalname ?? `horario-${index}.pdf`, content: file.buffer })), body.semester, body.activate === 'true', body.prune === 'true');
+    return this.jobs.start(files.map((file, index) => ({ name: file.originalname ?? `horario-${index}.pdf`, content: file.buffer })),
+      { semester: body.semester, activate: body.activate === 'true', prune: body.prune === 'true' });
+  }
+
+  // Antes de la ruta con id, que también la recibiría. Un cuerpo null no es JSON en Express: va dentro de un objeto.
+  @Get('offer/imports/latest')
+  async latest(): Promise<{ job: ImportJob | null }> {
+    return { job: await this.jobs.latest() };
   }
 
   @Get('offer/imports/:id')
-  status(@Param('id') id: string): ImportJob {
+  status(@Param('id') id: string): Promise<ImportJob> {
     return this.jobs.find(id);
   }
 
@@ -144,16 +103,19 @@ export class AdminController {
 
   @Put('subjects/credits')
   async credits(@Body() body: CreditsDto) {
-    const rows = await this.sql.query<{ code: string }>(`UPDATE subjects s SET credits = v.credits
-      FROM jsonb_to_recordset($1::jsonb) AS v("internalCode" text, credits smallint)
-      WHERE s.internal_code = v."internalCode" RETURNING s.internal_code AS code`, [JSON.stringify(body.items)]);
+    const rows = await this.sql.transaction(async (tx) => {
+      await lockCatalog(tx);
+      return tx.query<{ code: string }>(`UPDATE subjects s SET credits = v.credits
+        FROM jsonb_to_recordset($1::jsonb) AS v("internalCode" text, credits smallint)
+        WHERE s.internal_code = v."internalCode" RETURNING s.internal_code AS code`, [JSON.stringify(body.items)]);
+    });
     const found = new Set(rows.map((row) => row.code));
     return { updated: found.size, notFound: body.items.map((i) => i.internalCode).filter((code) => !found.has(code)) };
   }
 }
 
 @Module({
-  controllers: [AdminController],
-  providers: [ImportJobs, { provide: OFFER_EXTRACTOR, useClass: PythonProcessExtractor }],
+  controllers: [AdminController, StudyPlanController],
+  providers: [ImportJobs, StudyPlanImport, { provide: OFFER_EXTRACTOR, useClass: PythonProcessExtractor }],
 })
 export class OfferModule {}

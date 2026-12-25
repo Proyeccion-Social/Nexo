@@ -21,11 +21,11 @@ const tables = async (db) => (await db.query(
   "SELECT table_name FROM information_schema.tables WHERE table_schema='public' ORDER BY 1")).rows.map((r) => r.table_name);
 const count = async (db) => (await db.query('SELECT count(*)::int AS n FROM schema_migrations')).rows[0].n;
 
-test('base vacía: aplica de la 0001 a la 0006 y las registra', async () => {
+test('base vacía: aplica de la 0001 a la 0007 y las registra', async () => {
   const db = new PGlite();
   const result = await migrate(db, await loadMigrations(REAL_DIR));
-  assert.deepEqual(result.applied, ['0001_create_users.sql', '0002_academic_planner.sql', '0003_offer_search.sql', '0004_accounts.sql', '0006_reports.sql']);
-  assert.equal(await count(db), 5);
+  assert.deepEqual(result.applied, ['0001_create_users.sql', '0002_academic_planner.sql', '0003_offer_search.sql', '0004_accounts.sql', '0006_reports.sql', '0007_study_plan_and_offer_import.sql']);
+  assert.equal(await count(db), 6);
   assert.ok((await tables(db)).includes('schedules'));
 });
 
@@ -34,8 +34,8 @@ test('segunda ejecución: no aplica nada y no cambia la base', async () => {
   const migrations = await loadMigrations(REAL_DIR);
   await migrate(db, migrations);
   const second = await migrate(db, migrations);
-  assert.deepEqual(second, { applied: [], unchanged: 5 });
-  assert.equal(await count(db), 5);
+  assert.deepEqual(second, { applied: [], unchanged: 6 });
+  assert.equal(await count(db), 6);
 });
 
 test('una migración que falla se revierte por completo y no ejecuta las siguientes', async () => {
@@ -65,7 +65,7 @@ test('--mark-applied registra sin ejecutar y luego migrate no repite nada', asyn
   for (const migration of migrations.slice(0, 2)) await db.exec(migration.body); // base creada a mano, antes de 0003
   assert.deepEqual(await markApplied(db, migrations, '0002'), ['0001_create_users.sql', '0002_academic_planner.sql']);
   assert.equal(await count(db), 2);
-  assert.deepEqual((await migrate(db, migrations)).applied, ['0003_offer_search.sql', '0004_accounts.sql', '0006_reports.sql']);
+  assert.deepEqual((await migrate(db, migrations)).applied, ['0003_offer_search.sql', '0004_accounts.sql', '0006_reports.sql', '0007_study_plan_and_offer_import.sql']);
   assert.deepEqual((await migrate(db, migrations)).applied, []);
 });
 
@@ -74,7 +74,7 @@ test('--mark-applied 0001 marca solo la primera y luego migrate aplica la 0002',
   const migrations = await loadMigrations(REAL_DIR);
   await db.exec(migrations[0].body);
   assert.deepEqual(await markApplied(db, migrations, '0001'), ['0001_create_users.sql']);
-  assert.deepEqual((await migrate(db, migrations)).applied, ['0002_academic_planner.sql', '0003_offer_search.sql', '0004_accounts.sql', '0006_reports.sql']);
+  assert.deepEqual((await migrate(db, migrations)).applied, ['0002_academic_planner.sql', '0003_offer_search.sql', '0004_accounts.sql', '0006_reports.sql', '0007_study_plan_and_offer_import.sql']);
 });
 
 test('--mark-applied con una tabla ausente no marca nada', async () => {
@@ -89,8 +89,8 @@ test('--mark-applied se rechaza si la tabla de control ya tiene registros', asyn
   const db = new PGlite();
   const migrations = await loadMigrations(REAL_DIR);
   await migrate(db, migrations);
-  await assert.rejects(markApplied(db, migrations, '0002'), /ya tiene 5 registro/);
-  assert.equal(await count(db), 5);
+  await assert.rejects(markApplied(db, migrations, '0002'), /ya tiene 6 registro/);
+  assert.equal(await count(db), 6);
 });
 
 test('--mark-applied exige un número válido y existente', async () => {

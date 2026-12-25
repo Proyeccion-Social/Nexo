@@ -1,6 +1,7 @@
 import type {
-  AdminReport, AdminReportDetail, AdminSemester, Campus, Conflict, CreditItem, GroupOption, ImportJob, NewBlock, NewReport,
-  OfferedSubject, Page, Report, ReportStatus, ReportType, Schedule, ScheduleSummary, Semester, SlotTime, StudyPlan, User, Validation,
+  AdminReport, AdminReportDetail, AdminSemester, Campus, Conflict, CreditDecision, CreditItem, GroupOption, ImportJob, NewBlock,
+  NewReport, OfferedSubject, Page, PlanPreview, Report, ReportStatus, ReportType, Schedule, ScheduleSummary, Semester, SlotTime,
+  StudyPlan, User, Validation,
 } from './types.ts';
 
 const SESSION_KEY = 'nexo.session';
@@ -180,6 +181,20 @@ function pageQuery(cursor: number | null, filter: Partial<ReportFilter> = {}): s
   return query && `?${query}`;
 }
 
+/** Archivo de un plan de estudios y a qué plan va. */
+export interface PlanUpload {
+  planCode: string;
+  version: StudyPlan['version'];
+  file: Blob;
+}
+
+function planForm({ planCode, version, file }: PlanUpload, extra: Record<string, string> = {}): FormData {
+  const form = new FormData();
+  for (const [name, value] of Object.entries({ planCode, version, ...extra })) form.set(name, value);
+  form.set('file', file, 'plan.csv');
+  return form;
+}
+
 /** Una función por cada ruta de la API. Todas lanzan ApiError. */
 export const api = {
   login: (email: string, password: string) =>
@@ -240,6 +255,11 @@ export const api = {
       request<AdminReportDetail>('PATCH', `/admin/reports/${id}`, change),
     upload: (form: FormData) => request<{ id: string }>('POST', '/admin/offer/imports', form),
     job: (id: string) => request<ImportJob>('GET', `/admin/offer/imports/${id}`),
+    latestJob: () => request<{ job: ImportJob | null }>('GET', '/admin/offer/imports/latest').then(({ job }) => job),
+    previewPlan: (upload: PlanUpload) => request<PlanPreview>('POST', '/admin/study-plans/preview', planForm(upload)),
+    importPlan: (upload: PlanUpload, shown: string, decisions: Record<string, CreditDecision>) =>
+      request<{ plan: Pick<StudyPlan, 'code'>; added: number; changed: number }>('POST', `/admin/study-plans/import`,
+        planForm(upload, { token: shown, decisions: JSON.stringify(decisions) })),
     semesters: () => request<AdminSemester[]>('GET', '/admin/offer/semesters'),
     activate: (id: number) => request<unknown>('POST', `/admin/offer/semesters/${id}/activate`),
     missingCredits: (q: string) => request<{ total: number; items: { internalCode: string; name: string }[] }>(
