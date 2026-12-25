@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "revision": 8,
+  "plan_revision": 1,
+  "tasks": [
+    {
+      "id": "T001",
+      "title": "Cliente, textos y listas",
+      "description": "Rutas nuevas en `api/client.ts` y sus tipos, `format/reports.ts`, `usePages`, `refreshUser` y `deleteAccount` (D142, D143, D145).",
+      "requirement_ids": [
+        "R120",
+        "R121",
+        "R122",
+        "R123",
+        "R124"
+      ],
+      "depends_on": [],
+      "acceptance_criteria": [
+        "Pruebas unitarias de las rutas, los mensajes y la ruta enviada."
+      ],
+      "status": "done",
+      "evidence": [
+        "web:test 46/46: rutas, mensajes, ruta enviada y conteo de caracteres."
+      ],
+      "history": [
+        {
+          "at": "2026-12-24T20:02:35Z",
+          "event": "done",
+          "detail": "web:test 46/46: rutas, mensajes, ruta enviada y conteo de caracteres."
+        }
+      ]
+    },
+    {
+      "id": "T002",
+      "title": "Formulario de reporte",
+      "description": "`ReportDialog`, `report()` en `useAccount`, y accesos en el menú y el pie (D140, D141).",
+      "requirement_ids": [
+        "R122"
+      ],
+      "depends_on": [
+        "T001"
+      ],
+      "acceptance_criteria": [
+        "Pasan las pruebas de navegador de R122, incluido el formulario ya lleno."
+      ],
+      "status": "done",
+      "evidence": [
+        "feedback.spec.mjs y samples.spec.mjs: formulario, sin sesión, sin verificar, límite y ya lleno con materia, grupo y sesión contra la API real."
+      ],
+      "history": [
+        {
+          "at": "2026-12-24T20:02:35Z",
+          "event": "done",
+          "detail": "feedback.spec.mjs y samples.spec.mjs: formulario, sin sesión, sin verificar, límite y ya lleno con materia, grupo y sesión contra la API real."
+        }
+      ]
+    },
+    {
+      "id": "T003",
+      "title": "Mi cuenta",
+      "description": "Vista `/cuenta` y diálogo para eliminarla (D145).",
+      "requirement_ids": [
+        "R120",
+        "R121"
+      ],
+      "depends_on": [
+        "T002"
+      ],
+      "acceptance_criteria": [
+        "Pasan las pruebas de navegador de R120 y R121."
+      ],
+      "status": "done",
+      "evidence": [
+        "feedback.spec.mjs: datos propios, contraseña incorrecta, cancelar y eliminar, también sin verificar."
+      ],
+      "history": [
+        {
+          "at": "2026-12-24T20:02:35Z",
+          "event": "done",
+          "detail": "feedback.spec.mjs: datos propios, contraseña incorrecta, cancelar y eliminar, también sin verificar."
+        }
+      ]
+    },
+    {
+      "id": "T004",
+      "title": "Mis reportes",
+      "description": "Vista `/mis-reportes` con páginas y estado vacío (D143).",
+      "requirement_ids": [
+        "R123"
+      ],
+      "depends_on": [
+        "T002"
+      ],
+      "acceptance_criteria": [
+        "Pasan las pruebas de navegador de R123."
+      ],
+      "status": "done",
+      "evidence": [
+        "feedback.spec.mjs: vacío, respuesta, 21 reportes en dos páginas y reintento."
+      ],
+      "history": [
+        {
+          "at": "2026-12-24T20:02:35Z",
+          "event": "done",
+          "detail": "feedback.spec.mjs: vacío, respuesta, 21 reportes en dos páginas y reintento."
+        }
+      ]
+    },
+    {
+      "id": "T005",
+      "title": "Bandeja de administración",
+      "description": "Vista `/admin/reportes` con filtros, detalle y cambio de estado (D144).",
+      "requirement_ids": [
+        "R124"
+      ],
+      "depends_on": [
+        "T004"
+      ],
+      "acceptance_criteria": [
+        "Pasan las pruebas de navegador de R124, incluido el cambio simultáneo."
+      ],
+      "status": "done",
+      "evidence": [
+        "admin.spec.mjs: sin permiso, filtros, nota obligatoria, historial y dos administradores a la vez."
+      ],
+      "history": [
+        {
+          "at": "2026-12-24T20:02:35Z",
+          "event": "done",
+          "detail": "admin.spec.mjs: sin permiso, filtros, nota obligatoria, historial y dos administradores a la vez."
+        }
+      ]
+    },
+    {
+      "id": "T006",
+      "title": "Teclado, anchos y accesibilidad",
+      "description": "Vistas y diálogos nuevos en el barrido de anchos, axe y el recorrido con teclado.",
+      "requirement_ids": [
+        "R120",
+        "R121",
+        "R122",
+        "R123",
+        "R124"
+      ],
+      "depends_on": [
+        "T003",
+        "T005"
+      ],
+      "acceptance_criteria": [
+        "Sin errores de axe ni desplazamiento horizontal de 360 a 1920 px.",
+        "El recorrido se completa solo con teclado."
+      ],
+      "status": "done",
+      "evidence": [
+        "screens.spec.mjs y keyboard.spec.mjs: 360 a 1920 px, axe en claro y oscuro, y recorrido con teclado. Navegador 151/151."
+      ],
+      "history": [
+        {
+          "at": "2026-12-24T20:02:35Z",
+          "event": "done",
+          "detail": "screens.spec.mjs y keyboard.spec.mjs: 360 a 1920 px, axe en claro y oscuro, y recorrido con teclado. Navegador 151/151."
+        }
+      ]
+    },
+    {
+      "id": "T007",
+      "title": "Documentación y recorrido real",
+      "description": "README con el uso desde la feature 12, `nexo-1.0.md` y recorrido en PostgreSQL local.",
+      "requirement_ids": [],
+      "depends_on": [
+        "T006"
+      ],
+      "acceptance_criteria": [
+        "El README explica cómo abrir el formulario ya lleno.",
+        "Capturas revisadas en computador y 360 px, claro y oscuro."
+      ],
+      "status": "done",
+      "evidence": [
+        "README, nexo-1.0.md y specs globales. Recorrido en PostgreSQL 18 con la oferta 2026-1, en 1280 y 360 px, claro y oscuro."
+      ],
+      "history": [
+        {
+          "at": "2026-12-24T20:02:35Z",
+          "event": "done",
+          "detail": "README, nexo-1.0.md y specs globales. Recorrido en PostgreSQL 18 con la oferta 2026-1, en 1280 y 360 px, claro y oscuro."
+        }
+      ]
+    }
+  ]
+}

@@ -41,8 +41,22 @@ export async function verifyEmail(link: string, password?: string): Promise<bool
     return true;
   }
   // Una cuenta anterior ya podía estar dentro: se vuelve a leer para quitar el aviso.
-  if (session.get().user) session.set({ user: await api.me() });
+  if (session.get().user) await refreshUser();
   return false;
+}
+
+/** Vuelve a leer la cuenta: el correo pudo confirmarse en otra pestaña. */
+export async function refreshUser(): Promise<void> {
+  const fresh = await api.me();
+  // Mientras tanto se pudo salir o entrar con otra cuenta.
+  if (session.get().user?.id === fresh.id) session.set({ user: fresh });
+}
+
+/** Elimina la cuenta. El servidor ya cierra sus sesiones y borra la cookie. */
+export async function deleteAccount(password: string): Promise<void> {
+  await api.deleteAccount(password);
+  token.clear();
+  endSession();
 }
 
 /** La sesión dejó de valer: solo se actualiza la vista. */

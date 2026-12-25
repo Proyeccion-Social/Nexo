@@ -54,7 +54,9 @@ Para cambiar el puerto de la API, define `PORT`. `web:dev` reenvía `/api` a `ht
 | `/horarios` y `/horarios/:id` | Horarios guardados, con los de semestres anteriores en solo lectura |
 | `/guia`, `/terminos` | Guía de inscripción en el SGA, y términos y condiciones |
 | `/verificar`, `/recuperar`, `/restablecer` | Confirmar el correo o pedir otro enlace, recuperar la contraseña y definir una nueva |
-| `/admin` | Carga de oferta, semestres y créditos, solo para administradores |
+| `/cuenta` | Datos propios, cambiar la contraseña y eliminar la cuenta |
+| `/mis-reportes` | Reportes enviados, con su estado y la respuesta |
+| `/admin`, `/admin/reportes` | Carga de oferta, semestres y créditos, y bandeja de reportes, solo para administradores |
 
 Los horarios se exportan a PDF, PNG o JPG, o se imprimen en carta horizontal. Sin iniciar sesión funciona un modo invitado: el horario se guarda en el navegador y se valida con el servidor. En desarrollo, `/_componentes` muestra los componentes base.
 
@@ -92,6 +94,7 @@ La especificación completa está en Swagger, en `http://localhost:3000/api`.
 - Grupos: `POST /api/v1/schedules/:id/groups`, `PATCH|DELETE /api/v1/schedules/:id/groups/:groupId`, `GET /api/v1/schedules/:id/subjects/:subjectId/groups` y `PUT /api/v1/schedules/:id/subjects/:subjectId/group`.
 - Bloques: `POST /api/v1/schedules/:id/blocks` y `PATCH|DELETE /api/v1/schedules/:id/blocks/:blockId`.
 - Cuenta: `GET|DELETE /api/v1/auth/me`, `GET|PUT /api/v1/me/study-plan`, `PUT /api/v1/me/approved-subjects` y `GET /api/v1/me/progress`.
+- Reportes: `POST /api/v1/reports`, `GET /api/v1/me/reports` y `GET /api/v1/me/reports/:id`.
 - Administración: `/api/v1/admin/…`, solo con rol `ADMINISTRADOR`.
 
 ### Buscar en la oferta
@@ -128,6 +131,8 @@ curl "http://localhost:3000/api/v1/catalog/subjects?teacher=gomez&blocks=1-6-8"
 curl -H "Authorization: Bearer $TOKEN" "http://localhost:3000/api/v1/catalog/subjects?scheduleId=1"
 ```
 
+Cada grupo trae `openReport`: `true` si tiene un reporte de horario sin cerrar (R054). No dice cuántos ni de quién.
+
 Los PDF no traen tipo, semestre del plan ni SNIES: mientras no se registren, `type` no devuelve resultados y el orden con plan es por nombre.
 
 **Medición (R061).** Con la API en marcha y `DATABASE_URL` apuntando a su misma base (solo se lee):
@@ -162,11 +167,49 @@ El correo debe terminar en `@udistrital.edu.co`. El apodo debe comenzar con una 
 
 **Recuperación.** `POST /api/v1/auth/password/forgot` envía un enlace de una hora y `POST /api/v1/auth/password/reset` cambia la contraseña y cierra todas las sesiones.
 
-**Cuenta propia.** `GET /api/v1/auth/me` entrega los datos de la cuenta y `DELETE /api/v1/auth/me` con `password` la elimina junto con sus horarios y su progreso.
+**Cuenta propia.** `GET /api/v1/auth/me` entrega los datos de la cuenta y `DELETE /api/v1/auth/me` con `password` la elimina junto con sus horarios, su progreso y sus reportes.
 
 **Límites.** Ingreso, registro, reenvío, recuperación y confirmación de enlaces tienen un máximo de intentos, contado en PostgreSQL. Al superarlo se responde `429 TOO_MANY_ATTEMPTS` con `Retry-After`.
 
 **Correo en local.** No se envía nada: cada mensaje, con su enlace, aparece en la consola de la API.
+
+### Reportes
+
+`POST /api/v1/reports` (HOR-15) exige el correo verificado:
+
+```json
+{
+  "type": "CAMBIO_SALON",
+  "description": "La clase pasó al aula 405.",
+  "groupId": 12,
+  "session": { "day": 1, "startHour": 6 },
+  "context": { "path": "/planificador", "appVersion": "1.0.0", "screen": { "width": 1366, "height": 768 } }
+}
+```
+
+- `type`: `ERROR_HORARIO`, `CAMBIO_SALON`, `INFORMACION_INCORRECTA`, `FALLO_APP` o `SUGERENCIA`. `description`: de 10 a 2000 caracteres.
+- Lo reportado es opcional: `subjectId`, o bien `groupId` con `session` si es solo una de sus sesiones. Debe estar en la oferta activa; si no, `409 NOT_IN_ACTIVE_OFFER`. El servidor guarda una copia de sus datos en `target`, que no cambia aunque se recargue la oferta o se borre el grupo.
+- `context` es una lista cerrada: otro campo responde `400`. De `path` se descarta lo que siga a `?` o `#`. El navegador se toma de `User-Agent`.
+- Máximo 10 por cuenta cada 24 horas; el siguiente responde `429 REPORT_LIMIT_REACHED` con `Retry-After`.
+
+`GET /api/v1/me/reports` lista los propios con su estado y la última nota. Uno ajeno responde `404`, igual que uno inexistente.
+
+**Atenderlos (ADMIN-07).** `GET /api/v1/admin/reports` admite `status`, `type` y `subject` (palabras del nombre o el código). `GET /api/v1/admin/reports/:id` añade el historial. `PATCH /api/v1/admin/reports/:id` recibe `status` (`PENDIENTE`, `EN_REVISION`, `RESUELTO` o `DESCARTADO`), `note`, que lee quien reportó, y la `version` que se estaba viendo. Si otro administrador se adelantó responde `409 REPORT_CHANGED`; si ya tiene ese estado, `409 REPORT_STATUS_UNCHANGED`. El historial no se puede editar, ni siquiera desde la base.
+
+Ambas listas van de la más reciente a la más antigua, con `total`, `nextCursor`, `cursor` y `limit` (de 1 a 50, 20 por defecto).
+
+**Abrir el formulario desde la interfaz (D140).** Está en el menú y en el pie. Cualquier vista lo abre ya lleno con los mismos objetos que entrega la búsqueda o un horario:
+
+```tsx
+import { useAccount } from '../account/AccountDialogs.tsx';
+
+const { report } = useAccount();
+report({ subject });                   // una materia
+report({ subject, group });            // un grupo
+report({ subject, group, session });   // una sesión del grupo
+```
+
+El formulario resuelve solo la falta de sesión y el correo sin verificar. Lo reportado debe ser del semestre activo. En `/_componentes` se puede probar con una clase real. Falta que el calendario y la lista de grupos lo llamen y muestren `openReport`: es parte de la feature 12.
 
 ## Cómo está organizado el código
 
@@ -175,7 +218,8 @@ El correo debe terminar en `@udistrital.edu.co`. El apodo debe comenzar con una 
 | `src/planner` | Horarios. `domain/` tiene las reglas; el servicio carga, pide el cambio y guarda; el repositorio tiene el SQL |
 | `src/catalog` | Consulta de semestres, sedes, planes y oferta |
 | `src/offer` | Lectura de los PDF y carga de la oferta |
-| `src/auth` | Registro, ingreso y el guard que protege las rutas |
+| `src/auth` | Registro, ingreso y los guards que protegen las rutas |
+| `src/feedback` | Reportes: enviarlos, seguirlos y atenderlos |
 | `src/progress` | Plan de estudios y avance de cada estudiante |
 | `src/database`, `src/config` | Conexión a PostgreSQL y validación de las variables |
 | `web/src/api` | Único lugar que llama a la API, y las formas de sus respuestas |

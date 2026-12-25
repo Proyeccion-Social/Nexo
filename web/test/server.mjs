@@ -35,6 +35,10 @@ const setup = {
   /** Deja la cuenta como las anteriores a la verificación: sin verificar y sin plazo. */
   async unverify({ email }) { await sql.query("UPDATE users SET email_verified_at = NULL, verify_by = NULL WHERE email = $1", [email]); },
   async promote({ email }) { await sql.query("UPDATE users SET role = 'ADMINISTRADOR' WHERE email = $1", [email]); },
+  /** Envejece los reportes de una persona, para poder enviar más de 10. */
+  async age({ email }) {
+    await sql.query(`UPDATE reports SET created_at = created_at - INTERVAL '2 days' WHERE user_id = (SELECT id FROM users WHERE email = $1)`, [email]);
+  },
   /** Pasa los horarios de una persona al semestre anterior, que es de solo lectura. */
   async archive({ email }) {
     await sql.query(`UPDATE schedules SET semester_id = (SELECT id FROM semesters WHERE NOT active ORDER BY code LIMIT 1)

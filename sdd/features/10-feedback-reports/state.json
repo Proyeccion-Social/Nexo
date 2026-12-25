@@ -1,0 +1,238 @@
+{
+  "schema_version": 1,
+  "feature_id": "10-feedback-reports",
+  "slug": "feedback-reports",
+  "description": "10-feedback-reports: HOR-15, ESTUD-06, ADMIN-07; R049–R054 (solo API)",
+  "git": {
+    "branch": "feature/10-feedback-reports",
+    "base_branch": "feature/9-accounts-session-verification",
+    "base_sha": "9cc137a0511f2d2179a719ccb49112cccd4283be",
+    "created_at": "2026-12-24T19:27:53Z"
+  },
+  "number": 10,
+  "revision": 15,
+  "status": "archived",
+  "created_at": "2026-12-24T19:27:53Z",
+  "updated_at": "2026-12-24T19:40:16Z",
+  "openspec": {
+    "root": "openspec",
+    "change_name": "sdd-10-feedback-reports",
+    "schema_name": "spec-driven",
+    "change_root": "openspec/changes/archive/2026-12-24-sdd-10-feedback-reports",
+    "archive_path": "openspec/changes/archive/2026-12-24-sdd-10-feedback-reports",
+    "synced_specs": [
+      {
+        "capability": "feedback-reports",
+        "path": "openspec/specs/feedback-reports/spec.md",
+        "sha256": "9d163065ab53bb93c23d701bbde3ad8528d206cd97a9f2a0be514e7f959381e8"
+      },
+      {
+        "capability": "academic-catalog",
+        "path": "openspec/specs/academic-catalog/spec.md",
+        "sha256": "f2ae1ab789e50b09f56d728535b98b0ea6d44932961bb42fac1c42da552bb6dc"
+      }
+    ]
+  },
+  "artifacts": {
+    "functional": {
+      "path": "functional/functional.md",
+      "path_scope": "feature",
+      "revision": 2,
+      "sha256": "9ca5ade80b33fffd26445e4dadc2861daa27304cd0ddee932621bbdef099c698",
+      "inputs": {
+        "description": "eeb123c568d218223e4a4a49c5102f1d0fc8d0251baa727281fef29449de08aa"
+      },
+      "valid": true,
+      "requirement_ids": [
+        "R049",
+        "R050",
+        "R051",
+        "R052",
+        "R053",
+        "R054",
+        "R110",
+        "R111"
+      ]
+    },
+    "specs.feedback-reports": {
+      "path": "openspec/changes/archive/2026-12-24-sdd-10-feedback-reports/specs/feedback-reports/spec.md",
+      "path_scope": "project",
+      "revision": 1,
+      "sha256": "9f19f825fd7bdac6cbdc58e6f76607bae769910a086e603000983957e440e7b2",
+      "inputs": {
+        "functional": "9ca5ade80b33fffd26445e4dadc2861daa27304cd0ddee932621bbdef099c698"
+      },
+      "valid": true
+    },
+    "specs.academic-catalog": {
+      "path": "openspec/changes/archive/2026-12-24-sdd-10-feedback-reports/specs/academic-catalog/spec.md",
+      "path_scope": "project",
+      "revision": 1,
+      "sha256": "b8e50c0b0e128fb32a628f0aa7e5015a6f5631a03a8079e1faa242c5bc6ff370",
+      "inputs": {
+        "functional": "9ca5ade80b33fffd26445e4dadc2861daa27304cd0ddee932621bbdef099c698"
+      },
+      "valid": true
+    },
+    "proposal": {
+      "path": "openspec/changes/archive/2026-12-24-sdd-10-feedback-reports/proposal.md",
+      "path_scope": "project",
+      "revision": 1,
+      "sha256": "bf43328b04b5193345da2031a530c49ecc25beb5e92503f86ca3b6bf96749e09",
+      "inputs": {
+        "functional": "9ca5ade80b33fffd26445e4dadc2861daa27304cd0ddee932621bbdef099c698"
+      },
+      "valid": true
+    },
+    "technical": {
+      "path": "technical/technical.md",
+      "path_scope": "feature",
+      "revision": 2,
+      "sha256": "ee1b6ff0c9c3d6b66eb521acc237413970cdb0e9828c664d62281269582e6019",
+      "inputs": {
+        "functional": "9ca5ade80b33fffd26445e4dadc2861daa27304cd0ddee932621bbdef099c698"
+      },
+      "valid": true
+    },
+    "design": {
+      "path": "openspec/changes/archive/2026-12-24-sdd-10-feedback-reports/design.md",
+      "path_scope": "project",
+      "revision": 2,
+      "sha256": "8b48ce71b51373fc8c3106671c271231d2fcd8911d99b4d04c22c888d022d861",
+      "inputs": {
+        "technical": "ee1b6ff0c9c3d6b66eb521acc237413970cdb0e9828c664d62281269582e6019"
+      },
+      "valid": true
+    },
+    "tasks": {
+      "path": "tasks/tasks.json",
+      "path_scope": "feature",
+      "revision": 9,
+      "sha256": "19f278d86add2fd4739e664d77e1978b6505b8aae78c57852f60e5236213a28b",
+      "inputs": {
+        "technical": "ee1b6ff0c9c3d6b66eb521acc237413970cdb0e9828c664d62281269582e6019"
+      },
+      "valid": true
+    },
+    "tasks_md": {
+      "path": "openspec/changes/archive/2026-12-24-sdd-10-feedback-reports/tasks.md",
+      "path_scope": "project",
+      "revision": 9,
+      "sha256": "f708f3a92beaf2f8f58e0bb0f5a2de18fddc94bbac1270180835a16bf9a7dba7",
+      "inputs": {
+        "tasks": "19f278d86add2fd4739e664d77e1978b6505b8aae78c57852f60e5236213a28b"
+      },
+      "valid": true
+    }
+  },
+  "approvals": {
+    "functional": {
+      "artifact_sha256": "9ca5ade80b33fffd26445e4dadc2861daa27304cd0ddee932621bbdef099c698",
+      "approved_at": "2026-12-24T19:29:02Z",
+      "source": "delegada por el usuario, 24-dic-2026. No es una revisión suya: Releído contra HOR-15, RF-2.12, RF-3.1 y la sección 6 del Modelo Funcional, R048–R054 de nexo-1.0.md y el código de cuentas y búsqueda. Se corrigió: los demás casos de reporte se unifican en HOR-15 según el propio Modelo."
+    },
+    "technical": {
+      "artifact_sha256": "bac60ee6576baba51d4698fa224507f1048cffe872f0c232cefc4285024f018a",
+      "approved_at": "2026-12-24T19:29:02Z",
+      "source": "delegada por el usuario, 24-dic-2026. No es una revisión suya: Releído contra las migraciones, offer-import, rate-limit, el guard y la consulta de la búsqueda. Comprobado en la oferta 2026-1: ninguna sesión repite grupo, día y hora de inicio."
+    }
+  },
+  "operation": {
+    "id": "aa394e7f-e0f8-4bb9-9bff-1e01d65c8203",
+    "command": "archive",
+    "phase": "complete",
+    "started_at": "2026-12-24T19:40:15Z",
+    "input_hashes": [
+      {
+        "name": "tasks",
+        "sha256": "19f278d86add2fd4739e664d77e1978b6505b8aae78c57852f60e5236213a28b"
+      },
+      {
+        "name": "functional",
+        "sha256": "9ca5ade80b33fffd26445e4dadc2861daa27304cd0ddee932621bbdef099c698"
+      },
+      {
+        "name": "technical",
+        "sha256": "ee1b6ff0c9c3d6b66eb521acc237413970cdb0e9828c664d62281269582e6019"
+      }
+    ],
+    "error": null,
+    "completed_at": "2026-12-24T19:40:16Z",
+    "receipts": [
+      {
+        "action": "openspec_archive",
+        "at": "2026-12-24T19:40:15Z",
+        "command": "openspec archive sdd-10-feedback-reports --yes",
+        "result": "openspec validate --specs --strict: 9 specs válidas",
+        "output": "openspec/changes/archive/2026-12-24-sdd-10-feedback-reports"
+      },
+      {
+        "action": "global_specs",
+        "at": "2026-12-24T19:40:16Z",
+        "global_functional_sha256": "3701fbaa0974ccd9daa23eb6ba03b204039c57e5cd5ee61d589bfcc4f3c6a42c",
+        "global_technical_sha256": "d5ea5236e61c0a4caf280aec9a33fcd39985d728b80e3988c9cf966e84c99144"
+      },
+      {
+        "action": "move_feature",
+        "at": "2026-12-24T19:40:16Z",
+        "from": "sdd/wip/10-feedback-reports",
+        "to": "sdd/features/10-feedback-reports"
+      }
+    ]
+  },
+  "verification": {
+    "status": "pass",
+    "inputs": [
+      {
+        "name": "tasks",
+        "sha256": "19f278d86add2fd4739e664d77e1978b6505b8aae78c57852f60e5236213a28b"
+      },
+      {
+        "name": "functional",
+        "sha256": "9ca5ade80b33fffd26445e4dadc2861daa27304cd0ddee932621bbdef099c698"
+      },
+      {
+        "name": "technical",
+        "sha256": "ee1b6ff0c9c3d6b66eb521acc237413970cdb0e9828c664d62281269582e6019"
+      }
+    ],
+    "evidence": [
+      "test:unit 80/80, test:e2e 148/148, test:db 9/9 (PostgreSQL 18 local), web:test 40/40, web:test:browser 124/124",
+      "sdd-policy 15/15, openspec validate --strict, pnpm audit sin avisos e instalación con lockfile congelado",
+      "R061: p95 24,4 ms con 9065 reportes"
+    ],
+    "verified_at": "2026-12-24T19:40:16Z"
+  },
+  "history": [
+    {
+      "at": "2026-12-24T19:27:53Z",
+      "event": "feature_initialized",
+      "status": "drafting_functional",
+      "detail": "Número fijado por el usuario (10). Base real: feature/9-accounts-session-verification 9cc137a, no develop, por instrucción del usuario."
+    },
+    {
+      "at": "2026-12-24T19:29:02Z",
+      "event": "functional_approved",
+      "status": "pending_technical_review",
+      "detail": "Aprobación delegada por el usuario, 24-dic-2026. Releído contra HOR-15, RF-2.12, RF-3.1 y la sección 6 del Modelo Funcional, R048–R054 de nexo-1.0.md y el código de cuentas y búsqueda. Se corrigió: los demás casos de reporte se unifican en HOR-15 según el propio Modelo."
+    },
+    {
+      "at": "2026-12-24T19:29:02Z",
+      "event": "technical_approved",
+      "status": "ready_for_implementation",
+      "detail": "Aprobación delegada por el usuario, 24-dic-2026. Releído contra las migraciones, offer-import, rate-limit, el guard y la consulta de la búsqueda. Comprobado en la oferta 2026-1: ninguna sesión repite grupo, día y hora de inicio."
+    },
+    {
+      "at": "2026-12-24T19:29:02Z",
+      "event": "implementation_started",
+      "status": "implementing",
+      "detail": "Aprobación delegada por el usuario, 24-dic-2026. Las 8 tareas cubren todos los requisitos y sus pruebas."
+    },
+    {
+      "at": "2026-12-24T19:40:16Z",
+      "event": "archived",
+      "status": "archived",
+      "detail": "Archivada por delegación del usuario (24-dic-2026). Specs sincronizadas y specs globales actualizadas."
+    }
+  ]
+}

@@ -1,0 +1,225 @@
+{
+  "schema_version": 1,
+  "feature_id": "13-account-and-feedback-ui",
+  "slug": "account-and-feedback-ui",
+  "description": "13-account-and-feedback-ui: ESTUD-01, ESTUD-02, ESTUD-04, ESTUD-06, HOR-15, ADMIN-07 (pantallas)",
+  "git": {
+    "branch": "feature/13-account-and-feedback-ui",
+    "base_branch": "feature/10-feedback-reports",
+    "base_sha": "66f66b0ed5321f8eca6f4ac6ac98d1e8cd9acea3",
+    "created_at": "2026-12-24T19:47:35Z"
+  },
+  "number": 13,
+  "revision": 15,
+  "status": "archived",
+  "created_at": "2026-12-24T19:47:35Z",
+  "updated_at": "2026-12-24T20:02:37Z",
+  "openspec": {
+    "root": "openspec",
+    "change_name": "sdd-13-account-and-feedback-ui",
+    "schema_name": "spec-driven",
+    "change_root": "openspec/changes/archive/2026-12-24-sdd-13-account-and-feedback-ui",
+    "archive_path": "openspec/changes/archive/2026-12-24-sdd-13-account-and-feedback-ui",
+    "synced_specs": [
+      {
+        "capability": "planner-web",
+        "path": "openspec/specs/planner-web/spec.md",
+        "sha256": "b000ed2ccedc86bc08397bf32bf170d8f5cc6922c82de53a7de204ef081560b3"
+      }
+    ]
+  },
+  "artifacts": {
+    "functional": {
+      "path": "functional/functional.md",
+      "path_scope": "feature",
+      "revision": 1,
+      "sha256": "87233536d9a9fbf5f653b10bac6501788a2ed0b70b903972df97658975af9a8f",
+      "inputs": {
+        "description": "ed04f8631a9407a4f4845b151f9744c0292a261bb326dc731d4d31bd2eb5bdc9"
+      },
+      "valid": true,
+      "requirement_ids": [
+        "R120",
+        "R121",
+        "R122",
+        "R123",
+        "R124"
+      ]
+    },
+    "specs.planner-web": {
+      "path": "openspec/changes/archive/2026-12-24-sdd-13-account-and-feedback-ui/specs/planner-web/spec.md",
+      "path_scope": "project",
+      "revision": 1,
+      "sha256": "33c5328b7013f55bb88647db2fb94280f3435027467deac5f02363979d17cce1",
+      "inputs": {
+        "functional": "87233536d9a9fbf5f653b10bac6501788a2ed0b70b903972df97658975af9a8f"
+      },
+      "valid": true
+    },
+    "proposal": {
+      "path": "openspec/changes/archive/2026-12-24-sdd-13-account-and-feedback-ui/proposal.md",
+      "path_scope": "project",
+      "revision": 1,
+      "sha256": "97853313d06a984bc26519a775f31cd9b4c589c44afc200751e45784d68f8cfd",
+      "inputs": {
+        "functional": "87233536d9a9fbf5f653b10bac6501788a2ed0b70b903972df97658975af9a8f"
+      },
+      "valid": true
+    },
+    "technical": {
+      "path": "technical/technical.md",
+      "path_scope": "feature",
+      "revision": 2,
+      "sha256": "2a7b713aa44c611333d942cfa0f038de5f73b2a20fb5786cda86512bd8ad7969",
+      "inputs": {
+        "functional": "87233536d9a9fbf5f653b10bac6501788a2ed0b70b903972df97658975af9a8f"
+      },
+      "valid": true
+    },
+    "design": {
+      "path": "openspec/changes/archive/2026-12-24-sdd-13-account-and-feedback-ui/design.md",
+      "path_scope": "project",
+      "revision": 2,
+      "sha256": "755b6a82cabcc5ce84f4ee64cd9c6bca00c311c031bd66b9bd4d09888b1c831c",
+      "inputs": {
+        "technical": "2a7b713aa44c611333d942cfa0f038de5f73b2a20fb5786cda86512bd8ad7969"
+      },
+      "valid": true
+    },
+    "tasks": {
+      "path": "tasks/tasks.json",
+      "path_scope": "feature",
+      "revision": 8,
+      "sha256": "9b6d70b75056e4366045aefe681284e4fe25ba58c29aa7d92462f20aec1521b6",
+      "inputs": {
+        "technical": "2a7b713aa44c611333d942cfa0f038de5f73b2a20fb5786cda86512bd8ad7969"
+      },
+      "valid": true
+    },
+    "tasks_md": {
+      "path": "openspec/changes/archive/2026-12-24-sdd-13-account-and-feedback-ui/tasks.md",
+      "path_scope": "project",
+      "revision": 8,
+      "sha256": "dc2943f0f5ca1ab409bc0ca016a89542b93c45ceb3d51e59fb6f85b3f0efef00",
+      "inputs": {
+        "tasks": "9b6d70b75056e4366045aefe681284e4fe25ba58c29aa7d92462f20aec1521b6"
+      },
+      "valid": true
+    }
+  },
+  "approvals": {
+    "functional": {
+      "artifact_sha256": "87233536d9a9fbf5f653b10bac6501788a2ed0b70b903972df97658975af9a8f",
+      "approved_at": "2026-12-24T19:48:01Z",
+      "source": "delegada por el usuario, 24-dic-2026. No es una revisión suya: Releído contra ESTUD-01, ESTUD-02, ESTUD-04, ESTUD-05 y HOR-15 del Modelo Funcional, R048–R055 de nexo-1.0.md y la API de las features 9 y 10. Cada escenario tiene una respuesta existente en la API."
+    },
+    "technical": {
+      "artifact_sha256": "a3821755cdea9ac40f7d1285fd2cb347ee270bafdd6a16d1f74ed355739bbb3d",
+      "approved_at": "2026-12-24T19:48:02Z",
+      "source": "delegada por el usuario, 24-dic-2026. No es una revisión suya: Releído contra el funcional, D026–D048 y el código de web/. No toca las carpetas reservadas y cada decisión tiene su descarte."
+    }
+  },
+  "operation": {
+    "id": "82195856-8ad2-433e-a190-f149fe36acc0",
+    "command": "archive",
+    "phase": "complete",
+    "started_at": "2026-12-24T20:02:36Z",
+    "input_hashes": [
+      {
+        "name": "tasks",
+        "sha256": "9b6d70b75056e4366045aefe681284e4fe25ba58c29aa7d92462f20aec1521b6"
+      },
+      {
+        "name": "functional",
+        "sha256": "87233536d9a9fbf5f653b10bac6501788a2ed0b70b903972df97658975af9a8f"
+      },
+      {
+        "name": "technical",
+        "sha256": "2a7b713aa44c611333d942cfa0f038de5f73b2a20fb5786cda86512bd8ad7969"
+      }
+    ],
+    "error": null,
+    "completed_at": "2026-12-24T20:02:37Z",
+    "receipts": [
+      {
+        "action": "openspec_archive",
+        "at": "2026-12-24T20:02:36Z",
+        "command": "openspec archive sdd-13-account-and-feedback-ui --yes",
+        "result": "openspec validate --specs --strict: 9 specs válidas",
+        "output": "openspec/changes/archive/2026-12-24-sdd-13-account-and-feedback-ui"
+      },
+      {
+        "action": "global_specs",
+        "at": "2026-12-24T20:02:37Z",
+        "global_functional_sha256": "fdfa3834c94664d4b979ffe5e0b7e3c8228a4efe80bb9d30477187999e29fd21",
+        "global_technical_sha256": "33d762a6dbf17b62337e4b1b3c73bc57c0fd39a5b3c03139ebb990ca94aefb71"
+      },
+      {
+        "action": "move_feature",
+        "at": "2026-12-24T20:02:37Z",
+        "from": "sdd/wip/13-account-and-feedback-ui",
+        "to": "sdd/features/13-account-and-feedback-ui"
+      }
+    ]
+  },
+  "verification": {
+    "status": "pass",
+    "inputs": [
+      {
+        "name": "tasks",
+        "sha256": "9b6d70b75056e4366045aefe681284e4fe25ba58c29aa7d92462f20aec1521b6"
+      },
+      {
+        "name": "functional",
+        "sha256": "87233536d9a9fbf5f653b10bac6501788a2ed0b70b903972df97658975af9a8f"
+      },
+      {
+        "name": "technical",
+        "sha256": "2a7b713aa44c611333d942cfa0f038de5f73b2a20fb5786cda86512bd8ad7969"
+      }
+    ],
+    "evidence": [
+      "Batería local del 24-dic-2026: unit 80/80, e2e 148/148, PostgreSQL 18 9/9, web 46/46, navegador 151/151, sdd-policy 15/15, openspec --strict válido, pnpm audit sin avisos, instalación congelada correcta",
+      "Recorrido real en ../revision-13: sin errores de consola salvo el 403 provocado, sin desplazamiento horizontal"
+    ],
+    "verified_at": "2026-12-24T20:02:37Z"
+  },
+  "history": [
+    {
+      "at": "2026-12-24T19:47:35Z",
+      "event": "feature_initialized",
+      "status": "drafting_functional",
+      "detail": "Número fijado por el usuario (13). Base real: feature/10-feedback-reports 66f66b0, no develop, por instrucción del usuario."
+    },
+    {
+      "at": "2026-12-24T19:48:01Z",
+      "event": "functional_approved",
+      "status": "pending_technical_review",
+      "detail": "Aprobación delegada por el usuario, 24-dic-2026. Releído contra ESTUD-01, ESTUD-02, ESTUD-04, ESTUD-05 y HOR-15 del Modelo Funcional, R048–R055 de nexo-1.0.md y la API de las features 9 y 10. Cada escenario tiene una respuesta existente en la API."
+    },
+    {
+      "at": "2026-12-24T19:48:02Z",
+      "event": "technical_approved",
+      "status": "ready_for_implementation",
+      "detail": "Aprobación delegada por el usuario, 24-dic-2026. Releído contra el funcional, D026–D048 y el código de web/. No toca las carpetas reservadas y cada decisión tiene su descarte."
+    },
+    {
+      "at": "2026-12-24T19:48:02Z",
+      "event": "implementation_started",
+      "status": "implementing",
+      "detail": "Aprobación delegada por el usuario, 24-dic-2026. Releídas las 7 tareas: cubren R120 a R124 y cada una tiene un criterio comprobable."
+    },
+    {
+      "at": "2026-12-24T20:02:35Z",
+      "event": "scope_adjusted",
+      "status": "implementing",
+      "detail": "D147: el pie deja espacio a la barra fija del planificador y la hoja lateral mide el 100 %."
+    },
+    {
+      "at": "2026-12-24T20:02:37Z",
+      "event": "archived",
+      "status": "archived",
+      "detail": "Archivada por delegación del usuario (24-dic-2026). Specs sincronizadas y specs globales actualizadas."
+    }
+  ]
+}

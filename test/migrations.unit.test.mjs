@@ -21,11 +21,11 @@ const tables = async (db) => (await db.query(
   "SELECT table_name FROM information_schema.tables WHERE table_schema='public' ORDER BY 1")).rows.map((r) => r.table_name);
 const count = async (db) => (await db.query('SELECT count(*)::int AS n FROM schema_migrations')).rows[0].n;
 
-test('base vacía: aplica de la 0001 a la 0004 y las registra', async () => {
+test('base vacía: aplica de la 0001 a la 0006 y las registra', async () => {
   const db = new PGlite();
   const result = await migrate(db, await loadMigrations(REAL_DIR));
-  assert.deepEqual(result.applied, ['0001_create_users.sql', '0002_academic_planner.sql', '0003_offer_search.sql', '0004_accounts.sql']);
-  assert.equal(await count(db), 4);
+  assert.deepEqual(result.applied, ['0001_create_users.sql', '0002_academic_planner.sql', '0003_offer_search.sql', '0004_accounts.sql', '0006_reports.sql']);
+  assert.equal(await count(db), 5);
   assert.ok((await tables(db)).includes('schedules'));
 });
 
@@ -34,8 +34,8 @@ test('segunda ejecución: no aplica nada y no cambia la base', async () => {
   const migrations = await loadMigrations(REAL_DIR);
   await migrate(db, migrations);
   const second = await migrate(db, migrations);
-  assert.deepEqual(second, { applied: [], unchanged: 4 });
-  assert.equal(await count(db), 4);
+  assert.deepEqual(second, { applied: [], unchanged: 5 });
+  assert.equal(await count(db), 5);
 });
 
 test('una migración que falla se revierte por completo y no ejecuta las siguientes', async () => {
@@ -65,7 +65,7 @@ test('--mark-applied registra sin ejecutar y luego migrate no repite nada', asyn
   for (const migration of migrations.slice(0, 2)) await db.exec(migration.body); // base creada a mano, antes de 0003
   assert.deepEqual(await markApplied(db, migrations, '0002'), ['0001_create_users.sql', '0002_academic_planner.sql']);
   assert.equal(await count(db), 2);
-  assert.deepEqual((await migrate(db, migrations)).applied, ['0003_offer_search.sql', '0004_accounts.sql']);
+  assert.deepEqual((await migrate(db, migrations)).applied, ['0003_offer_search.sql', '0004_accounts.sql', '0006_reports.sql']);
   assert.deepEqual((await migrate(db, migrations)).applied, []);
 });
 
@@ -74,7 +74,7 @@ test('--mark-applied 0001 marca solo la primera y luego migrate aplica la 0002',
   const migrations = await loadMigrations(REAL_DIR);
   await db.exec(migrations[0].body);
   assert.deepEqual(await markApplied(db, migrations, '0001'), ['0001_create_users.sql']);
-  assert.deepEqual((await migrate(db, migrations)).applied, ['0002_academic_planner.sql', '0003_offer_search.sql', '0004_accounts.sql']);
+  assert.deepEqual((await migrate(db, migrations)).applied, ['0002_academic_planner.sql', '0003_offer_search.sql', '0004_accounts.sql', '0006_reports.sql']);
 });
 
 test('--mark-applied con una tabla ausente no marca nada', async () => {
@@ -89,8 +89,8 @@ test('--mark-applied se rechaza si la tabla de control ya tiene registros', asyn
   const db = new PGlite();
   const migrations = await loadMigrations(REAL_DIR);
   await migrate(db, migrations);
-  await assert.rejects(markApplied(db, migrations, '0002'), /ya tiene 4 registro/);
-  assert.equal(await count(db), 4);
+  await assert.rejects(markApplied(db, migrations, '0002'), /ya tiene 5 registro/);
+  assert.equal(await count(db), 5);
 });
 
 test('--mark-applied exige un número válido y existente', async () => {
@@ -140,4 +140,16 @@ test('R046: 0004 deja las cuentas anteriores sin verificar, sin plazo y con sus 
   const { rows } = await db.query(`SELECT u.email_verified_at, u.verify_by, count(h.id)::int AS schedules
     FROM users u LEFT JOIN schedules h ON h.user_id = u.id GROUP BY u.id`);
   assert.deepEqual(rows, [{ email_verified_at: null, verify_by: null, schedules: 1 }]);
+});
+
+test('una migración que llega tarde, con un número menor, también se aplica', async () => {
+  // La 0005 es de otra feature y puede fusionarse después de la 0006 (D120).
+  const files = { '0001_a.sql': 'CREATE TABLE a (id INT);\n', '0006_c.sql': 'CREATE TABLE c (id INT);\n' };
+  const db = new PGlite();
+  await withDir(files, async (dir) => {
+    await migrate(db, await loadMigrations(dir));
+    await writeFile(join(dir, '0005_b.sql'), 'CREATE TABLE b (id INT);\n');
+    assert.deepEqual(await migrate(db, await loadMigrations(dir)), { applied: ['0005_b.sql'], unchanged: 2 });
+    assert.deepEqual((await migrate(db, await loadMigrations(dir))).applied, []);
+  });
 });

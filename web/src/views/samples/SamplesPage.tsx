@@ -1,5 +1,6 @@
 import { Download, Lock, Tag, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { api } from '../../api/client.ts';
 import { BLOCK_COLOR } from '../../format/swatch.ts';
 import { Button, ButtonLink, IconButton, TextButton } from '../../ui/Button.tsx';
 import { Chip } from '../../ui/Chip.tsx';
@@ -12,6 +13,7 @@ import { Logo } from '../../ui/Logo.tsx';
 import { Menu } from '../../ui/Menu.tsx';
 import { Popover } from '../../ui/Popover.tsx';
 import { toast } from '../../ui/Toast.tsx';
+import { useAccount } from '../account/AccountDialogs.tsx';
 import { Heading } from '../frame/Heading.tsx';
 import frame from '../frame/frame.module.css';
 import styles from './samples.module.css';
@@ -80,10 +82,31 @@ export default function SamplesPage() {
         <h2>Diálogo y hoja</h2>
         <div className={styles.row}><Button onClick={() => setOpen('dialog')}>Abrir diálogo</Button><Button onClick={() => setOpen('sheet')}>Abrir hoja</Button></div>
       </section>
+      <ReportSample />
       <section className={styles.section}><h2>Días</h2><div className={styles.field}><DayPicker days={[1, 2, 3, 4, 5, 6]} day={day} onChange={setDay} /></div></section>
       <section className={styles.section}><h2>Logotipo</h2><div className={styles.row}><Logo /><Logo size={56} /></div></section>
       {open === 'dialog' && <Dialog title="Diálogo" onClose={close}>{picker}<div className={styles.row}>{menu}{toasts}</div></Dialog>}
       {open === 'sheet' && <Dialog sheet title="Hoja" onClose={close} footer={<Button size="wide" variant="primary" onClick={close}>Listo</Button>}>{picker}</Dialog>}
     </div>
+  );
+}
+
+/** El formulario de reporte ya lleno, como lo abrirá el planificador, con una clase de la oferta activa. */
+function ReportSample() {
+  const { report } = useAccount();
+  async function open(part: 'subject' | 'group' | 'session'): Promise<void> {
+    const [{ groups: [group], ...subject }] = await api.searchSubjects({ q: 'Cálculo Diferencial', campusId: null, studyPlanId: null });
+    if (part === 'subject') report({ subject });
+    else report({ subject, group, session: part === 'session' ? group.sessions[0] : undefined });
+  }
+  return (
+    <section className={styles.section}>
+      <h2>Reporte ya lleno</h2>
+      <div className={styles.row}>
+        <Button onClick={() => { void open('subject'); }}>Reportar la materia</Button>
+        <Button onClick={() => { void open('group'); }}>Reportar el grupo</Button>
+        <Button onClick={() => { void open('session'); }}>Reportar la sesión</Button>
+      </div>
+    </section>
   );
 }

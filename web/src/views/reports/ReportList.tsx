@@ -1,0 +1,32 @@
+import type { ReactNode } from 'react';
+import type { usePages } from '../../state/usePages.ts';
+import { Button } from '../../ui/Button.tsx';
+import { FormError } from '../../ui/Field.tsx';
+import styles from './reports.module.css';
+
+interface ReportListProps<T extends { id: number }> {
+  pages: ReturnType<typeof usePages<T>>;
+  /** Qué se dice cuando no hay ninguno. */
+  empty: ReactNode;
+  children: (item: T) => ReactNode;
+}
+
+/** Lista de reportes por páginas: total anunciado, error con reintento y «Ver más». */
+export function ReportList<T extends { id: number }>({ pages, empty, children }: ReportListProps<T>) {
+  const { status, error, total, items, nextCursor, more, retry } = pages;
+  const loading = status === 'loading';
+  return (
+    <div className={styles.list} aria-busy={loading}>
+      <p className={styles.muted} role="status">
+        {loading && items.length === 0 && 'Cargando…'}
+        {items.length > 0 && `${items.length} de ${total} ${total === 1 ? 'reporte' : 'reportes'}`}
+        {status === 'ready' && total === 0 && 'Sin reportes'}
+      </p>
+      {status === 'ready' && total === 0 && empty}
+      {items.map(children)}
+      <FormError message={error} />
+      {status === 'failed' && items.length === 0 && <div><Button onClick={retry}>Reintentar</Button></div>}
+      {nextCursor !== null && <div><Button aria-disabled={loading} onClick={more}>Ver más</Button></div>}
+    </div>
+  );
+}

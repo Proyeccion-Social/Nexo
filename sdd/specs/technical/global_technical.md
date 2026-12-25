@@ -78,6 +78,17 @@ Decisiones técnicas vigentes consolidadas de la feature inicial. Los detalles y
 - `SqlExecutor.query()` devuelve siempre solo las filas. PGlite no pasa por TypeORM, así que todo lo que escriba en la base se prueba también con `test:db` (D089).
 - Decisiones de origen: [9-accounts-session-verification](../../features/9-accounts-session-verification/technical/technical.md) (D067–D089).
 
+## Reportes
+
+- `feedback` guarda en `reports` una copia de lo reportado (`target`), armada por el servidor: recargar la oferta recrea las sesiones y puede borrar grupos (D120, D121).
+- El contexto es una lista cerrada y de la ruta solo queda el camino (D122).
+- El límite de 10 cada 24 horas se cuenta sobre los propios reportes, con la fila del usuario bloqueada (D123). `RateLimited` es la base de todo 429 con `Retry-After`.
+- Un cambio de estado lleva la `version` que se estaba viendo; si no es la vigente, 409 (D125). Un disparador impide editar `report_events` (D126).
+- `openReport` se calcula una vez por página de resultados, fuera de la consulta que filtra (D127).
+- `AdminGuard` vive en `auth` y lo usan `offer` y `feedback` (D128).
+- La `0005` está reservada para la feature 12; el ejecutor la aplica aunque llegue después de la `0006`.
+- Decisiones de origen: [10-feedback-reports](../../features/10-feedback-reports/technical/technical.md) (D120–D128).
+
 ## Plataforma y despliegue
 
 - La configuración se valida con Joi por perfil (`local`, `test`, `production`) antes de importar la aplicación; los errores nombran variables y nunca valores. Las pruebas fijan `NODE_ENV=test` con `test/support/env.mjs` y no leen `.env`.
@@ -104,4 +115,6 @@ Decisiones técnicas vigentes consolidadas de la feature inicial. Los detalles y
 - Cambiar de grupo: `PUT /schedules/:id/subjects/:subjectId/group`. Estados de los grupos: `GET /schedules/:id/subjects/:subjectId/groups` y, para el invitado, `POST /planner/options`. La vista previa no hace solicitudes (D053).
 - Pruebas: `node:test` para `format/` y `guest/`; Playwright contra la interfaz compilada, la API real sobre PGlite y una CSP estricta. El flujo principal corre en Chromium, Firefox y WebKit (D048).
 - Pendiente para la feature 15: ajustes de tipografía, logotipo y tonos, y comprobar en un Safari real antes de la 1.0.
-- Decisiones de origen: [11-web-app-and-design-system](../../features/11-web-app-and-design-system/technical/technical.md) (D035–D054).
+- `useAccount()` abre el ingreso, el registro y el formulario de reporte desde cualquier vista; `report({ subject, group, session })` lo abre ya lleno (D140, D141).
+- `usePages` atiende las listas por páginas con cursor (D143). Los filtros de la bandeja son estado de la vista, no de la dirección (D144).
+- Decisiones de origen: [11-web-app-and-design-system](../../features/11-web-app-and-design-system/technical/technical.md) (D035–D054) y [13-account-and-feedback-ui](../../features/13-account-and-feedback-ui/technical/technical.md) (D140–D147).

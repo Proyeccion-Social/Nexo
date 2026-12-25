@@ -49,10 +49,11 @@ test('borrar la cuenta no deja ninguna fila suya y libera el correo', async () =
     const token = await login(user);
     await sql.query("INSERT INTO schedules (user_id, semester_id, name) SELECT $1, id, 'Mío' FROM semesters WHERE active", [user.id]);
     await sql.query('INSERT INTO user_study_plans (user_id, study_plan_id) SELECT $1, min(id) FROM study_plans', [user.id]);
+    await sql.query(`INSERT INTO reports (user_id, type, description, context) VALUES ($1, 'SUGERENCIA', 'Una sugerencia', '{}')`, [user.id]);
     await call(baseUrl, '/auth/password/forgot', { body: { email: user.email } });
     await call(baseUrl, '/auth/register', { body: { email: user.email, nickname: `${user.nickname}_b`, password: PASSWORD, studentCode: user.studentCode } });
     await call(baseUrl, '/auth/login', { body: { email: user.email, password: 'mala1234' } });
-    assert.ok(Object.values(await rowsOf(user)).filter(Boolean).length >= 5);
+    assert.ok(Object.values(await rowsOf(user)).filter(Boolean).length >= 6);
     const attemptsBefore = (await sql.query('SELECT 1 FROM auth_attempts WHERE email_hash IS NOT NULL')).length;
     assert.ok(attemptsBefore > 0);
 

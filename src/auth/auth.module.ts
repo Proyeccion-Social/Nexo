@@ -9,7 +9,7 @@ import { JwtAuthGuard } from './jwt-auth.guard.js';
 import { LoginService } from './login.service.js';
 import { AccessTokenService } from './access-token.service.js';
 import { SessionService } from './session.service.js';
-import { RateLimiter, TooManyAttemptsFilter } from './rate-limit.js';
+import { RateLimiter, RateLimitedFilter } from './rate-limit.js';
 import { Links } from './links.js';
 import { AccountCleanup } from './cleanup.js';
 import { VerificationService } from './verification.service.js';
@@ -33,7 +33,7 @@ import { MailModule } from '../mail/mail.module.js';
     RecoveryService,
     OwnAccountService,
     { provide: MIN_RESPONSE_MS, useValue: DEFAULT_MIN_RESPONSE_MS },
-    { provide: APP_FILTER, useClass: TooManyAttemptsFilter },
+    { provide: APP_FILTER, useClass: RateLimitedFilter },
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: PASSWORD_HASHER, useClass: BcryptPasswordHasher },
     AccountRepository,

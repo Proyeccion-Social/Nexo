@@ -51,6 +51,42 @@ test('R057: el recorrido principal completo, solo con teclado y con movimiento r
   await expect(page.getByRole('table').getByRole('rowheader')).toHaveText(['Trabajo']);
 });
 
+test('R120, R121, R122: reportar y eliminar la cuenta, solo con teclado', async ({ page, account }) => {
+  await page.goto('/');
+  const menu = page.getByRole('banner').getByRole('button', { name: account.nickname });
+  const choose = async (name) => {
+    await tabTo(page, menu);
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('menuitem').first()).toBeFocused();
+    await page.keyboard.type(name);
+    await expect(page.getByRole('menuitem', { name })).toBeFocused();
+    await page.keyboard.press('Enter');
+  };
+  await choose('Reportar');
+  await expect(page.getByLabel('¿Qué quieres reportar?')).toBeFocused();
+  await page.keyboard.type('Suger');
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('Quisiera ver el mapa de cada sede.');
+  await tabTo(page, page.getByRole('button', { name: 'Enviar reporte' }));
+  await page.keyboard.press('Enter');
+  await expect(notice(page, 'Reporte enviado.')).toBeVisible();
+  await expect(menu).toBeFocused();
+
+  await choose('Mi cuenta');
+  await expect(page.getByRole('heading', { level: 1, name: 'Mi cuenta' })).toBeFocused();
+  const remove = page.getByRole('button', { name: 'Eliminar cuenta' });
+  await tabTo(page, remove);
+  await page.keyboard.press('Enter');
+  await expect(page.getByLabel('Escribe tu contraseña para confirmar')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(remove).toBeFocused();
+  await page.keyboard.press('Enter');
+  await page.keyboard.type(account.password);
+  await page.keyboard.press('Enter');
+  await expect(notice(page, 'Tu cuenta se eliminó.')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+});
+
 test('R057: crear la cuenta, solo con teclado', async ({ page, request, allowed }) => {
   // Al confirmar una cuenta nueva, la API pide la contraseña con un 400 que el navegador anota.
   allowed.push(/status of 400/);
