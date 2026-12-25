@@ -13,8 +13,13 @@ async function exportAs(page, name) {
   return { name: download.suggestedFilename(), bytes: await readFile(await download.path()) };
 }
 
-/** Medidas y colores de la imagen, leídos por el propio navegador. */
-const inspect = (page, bytes, type) => page.evaluate(async ({ data, mime }) => {
+/**
+ * Medidas y colores de la imagen, leídos por el propio navegador. En una página en blanco: la política de la
+ * aplicación no admite imágenes `data:`, y solo esta lectura las necesita.
+ */
+const inspect = async (page, bytes, type) => {
+  const blank = await page.context().newPage();
+  const result = await blank.evaluate(async ({ data, mime }) => {
   const image = new Image();
   image.src = `data:${mime};base64,${data}`;
   await image.decode();
@@ -30,6 +35,9 @@ const inspect = (page, bytes, type) => page.evaluate(async ({ data, mime }) => {
   for (let x = 1; x < image.width; x++) if (line[x * 4] < 245 && line[(x - 1) * 4] >= 245) columns++;
   return { width: image.width, height: image.height, corner: at(2, 2), columns };
 }, { data: bytes.toString('base64'), mime: type });
+  await blank.close();
+  return result;
+};
 
 for (const colorScheme of ['light', 'dark']) {
   test(`R028: PNG y JPG reales, iguales y con fondo blanco (modo ${colorScheme})`, async ({ page, request }) => {

@@ -1,0 +1,314 @@
+{
+  "schema_version": 1,
+  "revision": 14,
+  "plan_revision": 1,
+  "tasks": [
+    {
+      "id": "T001",
+      "title": "Semestre de ingreso",
+      "description": "Migración `0008` y registro sin cálculo propio (D180).",
+      "requirement_ids": [
+        "R140"
+      ],
+      "depends_on": [],
+      "acceptance_criteria": [
+        "Pruebas de la migración con cuentas en `2024-2` y `2024-1`, del registro y de una inserción de la API anterior."
+      ],
+      "status": "done",
+      "evidence": [
+        "0008 aplicada en PGlite y en PostgreSQL local, también sobre la oferta real 2026-1. Pruebas de cuentas en 2024-2 y 2024-1, de una inserción de la API anterior y del registro (2024-3)."
+      ],
+      "history": [
+        {
+          "at": "2026-12-25T19:43:01Z",
+          "event": "done",
+          "detail": "0008 aplicada en PGlite y en PostgreSQL local, también sobre la oferta real 2026-1. Pruebas de cuentas en 2024-2 y 2024-1, de una inserción de la API anterior y del registro (2024-3)."
+        }
+      ]
+    },
+    {
+      "id": "T002",
+      "title": "Cabeceras y Swagger de la API",
+      "description": "Middleware de cabeceras y documentación solo fuera de producción (D183, D184).",
+      "requirement_ids": [
+        "R141",
+        "R144"
+      ],
+      "depends_on": [],
+      "acceptance_criteria": [
+        "Pruebas HTTP por perfil: cabeceras en respuestas, errores y `/ping`; HSTS y 404 de la documentación en producción; hashes al día."
+      ],
+      "status": "done",
+      "evidence": [
+        "test/security-headers.e2e.test.mjs. A una ruta inexistente fuera de /api/v1 responde Express con su propia CSP, default-src 'none'; conserva X-Frame-Options, nosniff y HSTS."
+      ],
+      "history": [
+        {
+          "at": "2026-12-25T19:43:02Z",
+          "event": "done",
+          "detail": "test/security-headers.e2e.test.mjs. A una ruta inexistente fuera de /api/v1 responde Express con su propia CSP, default-src 'none'; conserva X-Frame-Options, nosniff y HSTS."
+        }
+      ]
+    },
+    {
+      "id": "T003",
+      "title": "Cabeceras de la interfaz",
+      "description": "`web/vercel.json` como única copia, servidor de archivos compartido y `vite preview` (D181).",
+      "requirement_ids": [
+        "R141"
+      ],
+      "depends_on": [
+        "T002"
+      ],
+      "acceptance_criteria": [
+        "Las pruebas de navegador, la demo y `vite preview` envían la política de ese archivo y no HSTS."
+      ],
+      "status": "done",
+      "evidence": [
+        "web/vercel.json lo leen las pruebas, la demo y vite preview, comprobado con curl. La aplicación no necesitó permitir nada más."
+      ],
+      "history": [
+        {
+          "at": "2026-12-25T19:43:02Z",
+          "event": "done",
+          "detail": "web/vercel.json lo leen las pruebas, la demo y vite preview, comprobado con curl. La aplicación no necesitó permitir nada más."
+        }
+      ]
+    },
+    {
+      "id": "T004",
+      "title": "Piezas de Radix",
+      "description": "Prueba que limita las piezas y los modos admitidos (D182).",
+      "requirement_ids": [
+        "R141"
+      ],
+      "depends_on": [
+        "T003"
+      ],
+      "acceptance_criteria": [
+        "La prueba falla con un menú modal, un `Select` y un `Dialog`, y pasa con el código actual."
+      ],
+      "status": "done",
+      "evidence": [
+        "web/test/unit/radix.test.mjs: rechaza Select, Dialog, ScrollArea y menús o paneles modales; pasa con el código actual."
+      ],
+      "history": [
+        {
+          "at": "2026-12-25T19:43:02Z",
+          "event": "done",
+          "detail": "web/test/unit/radix.test.mjs: rechaza Select, Dialog, ScrollArea y menús o paneles modales; pasa con el código actual."
+        }
+      ]
+    },
+    {
+      "id": "T005",
+      "title": "Respaldo y restauración",
+      "description": "`db:backup` y `db:restore` (D185 a D187).",
+      "requirement_ids": [
+        "R063"
+      ],
+      "depends_on": [
+        "T001"
+      ],
+      "acceptance_criteria": [
+        "Ida y vuelta en PostgreSQL local, uso de la API sobre la base restaurada, base con datos, archivo dañado, cortado y alterado."
+      ],
+      "status": "done",
+      "evidence": [
+        "test/backup.unit y test/backup.integration, y los comandos reales con la oferta 2026-1: 22 tablas y 23035 filas iguales. No probado contra Neon."
+      ],
+      "history": [
+        {
+          "at": "2026-12-25T19:43:02Z",
+          "event": "done",
+          "detail": "test/backup.unit y test/backup.integration, y los comandos reales con la oferta 2026-1: 22 tablas y 23035 filas iguales. No probado contra Neon."
+        }
+      ]
+    },
+    {
+      "id": "T006",
+      "title": "Demo local",
+      "description": "`pnpm run demo` (D188) y R073.",
+      "requirement_ids": [
+        "R143",
+        "R073"
+      ],
+      "depends_on": [
+        "T003"
+      ],
+      "acceptance_criteria": [
+        "Pruebas de datos, reinicio, puerto ocupado y base señuelo; recorrido real en el navegador."
+      ],
+      "status": "done",
+      "evidence": [
+        "test/demo.e2e.test.mjs con una base señuelo: 0 conexiones. Recorrido en Chromium con las dos cuentas y una nueva, con un .env señuelo presente.",
+        "Ajuste pedido al aprobar la implementación: cada materia de la demo lleva un color distinto de la paleta de Nexo. El color por defecto de la aplicación no cambia. La prueba lo exige y falla con los datos anteriores."
+      ],
+      "history": [
+        {
+          "at": "2026-12-25T19:43:02Z",
+          "event": "done",
+          "detail": "test/demo.e2e.test.mjs con una base señuelo: 0 conexiones. Recorrido en Chromium con las dos cuentas y una nueva, con un .env señuelo presente."
+        },
+        {
+          "at": "2026-12-25T20:06:09Z",
+          "event": "done",
+          "detail": "Ajuste pedido al aprobar la implementación: cada materia de la demo lleva un color distinto de la paleta de Nexo. El color por defecto de la aplicación no cambia. La prueba lo exige y falla con los datos anteriores."
+        }
+      ]
+    },
+    {
+      "id": "T007",
+      "title": "Flujos críticos en el navegador",
+      "description": "`critical.spec.mjs` y `security.spec.mjs` en los tres motores (D189).",
+      "requirement_ids": [
+        "R064",
+        "R141"
+      ],
+      "depends_on": [
+        "T003"
+      ],
+      "acceptance_criteria": [
+        "Pasan en Chromium, Firefox y WebKit; tiempo de la suite medido."
+      ],
+      "status": "done",
+      "evidence": [
+        "critical y security pasan en los tres motores. Suite: 182 pruebas en 4,0 min con 4 procesos y el equipo ocupado. Con 6 procesos hubo tiempos agotados por carga, así que el valor local por defecto pasa a 4. Con unsafe-inline o sin estilos, security falla, como debe."
+      ],
+      "history": [
+        {
+          "at": "2026-12-25T19:43:02Z",
+          "event": "done",
+          "detail": "critical y security pasan en los tres motores. Suite: 182 pruebas en 4,0 min con 4 procesos y el equipo ocupado. Con 6 procesos hubo tiempos agotados por carga, así que el valor local por defecto pasa a 4. Con unsafe-inline o sin estilos, security falla, como debe."
+        }
+      ]
+    },
+    {
+      "id": "T008",
+      "title": "Guías",
+      "description": "Despliegue, respaldo y demo; prueba de las variables (D191).",
+      "requirement_ids": [
+        "R142",
+        "R063",
+        "R143"
+      ],
+      "depends_on": [
+        "T005",
+        "T006"
+      ],
+      "acceptance_criteria": [
+        "La prueba de variables falla si falta una; la guía no tiene valores reales."
+      ],
+      "status": "done",
+      "evidence": [
+        "despliegue.md, respaldo.md y demo.md. test/deploy-guide.e2e.test.mjs compara las variables con env.ts y busca valores reales."
+      ],
+      "history": [
+        {
+          "at": "2026-12-25T19:43:03Z",
+          "event": "done",
+          "detail": "despliegue.md, respaldo.md y demo.md. test/deploy-guide.e2e.test.mjs compara las variables con env.ts y busca valores reales."
+        }
+      ]
+    },
+    {
+      "id": "T009",
+      "title": "Seguimiento y plan",
+      "description": "`seguimiento.md`, README, `CLAUDE.md`, `nexo-1.0.md` y specs globales (D191, D192).",
+      "requirement_ids": [
+        "R145"
+      ],
+      "depends_on": [
+        "T008"
+      ],
+      "acceptance_criteria": [
+        "Cada fila coincide con `sdd/features/` y los merges; búsqueda de datos sensibles sin hallazgos."
+      ],
+      "status": "done",
+      "evidence": [
+        "Las nueve features archivadas de la 5 a la 14 coinciden con sdd/features/. Sin datos sensibles. Al archivar falta pasar la 15 a «En develop» y su línea de bitácora.",
+        "Al archivar: la 15 figura «En develop», y lo que falta y la bitácora están al día."
+      ],
+      "history": [
+        {
+          "at": "2026-12-25T19:43:03Z",
+          "event": "done",
+          "detail": "Las nueve features archivadas de la 5 a la 14 coinciden con sdd/features/. Sin datos sensibles. Al archivar falta pasar la 15 a «En develop» y su línea de bitácora."
+        },
+        {
+          "at": "2026-12-25T20:06:09Z",
+          "event": "done",
+          "detail": "Al archivar: la 15 figura «En develop», y lo que falta y la bitácora están al día."
+        }
+      ]
+    },
+    {
+      "id": "T010",
+      "title": "Pruebas unitarias en CI",
+      "description": "Paso `pnpm run test:unit` en `ci.yml` (D190).",
+      "requirement_ids": [
+        "R140",
+        "R063"
+      ],
+      "depends_on": [
+        "T005"
+      ],
+      "acceptance_criteria": [
+        "El diff de `.github/` tiene solo ese paso y el comando pasa."
+      ],
+      "status": "done",
+      "evidence": [
+        "El diff de .github/ tiene solo el paso Unit tests. 99 de 99 en Windows; en Linux se verá en el primer pull request."
+      ],
+      "history": [
+        {
+          "at": "2026-12-25T19:43:03Z",
+          "event": "done",
+          "detail": "El diff de .github/ tiene solo el paso Unit tests. 99 de 99 en Windows; en Linux se verá en el primer pull request."
+        }
+      ]
+    },
+    {
+      "id": "T011",
+      "title": "Verificación completa",
+      "description": "Todas las suites, recorrido manual y revisión de secretos.",
+      "requirement_ids": [
+        "R063",
+        "R064",
+        "R073",
+        "R140",
+        "R141",
+        "R142",
+        "R143",
+        "R144",
+        "R145"
+      ],
+      "depends_on": [
+        "T001",
+        "T002",
+        "T003",
+        "T004",
+        "T005",
+        "T006",
+        "T007",
+        "T008",
+        "T009",
+        "T010"
+      ],
+      "acceptance_criteria": [
+        "Todas las suites pasan y no hay cambios en las rutas prohibidas."
+      ],
+      "status": "done",
+      "evidence": [
+        "Unitarias 99, HTTP 174, PostgreSQL 14, web 52, navegador 182 y política SDD 15, sin fallos. OpenSpec estricto válido, auditoría limpia e instalación congelada correcta. export.spec lee la imagen en una página en blanco, porque su data: lo bloquea la CSP nueva; comprueba lo mismo."
+      ],
+      "history": [
+        {
+          "at": "2026-12-25T19:43:03Z",
+          "event": "done",
+          "detail": "Unitarias 99, HTTP 174, PostgreSQL 14, web 52, navegador 182 y política SDD 15, sin fallos. OpenSpec estricto válido, auditoría limpia e instalación congelada correcta. export.spec lee la imagen en una página en blanco, porque su data: lo bloquea la CSP nueva; comprueba lo mismo."
+        }
+      ]
+    }
+  ]
+}

@@ -31,6 +31,8 @@ jobs:
         run: pnpm install --frozen-lockfile --strict-peer-dependencies
       - name: Test SDD policy
         run: node --test scripts/ci/sdd-policy.test.cjs
+      - name: Unit tests
+        run: pnpm run test:unit
       - name: Build and HTTP tests
         run: pnpm run test:e2e
 

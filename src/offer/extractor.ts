@@ -15,7 +15,7 @@ export interface OfferPdf { name: string; content: Buffer }
 /**
  * Convierte PDF de horarios en asignaturas crudas con el formato del parser de NEXO-UD (D012).
  * La importación depende solo de esta interfaz: el adaptador local usa un subproceso y la
- * feature 15 lo cambiará por una llamada HTTP a la función Python, sin tocar normalize ni import.
+ * feature 16 lo cambiará por una llamada HTTP a la función Python, sin tocar normalize ni import.
  */
 export interface OfferExtractor {
   extract(files: OfferPdf[]): Promise<RawSubject[]>;

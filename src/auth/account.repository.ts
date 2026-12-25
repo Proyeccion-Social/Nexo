@@ -7,6 +7,7 @@ export interface Account {
   email: string;
   nickname: string;
   studentCode: string;
+  /** Lo escribe la base a partir del código (D180). */
   entrySemester: string;
   passwordHash: string;
   role: UserRole;
@@ -16,7 +17,7 @@ export interface Account {
   pending: boolean;
 }
 
-export type NewAccount = Pick<Account, 'email' | 'nickname' | 'studentCode' | 'entrySemester' | 'passwordHash'>;
+export type NewAccount = Pick<Account, 'email' | 'nickname' | 'studentCode' | 'passwordHash'>;
 
 export type SignUp =
   | { kind: 'created'; id: string }
@@ -57,9 +58,9 @@ export class AccountRepository {
         return taken.emailId ? { kind: 'email', pendingId: taken.pending ? taken.emailId : null } : { kind: 'studentCode' };
       }
       const [{ id }] = await tx.query<{ id: string }>(`INSERT INTO users
-          (email, nickname, student_code, entry_semester, password_hash, role, active, verify_by)
-        VALUES ($1, $2, $3, $4, $5, 'ESTUDIANTE', TRUE, now() + interval '24 hours') RETURNING id::text AS id`,
-      [user.email, user.nickname, user.studentCode, user.entrySemester, user.passwordHash]);
+          (email, nickname, student_code, password_hash, role, active, verify_by)
+        VALUES ($1, $2, $3, $4, 'ESTUDIANTE', TRUE, now() + interval '24 hours') RETURNING id::text AS id`,
+      [user.email, user.nickname, user.studentCode, user.passwordHash]);
       return { kind: 'created', id };
     });
   }

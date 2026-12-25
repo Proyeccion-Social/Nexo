@@ -1,18 +1,8 @@
 // Servidor de las pruebas en navegador (D048): la interfaz compilada y la API real sobre PostgreSQL en memoria.
-import { readFile } from 'node:fs/promises';
-import { createServer, request as forward } from 'node:http';
-import { extname, join, normalize } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { gzipSync } from 'node:zlib';
 import '../../test/support/env.mjs';
 import { createTestDatabase } from '../../test/support/database.mjs';
 import { startApp } from '../../test/support/app.mjs';
-
-const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
-  '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
-// La política que tendrá producción (R062): nada en línea y nada de otro origen.
-const CSP = "default-src 'self'; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'";
+import { createWebServer } from '../../scripts/lib/web-server.mjs';
 
 /** El PDF de prueba decide el resultado: uno que contiene «dañado» falla como fallaría el extractor real. */
 const extractor = {
@@ -52,44 +42,13 @@ async function readBody(request) {
   return Buffer.concat(chunks).toString('utf8');
 }
 
-const files = new Map();
-async function staticFile(path) {
-  if (!files.has(path)) {
-    const body = await readFile(join(DIST, path)).catch(() => null);
-    const type = TYPES[extname(path)];
-    files.set(path, body && { type, gzip: type !== TYPES['.woff2'], body: type === TYPES['.woff2'] ? body : gzipSync(body) });
-  }
-  return files.get(path);
-}
-
-const server = createServer(async (request, response) => {
-  const { pathname } = new URL(request.url, 'http://localhost');
-  if (pathname.startsWith('/api/')) {
-    // Todas las pruebas salen de la misma IP; los límites se prueban en test/rate-limit.e2e.test.mjs.
-    if (pathname.startsWith('/api/v1/auth/')) await sql.query('DELETE FROM auth_attempts');
-    const { hostname, port } = new URL(baseUrl);
-    const upstream = forward({ hostname, port, path: request.url, method: request.method, headers: request.headers }, (answer) => {
-      response.writeHead(answer.statusCode, answer.headers);
-      answer.pipe(response);
-    });
-    upstream.on('error', () => { response.writeHead(502).end(); });
-    request.pipe(upstream);
-    return;
-  }
-  if (pathname.startsWith('/__test/') && request.method === 'POST') {
-    const result = await setup[pathname.slice('/__test/'.length)](JSON.parse(await readBody(request)));
-    if (result) response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(result));
-    else response.writeHead(204).end();
-    return;
-  }
-  const path = normalize(decodeURIComponent(pathname)).replaceAll('\\', '/').slice(1);
-  // Una dirección sin extensión es una vista de la aplicación.
-  const file = extname(path) ? await staticFile(path) : await staticFile('index.html');
-  if (!file) {
-    response.writeHead(404).end();
-    return;
-  }
-  response.writeHead(200, { 'content-type': file.type, 'content-security-policy': CSP, 'content-length': file.body.length,
-    'cache-control': 'no-store', ...(file.gzip && { 'content-encoding': 'gzip' }) }).end(file.body);
+const server = createWebServer(baseUrl, async (request, response, pathname) => {
+  // Todas las pruebas salen de la misma IP; los límites se prueban en test/rate-limit.e2e.test.mjs.
+  if (pathname.startsWith('/api/v1/auth/')) await sql.query('DELETE FROM auth_attempts');
+  if (!pathname.startsWith('/__test/') || request.method !== 'POST') return false;
+  const result = await setup[pathname.slice('/__test/'.length)](JSON.parse(await readBody(request)));
+  if (result) response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(result));
+  else response.writeHead(204).end();
+  return true;
 });
 server.listen(Number(process.env.PORT ?? 4173), '127.0.0.1');

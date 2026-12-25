@@ -2,10 +2,12 @@
 
 Planificador de horarios para estudiantes de la Universidad Distrital. No es un sistema oficial: la inscripción se hace en el SGA.
 
-- **API** (`src/`): NestJS con TypeScript y módulos ESM. Todo vive bajo `/api/v1`, salvo `/ping` y la documentación Swagger (`/api`).
+- **API** (`src/`): NestJS con TypeScript y módulos ESM. Todo vive bajo `/api/v1`, salvo `/ping` y la documentación Swagger (`/api`), que no se publica en producción.
 - **Interfaz** (`web/`): React con Vite, en su propio paquete. Solo se comunica con la API por HTTP.
 
-Para verlo funcionando sin instalar nada más que Docker, ve a [Docker](#docker). Para programar, sigue aquí.
+**Qué está hecho y qué falta:** [seguimiento del proyecto](documentacion/seguimiento.md).
+
+Para verlo con datos ficticios, solo con Node y pnpm: `pnpm install --frozen-lockfile` y `pnpm run demo` ([guía de la demo](documentacion/demo.md)). Con Docker, ve a [Docker](#docker). Para programar, sigue aquí.
 
 ## Requisitos
 
@@ -59,6 +61,8 @@ Para cambiar el puerto de la API, define `PORT`. `web:dev` reenvía `/api` a `ht
 | `/admin`, `/admin/planes`, `/admin/reportes` | Carga de oferta, semestres y créditos, planes de estudio y bandeja de reportes, solo para administradores |
 
 Los horarios se exportan a PDF, PNG o JPG, o se imprimen en carta horizontal. Sin iniciar sesión funciona un modo invitado: el horario se guarda en el navegador y se valida con el servidor. En desarrollo, `/_componentes` muestra los componentes base.
+
+**Cabeceras de seguridad.** La CSP no admite estilos ni scripts en línea. `style={…}` de React funciona; una etiqueta `<style>`, no. Por eso solo se usan las piezas de Radix que no insertan estilos: lo comprueba `web/test/unit/radix.test.mjs`. `web:dev` no lleva la CSP, porque Vite inserta código al recargar.
 
 ## Cargar la oferta
 
@@ -352,22 +356,19 @@ pnpm --filter nexo-web exec playwright install      # una vez: descarga los nave
 pnpm run web:test:browser                           # compila todo y prueba en Chromium, Firefox y WebKit
 ```
 
-Ninguna necesita `DATABASE_URL` ni un servidor activo: las que tocan la base usan PGlite (PostgreSQL en memoria), con las migraciones reales y un catálogo de demostración. Las de navegador corren con la política de seguridad de contenido (CSP) que tendrá producción.
+Ninguna necesita `DATABASE_URL` ni un servidor activo: las que tocan la base usan PGlite (PostgreSQL en memoria), con las migraciones reales y un catálogo de demostración. Las de navegador corren con la política de seguridad de contenido (CSP) de producción, que está en [web/vercel.json](web/vercel.json).
 
-`pnpm run test:db` usa una base aislada llamada `nexo_integration_test` indicada en `DATABASE_URL`, con todas las migraciones aplicadas y el catálogo de prueba ([demo_catalog.sql](test/fixtures/demo_catalog.sql)) cargado. Además lanza dos `db:migrate` simultáneos contra una base temporal para comprobar que cada migración se aplica una sola vez. Registra un usuario, comprueba el hash y el rol en PostgreSQL, inicia sesión y consulta la ruta protegida. También ejecuta peticiones concurrentes contra el planeador para comprobar en PostgreSQL real el límite de 5 horarios, el tope de 21 créditos y el rechazo de cruces. Elimina sus datos de prueba al terminar.
+`pnpm run test:db` usa una base aislada llamada `nexo_integration_test` indicada en `DATABASE_URL`, con todas las migraciones aplicadas y el catálogo de prueba ([demo_catalog.sql](test/fixtures/demo_catalog.sql)) cargado. Además lanza dos `db:migrate` simultáneos contra una base temporal para comprobar que cada migración se aplica una sola vez. Registra un usuario, comprueba el hash y el rol en PostgreSQL, inicia sesión y consulta la ruta protegida. También ejecuta peticiones concurrentes contra el planeador para comprobar en PostgreSQL real el límite de 5 horarios, el tope de 21 créditos y el rechazo de cruces. Elimina sus datos de prueba al terminar. También respalda y restaura bases temporales propias, así que necesita `pg_dump` y `psql` (en el `PATH` o en `PG_BIN`) y un usuario que pueda crear bases.
 
 Lo que corre en cada pull request está en [ci.yml](.github/workflows/ci.yml) y [sdd-gate.yml](.github/workflows/sdd-gate.yml).
 
-## Despliegue en Vercel (Preview)
+## Respaldo
 
-El backend se despliega como una función de Vercel (Node 24; Vercel detecta `src/main.ts`). Para una Preview con una cuenta personal:
+`pnpm run db:backup <archivo.sql.gz>` guarda la base de `DATABASE_URL` y `pnpm run db:restore <archivo.sql.gz>` la restaura en una vacía, comprobando que quede igual. Necesitan las herramientas de PostgreSQL. Lee antes [respaldo.md](documentacion/respaldo.md): el archivo lleva datos personales.
 
-1. Crea una base gratuita en Neon, copia su URL directa y aplica las migraciones con `DATABASE_URL='…' pnpm run db:migrate`.
-2. En Vercel, importa el repositorio de GitHub (integración de Git). En *Settings → Environment Variables* define `DATABASE_URL` (URL con pooler), `JWT_SECRET`, `APP_URL`, `SQS_QUEUE_URL`, `SUPPORT_EMAIL` (sin ellas la API no arranca en `production`) y `ENABLE_EXPERIMENTAL_COREPACK=1`; en *Settings → General* fija Node.js 24.x.
-3. Cada push a una rama genera una Preview. En el plan Hobby solo despliegan los commits cuyo autor es el dueño de la cuenta.
-4. Comprueba `https://<preview>.vercel.app/ping` (responde `pong`) y `/api/v1/catalog/semesters`.
+## Despliegue
 
-Alternativa sin integración de Git, con la CLI: `vercel deploy` crea la Preview desde tu carpeta local (`.vercelignore` excluye `.env*`, la documentación y las pruebas). El proyecto no necesita `vercel.json`. Separar la interfaz, el dominio de producción y el correo son features posteriores.
+Nexo todavía no está desplegado. Qué cuentas, permisos, variables y pasos hacen falta, y qué queda pendiente, está en [despliegue.md](documentacion/despliegue.md).
 
 ## Colaborar
 

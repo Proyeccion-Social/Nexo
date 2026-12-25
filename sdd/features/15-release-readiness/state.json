@@ -1,0 +1,293 @@
+{
+  "schema_version": 1,
+  "feature_id": "15-release-readiness",
+  "slug": "release-readiness",
+  "description": "15-release-readiness: dejar Nexo listo para la 1.0 en local; R062, R063, R064 en lo que no depende de la 12, y unificar el semestre de ingreso.",
+  "git": {
+    "branch": "feature/15-release-readiness",
+    "base_branch": "develop",
+    "base_sha": "fc18cc7e2dbc4ddac07513a90ddff044e689118b",
+    "created_at": "2026-12-24T22:14:34Z"
+  },
+  "number": 15,
+  "revision": 26,
+  "status": "archived",
+  "created_at": "2026-12-24T22:14:34Z",
+  "updated_at": "2026-12-25T20:06:11Z",
+  "openspec": {
+    "root": "openspec",
+    "change_name": "sdd-15-release-readiness",
+    "schema_name": "spec-driven",
+    "change_root": "openspec/changes/archive/2026-12-25-sdd-15-release-readiness",
+    "archive_path": "openspec/changes/archive/2026-12-25-sdd-15-release-readiness",
+    "synced_specs": [
+      {
+        "capability": "user-accounts",
+        "path": "openspec/specs/user-accounts/spec.md",
+        "sha256": "7e9d8b7f36a76edf74c7a458cb407727bee13b61a5635a4fd43ebe35bb762e4e"
+      },
+      {
+        "capability": "deployment-platform",
+        "path": "openspec/specs/deployment-platform/spec.md",
+        "sha256": "37a73f66da5e1a56489e4516f4d0250a06737e5f40b5b0f2fcee917c8498b09e"
+      },
+      {
+        "capability": "planner-web",
+        "path": "openspec/specs/planner-web/spec.md",
+        "sha256": "ed7ac4f599659eb74ae616235fc8d078491cc540be924501e052052532985110"
+      },
+      {
+        "capability": "academic-catalog",
+        "path": "openspec/specs/academic-catalog/spec.md",
+        "sha256": "ac7a783961118149756811f98610d90ebd4abf819733e391bf5fbc40ab534564"
+      }
+    ]
+  },
+  "artifacts": {
+    "functional": {
+      "path": "functional/functional.md",
+      "path_scope": "feature",
+      "revision": 3,
+      "sha256": "ac3702ae8acece800c5875cba6d538cefa6f18f93947f294a07dbd83d88e4764",
+      "inputs": {
+        "description": "6034a05ec7af7547d2e7d6f339e3ea29e19f4d5375c0ed2e92009342b3d0c29f"
+      },
+      "valid": true,
+      "requirement_ids": [
+        "R063",
+        "R064",
+        "R073",
+        "R140",
+        "R141",
+        "R142",
+        "R143",
+        "R144",
+        "R145"
+      ]
+    },
+    "specs.user-accounts": {
+      "path": "openspec/changes/archive/2026-12-25-sdd-15-release-readiness/specs/user-accounts/spec.md",
+      "path_scope": "project",
+      "revision": 1,
+      "sha256": "5ab1c46cc748a4376347585fa32b3fed7a151dd2ede66ba0875a72c06ea93cb1",
+      "inputs": {
+        "functional": "ac3702ae8acece800c5875cba6d538cefa6f18f93947f294a07dbd83d88e4764"
+      },
+      "valid": true
+    },
+    "specs.deployment-platform": {
+      "path": "openspec/changes/archive/2026-12-25-sdd-15-release-readiness/specs/deployment-platform/spec.md",
+      "path_scope": "project",
+      "revision": 2,
+      "sha256": "fff45925596a201364c6c919f7449fe703ce7faeb1360db7a78fabaf1cfbfc45",
+      "inputs": {
+        "functional": "ac3702ae8acece800c5875cba6d538cefa6f18f93947f294a07dbd83d88e4764"
+      },
+      "valid": true
+    },
+    "specs.planner-web": {
+      "path": "openspec/changes/archive/2026-12-25-sdd-15-release-readiness/specs/planner-web/spec.md",
+      "path_scope": "project",
+      "revision": 1,
+      "sha256": "a3086d8af8937abd503d3e6fc62a9f47979e4ee6a5c404a302dfbd4038c60f0e",
+      "inputs": {
+        "functional": "ac3702ae8acece800c5875cba6d538cefa6f18f93947f294a07dbd83d88e4764"
+      },
+      "valid": true
+    },
+    "specs.academic-catalog": {
+      "path": "openspec/changes/archive/2026-12-25-sdd-15-release-readiness/specs/academic-catalog/spec.md",
+      "path_scope": "project",
+      "revision": 1,
+      "sha256": "31219ec7ff3624aaa55d388fa224fec6076c0e31bf81090f4ceed24495e10e1b",
+      "inputs": {
+        "functional": "ac3702ae8acece800c5875cba6d538cefa6f18f93947f294a07dbd83d88e4764"
+      },
+      "valid": true
+    },
+    "proposal": {
+      "path": "openspec/changes/archive/2026-12-25-sdd-15-release-readiness/proposal.md",
+      "path_scope": "project",
+      "revision": 2,
+      "sha256": "4b4a0842cd8d5d61fbea7ccb42e99ac1c3420a1b9cc773aa9673bf5a26e17a8d",
+      "inputs": {
+        "functional": "ac3702ae8acece800c5875cba6d538cefa6f18f93947f294a07dbd83d88e4764"
+      },
+      "valid": true
+    },
+    "technical": {
+      "path": "technical/technical.md",
+      "path_scope": "feature",
+      "revision": 2,
+      "sha256": "c5abb70e7f60d98b15d343e02404536b17e5a842f97bf2293d1c5f3a0fc81bbb",
+      "inputs": {
+        "functional": "ac3702ae8acece800c5875cba6d538cefa6f18f93947f294a07dbd83d88e4764"
+      },
+      "valid": true
+    },
+    "design": {
+      "path": "openspec/changes/archive/2026-12-25-sdd-15-release-readiness/design.md",
+      "path_scope": "project",
+      "revision": 2,
+      "sha256": "26ef27a48489e222366c19587aaa7b8bbb04009d9385f382ca86212e6671f809",
+      "inputs": {
+        "technical": "c5abb70e7f60d98b15d343e02404536b17e5a842f97bf2293d1c5f3a0fc81bbb"
+      },
+      "valid": true
+    },
+    "tasks": {
+      "path": "tasks/tasks.json",
+      "path_scope": "feature",
+      "revision": 14,
+      "sha256": "f822bea4c160af806fb55820d9c67db750a94d76b5670d7ed0f3888b0683bac7",
+      "inputs": {
+        "technical": "c5abb70e7f60d98b15d343e02404536b17e5a842f97bf2293d1c5f3a0fc81bbb"
+      },
+      "valid": true
+    },
+    "tasks_md": {
+      "path": "openspec/changes/archive/2026-12-25-sdd-15-release-readiness/tasks.md",
+      "path_scope": "project",
+      "revision": 12,
+      "sha256": "a0f863de090e3f90cc427cb8f13d12d446b61ed64d01a011b184c543ff671c42",
+      "inputs": {
+        "tasks": "f822bea4c160af806fb55820d9c67db750a94d76b5670d7ed0f3888b0683bac7"
+      },
+      "valid": true
+    }
+  },
+  "approvals": {
+    "functional": {
+      "artifact_sha256": "ac3702ae8acece800c5875cba6d538cefa6f18f93947f294a07dbd83d88e4764",
+      "approved_at": "2026-12-25T18:17:02Z",
+      "source": "Mensaje del usuario del 25-dic-2026: «sdd_kit.approve_functional para 15-release-readiness. Acepto las cuatro decisiones.» En el mismo mensaje pidió agregar documentacion/seguimiento.md (R145), único cambio de alcance desde el texto que revisó. Ajustado después con la autorización del cambio en ci.yml, al aprobar el técnico."
+    },
+    "technical": {
+      "artifact_sha256": "c5abb70e7f60d98b15d343e02404536b17e5a842f97bf2293d1c5f3a0fc81bbb",
+      "approved_at": "2026-12-25T19:11:49Z",
+      "source": "Mensaje del usuario del 25-dic-2026: «sdd_kit.approve_technical para 15-release-readiness, con un cambio que autorizo»: un paso `pnpm run test:unit` en ci.yml, ajustado en el funcional, el alcance y D190. En el mismo mensaje pidió preparar las tareas e implementar."
+    }
+  },
+  "operation": {
+    "id": "9deac2a7-a40d-4b37-af28-5e1920d7da64",
+    "command": "archive",
+    "phase": "complete",
+    "started_at": "2026-12-25T20:06:09Z",
+    "input_hashes": [
+      {
+        "name": "tasks",
+        "sha256": "f822bea4c160af806fb55820d9c67db750a94d76b5670d7ed0f3888b0683bac7"
+      },
+      {
+        "name": "functional",
+        "sha256": "ac3702ae8acece800c5875cba6d538cefa6f18f93947f294a07dbd83d88e4764"
+      },
+      {
+        "name": "technical",
+        "sha256": "c5abb70e7f60d98b15d343e02404536b17e5a842f97bf2293d1c5f3a0fc81bbb"
+      }
+    ],
+    "error": null,
+    "completed_at": "2026-12-25T20:06:11Z",
+    "receipts": [
+      {
+        "action": "openspec_archive",
+        "at": "2026-12-25T20:06:09Z",
+        "command": "openspec archive sdd-15-release-readiness --yes",
+        "result": "openspec validate --specs --strict: 9 specs válidas",
+        "output": "openspec/changes/archive/2026-12-25-sdd-15-release-readiness"
+      },
+      {
+        "action": "global_specs",
+        "at": "2026-12-25T20:06:11Z",
+        "global_functional_sha256": "60b344258d0866864d1a87a4a12c9de7985f8e8e9886c13e5f82d9b254bbfc5a",
+        "global_technical_sha256": "4b9fa96e8b0a1d2fab133b7bc6b8bde445efbb4f82f1c79db797cf31a9b3df9f"
+      },
+      {
+        "action": "move_feature",
+        "at": "2026-12-25T20:06:11Z",
+        "from": "sdd/wip/15-release-readiness",
+        "to": "sdd/features/15-release-readiness"
+      }
+    ]
+  },
+  "verification": {
+    "status": "pass",
+    "inputs": [
+      {
+        "name": "tasks",
+        "sha256": "f822bea4c160af806fb55820d9c67db750a94d76b5670d7ed0f3888b0683bac7"
+      },
+      {
+        "name": "functional",
+        "sha256": "ac3702ae8acece800c5875cba6d538cefa6f18f93947f294a07dbd83d88e4764"
+      },
+      {
+        "name": "technical",
+        "sha256": "c5abb70e7f60d98b15d343e02404536b17e5a842f97bf2293d1c5f3a0fc81bbb"
+      }
+    ],
+    "evidence": [
+      "Con la implementación completa: test:unit 99/99, test:e2e 174/174, test:db 14/14 en PostgreSQL 18 local, web:test 52/52, web:test:browser 182/182 en Chromium, Firefox y WebKit, sdd-policy 15/15, auditoría sin avisos e instalación congelada.",
+      "Tras el ajuste de colores de la demo: test:e2e 174/174, web:test 52/52 y recorrido de la demo en Chromium. No se repitieron las demás, porque el cambio solo toca los datos de scripts/demo.mjs y su prueba.",
+      "Sin comprobar: respaldo y migración 0008 contra Neon, cabeceras en Vercel, Docker y pruebas unitarias en Linux."
+    ],
+    "verified_at": "2026-12-25T20:06:11Z"
+  },
+  "history": [
+    {
+      "at": "2026-12-24T22:14:34Z",
+      "event": "feature_initialized",
+      "status": "drafting_functional",
+      "detail": "Rama creada desde develop, que ya incluye la 14 y su ajuste (PR 14). La 12 está reservada. Reservado por el usuario: migración 0008, D180–D199 y R140–R149."
+    },
+    {
+      "at": "2026-12-24T22:15:44Z",
+      "event": "functional_submitted",
+      "status": "pending_functional_review",
+      "detail": "Funcional y specs delta listos; espera la aprobación del usuario."
+    },
+    {
+      "at": "2026-12-25T18:17:02Z",
+      "event": "functional_approved",
+      "status": "drafting_technical",
+      "detail": "Mensaje del usuario del 25-dic-2026: «sdd_kit.approve_functional para 15-release-readiness. Acepto las cuatro decisiones.» En el mismo mensaje pidió agregar documentacion/seguimiento.md (R145), único cambio de alcance desde el texto que revisó."
+    },
+    {
+      "at": "2026-12-25T18:17:03Z",
+      "event": "technical_submitted",
+      "status": "pending_technical_review",
+      "detail": "Técnico listo; espera la aprobación del usuario."
+    },
+    {
+      "at": "2026-12-25T19:11:49Z",
+      "event": "technical_approved",
+      "status": "ready_for_implementation",
+      "detail": "Mensaje del usuario del 25-dic-2026: «sdd_kit.approve_technical para 15-release-readiness, con un cambio que autorizo»: un paso `pnpm run test:unit` en ci.yml, ajustado en el funcional, el alcance y D190. En el mismo mensaje pidió preparar las tareas e implementar."
+    },
+    {
+      "at": "2026-12-25T19:11:49Z",
+      "event": "implementation_started",
+      "status": "implementing",
+      "detail": "Once tareas."
+    },
+    {
+      "at": "2026-12-25T19:43:03Z",
+      "event": "implementation_completed",
+      "status": "implementing",
+      "detail": "Once tareas hechas. Sin commit ni archivo, a la espera de la revisión del usuario."
+    },
+    {
+      "at": "2026-12-25T20:06:09Z",
+      "event": "implementation_approved",
+      "status": "implementing",
+      "detail": "Mensaje del usuario del 25-dic-2026: «Apruebo la implementación de 15-release-readiness, con un ajuste: en la demo, da a cada materia un color distinto de los que ya ofrece Nexo.»"
+    },
+    {
+      "at": "2026-12-25T20:06:11Z",
+      "event": "archived",
+      "status": "archived",
+      "detail": "Mensaje del usuario del 25-dic-2026: «Apruebo la implementación de 15-release-readiness, con un ajuste», los colores de la demo, y pidió archivarla. Specs sincronizadas y specs globales actualizadas."
+    }
+  ]
+}

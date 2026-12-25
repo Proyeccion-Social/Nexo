@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const CI = Boolean(process.env.CI);
+// Los flujos críticos y la política de seguridad corren en los tres motores; lo demás, en Chromium (D048, D189).
+const EVERY_ENGINE = ['main.spec.mjs', 'critical.spec.mjs', 'security.spec.mjs'];
 const server = (port) => ({
   command: 'node test/server.mjs', port, reuseExistingServer: false, timeout: 60_000, env: { PORT: String(port) },
 });
@@ -10,7 +12,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: CI,
   retries: CI ? 1 : 0,
-  workers: CI ? 2 : 6,
+  workers: CI ? 2 : 4,
   reporter: CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   timeout: 20_000,
   use: { actionTimeout: 6000, baseURL: 'http://127.0.0.1:4173', locale: 'es-CO', colorScheme: 'light', trace: 'retain-on-failure' },
@@ -25,9 +27,8 @@ export default defineConfig({
   ],
   projects: [
     { name: 'chromium', use: devices['Desktop Chrome'], testIgnore: ['admin.spec.mjs', 'samples.spec.mjs'] },
-    // El flujo principal corre en los tres motores; lo demás, en Chromium (D048).
-    { name: 'firefox', use: devices['Desktop Firefox'], testMatch: 'main.spec.mjs' },
-    { name: 'webkit', use: devices['Desktop Safari'], testMatch: 'main.spec.mjs' },
+    { name: 'firefox', use: devices['Desktop Firefox'], testMatch: EVERY_ENGINE },
+    { name: 'webkit', use: devices['Desktop Safari'], testMatch: EVERY_ENGINE },
     { name: 'admin', use: { ...devices['Desktop Chrome'], baseURL: 'http://127.0.0.1:4174' }, testMatch: 'admin.spec.mjs', fullyParallel: false },
     // La página de muestra solo existe en desarrollo.
     { name: 'samples', use: { ...devices['Desktop Chrome'], baseURL: 'http://localhost:5174' }, testMatch: 'samples.spec.mjs' },

@@ -1,5 +1,6 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
+import { localHeaders } from './local-headers.mjs';
 import web from './package.json' with { type: 'json' };
 
 /** Pide la fuente desde el HTML, sin esperar a los estilos, para que el texto no cambie de forma al cargar. */
@@ -25,6 +26,8 @@ export default defineConfig({
     // Mismo origen en local, como hará la reescritura de Vercel (D037).
     proxy: { '/api': process.env.NEXO_API_URL ?? 'http://localhost:3000' },
   },
+  // La interfaz compilada que sirve Docker lleva las cabeceras de producción (D181).
+  preview: { headers: localHeaders },
   // Nada va incrustado como data:, para que valga una CSP estricta.
   build: { assetsInlineLimit: 0 },
 });

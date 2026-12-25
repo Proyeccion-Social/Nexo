@@ -68,7 +68,7 @@ El planeador nuevo necesita seis casos de uso que el modelo no tiene. Se propone
 | HOR-08 a HOR-11, HOR-18, HOR-19 | R016, R039, R044 | 12 |
 | HOR-15, ESTUD-06, ADMIN-07 | R049–R054 | 10 (API), 13 (interfaz; R122–R124), 12 (abrirlo desde un grupo y mostrar R054) |
 | ESTUD-01, ESTUD-02, ESTUD-04 | R048 | 9 (API), 13 (pantalla Mi cuenta); R120 y R121 |
-| ADMIN-01, ADMIN-04, ADMIN-05 | R041, R065–R073, R130–R135 | 6 (carga local), 14 (CSV de planes y estado de la carga en PostgreSQL), 15 (extractor en Vercel) |
+| ADMIN-01, ADMIN-04, ADMIN-05 | R041, R065–R073, R130–R135 | 6 (carga local), 14 (CSV de planes y estado de la carga en PostgreSQL), 16 (extractor en Vercel) |
 
 ## Diagnóstico de la versión actual
 
@@ -285,11 +285,11 @@ El navegador solo habla con `nexo.proysocial.org`. Vercel sirve la interfaz est�
 ### Qué cambia en Nexo por correr en Vercel
 
 1. **La interfaz sale de Nest.** Pasa a un segundo proyecto de Vercel con Root Directory `web/`. Esto reemplaza la decisión D009: Nest ya no sirve `/app/` en producción (puede seguir haciéndolo en local).
-2. **El extractor de PDF no puede ser un subproceso.** La función de Node no trae Python. Pasa a una función Python aparte (Vercel admite funciones Python de hasta 500 MB) que recibe un PDF y devuelve JSON; Nest importa ese JSON. Se hace en la feature 15; hasta entonces sigue como subproceso local detrás de su interfaz. Cada solicitud admite hasta 4,5 MB de cuerpo, así que los PDF se suben de a uno (o por Vercel Blob si alguno pesa más).
+2. **El extractor de PDF no puede ser un subproceso.** La función de Node no trae Python. Pasa a una función Python aparte (Vercel admite funciones Python de hasta 500 MB) que recibe un PDF y devuelve JSON; Nest importa ese JSON. Se hace en la feature 16; hasta entonces sigue como subproceso local detrás de su interfaz. Cada solicitud admite hasta 4,5 MB de cuerpo, así que los PDF se suben de a uno (o por Vercel Blob si alguno pesa más).
 3. **El estado compartido va a Postgres.** Varias instancias atienden a la vez, así que los límites (10 reportes al día, intentos de login) se cuentan en la base y no en memoria.
 4. **Tiempo y tamaño.** En el plan Hobby una invocación dura como máximo 300 s y las respuestas no pasan de 4,5 MB. La importación se hace por lotes y la búsqueda siempre pagina.
 5. **Conexiones.** Se usa `pg` con el pooler de Neon y un pool pequeño por instancia (máximo 5). Las transacciones con `SELECT … FOR UPDATE` siguen funcionando.
-6. **Respaldos (RNF-8).** El restore a un punto en el tiempo de Neon más un `pg_dump` nocturno desde Actions con 30 días de retención. Hay que verificar cuántos días de historial da el plan de Neon que use Proyección Social.
+6. **Respaldos (RNF-8).** El restore a un punto en el tiempo de Neon más un respaldo diario con 30 días de retención. Los comandos y su prueba son de la feature 15; programarlo, de la 16. No puede guardarse como artefacto de Actions: el repositorio es público y cualquiera podría descargarlo. Hay que verificar cuántos días de historial da el plan de Neon que use Proyección Social.
 7. **Versión de Node.** Nexo fija Node 24 y Atlas usa 22. Antes de desplegar hay que confirmar que Vercel ofrece 24.x, o ampliar `engines` a 22.
 
 ### Módulos backend
@@ -356,7 +356,8 @@ Cada paso es una feature SDD con su rama `feature/<id>` desde `develop`, y recor
 | 12 | `12-planner-experience` | HOR-01 a HOR-04, HOR-07 a HOR-11, HOR-16 a HOR-19; R035–R044, R058 | 8, 11 | El flujo principal funciona en escritorio y móvil. Cambiar de grupo toma 1 clic, los choques se ven antes de agregar y todo cambio se puede deshacer. |
 | 13 | `13-account-and-feedback-ui` | ESTUD-01, ESTUD-02, ESTUD-04, ESTUD-06, ADMIN-07, HOR-15 (interfaz); R120–R124 | 9, 10 | "Mi cuenta", "Mis reportes" y la bandeja de admin funcionan con teclado, y el formulario se puede abrir ya lleno. Se hizo antes que la 12, que lo conecta con "¿Algo está mal?" (ver el README). |
 | 14 | `14-study-plan-and-offer-import` | ADMIN-01, ADMIN-04, ADMIN-05; R041, R130–R135 | 6, 7 | Un CSV por plan carga créditos, semestre, tipo y prerrequisitos con vista previa y confirmación, y el estado de la carga de oferta vive en Postgres. Probado con planes ficticios: cargar los pensums oficiales queda en manos del administrador. |
-| 15 | `15-release-1-0` | RNF-1 a RNF-11; R057, R062–R064 | todas | El extractor de PDF corre como función Python aparte (venía de la 14), axe sin errores, Playwright en verde, respaldo restaurado de prueba y `nexo.proysocial.org` en producción. El semestre de ingreso se muestra como `2024-3`, igual que en la oferta (hoy sale `2024-2`). Luego `release/1.0` → `main`. |
+| 15 | `15-release-readiness` | RNF-7, RNF-8, ESTUD-02; R062–R064, R140–R145 | 13, 14 | Todo en local: CSP y HSTS, un respaldo restaurado de prueba, los flujos críticos en tres motores, la demo con un comando y la guía de despliegue. El semestre de ingreso se muestra como `2024-3`, igual que en la oferta. |
+| 16 | `16-production-release` | RNF-1 a RNF-11; R057, R080 | 12, 15 | El extractor de PDF corre como función Python aparte (venía de la 14), el respaldo se hace cada día, axe no encuentra errores en la interfaz final y `nexo.proysocial.org` está en producción. Luego `release/1.0` → `main`. |
 
 La 6 se insertó el 16-dic-2026 para formalizar trabajo ya hecho, así que las demás corrieron un número. Después de ella va la 7, porque cambia dónde corre todo: con Preview desde el inicio, cada PR se puede probar en Vercel. Luego 8, 9, 11 y 14 pueden avanzar en paralelo. La 12 es la más grande, así que conviene dividir su `tasks.json` por zona (panel de oferta, canasta, calendario, móvil y motion) para revisarla por partes.
 
@@ -377,7 +378,7 @@ Ocho decisiones frenan alguna feature. Conviene cerrarlas antes del `approve_tec
 
 | Decisión | Opciones | Recomendación | Bloquea |
 | --- | --- | --- | --- |
-| Acceso a la infraestructura de Proyección Social | Equipo de Vercel, proyecto en Neon, cola SQS, DNS de `proysocial.org` | Pedir a quien administra Atlas que agregue a Nexo al equipo de Vercel y cree el subdominio `nexo.proysocial.org`. | 7, 15 |
+| Acceso a la infraestructura de Proyección Social | Equipo de Vercel, proyecto en Neon, cola SQS, DNS de `proysocial.org` | Pedir a quien administra Atlas que agregue a Nexo al equipo de Vercel y cree el subdominio `nexo.proysocial.org`. | 7, 16 |
 | Cola de correos | Compartir la de Atlas · cola propia con la misma Lambda | Cola propia (`nexo-emails`) consumida por la misma Lambda, para no mezclar reintentos ni métricas. | 9 |
 | Versión de Node | 24 (Nexo) · 22 (Atlas) | Confirmar que Vercel ofrece 24.x; si no, ampliar `engines` a 22. | 7 |
 | Campos del registro | Correo + contraseña (Modelo Funcional) · + apodo y código (implementado) | Conservar apodo y código y actualizar RF-1.3 e INI-02. | 9 |
