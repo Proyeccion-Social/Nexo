@@ -17,12 +17,14 @@ export interface Draft {
 interface Shown {
   /** Grupo bajo el cursor. El color lo pone el calendario, porque depende del horario. */
   preview: Omit<Preview, 'color'> | null;
+  /** Grupo de «Ver en mi horario» (D243). Se queda hasta que se elige o se vuelve, y tiene prioridad sobre `preview`. */
+  held: Omit<Preview, 'color'> | null;
   /** Color en prueba. `key` es `subjectKey` de la materia o la clave de la actividad. */
   trial: { key: string; color: string } | null;
   draft: Draft | null;
 }
 
-const NOTHING: Shown = { preview: null, trial: null, draft: null };
+const NOTHING: Shown = { preview: null, held: null, trial: null, draft: null };
 
 /**
  * Va aparte del estado del planificador para que pasar el cursor por un grupo o por un color dibuje otra vez solo el

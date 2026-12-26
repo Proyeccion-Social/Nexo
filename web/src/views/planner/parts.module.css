@@ -1,0 +1,21 @@
+.bar {
+  position: fixed; inset: auto 0 0; z-index: 10; display: flex; flex-direction: column; border-top: 1px solid var(--line); background: var(--background);
+  /* En un teléfono sin botón, lo que se toca queda por encima de su borde. */
+  padding: 6px max(16px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(16px, env(safe-area-inset-left));
+}
+.parts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; max-width: 640px; width: 100%; margin: 0 auto; }
+.part {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; padding: 4px 2px;
+  border: 0; border-top: 2px solid transparent; background: none; color: var(--text-muted); font-size: var(--size-tiny); line-height: 16px; font-weight: 500;
+}
+.part:focus-visible { outline-offset: -3px; }
+.part[aria-current] { border-top-color: var(--primary); color: var(--text); font-weight: 600; }
+.part[aria-current] svg { color: var(--primary); }
+.held { display: flex; flex-direction: column; gap: 10px; max-width: 640px; width: 100%; margin: 0 auto; padding: 8px 0 10px; }
+.what:focus { outline: none; }
+.held h2 { font-size: var(--size-field); line-height: 22px; font-weight: 600; font-stretch: 100%; letter-spacing: normal; }
+.held p { color: var(--text-soft); font-size: var(--size-text); line-height: 20px; }
+.held .reason { display: flex; align-items: flex-start; gap: 6px; color: var(--danger); font-weight: 500; }
+.reason svg { margin-top: 2px; }
+.buttons { display: flex; gap: 8px; }
+.buttons button { flex: 1; min-height: 48px; }

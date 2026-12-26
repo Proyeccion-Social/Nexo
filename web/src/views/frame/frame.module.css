@@ -56,7 +56,7 @@
   .header { gap: 20px; padding: 0 20px; }
   .nav { gap: 18px; }
 }
-@media (max-width: 1023px) { .underBar { padding-bottom: 88px; } }
+@media (max-width: 1023px) { .underBar { padding-bottom: calc(var(--parts, 88px) + 24px); } }
 @media (max-width: 767px) {
   .notice { padding: 0 8px 0 16px; }
   .header { gap: 8px; min-height: 60px; padding: 0 8px 0 16px; }
@@ -65,7 +65,7 @@
   .menu { display: flex; }
   .page { padding: 24px 16px; }
   .footer { padding: 24px 16px; }
-  .underBar { padding-bottom: 88px; }
+  .underBar { padding-bottom: calc(var(--parts, 88px) + 16px); }
 }
 @media print {
   .notice, .header, .footer, .skip { display: none; }

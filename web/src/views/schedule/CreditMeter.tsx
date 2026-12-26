@@ -3,6 +3,7 @@ import type { CreditStatus, Schedule } from '../../api/types.ts';
 import { plural } from '../../format/text.ts';
 import { classes } from '../../ui/classes.ts';
 import { useCount } from '../../ui/useCount.ts';
+import { useMedia } from '../../ui/useMedia.ts';
 import styles from './schedule.module.css';
 
 const STATUS: Record<CreditStatus, string> = {
@@ -17,12 +18,14 @@ const STATUS: Record<CreditStatus, string> = {
 export function CreditMeter({ schedule: { totalCredits, maxCredits, credits, entries, ungrouped }, bar }: { schedule: Schedule; bar?: boolean }) {
   const { status, ungroupedSubjects, ungroupedCredits } = credits;
   const shown = useCount(totalCredits);
+  // En pantallas angostas lo anuncia `CreditLine`, que siempre está: dos veces sobraría.
+  const wide = useMedia('(min-width: 1024px)');
   const unknown = [...entries, ...ungrouped].filter(({ subject }) => !subject.credits).length;
   return (
     <div className={classes(styles.meter, bar && styles.bar)} data-status={status ?? undefined}>
       <div className={styles.count}>
         {/* Lo que se ve cambia por pasos. A un lector de pantalla se le dice una vez, ya con el valor final (R058). */}
-        <span className="sr-only" role="status">Créditos: {totalCredits} de {maxCredits}.{status && ` ${STATUS[status]}.`}</span>
+        <span className="sr-only" role={wide || !bar ? 'status' : undefined}>Créditos: {totalCredits} de {maxCredits}.{status && ` ${STATUS[status]}.`}</span>
         <b aria-hidden="true">{shown} de {maxCredits} créditos</b>
         <progress max={maxCredits} value={shown} aria-hidden="true" />
         {status && (
@@ -54,13 +57,13 @@ export function CreditMeter({ schedule: { totalCredits, maxCredits, credits, ent
 }
 
 /**
- * Lo mismo en una línea, para la barra que se queda abajo en pantallas de menos de 1024 px, donde el contador sale de la vista
- * al recorrer las materias. Un lector de pantalla ya lo tiene en `CreditMeter`.
- */
+ * Lo mismo en una línea, para la barra que se queda abajo en pantallas de menos de 1024 px, y que está en las tres partes. */
 export function CreditLine({ schedule: { totalCredits, maxCredits, credits: { status } } }: { schedule: Schedule }) {
+  const shown = useCount(totalCredits);
   return (
-    <p className={styles.line} data-status={status ?? undefined} aria-hidden="true">
-      <b>{totalCredits}/{maxCredits} créditos</b>{status && <span>{STATUS[status]}</span>}
+    <p className={styles.line} data-status={status ?? undefined}>
+      <span className="sr-only" role="status">Créditos: {totalCredits} de {maxCredits}.{status && ` ${STATUS[status]}.`}</span>
+      <b aria-hidden="true">{shown}/{maxCredits} créditos</b>{status && <span aria-hidden="true">{STATUS[status]}</span>}
     </p>
   );
 }

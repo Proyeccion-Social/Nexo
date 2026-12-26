@@ -1,5 +1,5 @@
 import { Check, ChevronDown, Plus, TriangleAlert, X } from 'lucide-react';
-import { memo, useEffect, useId, useRef, useState, type FocusEvent, type PointerEvent } from 'react';
+import { memo, useEffect, useId, useRef, useState, type FocusEvent, type MouseEvent, type PointerEvent } from 'react';
 import type { Group, GroupOption, SlotTime, Subject } from '../../api/types.ts';
 import { orderGroups, type GroupOrder } from '../../format/groupOrder.ts';
 import { plural } from '../../format/text.ts';
@@ -110,6 +110,55 @@ const previewOn = (subject: Subject, group: Group, blocked: boolean) => {
   };
 };
 
+/** Cuánto hay que mantener el dedo, y cuánto puede moverse antes de ser un desplazamiento, en píxeles. */
+const PRESS_MS = 500;
+const SLACK = 10;
+
+/**
+ * Mantener presionada la tarjeta hace lo mismo que «Ver en mi horario» (D243). Al soltar no se elige el grupo, y no sale el menú del
+ * navegador.
+ */
+function useLongPress(action?: () => void) {
+  const from = useRef<{ x: number; y: number; timer: number } | null>(null);
+  const stop = (): void => {
+    clearTimeout(from.current?.timer);
+    from.current = null;
+  };
+  useEffect(() => stop, []);
+  if (!action) return {};
+  return {
+    onPointerDown({ pointerType, isPrimary, clientX, clientY }: PointerEvent) {
+      stop();
+      if (pointerType !== 'touch' || !isPrimary) return;
+      const timer = window.setTimeout(() => {
+        from.current = null;
+        ignoreRelease();
+        action();
+      }, PRESS_MS);
+      from.current = { x: clientX, y: clientY, timer };
+    },
+    onPointerMove({ clientX, clientY }: PointerEvent) {
+      if (from.current && Math.hypot(clientX - from.current.x, clientY - from.current.y) > SLACK) stop();
+    },
+    onPointerUp: stop,
+    onPointerCancel: stop,
+    onContextMenu(event: MouseEvent) { if (from.current) event.preventDefault(); },
+  };
+}
+
+/** El dedo sigue abajo, sobre lo que haya aparecido en ese lugar: lo que haga al soltarse no cuenta, hasta el siguiente toque. */
+function ignoreRelease(): void {
+  const ignore = (event: Event): void => {
+    // Con el teclado no hay dedo que soltar.
+    if (event instanceof UIEvent && event.type === 'click' && event.detail === 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+  };
+  const names = ['click', 'contextmenu'];
+  for (const name of names) addEventListener(name, ignore, true);
+  addEventListener('pointerdown', () => { for (const name of names) removeEventListener(name, ignore, true); }, { capture: true, once: true });
+}
+
 interface GroupCardProps {
   subject: Subject;
   group: Group;
@@ -125,14 +174,16 @@ interface GroupCardProps {
 /** El botón que elige se extiende sobre toda la tarjeta, y «¿Algo está mal?» va por encima (D238). */
 const GroupCard = memo(function GroupCard({ subject, group, option, chosen, taken, action, query, marked }: GroupCardProps) {
   // El elegido también se envía: puede haber un cambio sin responder, y entonces elegirlo es volver a él (R058).
-  const { choose } = usePlanning();
+  const { choose, tryOut } = usePlanning();
   const { report } = useAccount();
   // Mientras no se sabe si un grupo se puede elegir, se ofrece: el servidor lo revisa de todas formas.
   const reason = !chosen && option?.status === 'BLOCKED' ? option.reason : null;
   const status = chosen ? 'CHOSEN' : reason !== null ? 'BLOCKED' : option && 'AVAILABLE';
+  const viewing = tryOut && !chosen ? (): void => tryOut({ subject, group, reason }) : undefined;
+  const press = useLongPress(viewing);
   const crossed = (slot: SlotTime): boolean => reason !== null && stretches(slot, taken).some((part) => part.crossed);
   return (
-    <div className={classes(styles.option, chosen && styles.chosen, reason !== null && styles.blocked)} {...previewOn(subject, group, reason !== null)}>
+    <div className={classes(styles.option, chosen && styles.chosen, reason !== null && styles.blocked)} {...previewOn(subject, group, reason !== null)} {...press}>
       <button type="button" className={styles.choose} aria-pressed={chosen} aria-disabled={reason !== null || undefined} onClick={() => choose(subject, group, reason)}>
         <span className={styles.optionHead}><b>Grupo {group.code}</b>{status && STATUS[status]}</span>
         {reason && <span className={styles.reason}>{reason}</span>}
@@ -141,6 +192,7 @@ const GroupCard = memo(function GroupCard({ subject, group, option, chosen, take
         {action && status !== 'CHOSEN' && status !== 'BLOCKED' && <span className={styles.action}><Plus size={16} aria-hidden="true" />{action}</span>}
       </button>
       <p className={styles.wrong}>
+        {viewing && <TextButton aria-label={`Ver en mi horario el grupo ${group.code}`} onClick={viewing}>Ver en mi horario</TextButton>}
         <TextButton aria-label={`¿Algo está mal? Reportar el grupo ${group.code}`} onClick={() => report({ subject, group })}>¿Algo está mal?</TextButton>
       </p>
     </div>

@@ -38,8 +38,8 @@ Proyección de `sdd/wip/12-planner-experience/tasks/tasks.json`; el JSON es la f
 
 ## 5. Pantallas angostas
 
-- [ ] 5.1 T023, Tres partes y barra inferior (D241): Por debajo de 1024 px: «Buscar», «Horario» y «Mis materias», con los créditos a la vista. Cada parte conserva su posición. El campo de búsqueda aprende a moverse con la página. Requisitos: R043, R081.
-- [ ] 5.2 T024, Semana, vista previa y gestos en el celular (D242, D243): CompactWeek con color y siglas, y format/initials.ts. Elección de día o semana, que se recuerda. «Ver en mi horario» con su panel, mantener presionado, y deslizar entre días. Requisitos: R043, R081, R036.
+- [x] 5.1 T023, Tres partes y barra inferior (D241): Por debajo de 1024 px: «Buscar», «Horario» y «Mis materias», con los créditos a la vista. Cada parte conserva su posición. El campo de búsqueda aprende a moverse con la página. Requisitos: R043, R081.
+- [x] 5.2 T024, Semana, vista previa y gestos en el celular (D242, D243): CompactWeek con color y siglas, y format/initials.ts. Elección de día o semana, que se recuerda. «Ver en mi horario» con su panel, mantener presionado, y deslizar entre días. Requisitos: R043, R081, R036.
 
 ## 6. Comparar, movimiento y cierre
 

@@ -85,6 +85,14 @@
   .choose { gap: 4px; padding: 8px 12px 0; }
   .wrong { padding-bottom: 6px; }
 }
-@media (max-width: 767px) {
-  .foot button { min-height: 36px; }
+/* En pantallas angostas se toca con el dedo: todo mide 44 px. */
+@media (max-width: 1023px) {
+  .foot:has(button) { margin-bottom: -9px; }
+  .foot button, .rest, .quickToggle { min-height: 44px; }
+  .wrong { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; padding-bottom: 0; }
+  .wrong button, .release button, .problem button { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; }
+  .wrong button:first-child:not(:last-child) { font-weight: 600; }
+  .wrong button:only-child { margin-left: auto; }
+  /* Mantener presionado muestra el grupo en el horario: el teléfono no debe seleccionar el texto. */
+  .option { user-select: none; -webkit-touch-callout: none; }
 }

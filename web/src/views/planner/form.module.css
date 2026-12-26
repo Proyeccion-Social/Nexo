@@ -26,8 +26,12 @@
 .form:not(.column) .foot { bottom: -24px; margin: auto -24px -24px; padding-inline: 24px; background: var(--surface); }
 .buttons { display: flex; gap: 8px; }
 .buttons > :last-child { flex: 1; }
+@media (max-width: 1023px) {
+  .week button, .row select, .row button, .even { min-height: 44px; }
+  .row { grid-template-columns: 32px minmax(0, 1fr) auto minmax(0, 1fr) 44px; }
+  .row button { width: 44px; }
+}
 @media (max-width: 767px) {
-  .week button, .row select, .row button { min-height: 44px; }
   .row select { font-size: var(--size-field); }
   .form:not(.column) .foot { margin-inline: -16px; padding-inline: 16px; }
 }

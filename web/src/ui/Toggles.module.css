@@ -11,4 +11,4 @@
 .option small { color: var(--text-muted); font-size: var(--size-tiny); font-weight: 400; }
 .note { color: var(--text-muted); }
 .note:empty { display: none; }
-@media (max-width: 767px) { .option { min-height: 44px; } }
+@media (max-width: 1023px) { .option { justify-content: center; min-width: 44px; min-height: 44px; } }

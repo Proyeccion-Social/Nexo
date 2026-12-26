@@ -12,21 +12,23 @@ import { useStore } from '../../state/store.ts';
 import { Button } from '../../ui/Button.tsx';
 import { Dialog } from '../../ui/Dialog.tsx';
 import { Moving } from '../../ui/Moving.tsx';
+import { flushSync } from 'react-dom';
 import { dismissAction, toast } from '../../ui/Toast.tsx';
 import { useLate } from '../../ui/useLate.ts';
 import { useMedia } from '../../ui/useMedia.ts';
 import { Heading } from '../frame/Heading.tsx';
 import frame from '../frame/frame.module.css';
-import { CreditMeter } from '../schedule/CreditMeter.tsx';
 import { BlockForm, formTitle, suggestedSlot, type FormTarget } from './BlockForm.tsx';
 import { CalendarPane, type Offered } from './CalendarPane.tsx';
 import { Column, type Tab } from './Column.tsx';
+import { KeepPlace, type Places } from './KeepPlace.tsx';
 import { MySubjects } from './MySubjects.tsx';
+import { PartsBar, type Part } from './PartsBar.tsx';
 import styles from './planner.module.css';
-import { PlanningContext, type Planning } from './planning.ts';
+import { PlanningContext, type Planning, type Tryout } from './planning.ts';
 import { changed, run } from './run.ts';
 import { SearchPane } from './SearchPane.tsx';
-import { showNothing } from './shown.ts';
+import { shown, showNothing } from './shown.ts';
 import { useAddress, useWantedSchedule } from './useAddress.ts';
 import { useGroupOptions } from './useGroupOptions.ts';
 import { useSearchAddress, useWriteAddress } from './useSearchAddress.ts';
@@ -85,27 +87,32 @@ export function PlannerPage() {
       </div>
     );
   }
-  return <Planner semesterCode={semester.code} onSchedule={openSchedule} />;
+  return <Planner onSchedule={openSchedule} />;
 }
 
 /** Abre o cierra una materia. `shown` son las que se ven abiertas, que en pantallas angostas es solo una. La última queda al final. */
 const toggled = (shown: number[], id: number): number[] => (shown.includes(id) ? shown.filter((other) => other !== id) : [...shown, id]);
 
 /**
- * Une la búsqueda, las materias del horario y el calendario, y guarda lo que comparten: la pestaña, las materias abiertas, el
- * día que se ve en el celular y el bloque que se arma. Desde 1024 px la columna va a la izquierda del calendario; en
- * pantallas más angostas las materias van debajo y la búsqueda se abre en una hoja.
+ * Une la búsqueda, las materias del horario y el calendario, y guarda lo que comparten: qué parte se ve, las materias abiertas, el
+ * día que se ve en el celular y el bloque que se arma. Desde 1024 px el calendario está siempre y a su izquierda va la columna; en
+ * pantallas más angostas se ve una parte a la vez, y las demás siguen en la página, ocultas (D241).
  */
-function Planner({ semesterCode, onSchedule }: { semesterCode: string; /** Abre otro horario de la cuenta. */ onSchedule: (id: number) => void }) {
+function Planner({ onSchedule }: { /** Abre otro horario de la cuenta. */ onSchedule: (id: number) => void }) {
   const { schedule } = usePlanner();
   const { results, campusIds } = useSearch();
   const wide = useMedia('(min-width: 1024px)');
-  const [tab, setTab] = useState<Tab>(() => (schedule && schedule.entries.length + schedule.ungrouped.length + schedule.blocks.length > 0 ? 'mine' : 'search'));
+  // Con el ancho, lo que se ve cambia y el estado no: `tab` es la última parte que no fue el calendario, y es la que abre la columna.
+  const [{ part, tab }, setPlace] = useState<{ part: Part; tab: Tab }>(() => {
+    const filled = schedule && schedule.entries.length + schedule.ungrouped.length + schedule.blocks.length > 0;
+    return filled ? { part: 'schedule', tab: 'mine' } : { part: 'search', tab: 'search' };
+  });
+  const places = useRef<Places>({});
   const [mine, setMine] = useState<number[]>([]);
   const [found, setFound] = useState<number[]>([]);
   const [called, setCalled] = useState<{ subjectId: number } | null>(null);
   const [asked, setAsked] = useState<object | null>(null);
-  const [sheet, setSheet] = useState(false);
+  const [held, setHeld] = useState<(Tryout & { from: Part; opener: Element | null }) | null>(null);
   const [day, setDay] = useState(1);
   const root = useRef<HTMLDivElement>(null);
   const { form, openForm, closeForm } = useForm();
@@ -120,28 +127,49 @@ function Planner({ semesterCode, onSchedule }: { semesterCode: string; /** Abre 
   // En la columna caben varias materias abiertas; en pantallas más angostas, solo la última. Una que se quitó ya no cuenta.
   const openMine = useMemo(() => mine.filter((id) => subjects.some(({ subject }) => subject.id === id)).slice(wide ? 0 : -1), [mine, subjects, wide]);
   const openFound = useMemo(() => found.slice(wide ? 0 : -1), [found, wide]);
-  const needed = [...new Set([...openMine, ...(wide || sheet ? openFound : [])])];
+  const needed = [...new Set([...openMine, ...openFound])];
   const { optionsOf, retry, version } = useGroupOptions(needed, schedule, campusIds);
   // Una copia por cada cambio, para que las fichas sepan cuándo volver a dibujarse.
   const options = useMemo(() => new Map(needed.map((id) => [id, optionsOf(id)])), [needed.join(), version, schedule, campusIds]);
 
   // Lo que se puede llegar a ver en el calendario: los grupos de las materias abiertas en la lista que está a la vista.
   const offered = useMemo((): Offered[] => {
-    if (form) return [];
+    if (form || !wide) return [];
     const known = (subject: Subject): GroupOption[] => options.get(subject.id)?.groups ?? [];
     const offer = (subject: Subject, groups: Group[]): Offered =>
       ({ subject, groups: groups.map((group) => ({ group, blocked: known(subject).some(({ id, status }) => id === group.id && status === 'BLOCKED') })) });
-    if (wide && tab === 'search') return results.filter(({ id }) => openFound.includes(id)).map((subject) => {
+    if (tab === 'search') return results.filter(({ id }) => openFound.includes(id)).map((subject) => {
       const groups = known(subject);
       return offer(subject, groups.length ? groups : subject.groups);
     });
     return subjects.filter(({ subject }) => openMine.includes(subject.id)).map(({ subject }) => offer(subject, known(subject)));
   }, [form, wide, tab, results, openFound, openMine, subjects, options]);
 
-  const latest = useRef({ schedule, openMine, openFound });
-  useLayoutEffect(() => { latest.current = { schedule, openMine, openFound }; });
+  const latest = useRef({ schedule, openMine, openFound, part, held });
+  useLayoutEffect(() => { latest.current = { schedule, openMine, openFound, part, held }; });
+  /** Muestra una parte. Lo que se estaba viendo en el horario sin elegirlo se quita. */
+  const show = useCallback((next: Part): void => {
+    // Al ver un grupo, la página bajó hasta él: el horario conserva la posición de antes.
+    if (!latest.current.held) places.current[latest.current.part] = scrollY;
+    shown.set({ held: null });
+    setHeld(null);
+    setPlace((now) => ({ part: next, tab: next === 'schedule' ? now.tab : next }));
+  }, []);
+  const tryOut = useCallback((tryout: Tryout): void => {
+    const [from, opener] = [latest.current.part, document.activeElement];
+    show('schedule');
+    shown.set({ held: { subject: tryout.subject, group: tryout.group, blocked: tryout.reason !== null } });
+    setHeld({ ...tryout, from, opener });
+    // En la vista por día, el primero que tenga clase.
+    const days = tryout.group.sessions.map(({ day: own }) => own);
+    if (days.length) setDay(Math.min(...days));
+  }, [show]);
+  useKeptFocus(part);
+  // Al ensanchar la ventana el grupo ya se ve con el cursor, y lo de otro horario no aplica a este.
+  useEffect(() => () => { shown.set({ held: null }); setHeld(null); }, [wide, schedule?.id]);
   const planning = useMemo((): Planning => ({
     choose: (subject, group, reason) => choose(latest.current.schedule, subject, group, reason),
+    ...(!wide && schedule && { tryOut }),
     addSubject: (subject) => { void add(latest.current.schedule, subject); },
     releaseGroup: ({ id, name }) => { void run({ type: 'releaseGroup', subjectId: id }, `${name} salió del calendario. Sigue en «Mis materias», sin grupo.`); },
     removeSubject: ({ id }) => { void run({ type: 'removeSubject', subjectId: id }, 'Materia quitada.'); },
@@ -153,27 +181,25 @@ function Planner({ semesterCode, onSchedule }: { semesterCode: string; /** Abre 
     toggleMine: (id) => setMine(toggled(latest.current.openMine, id)),
     toggleFound: (id) => setFound(toggled(latest.current.openFound, id)),
     retry,
-  }), [openForm, retry]);
+  }), [openForm, retry, wide, schedule === null, tryOut]);
 
   const showSubject = useCallback((subjectId: number): void => {
     closeForm();
-    setTab('mine');
+    show('mine');
     setMine((open) => [...open.filter((id) => id !== subjectId), subjectId]);
     setCalled({ subjectId });
-  }, [closeForm]);
+  }, [closeForm, show]);
   const openSearch = useCallback((): void => {
-    setTab('search');
+    show('search');
     setAsked({});
-    if (!matchMedia('(min-width: 1024px)').matches) setSheet(true);
-  }, []);
+  }, [show]);
   const actions = useMemo(() => ({
     onDay: setDay,
     onSubject: showSubject,
     onBlock: (block: Parameters<typeof activityOf>[1]) => openForm({ activity: activityOf(latest.current.schedule!.blocks, block) }),
     onSlot: (slot: SlotTime) => openForm({ activity: null, slots: [slot] }),
-    onSearch: openSearch,
     onSchedule,
-  }), [showSubject, openSearch, openForm, onSchedule]);
+  }), [showSubject, openForm, onSchedule]);
   const building = form !== null;
   const onBuild = useCallback((): void => {
     if (building) closeForm();
@@ -192,28 +218,44 @@ function Planner({ semesterCode, onSchedule }: { semesterCode: string; /** Abre 
   return (
     <PlanningContext value={planning}>
       <Moving page className={styles.planner} box={root}>
+        {!wide && <KeepPlace part={part} places={places} root={root} />}
         {wide && (
           <Column tab={tab} count={subjects.length} search={searchPane} mine={mySubjects} form={blockForm}
-            onTab={(next, focus) => { setTab(next); if (focus) setAsked({}); }} />
+            onTab={(next, focus) => { show(next); if (focus) setAsked({}); }} />
         )}
-        <CalendarPane schedule={schedule} guest={schedule?.id === 'guest'} day={day} offered={offered} building={building} onBuild={onBuild} {...actions} />
-        {!wide && <div className={styles.below}>{mySubjects}</div>}
+        <CalendarPane visible={wide || part === 'schedule'} held={held !== null && !wide} schedule={schedule} guest={schedule?.id === 'guest'} day={day} offered={offered} building={building} onBuild={onBuild} {...actions} />
+        {!wide && (
+          <>
+            <section className={styles.found} aria-label="Buscar materias" hidden={part !== 'search'}>{searchPane}</section>
+            <section className={styles.below} aria-label="Mis materias" hidden={part !== 'mine'}>{mySubjects}</section>
+          </>
+        )}
       </Moving>
-      {sheet && !wide && (
-        <Dialog sheet title={`Oferta ${semesterCode}`} onClose={() => setSheet(false)}
-          footer={(
-            <>
-              {/* Al pie, para que siga a la vista mientras se recorre la búsqueda (R040). */}
-              {schedule && <CreditMeter schedule={schedule} />}
-              <Button variant="primary" size="wide" onClick={() => setSheet(false)}>Ver mi horario</Button>
-            </>
-          )}>
-          {searchPane}
-        </Dialog>
+      {!wide && (
+        <PartsBar part={part} onPart={show} schedule={schedule} count={subjects.length} held={held}
+          onChoose={() => {
+            const { subject, group } = held!;
+            flushSync(() => show('schedule'));
+            focusPart();
+            choose(schedule, subject, group, null);
+          }}
+          onBack={() => {
+            const { from, opener } = held!;
+            flushSync(() => show(from));
+            if (opener instanceof HTMLElement && opener !== document.body) opener.focus({ preventScroll: true });
+            else focusPart();
+          }} />
       )}
       {blockForm && !wide && <Dialog sheet title={formTitle(form.target)} onClose={closeForm}>{blockForm}</Dialog>}
     </PlanningContext>
   );
+}
+
+const focusPart = (): void => document.querySelector<HTMLElement>('[data-parts] [aria-current]')?.focus({ preventScroll: true });
+
+/** Si el foco estaba en algo que se ocultó al cambiar de parte, pasa al botón de la que se ve y no al comienzo de la página. */
+function useKeptFocus(part: Part): void {
+  useLayoutEffect(() => { if (document.activeElement?.closest('[hidden]')) focusPart(); }, [part]);
 }
 
 /** Formulario de bloque personal abierto. Al cerrarlo, el foco vuelve a lo que lo abrió. */

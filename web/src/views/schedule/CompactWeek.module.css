@@ -1,0 +1,6 @@
+.legend { display: flex; flex-direction: column; gap: 6px; font-size: var(--size-text); line-height: 20px; }
+.legend li { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 10px; overflow-wrap: anywhere; }
+.legend b {
+  padding: 3px 4px; border-left: 3px solid var(--item-edge); border-radius: var(--radius-tiny); background: var(--item-background); color: var(--item-text);
+  font-size: var(--size-small); line-height: 18px; font-weight: 650; text-align: center;
+}

@@ -42,7 +42,7 @@
 
 .status { display: inline-flex; align-items: center; gap: 4px; color: var(--text-soft); white-space: nowrap; }
 .status svg { flex: none; }
-.line { display: flex; flex-direction: column; font-size: var(--size-small); line-height: 18px; white-space: nowrap; }
+.line { display: flex; justify-content: center; gap: 4px 12px; font-size: var(--size-small); line-height: 18px; white-space: nowrap; }
 .line b { font-weight: 600; font-variant-numeric: tabular-nums; }
 .notes { display: flex; flex-wrap: wrap; gap: 4px 20px; }
 [data-status] { --state: var(--primary); }

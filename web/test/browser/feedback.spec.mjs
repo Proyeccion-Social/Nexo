@@ -1,5 +1,5 @@
 // Feature 13: mi cuenta, el formulario de reporte y mis reportes. La bandeja está en admin.spec.mjs.
-import { createAccount, emailedToken, expect, notice, REJECTED, test, watchRequests } from './support.mjs';
+import { createAccount, emailedToken, expect, notice, REJECTED, test, watchRequests, partButton } from './support.mjs';
 
 // Una lista nueva por prueba: aquí algunas le agregan elementos, y una fija la compartirían todas.
 test.use({ allowed: async ({}, use) => { await use([REJECTED]); } });
@@ -135,7 +135,7 @@ test('R122: sin sesión se invita a ingresar, también desde el menú del celula
 test('R122: en el celular, la barra del planificador no tapa los enlaces del pie', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto('/planificador');
-  await expect(page.getByRole('button', { name: 'Buscar materias' }).last()).toBeInViewport();
+  await expect(partButton(page, 'Buscar')).toBeInViewport();
   await openReport(page);
   await expect(dialog(page)).toContainText('Ingresa para reportar.');
 });

@@ -62,6 +62,23 @@ button.item:hover { box-shadow: inset 0 0 0 1px var(--item-edge); }
 .crossed b[data-inside] { bottom: 1px; }
 @keyframes ghost { from { opacity: 0; } }
 
+/* Semana de un celular: a 360 px con siete días, cada columna mide unos 45 px. */
+.compact { grid-template-columns: 30px repeat(var(--days), minmax(0, 1fr)); grid-template-rows: var(--head) repeat(var(--hours), var(--row)); }
+.compact .hour { padding-right: 3px; font-size: 11px; letter-spacing: -0.03em; }
+.compact .day { font-size: var(--size-small); }
+.compact .item { align-items: center; justify-content: center; margin: 1px; padding: 1px; font-stretch: 75%; text-align: center; }
+.compact .item strong { font-size: var(--size-small); line-height: 16px; }
+.compact .crossed b { right: 0; left: 0; padding: 0; text-align: center; font-size: 11px; }
+/* De lado, el dedo pasa de día; hacia arriba y abajo se desplaza la página. */
+.swipe { touch-action: pan-y; }
+.views { display: flex; gap: 6px; }
+.view {
+  flex: 1; min-height: 44px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius-small); background: var(--surface);
+  font-size: var(--size-text); font-weight: 600;
+}
+.view:hover { background: var(--tint); }
+.view[data-state='on'] { border-color: var(--primary); background: var(--tint-strong); }
+
 .single .item { margin: 3px; padding: 8px 12px; font-size: var(--size-text); line-height: 20px; font-stretch: 100%; }
 .single .item strong { font-size: var(--size-field); line-height: 20px; }
 

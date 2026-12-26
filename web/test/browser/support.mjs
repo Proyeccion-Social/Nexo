@@ -160,12 +160,15 @@ export async function expectAccessible(page) {
 /** Pestaña de la columna, desde 1024 px. */
 export const openTab = (page, name) => page.getByRole('tab', { name }).click();
 
-/** Muestra la búsqueda, que según el ancho es una pestaña o una hoja, y devuelve su campo. */
+/** Botón de una parte del planificador, por debajo de 1024 px: «Buscar», «Horario» o «Mis materias». */
+export const partButton = (page, name) => page.getByRole('navigation', { name: 'Partes del planificador' }).getByRole('button', { name: new RegExp(`^${name}`) });
+export const openPart = (page, name) => partButton(page, name).click();
+
+/** Muestra la búsqueda, que según el ancho es una pestaña o una parte de la página, y devuelve su campo. */
 export async function openSearch(page) {
   const box = page.getByRole('searchbox', { name: 'Buscar materias' });
   if (!(await box.isVisible())) {
-    await page.getByRole('tab', { name: 'Buscar materias' }).or(page.getByRole('button', { name: 'Buscar materias' })).first().click();
-    // La hoja sube: un clic antes de que llegue caería fuera de ella, y eso la cierra.
+    await page.getByRole('tab', { name: 'Buscar materias' }).or(partButton(page, 'Buscar')).click();
     await expect(box).toBeVisible();
     await settled(page);
   }

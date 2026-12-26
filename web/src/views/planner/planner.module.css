@@ -67,7 +67,6 @@
   display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding: 20px;
   border: 1px dashed var(--border); border-radius: var(--radius); color: var(--text-soft); font-size: var(--size-text); line-height: 20px;
 }
-.findTop, .findBar { display: none; }
 
 @media (min-width: 1440px) {
   .planner { grid-template-columns: 408px minmax(0, 1fr); }
@@ -93,25 +92,17 @@
   .where { font-size: var(--size-text); line-height: 20px; }
   /* Los créditos van debajo de los botones. */
   .head > :nth-child(2) { order: 1; flex-basis: 100%; margin-top: 6px; }
-  .below { padding: 20px 32px 32px; }
-  .findTop { display: inline-flex; }
+  .below { padding: 16px 32px 32px; }
   .build svg { display: none; }
-  /* Los créditos siguen a la vista al recorrer las materias. En una tableta la barra es solo eso. */
-  .findBar {
-    position: fixed; inset: auto 0 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 8px 32px;
-    border-top: 1px solid var(--line); background: var(--background);
-  }
-  .findBar button { display: none; }
+  .step, .export { width: 44px; }
 }
 @media (max-width: 767px) {
   .work { padding: 16px 16px 0; }
-  .below { padding: 20px 16px; }
+  .below { padding: 16px 16px 20px; }
   .tools { width: 100%; }
   .tools > * { flex: 1; padding: 0 8px; }
   /* Sin sus iconos, los cuatro botones caben en una fila a 360 px. */
+  .export { width: auto; }
   .export svg { display: none; }
-  .findTop { display: none; }
-  .findBar { padding: 10px 16px; }
-  .findBar button { display: inline-flex; flex: 1; min-height: 48px; font-size: var(--size-field); }
-  .step { flex: none; width: 44px; }
+  .step { flex: none; }
 }

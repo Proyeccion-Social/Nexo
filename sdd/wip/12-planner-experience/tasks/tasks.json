@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 5,
+  "revision": 6,
   "plan_revision": 1,
   "tasks": [
     {
@@ -712,9 +712,19 @@
         "Los controles miden 44 px o más, y al pasar de 800 a 1280 px no se pierde nada.",
         "Lo que se crea o cambia queda documentado como dice T026."
       ],
-      "status": "pending",
-      "evidence": [],
-      "history": [],
+      "status": "done",
+      "evidence": [
+        "narrow.spec: con toque simulado, a 360, 800 y 1023 px, cada escenario de R043 sobre las tres partes y la barra: posición de cada parte, créditos a la vista, 44 px, y el final de cada parte, los avisos y el pie sin tapar. Al pasar de 800 a 1280 px no se pierde nada.",
+        "Las pruebas que abrían la hoja «Oferta» usan ahora la parte «Buscar». La de los grupos bajo el calendario en una tableta describía lo que R043 cambia: ahora comprueba que la materia se abre en su puesto con sus grupos a la vista.",
+        "Corregido al probar: los botones de día del filtro medían 41 px de ancho."
+      ],
+      "history": [
+        {
+          "at": "2026-12-26T16:42:37Z",
+          "event": "done",
+          "detail": "narrow.spec: con toque simulado, a 360, 800 y 1023 px, cada escenario de R043 sobre las tres partes y la barra: posición de cada parte, créditos a la vista, 44 px, y el final de cada parte, los avisos y el pie sin tapar. Al pasar de 800 a 1280 px no se pierde nada. Las pruebas que abrían la hoja «Oferta» usan ahora la parte «Buscar». La de los grupos bajo el calendario en una tableta describía lo que R043 cambia: ahora comprueba que la materia se abre en su puesto con sus grupos a la vista. Corregido al probar: los botones de día del filtro medían 41 px de ancho."
+        }
+      ],
       "block": 5
     },
     {
@@ -736,9 +746,19 @@
         "Arrastrar un bloque personal con el dedo sigue funcionando, y mantener presionado no elige el grupo.",
         "Lo que se crea o cambia queda documentado como dice T026."
       ],
-      "status": "pending",
-      "evidence": [],
-      "history": [],
+      "status": "done",
+      "evidence": [
+        "Unitarias de las siglas: ninguna se repite con los nombres de la oferta de prueba. narrow.spec: día y semana, «Ver en mi horario», mantener presionado sin elegir, deslizar entre días, y seis y siete días a 360 px sin desplazamiento horizontal. Un bloque personal se sigue arrastrando con el dedo.",
+        "Corregido al probar: la vista previa quedaba detrás del panel, y el nombre accesible de las clases de la semana no contenía la sigla visible.",
+        "Chromium, administración y muestras en verde: tras adaptar tres pruebas, se repitieron sus archivos y el de administración, 118 de 118. La de los planes de estudio se dividió en una por vista, porque juntas rozaban el límite de 20 s; revisan lo mismo."
+      ],
+      "history": [
+        {
+          "at": "2026-12-26T16:42:37Z",
+          "event": "done",
+          "detail": "Unitarias de las siglas: ninguna se repite con los nombres de la oferta de prueba. narrow.spec: día y semana, «Ver en mi horario», mantener presionado sin elegir, deslizar entre días, y seis y siete días a 360 px sin desplazamiento horizontal. Un bloque personal se sigue arrastrando con el dedo. Corregido al probar: la vista previa quedaba detrás del panel, y el nombre accesible de las clases de la semana no contenía la sigla visible. Chromium, administración y muestras en verde: tras adaptar tres pruebas, se repitieron sus archivos y el de administración, 118 de 118. La de los planes de estudio se dividió en una por vista, porque juntas rozaban el límite de 20 s; revisan lo mismo."
+        }
+      ],
       "block": 5
     },
     {

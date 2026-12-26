@@ -1,5 +1,5 @@
 // Deshacer y rehacer (R038), y los horarios en pestañas con su dirección (R039).
-import { addSubject, calendarItem, card, dayButton, expect, expectAccessible, expectAnnounced, group, MODES, notice, openPlanner, openTab, REJECTED, scheduleAction, scheduleTab, settled, test } from './support.mjs';
+import { addSubject, calendarItem, card, dayButton, expect, expectAccessible, expectAnnounced, group, MODES, notice, openPlanner, openTab, REJECTED, scheduleAction, scheduleTab, settled, test, partButton } from './support.mjs';
 
 const NAME = 'Cálculo Diferencial';
 const CALCULUS = [NAME, '020-81'];
@@ -251,6 +251,7 @@ test('R039: a 360 px, el nombre del abierto y un menú con los demás y sus acci
   for (const name of [/^Nuevo horario/, 'Renombrar «Principal»', 'Duplicar «Principal»', 'Eliminar «Principal»', /^Tercero/]) await expect(page.getByRole('menuitem', { name })).toBeVisible();
   await page.getByRole('menuitem', { name: /^Segundo/ }).click();
   await expect(title(page)).toHaveText('Segundo');
+  await expect(partButton(page, 'Mis materias')).toHaveText('Mis materias (0)');
   await expect(card(page, NAME)).toHaveCount(0);
   await menu.click();
   await page.getByRole('menuitem', { name: 'Duplicar «Segundo»' }).click();

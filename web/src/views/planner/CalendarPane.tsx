@@ -1,4 +1,4 @@
-import { Plus, Search } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { Tabs } from 'radix-ui';
 import { memo, useMemo, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
@@ -20,7 +20,7 @@ import { useAccount } from '../account/AccountDialogs.tsx';
 import { Heading } from '../frame/Heading.tsx';
 import { Calendar } from '../schedule/Calendar.tsx';
 import { ClassDetails, type ClassActions } from '../schedule/ClassDetails.tsx';
-import { CreditLine, CreditMeter } from '../schedule/CreditMeter.tsx';
+import { CreditMeter } from '../schedule/CreditMeter.tsx';
 import { ExportMenu } from '../schedule/ExportMenu.tsx';
 import { groupGhosts, type Ghost } from '../schedule/preview.ts';
 import { HistoryButtons } from './HistoryButtons.tsx';
@@ -39,6 +39,10 @@ export interface Offered {
 }
 
 interface CalendarPaneProps {
+  /** Por debajo de 1024 px se ve una parte a la vez. Si no es el horario, de aquí solo queda su nombre. */
+  visible: boolean;
+  /** Se está viendo un grupo con «Ver en mi horario». */
+  held: boolean;
   schedule: Schedule | null;
   guest: boolean;
   /** Día que se ve en el celular. */
@@ -52,14 +56,13 @@ interface CalendarPaneProps {
   /** Si el formulario de bloque personal está abierto. */
   building: boolean;
   onBuild: () => void;
-  onSearch: () => void;
   /** Abre otro horario de la cuenta. */
   onSchedule: (id: number) => void;
 }
 
 /** Horario abierto: su nombre, sus herramientas y el calendario. Si la cuenta aún no tiene horarios, ofrece crear el primero. */
 export const CalendarPane = memo(function CalendarPane(props: CalendarPaneProps) {
-  const { schedule, guest, building, onBuild, onSearch, onSchedule } = props;
+  const { visible, schedule, guest, building, onBuild, onSchedule } = props;
   const tabbed = useMedia('(min-width: 1024px)') && !guest;
   const planner = usePlanner();
   const account = useAccount();
@@ -80,7 +83,7 @@ export const CalendarPane = memo(function CalendarPane(props: CalendarPaneProps)
   }
   const others = { schedule, onOpen: onSchedule, onCreate: () => setCreating(true) };
   return (
-    <Work tabs={tabbed ? String(schedule.id) : null} onTab={(id) => onSchedule(Number(id))} stage={<Stage {...props} schedule={schedule} />} head={<>
+    <Work tabs={tabbed ? String(schedule.id) : null} onTab={(id) => onSchedule(Number(id))} stage={<div className={styles.stage} hidden={!visible}><Stage {...props} schedule={schedule} /></div>} head={<>
       {/* En el mismo lugar que arriba: es el mismo diálogo, aunque al crear el primero cambie lo que hay detrás. */}
       {dialog}
       <div className={styles.head}>
@@ -89,21 +92,15 @@ export const CalendarPane = memo(function CalendarPane(props: CalendarPaneProps)
           {guest && <span className={styles.where}>Guardado solo en este navegador</span>}
           {tabbed ? <ScheduleTabs {...others} /> : !guest && <ScheduleMenu {...others} />}
         </div>
-        <CreditMeter bar schedule={schedule} />
-        <div className={styles.tools}>
-          <Button className={styles.findTop} onClick={onSearch}><Search size={18} aria-hidden="true" />Buscar materias</Button>
+        {visible && <CreditMeter bar schedule={schedule} />}
+        <div className={styles.tools} hidden={!visible}>
           <HistoryButtons schedule={schedule} />
           <Button className={styles.build} aria-expanded={building} onClick={onBuild}><Plus size={16} aria-hidden="true" />Bloque personal</Button>
           <ExportMenu className={styles.export} schedule={schedule} />
           {guest && <Button variant={schedule.entries.length ? 'primary' : 'default'} onClick={account.login}>Guardar horario</Button>}
         </div>
       </div>
-    </>} foot={(
-      <div className={styles.findBar}>
-        <CreditLine schedule={schedule} />
-        <Button variant="primary" onClick={onSearch}><Search size={18} aria-hidden="true" />Buscar materias</Button>
-      </div>
-    )} />
+    </>} />
   );
 });
 
@@ -111,21 +108,21 @@ export const CalendarPane = memo(function CalendarPane(props: CalendarPaneProps)
  * Espacio de trabajo: la fila de arriba y el calendario. Con `tabs`, el calendario es el contenido de la pestaña abierta; null si
  * los horarios no van en pestañas.
  */
-function Work({ tabs, onTab, head, stage, foot }: { tabs: string | null; onTab: (tab: string) => void; head: ReactNode; stage: ReactNode; foot: ReactNode }) {
-  if (tabs === null) return <div className={styles.work}>{head}{stage}{foot}</div>;
+function Work({ tabs, onTab, head, stage }: { tabs: string | null; onTab: (tab: string) => void; head: ReactNode; stage: ReactNode }) {
+  if (tabs === null) return <div className={styles.work}>{head}{stage}</div>;
   return (
     <Tabs.Root className={styles.work} value={tabs} onValueChange={onTab} activationMode="manual">
       {head}
       {/* Lo de adentro ya se puede enfocar: el panel no necesita su propia parada con Tab. */}
       <Tabs.Content className={styles.stage} value={tabs} tabIndex={undefined}>{stage}</Tabs.Content>
-      {foot}
     </Tabs.Root>
   );
 }
 
 /** Calendario con lo que se está comparando, el color en prueba y el bloque que se arma. Es lo único que se dibuja con ellos. */
-function Stage({ schedule, day, onDay, offered, onSubject, onBlock, onSlot }: CalendarPaneProps & { schedule: Schedule }) {
-  const { preview, trial, draft } = useStore(shown);
+function Stage({ schedule, held: holding, day, onDay, offered, onSubject, onBlock, onSlot }: CalendarPaneProps & { schedule: Schedule }) {
+  const { held, preview: pointed, trial, draft } = useStore(shown);
+  const preview = held ?? pointed;
   const { details, open } = useDetails(schedule, onSubject);
   const visible = useMemo(() => {
     const color = <T extends { color: string }>(item: T, keep: boolean): T => (keep && trial ? { ...item, color: trial.color } : item);
@@ -157,7 +154,7 @@ function Stage({ schedule, day, onDay, offered, onSubject, onBlock, onSlot }: Ca
 
   return (
     <>
-      <Calendar fill schedule={visible} day={day} onDay={onDay} ghosts={ghosts} candidates={draft ? ghosts : candidates}
+      <Calendar fill views held={holding} schedule={visible} day={day} onDay={onDay} ghosts={ghosts} candidates={draft ? ghosts : candidates}
         compared={compared && current ? compared.subject.id : null}
         onOpen={(item, element) => { if (item.entry) open(item, element); else onBlock(item.block!); }} onCreate={onSlot}
         onMove={(block, slot) => run({ type: 'updateBlock', blockId: block.id, changes: slot }, `${block.label}: ${slotSpoken(slot)}.`)} />

@@ -56,7 +56,7 @@ export const MySubjects = memo(function MySubjects({ schedule, open, options, ca
             Aún no tienes materias. Busca una y agrégala; el grupo lo puedes elegir después.
             {pointer && ' Para apartar tus horas de trabajo o estudio, usa «Bloque personal» o haz doble clic en el calendario.'}
           </p>
-          {column && <Button variant="primary" onClick={onSearch}><Search size={18} aria-hidden="true" />Buscar materias</Button>}
+          <Button variant="primary" onClick={onSearch}><Search size={18} aria-hidden="true" />Buscar materias</Button>
         </div>
       )}
       {ordered.map((item) => {

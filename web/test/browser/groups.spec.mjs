@@ -1,4 +1,4 @@
-import { calendarItem, card, cutTexts, expect, expectAnnounced, group, guestData, HEAVY_WEEK, hiddenHeight, MODES, notice, openDetails, openPlanner, openResult, openWeek, openTab, REJECTED, search, settled, test, watchRequests } from './support.mjs';
+import { calendarItem, card, cutTexts, expect, expectAnnounced, group, guestData, HEAVY_WEEK, hiddenHeight, MODES, notice, openDetails, openPlanner, openResult, openWeek, openTab, REJECTED, search, settled, test, watchRequests, openPart, partButton } from './support.mjs';
 
 const NAME = 'Cálculo Diferencial';
 // 020-81: lunes y miércoles de 7 a 9. 020-82: de 16 a 18. 020-83: de 9 a 11, a la misma hora que Bases de Datos II.
@@ -140,6 +140,7 @@ test('R036: en pantalla ancha quedan abiertas varias materias; en una tableta, l
   await expect(picker(page)).toBeVisible();
   await expect(order()).toHaveText([NAME, 'Bases de Datos II']);
   await page.setViewportSize({ width: 800, height: 1000 });
+  await openPart(page, 'Mis materias');
   await expect(picker(page)).toHaveCount(0);
   await expect(picker(page, 'Bases de Datos II')).toBeVisible();
   await expect(order()).toHaveText(['Bases de Datos II', NAME]);
@@ -226,6 +227,7 @@ for (const [width, height] of [[360, 740], [1024, 768], [1280, 800]]) {
     const rooms = ['Bloque 1 - Laboratorio de Física Newtoniana 101', 'Bloque 4 - Salón 202', 'Auditorio Mayor Hermanos San Juan'];
     await changeFirstGroup(page, { teacher, sessions: rooms.map((room, index) => ({ day: 2 * index + 1, startHour: 7, endHour: 9, campus, room })) });
     await openPlanner(page, request, 'invitado', GROUPS);
+    if (width < 1024) await openPart(page, 'Mis materias');
     await openGroups(page);
     const option81 = option(page, '020-81');
     // El docente y la sede, que son los mismos, se dicen una sola vez; cada clase tiene su línea con su salón.
@@ -457,15 +459,20 @@ for (const [width, height] of [[1024, 768], [1280, 800], [1920, 1080]]) {
   });
 }
 
-test('en una tableta los grupos quedan bajo el calendario, a la vista los dos', async ({ page, request }) => {
+test('en una tableta la materia se abre en su puesto, con sus grupos a la vista, y el calendario queda en su parte', async ({ page, request }) => {
   await page.setViewportSize({ width: 768, height: 1024 });
   await openPlanner(page, request, 'invitado', SIX);
+  await expect(calendar(page)).toBeVisible();
+  await openPart(page, 'Mis materias');
   await openGroups(page);
-  await expect(page.getByRole('article').first()).toContainText(NAME);
-  const board = await calendar(page).boundingBox();
+  await expect(page.getByRole('article').first()).toContainText(SIX[0][0]);
+  const title = await face(page, NAME).boundingBox();
   const first = await option(page, '020-81').boundingBox();
-  expect(first.y).toBeGreaterThan(board.y + board.height);
+  expect(first.y).toBeGreaterThan(title.y + title.height);
+  await expect(face(page, NAME)).toBeInViewport();
   await expect(option(page, '020-81')).toBeInViewport();
+  await openPart(page, 'Horario');
+  await expect(calendar(page)).toBeVisible();
 });
 
 test.describe('pantalla táctil', () => {
@@ -473,6 +480,7 @@ test.describe('pantalla táctil', () => {
 
   test('R036: en el celular la materia conserva su puesto y sus grupos van debajo, uno por renglón', async ({ page, request }) => {
     await openPlanner(page, request, 'invitado', SIX);
+    await openPart(page, 'Mis materias');
     const names = page.getByRole('article').getByRole('button', { name: new RegExp(`^(${SIX.map(([name]) => name).join('|')})$`) });
     const order = await names.allTextContents();
     expect(order).toHaveLength(6);
@@ -492,19 +500,19 @@ test.describe('pantalla táctil', () => {
 
   test('R035: se cambia de grupo con un toque, sin vista previa', async ({ page, request }) => {
     await openPlanner(page, request, 'invitado', GROUPS);
+    await openPart(page, 'Mis materias');
     await face(page, NAME).tap();
     await option(page, '020-82').tap();
     await expect(notice(page, `${NAME}: ahora con el grupo 020-82.`)).toBeVisible();
     await expect(page.locator('[data-preview]')).toHaveCount(0);
   });
 
-  test('en el celular se busca en una hoja y se vuelve al horario', async ({ page, request }) => {
+  test('en el celular se busca en una parte y se pasa a las materias', async ({ page, request }) => {
     await openPlanner(page, request, 'invitado');
     const found = await openResult(page, 'Ergonomía');
-    const sheet = page.getByRole('dialog', { name: 'Oferta 2027-1' });
     await group(found, '015-83').tap();
-    await expect(sheet.getByText('2 de 21 créditos')).toBeVisible();
-    await sheet.getByRole('button', { name: 'Ver mi horario' }).tap();
+    await expect(page.getByText('2/21 créditos')).toBeVisible();
+    await partButton(page, 'Mis materias').tap();
     await expect(card(page, 'Ergonomía')).toBeVisible();
   });
 });

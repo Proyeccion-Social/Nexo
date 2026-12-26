@@ -1,6 +1,6 @@
 // Materias sin grupo (R175, R170) y el contador de créditos (R040).
 import { readFile } from 'node:fs/promises';
-import { calendarItem, card, createAccount, expect, expectAccessible, expectAnnounced, findProblems, group, groupId, MODES, notice, openPlanner, openSearch, openTab, search, settled, test } from './support.mjs';
+import { calendarItem, card, createAccount, expect, expectAccessible, expectAnnounced, findProblems, group, groupId, MODES, notice, openPlanner, openSearch, openTab, search, settled, test, openPart } from './support.mjs';
 
 const NAME = 'Cálculo Diferencial';
 const CALCULUS = [NAME, '020-81'];
@@ -160,6 +160,7 @@ for (const [width, height] of [[360, 740], [1024, 768], [1366, 768]]) {
       });
       await page.reload();
       colors.push(await look(23, 'Te pasaste del máximo'));
+      if (width < 1024) await openPart(page, 'Mis materias');
       await expect(card(page, 'Seminario de Ingeniería')).toBeVisible();
       expect(new Set(colors).size).toBe(4);
     });
@@ -172,6 +173,7 @@ for (const [width, height] of [[360, 740], [1024, 768], [1366, 768]]) {
       const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
       return box.top >= 0 && box.bottom <= innerHeight && (one === top || one.contains(top) || top?.contains(one));
     }));
+    if (width < 1024) await openPart(page, 'Mis materias');
     await page.getByRole('textbox', { name: 'Notas' }).scrollIntoViewIfNeeded();
     expect(await seen()).toBe(true);
     await openSearch(page);

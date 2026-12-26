@@ -1,7 +1,7 @@
 // R141: la política de producción (vercel.json) no estorba en ninguna vista y sí bloquea lo ajeno, en los tres motores.
 // `page` falla si algo se bloquea: el navegador lo anota en la consola.
 import vercel from '../../vercel.json' with { type: 'json' };
-import { calendarItem, card, createAccount, expect, notice, openResult, openSearch, openTab, planCsv, reviewPlans, settled, test } from './support.mjs';
+import { calendarItem, card, createAccount, expect, notice, openResult, openSearch, openTab, planCsv, reviewPlans, settled, test, openPart } from './support.mjs';
 
 const dialog = (page) => page.getByRole('dialog');
 /** Ni React ni Radix pueden haber insertado una hoja de estilo: la política la bloquearía. */
@@ -145,14 +145,15 @@ test('con cuenta de administrador: planificador, exportaciones, horarios, cuenta
   await expectNoStyleSheets(page);
 });
 
-test('en el celular: la búsqueda, las materias y el bloque personal se abren en hojas', async ({ page }) => {
+test('en el celular: las tres partes, la semana y el bloque personal en una hoja', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto('/planificador');
   await openSearch(page);
   await openFilterLists(page);
   await openResult(page, 'Cálculo Diferencial');
-  await page.getByRole('button', { name: 'Ver mi horario' }).click();
-  await expect(dialog(page)).toHaveCount(0);
+  await openPart(page, 'Mis materias');
+  await openPart(page, 'Horario');
+  await page.getByRole('radio', { name: 'Semana' }).click();
   await openAndClose(page, page.getByRole('button', { name: 'Bloque personal', exact: true }), 'Nuevo bloque personal');
   await expectNoStyleSheets(page);
 });
