@@ -167,6 +167,9 @@ test('R058: elegir otro grupo y volver enseguida al de antes deja el de antes, a
 });
 
 test('R058: otra acción a mitad del movimiento se atiende y todo queda en su lugar', async ({ page, request }) => {
+  // Alto de sobra para cualquier ficha abierta. Si no cabe, la columna se corre para mostrarla y ahí se queda al cerrarla. En
+  // 720 px cabe o no según cómo dibuje la letra cada sistema: con 0,1 px más por letra, dos salones ocupan otro renglón.
+  await page.setViewportSize({ width: 1280, height: 900 });
   await openPlanner(page, request, 'invitado', SIX);
   const first = SIX[0][0];
   const tops = () => page.getByRole('article').evaluateAll((cards) => cards.map((card) => Math.round(card.getBoundingClientRect().top)));

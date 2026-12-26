@@ -11,10 +11,10 @@
   },
   "number": 16,
   "number_note": "El contrato asignaría el 12 (máximo previo 11). nexo-1.0 reserva del 8 al 15 para otras features, así que se usa el 16, por confirmar con la aprobación del funcional. Falta el issue de reserva que pide el README.",
-  "revision": 44,
+  "revision": 45,
   "status": "archived",
   "created_at": "2026-12-23T04:24:27Z",
-  "updated_at": "2026-12-26T19:09:33Z",
+  "updated_at": "2026-12-26T19:22:12Z",
   "openspec": {
     "root": "openspec",
     "change_name": "sdd-16-calendar-visible-days",
@@ -333,7 +333,7 @@
       "specs.design-system": "65eddc3995f663b3090c742e0c42ccf9faf1174cf047eac74e676359355fd2f5",
       "specs.offer-administration": "1eeb08f1f5e887ad6df3b70b20f17b567289154d279c2242006f76809a4efb53",
       "specs.planner-web": "c76e82fd2860c1dd490da239821c49319cb79ff97db57fcdea1014ab18942c35",
-      "code": "4e6fb8f385bd232fce7dc5912fb9b228068e15deffe378d7519955c5f19180d1"
+      "code": "6b9aa0b1592e1abd02e6caed2f39820501295c18019cd1f5d9d74855aff1f80b"
     },
     "evidence": [
       "Compilado de cero: tipos del servidor y de la interfaz sin errores. test:unit 140/140, test:e2e 208/208, test:db 14/14 (PostgreSQL 16 temporal), web:test 98/98, sdd-policy 15/15.",
@@ -345,9 +345,10 @@
       "No comprobado: la CI de GitHub, que corre al subir la rama; un Safari real; y R061 con varias sedes y planes en Neon.",
       "inputs.code: sha256 de la lista ordenada «ruta sha256» de los 348 archivos que cambian, sin sdd/ ni openspec/ y con saltos de línea LF.",
       "Primera corrida de la CI en la PR: 282 pasan y 6 fallan. Cinco, porque el navegador separaba por sílabas los salones de las tarjetas de grupo aunque la palabra cupiera en la línea siguiente; aquí no se veía porque el Chrome de las pruebas arranca sin el diccionario de español. Corregido en GroupCards con Words. La sexta, porque la prueba leía «4.8e-12%» como 12 %; se corrigió la lectura y el límite no cambió.",
-      "Con ese diccionario puesto se reprodujeron las cinco fallas y, ya corregido, pasan 284/284 en Chrome, 11/11 de movimiento y web:test 98/98."
+      "Con ese diccionario puesto se reprodujeron las cinco fallas y, ya corregido, pasan 284/284 en Chrome, 11/11 de movimiento y web:test 98/98.",
+      "Segunda corrida de la CI en la PR: 298 pasan y 1 falla, la de R058 «otra acción a mitad del movimiento». La columna se había corrido 14 px para mostrar completa la ficha abierta, que es lo previsto; la prueba suponía que siempre cabe. Se reprodujeron los mismos números con 0,1 px más por letra. Se le dio a la prueba una ventana de 900 px de alto y la comparación no cambió. Después se corrió solo esa prueba: 21/21, con seis anchos de letra. No cambia código de la aplicación."
     ],
-    "verified_at": "2026-12-26T19:09:33Z"
+    "verified_at": "2026-12-26T19:22:12Z"
   },
   "history": [
     {
@@ -697,6 +698,12 @@
       "event": "verification_refreshed",
       "status": "archived",
       "detail": "Corregidos los fallos de la primera corrida de la CI en la PR. Sin cambios de requisitos ni de tareas."
+    },
+    {
+      "at": "2026-12-26T19:22:12Z",
+      "event": "verification_refreshed",
+      "status": "archived",
+      "detail": "Corregido el fallo de la segunda corrida de la CI en la PR. Sin cambios de requisitos ni de tareas."
     }
   ]
 }
