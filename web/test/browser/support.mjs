@@ -284,6 +284,9 @@ export function findProblems() {
       if (overflowX !== 'visible' && (text.right > frame.right + 1 || text.left < frame.left - 1)) problems.add(`${name} queda cortado a lo ancho`);
       if (!scrolls && ['hidden', 'clip'].includes(overflowY) && text.bottom > frame.bottom + 2) problems.add(`${name} queda cortado a lo alto`);
     }
+    // Con sílabas en un texto de varias palabras se parten también las que caben. Sin el diccionario de español no se vería. Lo
+    // que va unido con un espacio que no se parte, como «AULA 804», cuenta como una sola palabra.
+    if (getComputedStyle(parent).hyphens === 'auto' && /\S \S/.test(node.data)) problems.add(`${name} separa por sílabas todo el texto`);
     for (const { 0: word, index } of node.data.matchAll(/[\p{L}\p{N}]+/gu)) {
       range.setStart(node, index);
       range.setEnd(node, index + word.length);

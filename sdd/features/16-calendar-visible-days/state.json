@@ -11,10 +11,10 @@
   },
   "number": 16,
   "number_note": "El contrato asignaría el 12 (máximo previo 11). nexo-1.0 reserva del 8 al 15 para otras features, así que se usa el 16, por confirmar con la aprobación del funcional. Falta el issue de reserva que pide el README.",
-  "revision": 43,
+  "revision": 44,
   "status": "archived",
   "created_at": "2026-12-23T04:24:27Z",
-  "updated_at": "2026-12-26T18:22:00Z",
+  "updated_at": "2026-12-26T19:09:33Z",
   "openspec": {
     "root": "openspec",
     "change_name": "sdd-16-calendar-visible-days",
@@ -333,7 +333,7 @@
       "specs.design-system": "65eddc3995f663b3090c742e0c42ccf9faf1174cf047eac74e676359355fd2f5",
       "specs.offer-administration": "1eeb08f1f5e887ad6df3b70b20f17b567289154d279c2242006f76809a4efb53",
       "specs.planner-web": "c76e82fd2860c1dd490da239821c49319cb79ff97db57fcdea1014ab18942c35",
-      "code": "8c9db8e5d97d14e11cb8e40c6351d3b99f84255f062d8eab89548b22102eb18e"
+      "code": "4e6fb8f385bd232fce7dc5912fb9b228068e15deffe378d7519955c5f19180d1"
     },
     "evidence": [
       "Compilado de cero: tipos del servidor y de la interfaz sin errores. test:unit 140/140, test:e2e 208/208, test:db 14/14 (PostgreSQL 16 temporal), web:test 98/98, sdd-policy 15/15.",
@@ -343,9 +343,11 @@
       "openspec validate: válido. Con --strict, 12 requisitos pasan de los 500 caracteres recomendados: es una advertencia de largo, y la CI no usa esa opción.",
       "La interfaz que sirve Docker en local es la misma que se compiló y probó aquí.",
       "No comprobado: la CI de GitHub, que corre al subir la rama; un Safari real; y R061 con varias sedes y planes en Neon.",
-      "inputs.code: sha256 de la lista ordenada «ruta sha256» de los 347 archivos que cambian, sin sdd/ ni openspec/ y con saltos de línea LF."
+      "inputs.code: sha256 de la lista ordenada «ruta sha256» de los 348 archivos que cambian, sin sdd/ ni openspec/ y con saltos de línea LF.",
+      "Primera corrida de la CI en la PR: 282 pasan y 6 fallan. Cinco, porque el navegador separaba por sílabas los salones de las tarjetas de grupo aunque la palabra cupiera en la línea siguiente; aquí no se veía porque el Chrome de las pruebas arranca sin el diccionario de español. Corregido en GroupCards con Words. La sexta, porque la prueba leía «4.8e-12%» como 12 %; se corrigió la lectura y el límite no cambió.",
+      "Con ese diccionario puesto se reprodujeron las cinco fallas y, ya corregido, pasan 284/284 en Chrome, 11/11 de movimiento y web:test 98/98."
     ],
-    "verified_at": "2026-12-26T18:21:35Z"
+    "verified_at": "2026-12-26T19:09:33Z"
   },
   "history": [
     {
@@ -689,6 +691,12 @@
       "event": "archived",
       "status": "archived",
       "detail": "Specs sincronizadas, specs globales actualizadas y feature movida a sdd/features."
+    },
+    {
+      "at": "2026-12-26T19:09:33Z",
+      "event": "verification_refreshed",
+      "status": "archived",
+      "detail": "Corregidos los fallos de la primera corrida de la CI en la PR. Sin cambios de requisitos ni de tareas."
     }
   ]
 }

@@ -64,8 +64,9 @@ async function frames(page, action, milliseconds = 500) {
         const place = (element) => { const { top, bottom } = element.getBoundingClientRect(); return { top: top - edge, bottom: bottom - edge }; };
         const panel = [...bar.querySelectorAll('[role=group], [role=group][inert]')].at(-1) ?? bar.querySelector('[inert]');
         const own = place(bar);
-        // Los filtros se descubren con un recorte: lo que falta por descubrir no se ve.
-        const cut = panel ? Number(/inset\([^)]*?([\d.]+)%/.exec(getComputedStyle(panel).clipPath)?.[1] ?? 0) / 100 : 0;
+        // Los filtros se descubren con un recorte: lo que falta por descubrir no se ve. Al terminar, el navegador lo escribe con
+        // exponente, como «4.8e-12%».
+        const cut = panel ? Number(/([\d.]+(?:e[+-]?\d+)?)%/.exec(getComputedStyle(panel).clipPath)?.[1] ?? 0) / 100 : 0;
         seen.push({ top: own.top, bottom: own.bottom, panel: panel ? panel.getBoundingClientRect().height * (1 - cut) : 0, scroll: scroller.scrollTop,
           view: scroller.clientHeight, cards: [...scroller.querySelectorAll('article')].map((card) => ({ name: card.querySelector('button').textContent, ...place(card) })) });
         if (performance.now() - start < limit) requestAnimationFrame(look);

@@ -75,6 +75,7 @@ El ancho de la letra depende de lo que mida la columna de un día:
 | Menos de 95 px | `62.5%` | `62.5%` |
 
 - Una palabra que no cabe sola en su columna usa el ancho de 62,5 %. Si ni así cabe, se separa por sílabas.
+- Una palabra que sí cabe pasa entera a la línea siguiente. Los salones usan `Words` para eso, también en las tarjetas de grupo: `hyphens: auto` en todo un texto parte las que caben.
 - La vista previa de un grupo puede usar una letra más pequeña que la del resto, pero nunca menos de 9 px.
 - Si la semana no cabe ni con 9 px, se queda en 9 y se desplaza solo el calendario.
 - Si la persona fijó una letra mínima en su navegador, se respeta: no se usa ninguna más pequeña.

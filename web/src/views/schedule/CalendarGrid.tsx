@@ -11,6 +11,7 @@ import { paint } from '../../ui/paint.ts';
 import styles from './Calendar.module.css';
 import type { Ghost } from './preview.ts';
 import { WeekFit } from './WeekFit.tsx';
+import { Words } from './Words.tsx';
 
 /** Lo que se puede hacer en el calendario. En un horario de solo lectura solo está `onOpen`. */
 export interface GridActions {
@@ -133,11 +134,6 @@ function Reveal({ ghosts }: { ghosts: Ghost[] }) {
 }
 /** Espacio que se deja alrededor de lo que se descubre, en píxeles. */
 const AIR = 8;
-
-/** Cada palabra pasa entera a la línea siguiente; solo se parte la que no cabe sola en la columna ni con la letra más angosta. */
-function Words({ text }: { text: string }) {
-  return text.split(' ').map((word, index) => <Fragment key={index}>{index > 0 && ' '}<span className={styles.word}>{word}</span></Fragment>);
-}
 
 /** Nombre de la materia. Con una palabra muy larga usa la letra más angosta, salvo donde `WeekFit` mide cada palabra. */
 const Title = ({ text }: { text: string }) => <strong className={classes(/\S{15}/.test(text) && styles.long)}><Words text={text} /></strong>;

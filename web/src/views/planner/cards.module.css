@@ -47,7 +47,7 @@
 .teacher { font-weight: 500; }
 .teacher svg, .campus svg { margin-top: 1px; color: var(--text-muted); }
 .class { display: grid; grid-template-columns: 34px 88px minmax(0, 1fr); gap: 0 8px; align-items: center; min-height: 24px; font-variant-numeric: tabular-nums; }
-.class b { font-weight: 600; hyphens: auto; }
+.class b { font-weight: 600; }
 .day {
   display: grid; place-items: center; width: 34px; height: 22px; border: 1px solid transparent; border-radius: var(--radius-small);
   background: var(--tint-strong); color: light-dark(var(--link), var(--text)); font-size: var(--size-tiny); font-weight: 600;

@@ -7,6 +7,7 @@ import { stretches } from '../../format/week.ts';
 import { TextButton } from '../../ui/Button.tsx';
 import { Chip } from '../../ui/Chip.tsx';
 import { classes } from '../../ui/classes.ts';
+import { Words } from '../schedule/Words.tsx';
 import styles from './cards.module.css';
 import { usePlanning } from './planning.ts';
 import { shown } from './shown.ts';
@@ -102,7 +103,7 @@ const GroupCard = memo(function GroupCard({ subject, group, option, chosen, take
                 <span key={`${slot.day}-${slot.startHour}-${slot.room}`} className={classes(styles.class, crossed(slot) && styles.crossed)}>
                   <span className={styles.day}>{shortDay(slot.day)}</span>
                   <span>{hourRange(slot)}</span>
-                  <b>{slot.room || 'Sin salón'}</b>
+                  <b><Words text={slot.room || 'Sin salón'} /></b>
                 </span>
               ))}
             </span>
