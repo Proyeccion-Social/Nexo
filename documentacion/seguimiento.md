@@ -9,7 +9,7 @@ Este archivo es el punto de entrada para quien herede el proyecto. El detalle de
 - Nexo es un planificador de horarios para estudiantes de la Universidad Distrital. No es un sistema oficial.
 - Funciona en local. **No está desplegado.**
 - `develop` tiene lo último. `main` conserva la versión anterior.
-- De las 12 features planeadas para la 1.0 (6 a 17) hay 10 terminadas. Faltan la 12 (parte ya la adelantó la 16) y la 17.
+- De las 12 features planeadas para la 1.0 (6 a 17) hay 11 terminadas: 10 están en `develop` y la 12, en su rama, a la espera de su PR. Falta la 17.
 
 ## Features
 
@@ -22,7 +22,7 @@ Este archivo es el punto de entrada para quien herede el proyecto. El detalle de
 | 9 | `accounts-session-verification` | Sesión persistente, verificación y recuperación de cuentas | En `develop` |
 | 10 | `feedback-reports` | Reportes con seguimiento, bandeja e historial | En `develop` |
 | 11 | `web-app-and-design-system` | Aplicación web y sistema de diseño | En `develop` |
-| 12 | `planner-experience` | Rediseño del flujo del planificador | **Pendiente** |
+| 12 | `planner-experience` | Rediseño del flujo del planificador: materias sin grupo, filtros completos, deshacer y rehacer, horarios en pestañas, comparación y uso en celular | **En `feature/12-planner-experience`**, sin PR ni archivar |
 | 13 | `account-and-feedback-ui` | Mi cuenta, mis reportes y bandeja de administración | En `develop` |
 | 14 | `study-plan-and-offer-import` | Planes de estudio desde CSV y estado de las cargas | En `develop` |
 | 15 | `release-readiness` | Cabeceras de seguridad, respaldo, flujos críticos, demo y guías, todo en local | En `develop` |
@@ -35,13 +35,13 @@ El funcional, el técnico, las tareas y la verificación de cada feature archiva
 
 **Desarrollo**
 
-- Feature 12, según las Exclusiones de la 16: deshacer y rehacer, la canasta, el contador de créditos animado y las transiciones entre vistas. En la búsqueda: los demás filtros (días, franja, docente, tipo y sin choque), cargar más resultados, guardar la búsqueda en la dirección y decir cuántos grupos son compatibles sin abrir la materia.
+- Feature 12: revisar la rama, archivarla, abrir su PR y fusionarla.
 - Feature 17: la función que lee los PDF en producción, las reglas de `web/vercel.json`, el respaldo diario, el despliegue y la revisión final de accesibilidad.
 
 **Datos**
 
 - Los planes de estudio oficiales ya están en [`data/study-plans`](../data/study-plans/README.md). Falta cargarlos en la base real (`pnpm run db:import-plans`) y actualizarlos cuando la universidad publique cambios.
-- Las migraciones `0008` y `0009` ya están aplicadas en Neon (26-dic-2026).
+- Las migraciones `0008` y `0009` ya están aplicadas en Neon (26-dic-2026). **Falta la `0005`**, de la feature 12: el workflow de migraciones la aplica al llegar a `develop`. Hasta entonces, la API de esa rama no funciona con la base de Neon. Para verla, `pnpm run demo`.
 
 **Sin probar todavía**
 
@@ -49,7 +49,8 @@ El funcional, el técnico, las tareas y la verificación de cada feature archiva
 - Restaurar un respaldo en Neon. El respaldo desde Neon se hizo el 26-dic-2026; restaurar solo se ha probado en PostgreSQL local.
 - Envío real de correos (SQS y SES).
 - Cookie segura sobre HTTPS.
-- Safari real y lector de pantalla.
+- Safari real, un celular o una tableta de verdad, y lector de pantalla.
+- La migración `0005` en Neon. En PostgreSQL local, con cuentas y horarios ficticios, conservó todo.
 - Despliegue en Vercel, incluidas las cabeceras de seguridad de `web/vercel.json`.
 
 **Depende de los organizadores**
@@ -72,6 +73,7 @@ Se agrega una línea por cada feature o decisión importante, la más reciente a
 
 | Fecha | Qué pasó |
 | --- | --- |
+| 26-dic-2026 | Feature 12 terminada en su rama: planificador rediseñado para computador, tableta y celular. Agrega la migración `0005`, que se puede aplicar después de la `0009`. |
 | 26-dic-2026 | La 15 incorpora lo de la 16: su migración pasa a ser la `0009` y el despliegue, la feature 17. |
 | 26-dic-2026 | Feature 16 en `develop`: calendario y búsqueda rediseñados y planes de estudio oficiales. |
 | 25-dic-2026 | Feature 15 terminada: cabeceras de seguridad, respaldo y restauración, demo local, flujos críticos en tres navegadores y guías. El despliegue pasa a una feature posterior. Una migración corrige el semestre de ingreso (`2024-3`). |

@@ -176,3 +176,14 @@ for (const [scheme, width] of [['light', 1366], ['dark', 1024], ['light', 360], 
     await expect(group(card(page, NAME), '020-82')).toBeInViewport();
   });
 }
+
+test('R037: en un horario de otro semestre se ven los datos de una clase, y nada que cambie el horario', async ({ page, account }) => {
+  const { id } = await account.schedule('Pasado', [GROUPS[0]]);
+  await account.setup('archive');
+  await page.goto(`/horarios/${id}`);
+  await calendarItem(page, /^Cálculo Diferencial.*Miércoles/).click();
+  await expect(details(page)).toContainText('Grupo 020-81');
+  await expect(details(page)).toContainText('SABIO CALDAS');
+  await expect(details(page).getByRole('button')).toHaveCount(1);
+  await expect(details(page).getByRole('button', { name: 'Cerrar' })).toBeVisible();
+});

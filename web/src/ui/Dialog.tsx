@@ -7,6 +7,28 @@ import { LayerContext } from './layer.ts';
 import { dismiss } from './motion.ts';
 import { useToastHost } from './Toast.tsx';
 
+const GESTURES = ['wheel', 'touchmove'];
+
+/** Si a `element` todavía le queda por desplazar hacia donde va la rueda. Con el dedo aún no se sabe hacia dónde va. */
+function canMove(element: Element, event: Event): boolean {
+  const { overflowX, overflowY } = getComputedStyle(element);
+  const { scrollTop, scrollHeight, clientHeight, scrollWidth, clientWidth } = element;
+  if (/auto|scroll/.test(overflowX) && scrollWidth > clientWidth) return true;
+  if (!/auto|scroll/.test(overflowY) || scrollHeight <= clientHeight) return false;
+  if (!(event instanceof WheelEvent)) return true;
+  return event.deltaY < 0 ? scrollTop > 0 : scrollTop + clientHeight < scrollHeight - 1;
+}
+
+/** No deja que la rueda o el dedo muevan la página desde un diálogo. Lo que se desplaza dentro de él sigue igual. */
+function holdPage(event: Event): void {
+  if (event instanceof WheelEvent ? event.ctrlKey : (event as TouchEvent).touches.length > 1) return; // Acercar o alejar.
+  if ((event.target as Element).matches('input[type=range]')) return;
+  for (let element = event.target as Element | null; element && element.tagName !== 'DIALOG'; element = element.parentElement) {
+    if (canMove(element, event)) return;
+  }
+  event.preventDefault();
+}
+
 interface DialogProps {
   title: string;
   /** Hoja lateral, o inferior en el celular. */
@@ -34,10 +56,16 @@ export function Dialog({ title, sheet = false, onClose, footer, children }: Dial
     const { classList, clientWidth } = document.documentElement;
     classList.toggle('gutter', innerWidth > clientWidth);
     classList.add('locked');
+    // `locked` no basta después de un fundido: la barra se queda puesta (crossfade.ts).
+    // En el documento: sobre el fondo oscuro, el navegador no espera lo que diga el diálogo. Es una sola aunque haya dos abiertos.
+    for (const name of GESTURES) document.addEventListener(name, holdPage, { passive: false });
     return () => {
       dismiss(dialog, sheet);
       dialog.close();
-      if (!document.querySelector('dialog[open]')) classList.remove('locked', 'gutter');
+      if (!document.querySelector('dialog[open]')) {
+        classList.remove('locked', 'gutter');
+        for (const name of GESTURES) document.removeEventListener(name, holdPage);
+      }
       if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true });
     };
   }, [dialog, sheet]);

@@ -1,7 +1,8 @@
-import { Plus } from 'lucide-react';
+import { Columns2, Plus } from 'lucide-react';
 import { Tabs } from 'radix-ui';
 import { memo, useMemo, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
+import { useNavigate } from 'react-router';
 import type { Block, Group, Schedule, SlotTime, Subject } from '../../api/types.ts';
 import { activities } from '../../format/activity.ts';
 import type { CalendarItem } from '../../format/items.ts';
@@ -27,9 +28,12 @@ import { HistoryButtons } from './HistoryButtons.tsx';
 import styles from './planner.module.css';
 import { usePlanning } from './planning.ts';
 import { run } from './run.ts';
-import { CreateDialog } from './ScheduleDialogs.tsx';
+import { dialogPiece } from '../../ui/piece.tsx';
 import { ScheduleMenu, ScheduleTabs } from './ScheduleTabs.tsx';
 import { shown, subjectKey } from './shown.ts';
+
+const CreateDialog = dialogPiece(() => import('./ScheduleDialogs.tsx').then((module) => module.CreateDialog));
+const OnlyOneDialog = dialogPiece(() => import('./ScheduleDialogs.tsx').then((module) => module.OnlyOneDialog));
 
 /** Materia con sus grupos a la vista, que el calendario podría mostrar. */
 export interface Offered {
@@ -68,6 +72,8 @@ export const CalendarPane = memo(function CalendarPane(props: CalendarPaneProps)
   const account = useAccount();
   const [creating, setCreating] = useState(false);
   const saved = editable(planner);
+  const [alone, setAlone] = useState(false);
+  const navigate = useNavigate();
   const dialog = creating && <CreateDialog suggestedName={`Horario ${saved.length + 1}`} onClose={() => setCreating(false)} />;
   if (!schedule) {
     return (
@@ -81,11 +87,19 @@ export const CalendarPane = memo(function CalendarPane(props: CalendarPaneProps)
       </div>
     );
   }
-  const others = { schedule, onOpen: onSchedule, onCreate: () => setCreating(true) };
+  /** Con el que sigue en la lista; ahí se puede elegir otro. */
+  function compare(): void {
+    const at = saved.findIndex(({ id }) => id === schedule!.id);
+    const other = saved[at + 1] ?? saved[at - 1];
+    if (other) void navigate(`/planificador/comparar/${schedule!.id}/${other.id}`);
+    else setAlone(true);
+  }
+  const others = { schedule, onOpen: onSchedule, onCreate: () => setCreating(true), onCompare: compare };
   return (
     <Work tabs={tabbed ? String(schedule.id) : null} onTab={(id) => onSchedule(Number(id))} stage={<div className={styles.stage} hidden={!visible}><Stage {...props} schedule={schedule} /></div>} head={<>
       {/* En el mismo lugar que arriba: es el mismo diálogo, aunque al crear el primero cambie lo que hay detrás. */}
       {dialog}
+      {alone && <OnlyOneDialog target={{ id: schedule.id as number, name: schedule.name }} onClose={() => setAlone(false)} />}
       <div className={styles.head}>
         <div className={classes(styles.title, guest && styles.guest)}>
           <Heading title="Planificador" hidden={tabbed}>{schedule.name}</Heading>
@@ -96,6 +110,7 @@ export const CalendarPane = memo(function CalendarPane(props: CalendarPaneProps)
         <div className={styles.tools} hidden={!visible}>
           <HistoryButtons schedule={schedule} />
           <Button className={styles.build} aria-expanded={building} onClick={onBuild}><Plus size={16} aria-hidden="true" />Bloque personal</Button>
+          {tabbed && <Button className={styles.compare} aria-label="Comparar" title="Comparar con otro horario" onClick={compare}><Columns2 size={18} aria-hidden="true" /><span>Comparar</span></Button>}
           <ExportMenu className={styles.export} schedule={schedule} />
           {guest && <Button variant={schedule.entries.length ? 'primary' : 'default'} onClick={account.login}>Guardar horario</Button>}
         </div>
@@ -121,7 +136,7 @@ function Work({ tabs, onTab, head, stage }: { tabs: string | null; onTab: (tab: 
 
 /** Calendario con lo que se está comparando, el color en prueba y el bloque que se arma. Es lo único que se dibuja con ellos. */
 function Stage({ schedule, held: holding, day, onDay, offered, onSubject, onBlock, onSlot }: CalendarPaneProps & { schedule: Schedule }) {
-  const { held, preview: pointed, trial, draft } = useStore(shown);
+  const { held, preview: pointed, crossings, trial, draft } = useStore(shown);
   const preview = held ?? pointed;
   const { details, open } = useDetails(schedule, onSubject);
   const visible = useMemo(() => {
@@ -154,7 +169,7 @@ function Stage({ schedule, held: holding, day, onDay, offered, onSubject, onBloc
 
   return (
     <>
-      <Calendar fill views held={holding} schedule={visible} day={day} onDay={onDay} ghosts={ghosts} candidates={draft ? ghosts : candidates}
+      <Calendar fill views held={holding} crossings={crossings ?? undefined} schedule={visible} day={day} onDay={onDay} ghosts={ghosts} candidates={draft ? ghosts : candidates}
         compared={compared && current ? compared.subject.id : null}
         onOpen={(item, element) => { if (item.entry) open(item, element); else onBlock(item.block!); }} onCreate={onSlot}
         onMove={(block, slot) => run({ type: 'updateBlock', blockId: block.id, changes: slot }, `${block.label}: ${slotSpoken(slot)}.`)} />

@@ -1,4 +1,4 @@
-import { Check, ChevronDown, Copy, EllipsisVertical, Pencil, Plus, Trash2, TriangleAlert } from 'lucide-react';
+import { Check, ChevronDown, Columns2, Copy, EllipsisVertical, Pencil, Plus, Trash2, TriangleAlert } from 'lucide-react';
 import { Tabs } from 'radix-ui';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { Schedule } from '../../api/types.ts';
@@ -8,9 +8,12 @@ import { usePlanner } from '../../state/context.ts';
 import { duplicateSchedule, editable } from '../../state/planner.ts';
 import { Button, IconButton } from '../../ui/Button.tsx';
 import { Menu, type MenuOption } from '../../ui/Menu.tsx';
+import { dialogPiece } from '../../ui/piece.tsx';
 import { toast } from '../../ui/Toast.tsx';
 import styles from './planner.module.css';
-import { DeleteDialog, RenameDialog } from './ScheduleDialogs.tsx';
+
+const RenameDialog = dialogPiece(() => import('./ScheduleDialogs.tsx').then((module) => module.RenameDialog));
+const DeleteDialog = dialogPiece(() => import('./ScheduleDialogs.tsx').then((module) => module.DeleteDialog));
 
 interface ScheduleTabsProps {
   /** El que está abierto. */
@@ -18,6 +21,8 @@ interface ScheduleTabsProps {
   onOpen: (id: number) => void;
   /** Pide el diálogo para crear uno. No se llama si ya no caben más. */
   onCreate: () => void;
+  /** Compara el abierto con otro. */
+  onCompare: () => void;
 }
 
 /** Acciones de los horarios de la cuenta, iguales en las pestañas y en el menú, y los diálogos que abren. */
@@ -87,7 +92,7 @@ export function ScheduleTabs(props: ScheduleTabsProps) {
 
 /** Lo mismo en un solo menú, para pantallas de menos de 1024 px. */
 export function ScheduleMenu(props: ScheduleTabsProps) {
-  const { schedule, onOpen } = props;
+  const { schedule, onOpen, onCompare } = props;
   const { saved, full, options, create, dialogs } = useActions(props);
   return (
     <>
@@ -100,6 +105,7 @@ export function ScheduleMenu(props: ScheduleTabsProps) {
             label: 'Nuevo horario', note: full ? `Ya tienes ${MAX_SCHEDULES}, que es el máximo` : `Tienes ${saved.length} de ${MAX_SCHEDULES}`,
             icon: full ? <TriangleAlert size={18} /> : <Plus size={18} />, separated: true, onSelect: create,
           },
+          { label: 'Comparar horarios', icon: <Columns2 size={18} />, onSelect: onCompare },
           ...options.map((option) => ({ ...option, label: `${option.label} «${schedule.name}»` })),
         ]} />
       {dialogs}

@@ -194,6 +194,41 @@ test('R058: otra acción a mitad del movimiento se atiende y todo queda en su lu
   await expect(page.locator('[inert] article, article[inert]')).toHaveCount(0);
 });
 
+for (const reducedMotion of ['no-preference', 'reduce']) {
+  test(`R058: al elegir un grupo que se cruza se resalta con cuál${reducedMotion === 'reduce' ? ', sin mover nada' : ', y su tarjeta tiembla apenas'}`, async ({ page, request }) => {
+    await page.emulateMedia({ reducedMotion });
+    // 020-83 es de 9 a 11, a la misma hora que Bases de Datos II.
+    await openPlanner(page, request, 'invitado', [[NAME, '020-81'], ['Bases de Datos II', '020-81']]);
+    await face(page, NAME).click();
+    await expect(group(picker(page), '020-83')).toHaveAttribute('aria-disabled', 'true');
+    const [other, own] = [/^Bases de Datos II/, /^Cálculo Diferencial/].map((name) => calendarItem(page, name).first());
+    const outline = (item) => item.evaluate((element) => getComputedStyle(element).outlineStyle);
+    expect(await outline(other)).toBe('none');
+    await settled(page);
+    const card = group(picker(page), '020-83').locator('..');
+    await card.scrollIntoViewIfNeeded();
+    const before = await card.boundingBox();
+    await card.evaluate((element) => {
+      const seen = window.__card = [];
+      let left = 60;
+      const look = () => { seen.push(element.getBoundingClientRect().left); if (left--) requestAnimationFrame(look); };
+      requestAnimationFrame(look);
+    });
+    // Está marcado como no disponible, y Playwright no le hace clic si no se le pide.
+    await group(picker(page), '020-83').click({ force: true });
+    await expect.poll(() => outline(other)).toBe('solid');
+    expect(await outline(own)).toBe('none');
+    // Se quita solo, y nada cambió.
+    await expect.poll(() => outline(other)).toBe('none');
+    const moved = (await page.evaluate(() => window.__card)).map((left) => Math.abs(left - before.x));
+    expect(Math.max(...moved)).toBeLessThanOrEqual(3.01);
+    if (reducedMotion === 'reduce') expect(Math.max(...moved)).toBe(0);
+    else expect(Math.max(...moved)).toBeGreaterThan(1);
+    expect(await card.boundingBox()).toEqual(before);
+    await expect(calendarItem(page, /^Cálculo Diferencial, Grupo 020-81/)).toHaveCount(2);
+  });
+}
+
 test('R058: con movimiento reducido no se mueve nada y el resultado es el mismo', async ({ page, request }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openPlanner(page, request, 'invitado', SIX);
@@ -208,6 +243,8 @@ test('R058: con movimiento reducido no se mueve nada y el resultado es el mismo'
   await page.getByRole('button', { name: `Quitar ${FREE}` }).click();
   await expect(page.getByRole('article')).toHaveCount(5);
   await page.getByRole('button', { name: 'Guardar horario' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   expect(await page.evaluate(() => [window.__animations, document.getAnimations().length])).toEqual([0, 0]);

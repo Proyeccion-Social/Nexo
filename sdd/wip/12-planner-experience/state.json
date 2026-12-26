@@ -11,10 +11,10 @@
   },
   "number": 12,
   "number_note": "Número reservado en nexo-1.0 para esta feature. Falta el issue de reserva que pide el README.",
-  "revision": 14,
+  "revision": 15,
   "status": "implementing",
   "created_at": "2026-12-26T19:53:28Z",
-  "updated_at": "2026-12-26T16:42:37Z",
+  "updated_at": "2026-12-26T19:17:19Z",
   "openspec": {
     "root": "openspec",
     "change_name": "sdd-12-planner-experience",
@@ -178,8 +178,8 @@
     "tasks": {
       "path": "tasks/tasks.json",
       "path_scope": "feature",
-      "revision": 6,
-      "sha256": "428eb1883523b5f3dc54d5cca44d31ecc50d3bbea4c72dd21a523abba18d8fcf",
+      "revision": 7,
+      "sha256": "88ae7f97cc6148bda2ef56b811b11cbc5b0fec75ee216a3106d0c47dcfda0e0e",
       "inputs": {
         "functional": "5bcce18e3e5ce187920b9e56ae7b8a7c5f3d7a2376b2a9b6dfe413f9689302b8",
         "technical": "e321f84ebb96fbb005769dd867c55e20f441b2a5021bd6c74a9f91cf90637756"
@@ -221,10 +221,10 @@
     "tasks_md": {
       "path": "openspec/changes/sdd-12-planner-experience/tasks.md",
       "path_scope": "project",
-      "revision": 6,
-      "sha256": "66f02b9eff38b04b08bedf690ab5707a8a279ae309050d59372ab50b3756b81f",
+      "revision": 7,
+      "sha256": "4720d00af5ac7d6dac69db4dec7528734089c1d9e7de80a9e1d0325d158c7b72",
       "inputs": {
-        "tasks": "428eb1883523b5f3dc54d5cca44d31ecc50d3bbea4c72dd21a523abba18d8fcf"
+        "tasks": "88ae7f97cc6148bda2ef56b811b11cbc5b0fec75ee216a3106d0c47dcfda0e0e"
       },
       "valid": true
     }
@@ -355,6 +355,12 @@
       "event": "tasks_done",
       "status": "implementing",
       "detail": "Terminadas T023, T024."
+    },
+    {
+      "at": "2026-12-26T19:17:19Z",
+      "event": "tasks_done",
+      "status": "implementing",
+      "detail": "Terminadas T025, T030, T026, T027, T028, T029."
     }
   ]
 }

@@ -1,9 +1,10 @@
 import { ToggleGroup } from 'radix-ui';
-import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
-import type { Block, Schedule, SlotTime } from '../../api/types.ts';
-import { calendarItems } from '../../format/items.ts';
-import { ALL_DAYS, freeHours, scheduleSlots, visibleWeek } from '../../format/week.ts';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
+import type { Block, Conflict, Schedule, SlotTime } from '../../api/types.ts';
+import { calendarItems, type CalendarItem } from '../../format/items.ts';
+import { ALL_DAYS, freeHours, scheduleSlots, visibleWeek, type Week } from '../../format/week.ts';
 import { DayPicker } from '../../ui/DayPicker.tsx';
+import { piece } from '../../ui/piece.tsx';
 import { useMedia } from '../../ui/useMedia.ts';
 import { chooseView, chosenView, type CalendarView } from '../../state/calendarView.ts';
 import styles from './Calendar.module.css';
@@ -11,7 +12,7 @@ import { CalendarGrid, type GridActions } from './CalendarGrid.tsx';
 import type { Ghost } from './preview.ts';
 
 // Solo la usa un celular, y si la persona la pide (D245).
-const CompactWeek = lazy(() => import('./CompactWeek.tsx').then(({ CompactWeek: view }) => ({ default: view })));
+const CompactWeek = piece(() => import('./CompactWeek.tsx').then((module) => module.CompactWeek));
 
 interface CalendarProps {
   schedule: Schedule;
@@ -37,6 +38,12 @@ interface CalendarProps {
   views?: boolean;
   /** Lo que hay en `ghosts` se quiere ver aunque la pantalla sea angosta: es el grupo de «Ver en mi horario». */
   held?: boolean;
+  /** Cruces que se resaltan: se quiso elegir un grupo que no cabe (R058). */
+  crossings?: Conflict[];
+  /** Días y horas que se dibujan, si los decide quien lo usa: así dos calendarios se pueden comparar. Siempre muestra la semana. */
+  week?: Week;
+  /** Texto que lleva cada clase de una materia, con un borde que la distingue. Por id de materia. */
+  notes?: ReadonlyMap<number, string>;
 }
 
 // Pausa después de la última flecha antes de enviar el cambio (D045).
@@ -45,11 +52,11 @@ const NONE: Ghost[] = [];
 
 /** Semana completa desde 768 px, y un día a la vez en pantallas más angostas. Con `views` se puede escoger. */
 export function Calendar(props: CalendarProps) {
-  const { schedule, day, onDay, ghosts = NONE, candidates = NONE, compared = null, fill = false, views = false, held = false } = props;
+  const { schedule, day, onDay, ghosts = NONE, candidates = NONE, compared = null, fill = false, views = false, held = false, notes, crossings } = props;
   const phone = useMedia('(max-width: 767px)');
   const choosing = useMedia('(max-width: 1023px)') && views;
   const [chosen, setChosen] = useState(() => chosenView());
-  const view = choosing && chosen ? chosen : phone ? 'day' : 'week';
+  const view = props.week ? 'week' : choosing && chosen ? chosen : phone ? 'day' : 'week';
   const narrow = phone || view === 'day';
   const [dragging, setDragging] = useState(false);
   const { moving, drop, nudge } = useMoves(schedule, props.onMove);
@@ -72,14 +79,17 @@ export function Calendar(props: CalendarProps) {
   // En el celular no hay vista previa, salvo la que se pide: solo cuenta el horario. El destino de un bloque que se está moviendo cuenta siempre.
   const slots = useMemo(() => [...scheduleSlots(schedule), ...(narrow ? held ? ghosts : NONE : [...candidates, ...ghosts]), ...(moving ? [moving] : [])],
     [schedule, narrow, held, candidates, ghosts, moving]);
+  const given = props.week;
   const week = useMemo(() => {
+    if (given) return given;
     const visible = visibleWeek(slots);
     return dragging && !narrow ? { ...visible, days: ALL_DAYS } : visible;
-  }, [slots, dragging, narrow]);
+  }, [given, slots, dragging, narrow]);
   const free = useMemo(() => freeHours(week, slots), [week, slots]);
   const items = useMemo(() => calendarItems(schedule).map((item) =>
-    moving && item.block?.id === moving.id ? { ...item, day: moving.day, startHour: moving.startHour, endHour: moving.endHour } : item),
-  [schedule, moving]);
+    moving && item.block?.id === moving.id ? { ...item, day: moving.day, startHour: moving.startHour, endHour: moving.endHour } : item)
+    .map((item) => ({ ...item, note: item.entry && notes?.get(item.entry.subject.id), struck: crossings?.some((crossing) => isIn(crossing, item)) })),
+  [schedule, moving, notes, crossings]);
 
   // El día que se veía pudo quedar fuera: se muestra el más cercano.
   const shownDay = Math.min(Math.max(day, week.days[0]), week.days.at(-1)!);
@@ -96,7 +106,7 @@ export function Calendar(props: CalendarProps) {
     <div className={styles.box} data-motion="box">
       {choosing && switcher()}
       {view === 'week' ? (
-        <Suspense fallback={null}><CompactWeek held={held} week={week} items={items} label={label} ghosts={seen} compared={held ? compared : null} actions={actions} /></Suspense>
+        <CompactWeek held={held} week={week} items={items} label={label} ghosts={seen} compared={held ? compared : null} actions={actions} />
       ) : (
         <>
           <DayPicker days={week.days} day={shownDay} onChange={onDay} />
@@ -118,6 +128,10 @@ export function Calendar(props: CalendarProps) {
     );
   }
 }
+
+/** Si una clase o un bloque del horario es parte de ese cruce. */
+const isIn = ({ day, first, second }: Conflict, item: CalendarItem): boolean => day === item.day && [first, second].some(({ kind, id, startHour, endHour }) =>
+  id === (kind === 'group' ? item.entry?.group.id : item.block?.id) && startHour < item.endHour && item.startHour < endHour);
 
 /** Cuánto hay que deslizar de lado para pasar de día, y el borde que se le deja al gesto de volver del teléfono, en píxeles. */
 const SWIPE = 50;

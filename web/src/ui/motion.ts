@@ -4,6 +4,17 @@ type Pace = 'fade' | 'move' | 'sheet';
 /** La persona pidió menos movimiento en su equipo: no se crea ninguna animación. */
 export const still = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+let paused = false;
+/** Aplica un cambio sin animar lo que mueve: ya se ve de otra forma, como en `crossfade`. */
+export function atOnce(change: () => void): void {
+  paused = true;
+  try {
+    change();
+  } finally {
+    paused = false;
+  }
+}
+
 /** `--time-move` de tokens.css, para lo que avanza por pasos y no con una animación. */
 export const MOVE_MS = 200;
 
@@ -59,9 +70,9 @@ function originOf(root: HTMLElement): DOMPoint {
   return new DOMPoint(left, top);
 }
 
-/** Anota dónde se ve cada elemento marcado, aunque vaya a medio camino. Con movimiento reducido devuelve null. */
+/** Anota dónde se ve cada elemento marcado, aunque vaya a medio camino. Devuelve null si no hay que animar nada. */
 export function watch(root: HTMLElement): Spots | null {
-  if (still()) return null;
+  if (paused || still()) return null;
   const of: Spots['of'] = new Map();
   for (const element of own(root)) {
     const parent = element.parentElement!;
@@ -112,6 +123,12 @@ export function slideFrom(element: HTMLElement, from: DOMRect): void {
   moves.get(element)?.cancel();
   const to = element.getBoundingClientRect();
   slide(element, from.left - to.left, from.top - to.top, timing('move'));
+}
+
+/** Sacude un elemento 3 px a cada lado: lo que se pidió no se puede (D244). */
+export function shake(element: HTMLElement): void {
+  if (still()) return;
+  element.animate([0, -3, 3, -3, 3, 0].map((x) => ({ transform: `translateX(${x}px)` })), { duration: MOVE_MS });
 }
 
 const CLOSED = { opacity: 0, clipPath: 'inset(0 0 100% 0)' };

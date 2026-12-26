@@ -1,0 +1,32 @@
+.page { display: flex; flex-direction: column; gap: 14px; width: 100%; padding: 16px 24px 32px; }
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; }
+.head h1 { font-size: var(--size-section); line-height: 28px; }
+.back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-size: var(--size-text); line-height: 20px; }
+.problem { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.choice { display: flex; align-items: center; gap: 12px; }
+/* El nombre va al lado de la lista: ese alto lo aprovecha el calendario. */
+.choice > :first-child { flex: 1; flex-direction: row; align-items: center; gap: 10px; min-width: 0; }
+.choice label { align-self: center; flex: none; }
+.choice > button { flex: none; }
+/* Los dos calendarios caben en la pantalla, uno al lado del otro; la lista va debajo. */
+.board { display: flex; flex-direction: column; height: max(440px, calc(100dvh - 288px)); }
+.found { display: flex; flex-direction: column; gap: 10px; max-width: 784px; font-size: var(--size-text); line-height: 20px; }
+.found h2 { font-size: var(--size-name); line-height: 24px; }
+.found ul { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.found li { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; overflow-wrap: anywhere; }
+.found li + li { border-top: 1px solid var(--line); }
+.found span { color: var(--text-soft); }
+
+@media (max-width: 1279px) { .page { padding-inline: 16px; } .pair { gap: 16px; } }
+/* Uno debajo del otro: cada uno mide lo que necesite y se desplaza la página. */
+@media (max-width: 1023px) {
+  .pair { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .board { height: auto; }
+}
+@media (max-width: 479px) {
+  .choice { flex-direction: column; align-items: stretch; }
+  .choice > :first-child { flex: none; flex-direction: column; align-items: stretch; gap: 6px; }
+  .choice label { align-self: flex-start; }
+}

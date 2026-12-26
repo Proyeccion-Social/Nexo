@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 6,
+  "revision": 7,
   "plan_revision": 1,
   "tasks": [
     {
@@ -778,9 +778,19 @@
         "En navegador: cada escenario de R180, a 360, 1024 y 1366 px.",
         "Lo que se crea o cambia queda documentado como dice T026."
       ],
-      "status": "pending",
-      "evidence": [],
-      "history": [],
+      "status": "done",
+      "evidence": [
+        "compare.test: iguales, solo en uno, otro grupo y materias sin grupo. compare.spec, 13 pruebas: cada escenario de R180 a 360, 1024 y 1366 px, y accesibilidad en claro y en oscuro.",
+        "Vista también a mano a 360, 1280 y 1366 px. Los bloques personales se ven, pero no cuentan como diferencia: el requisito habla de materias.",
+        "Corregido al probar: el botón «Comparar» con texto dejaba a las pestañas de los horarios sin lugar a 1280 px. Debajo de 1440 px es solo el icono."
+      ],
+      "history": [
+        {
+          "at": "2026-12-26T19:17:19Z",
+          "event": "done",
+          "detail": "compare.test: iguales, solo en uno, otro grupo y materias sin grupo. compare.spec, 13 pruebas: cada escenario de R180 a 360, 1024 y 1366 px, y accesibilidad en claro y en oscuro. Vista también a mano a 360, 1280 y 1366 px. Los bloques personales se ven, pero no cuentan como diferencia: el requisito habla de materias. Corregido al probar: el botón «Comparar» con texto dejaba a las pestañas de los horarios sin lugar a 1280 px. Debajo de 1440 px es solo el icono."
+        }
+      ],
       "block": 6
     },
     {
@@ -799,9 +809,20 @@
         "El fundido se comprueba también en Firefox y WebKit.",
         "Lo que se crea o cambia queda documentado como dice T026."
       ],
-      "status": "pending",
-      "evidence": [],
-      "history": [],
+      "status": "done",
+      "evidence": [
+        "crossfade.spec en Chromium, Firefox y WebKit: fundido al cambiar de horario y de vista con la cabecera quieta, uso durante el fundido, navegador sin esa transición y movimiento reducido. motion.spec: el cruce se resalta y la tarjeta tiembla 3 px, y sin moverse con movimiento reducido.",
+        "Carga inicial de /planificador: 188,9 KB comprimidos (límite 200). La prueba falla si se pasa.",
+        "Corregido al probar: WebKit se cerraba si después de un fundido aparecía la barra de desplazamiento, también al cerrar un diálogo. La barra se queda puesta y los diálogos detienen la rueda y el dedo. Con movimiento reducido, el fondo de los diálogos se animaba, también en develop.",
+        "Con el procesador seis veces más lento, la prueba falla en este equipo: 255 a 298 ms al agregar una materia, con un límite de 200. En develop tarda más, 305 a 345 ms. No se cambió el límite."
+      ],
+      "history": [
+        {
+          "at": "2026-12-26T19:17:19Z",
+          "event": "done",
+          "detail": "crossfade.spec en Chromium, Firefox y WebKit: fundido al cambiar de horario y de vista con la cabecera quieta, uso durante el fundido, navegador sin esa transición y movimiento reducido. motion.spec: el cruce se resalta y la tarjeta tiembla 3 px, y sin moverse con movimiento reducido. Carga inicial de /planificador: 188,9 KB comprimidos (límite 200). La prueba falla si se pasa. Corregido al probar: WebKit se cerraba si después de un fundido aparecía la barra de desplazamiento, también al cerrar un diálogo. La barra se queda puesta y los diálogos detienen la rueda y el dedo. Con movimiento reducido, el fondo de los diálogos se animaba, también en develop. Con el procesador seis veces más lento, la prueba falla en este equipo: 255 a 298 ms al agregar una materia, con un límite de 200. En develop tarda más, 305 a 345 ms. No se cambió el límite."
+        }
+      ],
       "block": 6
     },
     {
@@ -866,9 +887,17 @@
         "Swagger muestra en cada ruta nueva o cambiada su respuesta y todos sus rechazos.",
         "Ningún comentario nombra herramientas de trabajo ni documentos que no están en el repositorio."
       ],
-      "status": "pending",
-      "evidence": [],
-      "history": [],
+      "status": "done",
+      "evidence": [
+        "Diff completo revisado: se documenta lo exportado que no se explica solo, y ningún comentario nombra herramientas de trabajo ni documentos de fuera del repositorio. Swagger declara la respuesta y los rechazos de cada ruta nueva; lo comprueban las pruebas de la API."
+      ],
+      "history": [
+        {
+          "at": "2026-12-26T19:17:19Z",
+          "event": "done",
+          "detail": "Diff completo revisado: se documenta lo exportado que no se explica solo, y ningún comentario nombra herramientas de trabajo ni documentos de fuera del repositorio. Swagger declara la respuesta y los rechazos de cada ruta nueva; lo comprueban las pruebas de la API."
+        }
+      ],
       "block": 6
     },
     {
@@ -888,9 +917,18 @@
         "guide.test: la guía coincide con los colores y los componentes.",
         "Cada comando, ruta y carpeta que nombra el README existe."
       ],
-      "status": "pending",
-      "evidence": [],
-      "history": [],
+      "status": "done",
+      "evidence": [
+        "guide.test pasa. README con las rutas, los parámetros, la migración 0005 y las pruebas nuevas; se comprobó que existe cada comando, ruta y carpeta que nombra.",
+        "Guía visual con el fundido, los créditos, la barra de partes y la regla de los diálogos. También demo.md y seguimiento.md."
+      ],
+      "history": [
+        {
+          "at": "2026-12-26T19:17:19Z",
+          "event": "done",
+          "detail": "guide.test pasa. README con las rutas, los parámetros, la migración 0005 y las pruebas nuevas; se comprobó que existe cada comando, ruta y carpeta que nombra. Guía visual con el fundido, los créditos, la barra de partes y la regla de los diálogos. También demo.md y seguimiento.md."
+        }
+      ],
       "block": 6
     },
     {
@@ -911,9 +949,20 @@
         "R081: la semana completa sigue cabiendo en los horarios de prueba de la feature 16, en los ocho tamaños de pantalla.",
         "axe sin faltas en cada vista, ventana y hoja nuevas, en claro y en oscuro."
       ],
-      "status": "pending",
-      "evidence": [],
-      "history": [],
+      "status": "done",
+      "evidence": [
+        "R061 por HTTP en PostgreSQL 18.1 local, con una oferta ficticia del tamaño de la real (2325 asignaturas, 6038 grupos, 11935 sesiones): 700 solicitudes, p95 de 50 ms y la más lenta de 97 ms (límite 300).",
+        "R081: dos semanas de prueba de la feature 16, cerradas y con cualquiera de sus materias abierta, en los ocho tamaños: 16 de 16, sin textos cortados.",
+        "R060: 188,9 KB. R058 con el procesador frenado: no cumple en este equipo, tampoco en develop; esta rama tarda menos al agregar y al cambiar de grupo, y casi lo mismo al abrir y cerrar.",
+        "axe sin faltas en las vistas, ventanas y hojas nuevas, en claro y en oscuro."
+      ],
+      "history": [
+        {
+          "at": "2026-12-26T19:17:19Z",
+          "event": "done",
+          "detail": "R061 por HTTP en PostgreSQL 18.1 local, con una oferta ficticia del tamaño de la real (2325 asignaturas, 6038 grupos, 11935 sesiones): 700 solicitudes, p95 de 50 ms y la más lenta de 97 ms (límite 300). R081: dos semanas de prueba de la feature 16, cerradas y con cualquiera de sus materias abierta, en los ocho tamaños: 16 de 16, sin textos cortados. R060: 188,9 KB. R058 con el procesador frenado: no cumple en este equipo, tampoco en develop; esta rama tarda menos al agregar y al cambiar de grupo, y casi lo mismo al abrir y cerrar. axe sin faltas en las vistas, ventanas y hojas nuevas, en claro y en oscuro."
+        }
+      ],
       "block": 6
     },
     {
@@ -956,9 +1005,22 @@
         "Si la feature 15 ya entró, pasan también sus pruebas de Radix y de la política de seguridad.",
         "openspec validate pasa, y el ensayo de archivado en una copia no deja requisitos repetidos."
       ],
-      "status": "pending",
-      "evidence": [],
-      "history": [],
+      "status": "done",
+      "evidence": [
+        "develop (3dec3f1) ya está incluido, con las features 15 y 16. test:unit 152, test:e2e 250, test:db 17, web:test 136 y política 15: todas pasan.",
+        "Navegador, tres motores, administración y muestras: 490 pasan y 2 no aplican a su motor. En la última corrida se cerró el proceso de Playwright durante una de ellas; repetida 75 veces, pasa siempre. Movimiento: 12 de 13; falla la del procesador frenado, como en develop.",
+        "Cada escenario del funcional tiene su prueba. Faltaba la de una clase en un horario de otro semestre (R037) y se agregó.",
+        "Migración 0005 aplicada después de la 0009 en una base local temporal con 3 cuentas y 6 horarios ficticios: usuarios, horarios, grupos, colores, bloques, notas y orden quedaron iguales, y la API anterior sigue funcionando con ella. No se usó Neon ni la base de .env.",
+        "openspec validate pasa. Ensayo de archivado en una copia: 117 requisitos y ninguno repetido.",
+        "Sin probar: Docker, que no está instalado en el equipo, y la migración en Neon."
+      ],
+      "history": [
+        {
+          "at": "2026-12-26T19:17:19Z",
+          "event": "done",
+          "detail": "develop (3dec3f1) ya está incluido, con las features 15 y 16. test:unit 152, test:e2e 250, test:db 17, web:test 136 y política 15: todas pasan. Navegador, tres motores, administración y muestras: 490 pasan y 2 no aplican a su motor. En la última corrida se cerró el proceso de Playwright durante una de ellas; repetida 75 veces, pasa siempre. Movimiento: 12 de 13; falla la del procesador frenado, como en develop. Cada escenario del funcional tiene su prueba. Faltaba la de una clase en un horario de otro semestre (R037) y se agregó. Migración 0005 aplicada después de la 0009 en una base local temporal con 3 cuentas y 6 horarios ficticios: usuarios, horarios, grupos, colores, bloques, notas y orden quedaron iguales, y la API anterior sigue funcionando con ella. No se usó Neon ni la base de .env. openspec validate pasa. Ensayo de archivado en una copia: 117 requisitos y ninguno repetido. Sin probar: Docker, que no está instalado en el equipo, y la migración en Neon."
+        }
+      ],
       "block": 6
     }
   ]

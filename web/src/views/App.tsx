@@ -1,5 +1,7 @@
-import { lazy, Suspense, useDeferredValue, useLayoutEffect } from 'react';
-import { Route, Routes, useLocation, useNavigationType } from 'react-router';
+import { useLayoutEffect, useState, type ComponentType } from 'react';
+import { matchPath, Route, Routes, useLocation, useNavigationType, type Location } from 'react-router';
+import { crossfade } from '../ui/crossfade.ts';
+import { piece } from '../ui/piece.tsx';
 import { ToastRegion } from '../ui/Toast.tsx';
 import { useLate } from '../ui/useLate.ts';
 import { AccountDialogs } from './account/AccountDialogs.tsx';
@@ -10,38 +12,66 @@ import { Notice } from './frame/Notice.tsx';
 import { SkipLink } from './frame/SkipLink.tsx';
 import { VerifyNotice } from './frame/VerifyNotice.tsx';
 import styles from './frame/frame.module.css';
-import { HomePage } from './home/HomePage.tsx';
 import { PlannerPage } from './planner/PlannerPage.tsx';
 
-// Inicio y planificador van en la carga principal; lo demás se descarga al abrirlo (D041).
-const SchedulesPage = lazy(() => import('./schedules/SchedulesPage.tsx'));
-const SchedulePage = lazy(() => import('./schedules/SchedulePage.tsx'));
-const GuidePage = lazy(() => import('./guide/GuidePage.tsx'));
-const TermsPage = lazy(() => import('./terms/TermsPage.tsx'));
-const AdminPage = lazy(() => import('./admin/AdminPage.tsx'));
-const InboxPage = lazy(() => import('./admin/InboxPage.tsx'));
-const PlansPage = lazy(() => import('./admin/PlansPage.tsx'));
-const AccountPage = lazy(() => import('./account/AccountPage.tsx'));
-const MyReportsPage = lazy(() => import('./reports/MyReportsPage.tsx'));
-const MissingPage = lazy(() => import('./missing/MissingPage.tsx'));
-const VerifyPage = lazy(() => import('./account/VerifyPage.tsx'));
-const RecoverPage = lazy(() => import('./account/RecoverPage.tsx'));
-const ResetPage = lazy(() => import('./account/ResetPage.tsx'));
-const SamplesPage = import.meta.env.DEV ? lazy(() => import('./samples/SamplesPage.tsx')) : null;
-
-/** Mientras se descarga una vista. En una conexión normal no alcanza a verse. Con `late` ya se esperó y lo dice de una vez. */
-function Loading({ late }: { late: boolean }) {
+/** Mientras se descarga una vista. En una conexión normal no alcanza a verse. */
+function Loading() {
   const waited = useLate(true);
-  return <div className={styles.page}><p className={styles.muted} role="status">{(late || waited) && 'Cargando…'}</p></div>;
+  return <div className={styles.page}><p className={styles.muted} role="status">{waited && 'Cargando…'}</p></div>;
+}
+
+const view = (download: () => Promise<{ default: ComponentType }>) => piece(() => download().then((module) => module.default), { waiting: <Loading /> });
+/** El planificador va en la carga principal; lo demás se descarga al abrirlo (D041, D245). La primera dirección que coincide manda. */
+const VIEWS = [
+  ['/', view(() => import('./home/HomePage.tsx').then(({ HomePage }) => ({ default: HomePage })))],
+  ['/planificador/:id?', PlannerPage],
+  ['/planificador/comparar/:a/:b', view(() => import('./planner/ComparePage.tsx'))],
+  ['/horarios', view(() => import('./schedules/SchedulesPage.tsx'))],
+  ['/horarios/:id', view(() => import('./schedules/SchedulePage.tsx'))],
+  ['/guia', view(() => import('./guide/GuidePage.tsx'))],
+  ['/terminos', view(() => import('./terms/TermsPage.tsx'))],
+  ['/admin', view(() => import('./admin/AdminPage.tsx'))],
+  ['/admin/reportes', view(() => import('./admin/InboxPage.tsx'))],
+  ['/admin/planes', view(() => import('./admin/PlansPage.tsx'))],
+  ['/cuenta', view(() => import('./account/AccountPage.tsx'))],
+  ['/mis-reportes', view(() => import('./reports/MyReportsPage.tsx'))],
+  ['/verificar', view(() => import('./account/VerifyPage.tsx'))],
+  ['/recuperar', view(() => import('./account/RecoverPage.tsx'))],
+  ['/restablecer', view(() => import('./account/ResetPage.tsx'))],
+  ...(import.meta.env.DEV ? [['/_componentes', view(() => import('./samples/SamplesPage.tsx'))] as const] : []),
+  ['*', view(() => import('./missing/MissingPage.tsx'))],
+] as const;
+
+const viewOf = ({ pathname }: Location) => VIEWS.find(([path]) => matchPath(path, pathname))![1];
+
+/**
+ * Dirección de la vista que se muestra. Al pasar a otra, la anterior se queda mientras la nueva se descarga, y se funden cuando ya
+ * está lista (D244). Si tarda, se quita y se dice que está cargando (R161).
+ */
+function useShownLocation(): Location {
+  const location = useLocation();
+  const [shown, setShown] = useState(location);
+  useLayoutEffect(() => {
+    if (location === shown) return;
+    const next = viewOf(location);
+    if (next === viewOf(shown)) {
+      setShown(location);
+      return;
+    }
+    let current = true;
+    const show = (): void => { void crossfade(() => { if (current) setShown(location); }); };
+    // Si no se pudo descargar, quien lo dice es la vista.
+    if (!('load' in next) || next.ready()) show();
+    else next.load().then(show, () => { if (current) setShown(location); });
+    return () => { current = false; };
+  }, [location, shown]);
+  const late = useLate(location !== shown);
+  return late ? location : shown;
 }
 
 /** Direcciones de la aplicación y lo que rodea a todas las vistas. */
 export function App() {
-  const location = useLocation();
-  // La vista anterior se queda mientras se descarga la nueva. Si tarda, se quita y se dice que está cargando (R161).
-  const ready = useDeferredValue(location);
-  const late = useLate(location !== ready);
-  const shown = late ? location : ready;
+  const shown = useShownLocation();
   const navigation = useNavigationType();
   useLayoutEffect(() => {
     // Con Atrás y Adelante, el navegador recupera la posición por su cuenta.
@@ -56,26 +86,9 @@ export function App() {
       <GuestNotice />
       <Header />
       <main id="contenido" className={styles.main} tabIndex={-1}>
-        <Suspense fallback={<Loading late={late} />}>
-          <Routes location={shown}>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/planificador/:id?" element={<PlannerPage />} />
-            <Route path="/horarios" element={<SchedulesPage />} />
-            <Route path="/horarios/:id" element={<SchedulePage />} />
-            <Route path="/guia" element={<GuidePage />} />
-            <Route path="/terminos" element={<TermsPage />} />
-            <Route path="/admin" element={<AdminPage />} />
-            <Route path="/admin/reportes" element={<InboxPage />} />
-            <Route path="/admin/planes" element={<PlansPage />} />
-            <Route path="/cuenta" element={<AccountPage />} />
-            <Route path="/mis-reportes" element={<MyReportsPage />} />
-            <Route path="/verificar" element={<VerifyPage />} />
-            <Route path="/recuperar" element={<RecoverPage />} />
-            <Route path="/restablecer" element={<ResetPage />} />
-            {SamplesPage && <Route path="/_componentes" element={<SamplesPage />} />}
-            <Route path="*" element={<MissingPage />} />
-          </Routes>
-        </Suspense>
+        <Routes location={shown}>
+          {VIEWS.map(([path, View]) => <Route key={path} path={path} element={<View />} />)}
+        </Routes>
       </main>
       <Footer />
       <ToastRegion />

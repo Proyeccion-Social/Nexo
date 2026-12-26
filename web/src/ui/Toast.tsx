@@ -21,18 +21,27 @@ interface Snapshot {
   message: Message | null;
   /** Diálogos abiertos, el último encima. El aviso va dentro de él; si no, quedaría detrás. */
   hosts: HTMLElement[];
+  /** Alto que ocupa el aviso al pie de la ventana, en píxeles; 0 si no hay o si va en un diálogo. */
+  room: number;
 }
 
-let state: Snapshot = { message: null, hosts: [] };
+let state: Snapshot = { message: null, hosts: [], room: 0 };
 const listeners = new Set<() => void>();
 function update(changes: Partial<Snapshot>): void {
   state = { ...state, ...changes };
   for (const listener of listeners) listener();
 }
-const useToastState = () => useSyncExternalStore((listener) => {
+const subscribe = (listener: () => void): (() => void) => {
   listeners.add(listener);
   return () => { listeners.delete(listener); };
-}, () => state);
+};
+const useToastState = () => useSyncExternalStore(subscribe, () => state);
+
+/**
+ * Alto que hay que dejarle al aviso, en píxeles. No va en una variable de la raíz: al cambiarla, el navegador recalcula el estilo de
+ * toda la página, y justo cuando empieza el movimiento de lo que se acaba de hacer (R058).
+ */
+export const useToastRoom = (): number => useSyncExternalStore(subscribe, () => state.room);
 
 /** Cuánto dura en pantalla un aviso, y cuánto uno que toma más tiempo: el de un problema o el que ofrece hacer algo. */
 const NOTICE_MS = 4000;
@@ -64,13 +73,12 @@ export function useToastHost(host: HTMLElement | null): string {
   return host && hosts.at(-1) === host ? message?.text ?? '' : '';
 }
 
-/** Publica en `--toast-room` cuánto alto ocupa el aviso, para que la columna del planificador le deje su lugar. */
+/** Anota cuánto alto ocupa el aviso, para que la columna del planificador le deje su lugar. */
 function useRoom(viewport: RefObject<HTMLElement | null>, message: Message | null, covered: boolean): void {
   useLayoutEffect(() => {
     if (!message || covered) return;
-    const { style } = document.documentElement;
-    style.setProperty('--toast-room', `${viewport.current!.offsetHeight + 2 * EDGE}px`);
-    return () => { style.removeProperty('--toast-room'); };
+    update({ room: viewport.current!.offsetHeight + 2 * EDGE });
+    return () => update({ room: 0 });
   }, [viewport, message, covered]);
 }
 /** Espacio entre el aviso y el borde de la ventana, como en Toast.module.css. */

@@ -7,13 +7,14 @@ import { stretches } from '../../format/week.ts';
 import { TextButton } from '../../ui/Button.tsx';
 import { Chip } from '../../ui/Chip.tsx';
 import { classes } from '../../ui/classes.ts';
+import { shake } from '../../ui/motion.ts';
 import { useAccount } from '../account/AccountDialogs.tsx';
 import { GroupClasses } from '../schedule/GroupClasses.tsx';
 import { Prerequisites } from '../schedule/Prerequisites.tsx';
 import styles from './cards.module.css';
 import { FEW_GROUPS, QuickFilter } from './QuickFilter.tsx';
 import { usePlanning } from './planning.ts';
-import { shown } from './shown.ts';
+import { shown, strikeCrossings } from './shown.ts';
 import type { Options } from './useGroupOptions.ts';
 
 const STATUS = {
@@ -184,7 +185,13 @@ const GroupCard = memo(function GroupCard({ subject, group, option, chosen, take
   const crossed = (slot: SlotTime): boolean => reason !== null && stretches(slot, taken).some((part) => part.crossed);
   return (
     <div className={classes(styles.option, chosen && styles.chosen, reason !== null && styles.blocked)} {...previewOn(subject, group, reason !== null)} {...press}>
-      <button type="button" className={styles.choose} aria-pressed={chosen} aria-disabled={reason !== null || undefined} onClick={() => choose(subject, group, reason)}>
+      <button type="button" className={styles.choose} aria-pressed={chosen} aria-disabled={reason !== null || undefined} onClick={({ currentTarget }) => {
+        if (reason !== null && option?.conflicts.length) {
+          shake(currentTarget.parentElement!);
+          strikeCrossings(option.conflicts);
+        }
+        choose(subject, group, reason);
+      }}>
         <span className={styles.optionHead}><b>Grupo {group.code}</b>{status && STATUS[status]}</span>
         {reason && <span className={styles.reason}>{reason}</span>}
         <GroupClasses group={group} query={query} crossed={crossed} marked={marked} />

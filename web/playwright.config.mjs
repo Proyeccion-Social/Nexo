@@ -1,8 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const CI = Boolean(process.env.CI);
-// Los flujos críticos y la política de seguridad corren en los tres motores; lo demás, en Chromium (D048, D189 de la feature 15).
-const EVERY_ENGINE = ['main.spec.mjs', 'critical.spec.mjs', 'security.spec.mjs'];
+// Los flujos críticos, la política de seguridad y el fundido entre vistas corren en los tres motores; lo demás, en Chromium (D048, D189 de la feature 15).
+const EVERY_ENGINE = ['main.spec.mjs', 'critical.spec.mjs', 'security.spec.mjs', 'crossfade.spec.mjs'];
 const server = (port) => ({
   command: 'node test/server.mjs', port, reuseExistingServer: false, timeout: 60_000, env: { PORT: String(port) },
 });

@@ -1,8 +1,7 @@
 /* Desde 1024 px: la columna y el calendario se reparten lo que queda de pantalla, y cada uno se desplaza por su cuenta. */
 .planner { flex: none; display: grid; grid-template-columns: 344px minmax(0, 1fr); height: var(--room); }
-/* El aviso va al pie de la columna, que se acorta mientras está (D189 de la feature 16). Toast.tsx dice cuánto mide. */
 .column {
-  position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding-bottom: var(--toast-room, 0);
+  position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0;
   border-right: 1px solid var(--line); background: var(--sunken);
 }
 .tabs { flex: 1; display: flex; flex-direction: column; min-height: 0; }
@@ -19,7 +18,7 @@
 .panel:focus-visible { outline-offset: -3px; }
 /* La que no se ve sigue ocupando su lugar: así conserva su desplazamiento. */
 .panel[data-state='inactive'] { visibility: hidden; }
-.form { bottom: var(--toast-room, 0); z-index: 3; background: var(--sunken); }
+.form { z-index: 3; background: var(--sunken); }
 .zone { padding: 12px 16px 20px; }
 .cards { display: flex; flex-direction: column; gap: 10px; }
 .cards:focus { outline: none; }
@@ -57,6 +56,11 @@
 @media (min-width: 768px) and (max-width: 1279px) {
   .export { width: 40px; padding: 0; }
   .export span { display: none; }
+}
+/* Con texto, a las pestañas no les quedaría lugar ni para la abierta. */
+@media (max-width: 1439px) {
+  .compare { width: 40px; padding: 0; }
+  .compare span { display: none; }
 }
 .build[aria-expanded='true'] { border-color: var(--primary); background: var(--tint); }
 .muted { color: var(--text-muted); font-size: var(--size-text); line-height: 20px; }

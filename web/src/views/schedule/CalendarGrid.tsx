@@ -178,17 +178,17 @@ function Shown({ ghost, short, last, column, row, end }: { ghost: Ghost; short?:
 const Item = memo(function Item({ item, column, row, end, single, short, dimmed, actions, hintId }: {
   item: CalendarItem; single: boolean; short?: string; dimmed: boolean; actions?: GridActions; hintId: string;
 } & Place) {
-  const { title, detail, rooms, block } = item;
+  const { title, detail, rooms, block, note, struck } = item;
   const movable = block && actions?.onDrop ? block : undefined;
   const drag = useDrag(item, actions);
   const look = {
-    className: classes(styles.item, block && styles.block, movable && styles.movable, dimmed && styles.dimmed),
+    className: classes(styles.item, block && styles.block, movable && styles.movable, dimmed && styles.dimmed, note && styles.marked, struck && styles.struck),
     style: { ...paint(item.color), ...cellStyle(column, row, end) },
   };
   // En el celular sobra ancho: el salón sigue al grupo en la misma línea, salvo que cambie de una hora a otra.
-  const content = short ? <strong>{short}</strong> : single && rooms.length === 1
-    ? <Lines title={title} detail={`${detail} · ${rooms[0]}`} rooms={[]} />
-    : <Lines title={title} detail={detail} rooms={rooms} />;
+  const content = short ? <><strong>{short}</strong>{note && <>{' '}<b>{note}</b></>}</> : single && rooms.length === 1
+    ? <Lines title={title} detail={`${detail} · ${rooms[0]}`} rooms={[]} note={note} />
+    : <Lines title={title} detail={detail} rooms={rooms} note={note} />;
   if (!actions) return <div {...look}>{content}</div>;
 
   function onKeyDown(event: KeyboardEvent): void {
@@ -200,7 +200,8 @@ const Item = memo(function Item({ item, column, row, end, single, short, dimmed,
   return (
     <button type="button" {...look} {...(movable && drag.handlers)} onKeyDown={onKeyDown} data-motion="class" data-movable={movable && ''}
       onClick={({ currentTarget }) => { if (!drag.justDragged()) actions.onOpen(item, currentTarget); }}
-      aria-label={[title, detail, ...rooms, slotSpoken(item), short].filter(Boolean).join(', ')} aria-describedby={movable && hintId}>
+      // Lo que se lee en pantalla va seguido: así también se puede pedir por voz.
+      aria-label={[title, detail, ...rooms, ...(short ? [slotSpoken(item), short, note] : [note, slotSpoken(item)])].filter(Boolean).join(', ')} aria-describedby={movable && hintId}>
       {content}
     </button>
   );

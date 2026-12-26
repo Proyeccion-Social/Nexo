@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { usePlanner } from '../../state/context.ts';
 import { editable, openSchedule } from '../../state/planner.ts';
+import { crossfade } from '../../ui/crossfade.ts';
 import { toast } from '../../ui/Toast.tsx';
 
 /** Horario que pide la dirección: `/planificador/12`. undefined si no pide ninguno o si lo que dice no es un número. */
@@ -58,7 +59,7 @@ export function useAddress(opened: boolean): (id: number) => void {
     }
     asked.current = target.id;
     const done = (): void => { if (asked.current === target.id) asked.current = null; };
-    openSchedule(target.id).then(done, (error: Error) => {
+    openSchedule(target.id, crossfade).then(done, (error: Error) => {
       done();
       toast(error.message, { problem: true });
       go(typeof open === 'number' ? open : null, true);

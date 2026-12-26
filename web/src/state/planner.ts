@@ -70,12 +70,30 @@ export function rememberSchedule(id: number): void {
   localStorage.setItem(CURRENT_KEY, String(id));
 }
 
-/** Cambia a otro horario guardado. Si no se puede abrir, lanza el motivo y sigue el actual. */
-export function openSchedule(id: number): Promise<void> {
+/**
+ * Cambia a otro horario guardado. Si no se puede abrir, lanza el motivo y sigue el actual.
+ *
+ * @param apply cómo se pasa de uno a otro cuando ya llegó: con un fundido, por ejemplo.
+ */
+export function openSchedule(id: number, apply: (change: () => void) => void | Promise<void> = (change) => change()): Promise<void> {
   // Un cambio pendiente es del horario que se deja: se guarda antes de abrir el otro.
   return enqueue(async () => {
-    planner.set({ schedule: await api.schedule(id) });
+    const schedule = await api.schedule(id);
+    await apply(() => planner.set({ schedule }));
     rememberSchedule(id);
+  });
+}
+
+/**
+ * Dos horarios del semestre activo y la lista para elegir otros. No cambia el que está abierto. Lanza el motivo si alguno no existe,
+ * es de otra persona o de otro semestre, o si son el mismo.
+ */
+export function schedulesToCompare(first: number, second: number): Promise<{ saved: ScheduleSummary[]; pair: [Schedule, Schedule] }> {
+  // Un cambio pendiente se guarda antes de leerlos.
+  return enqueue(async () => {
+    const saved = (await api.schedules()).filter(({ readOnly }) => !readOnly);
+    if (first === second || [first, second].some((id) => !saved.some((one) => one.id === id))) throw new Error('No encontramos esos dos horarios entre los de este semestre.');
+    return { saved, pair: await Promise.all([api.schedule(first), api.schedule(second)]) };
   });
 }
 

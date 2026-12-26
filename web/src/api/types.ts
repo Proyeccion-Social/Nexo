@@ -106,6 +106,8 @@ export interface GroupOption extends Group {
   status: OptionStatus;
   reason: string | null;
   blockedBy: string | null;
+  /** Con qué se cruza, si es por eso que no se puede elegir. */
+  conflicts: Conflict[];
 }
 
 /** Prerrequisitos de una materia en un plan. La lista nunca está vacía: sin registrar, el plan no viene. */

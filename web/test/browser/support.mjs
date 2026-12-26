@@ -259,6 +259,9 @@ export async function expectAnnounced(page, text, within = page.locator('body'))
 /** Bloque o clase en el calendario de la semana. */
 export const calendarItem = (page, name) => page.getByRole('group', { name: /^Calendario de/ }).getByRole('button', { name });
 
+/** Calendario de un horario. */
+export const board = (page, name) => page.getByRole('group', { name: `Calendario de ${name}`, exact: true });
+
 /** Pulsa la primera clase de una materia en el calendario y devuelve su ventana (R037). */
 export async function openDetails(page, subject) {
   await calendarItem(page, new RegExp(`^${subject}`)).first().click();

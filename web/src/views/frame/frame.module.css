@@ -29,6 +29,8 @@
 .menu { display: none; }
 /* Tres columnas: los enlaces quedan en el centro, tenga lo que tenga cada lado. */
 @media (min-width: 1024px) {
+  /* Mide lo que la ventana, con la barra de desplazamiento o sin ella: así no se corre al pasar a una vista más larga o más corta. */
+  .notice, .header { width: 100vw; }
   .header { display: grid; grid-template-columns: 1fr auto 1fr; gap: 24px; }
   .brand { justify-self: start; }
   .header > .actions { justify-self: end; }
