@@ -10,3 +10,4 @@ sdd
 test
 scripts/pdf-extractor/.venv
 node_modules
+*.sql.gz

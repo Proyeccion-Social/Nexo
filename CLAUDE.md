@@ -19,6 +19,9 @@ con la misma infraestructura que Atlas.
 - Skill sdd-kit: una feature por vez en feature/<id> desde develop:
   init -> approve_functional -> approve_technical -> implement -> archive.
   Nunca saltes una aprobación. No hagas commit, push ni merge: lo hace el usuario.
+- Al archivar una feature, actualiza documentacion/seguimiento.md en la misma rama: su estado
+  («En `develop`», que será cierto al fusionarla), lo que falta para la 1.0 y una línea en la bitácora.
+  Comprueba que coincide con el repositorio y que no tiene datos sensibles.
 - Artefactos en español; encabezados de OpenSpec y SHALL/MUST en inglés.
 - Cada requisito nuevo cita su caso de uso (por ejemplo HOR-16) y su R-ID.
 - Esquema solo con migraciones SQL numeradas (0003+), synchronize: false.

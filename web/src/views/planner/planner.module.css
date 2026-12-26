@@ -1,6 +1,6 @@
 /* Desde 1024 px: la columna y el calendario se reparten lo que queda de pantalla, y cada uno se desplaza por su cuenta. */
 .planner { flex: none; display: grid; grid-template-columns: 344px minmax(0, 1fr); height: var(--room); }
-/* El aviso va al pie de la columna, que se acorta mientras está (D189). Toast.tsx dice cuánto mide. */
+/* El aviso va al pie de la columna, que se acorta mientras está (D189 de la feature 16). Toast.tsx dice cuánto mide. */
 .column {
   position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding-bottom: var(--toast-room, 0);
   border-right: 1px solid var(--line); background: var(--sunken);

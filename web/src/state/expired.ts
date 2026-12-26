@@ -2,7 +2,7 @@ import { planner, rememberSchedule } from './planner.ts';
 import { endSession } from './session.ts';
 import { createStore } from './store.ts';
 
-/** Por qué hay que volver a ingresar, o null. Mientras tenga un motivo se muestra «Ingresar» sobre cualquier vista (D188). */
+/** Por qué hay que volver a ingresar, o null. Mientras tenga un motivo se muestra «Ingresar» sobre cualquier vista (D188 de la feature 16). */
 export const expired = createStore<{ reason: string | null }>({ reason: null });
 
 /** El servidor dejó de aceptar la sesión. El horario que estaba abierto se anota, para volver a él al ingresar. */

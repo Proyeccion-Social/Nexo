@@ -2,7 +2,7 @@ import type { Schedule } from '../api/types.ts';
 import { sendNotes } from './planner.ts';
 import { createStore } from './store.ts';
 
-/** Pausa después de la última tecla antes de guardar, en milisegundos (D189). */
+/** Pausa después de la última tecla antes de guardar, en milisegundos (D189 de la feature 16). */
 const PAUSE_MS = 800;
 
 interface Draft {

@@ -10,7 +10,7 @@ import styles from './planner.module.css';
 
 /**
  * Notas del horario. Se guardan solas al dejar de escribir, al salir del campo, al cambiar de vista y al cerrar la página
- * (D189). Si no se pudieron guardar, el texto se queda y se puede reintentar.
+ * (D189 de la feature 16). Si no se pudieron guardar, el texto se queda y se puede reintentar.
  */
 export function Notes({ schedule: { id, notes } }: { schedule: Schedule }) {
   const draft = useStore(written).drafts[id];

@@ -16,3 +16,6 @@ data/**/*.html
 .env
 .env.*
 !.env.example
+
+# Respaldos de la base: llevan datos personales
+*.sql.gz

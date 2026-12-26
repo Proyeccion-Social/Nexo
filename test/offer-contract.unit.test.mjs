@@ -1,5 +1,5 @@
 // D012, D193: fija el JSON que produce extractor_horarios.py. Cualquier adaptador de OfferExtractor
-// (el subproceso local o la función HTTP de la feature 15) debe entregar este mismo formato.
+// (el subproceso local o la función HTTP de la feature 17) debe entregar este mismo formato.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';

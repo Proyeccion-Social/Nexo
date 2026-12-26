@@ -34,6 +34,9 @@ const secret = Joi.string().custom((value: string, helpers) =>
   Buffer.byteLength(value) >= MIN_SECRET_BYTES ? value : helpers.error('secret.short'))
   .messages({ 'secret.short': `debe tener al menos ${MIN_SECRET_BYTES} bytes` });
 
+/** Variables propias de Nexo, además de NODE_ENV y PORT. La guía de despliegue las explica todas. */
+export const VARIABLES = ['DATABASE_URL', 'JWT_SECRET', 'PYTHON_BIN', 'APP_URL', 'SQS_QUEUE_URL', 'AWS_REGION', 'SUPPORT_EMAIL', 'TRUST_PROXY_HOPS'] as const;
+
 /** Dirección pública de la interfaz en local; en production APP_URL es obligatoria. */
 export const LOCAL_APP_URL = 'http://localhost:5173';
 
@@ -70,7 +73,7 @@ function schemaFor(profile: Profile): Joi.ObjectSchema {
 export function validateEnv(env: Record<string, unknown>): Record<string, unknown> {
   const profile = profileOf(env);
   const normalized: Record<string, unknown> = { ...env };
-  for (const name of ['DATABASE_URL', 'JWT_SECRET', 'PYTHON_BIN', 'APP_URL', 'SQS_QUEUE_URL', 'AWS_REGION', 'SUPPORT_EMAIL', 'TRUST_PROXY_HOPS']) {
+  for (const name of VARIABLES) {
     if (normalized[name] === '') delete normalized[name];
   }
   const { error } = schemaFor(profile).validate(normalized, { abortEarly: false });

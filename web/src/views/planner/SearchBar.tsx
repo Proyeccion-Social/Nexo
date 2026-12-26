@@ -23,7 +23,7 @@ interface SearchBarProps {
   onList: (list: OpenList) => void;
 }
 
-/** Campo de búsqueda y sus filtros, en una sola pieza que acompaña la lista (D182). */
+/** Campo de búsqueda y sus filtros, en una sola pieza que acompaña la lista (D182 de la feature 16). */
 export function SearchBar({ input, open, onOpen, list, onList }: SearchBarProps) {
   const id = useId();
   const { q, campusIds, studyPlanIds, results } = useSearch();

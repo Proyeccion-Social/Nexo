@@ -20,8 +20,7 @@ export class RegisterService {
   async register(input: RegisterDto): Promise<void> {
     const email = input.email.toLowerCase();
     const passwordHash = await this.hasher.hash(input.password);
-    const result = await this.users.signUp({ email, nickname: input.nickname, studentCode: input.studentCode,
-      entrySemester: `${input.studentCode.slice(0, 4)}-${input.studentCode[4] === '1' ? '1' : '2'}`, passwordHash });
+    const result = await this.users.signUp({ email, nickname: input.nickname, studentCode: input.studentCode, passwordHash });
 
     if (result.kind === 'nickname') throw new ConflictException('Ese apodo ya está en uso');
     if (result.kind === 'created') {

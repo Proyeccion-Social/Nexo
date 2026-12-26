@@ -40,6 +40,15 @@ test('POST /auth/register valida, crea estudiante y deriva la contraseña', asyn
   assert.equal(await compare(valid.password, passwordHash), true);
 });
 
+test('R140: el semestre de ingreso se escribe como los de la oferta', async () => {
+  const person = { email: 'segundo@udistrital.edu.co', nickname: 'Segundo_1', password: 'ClaveSegura123', studentCode: '20243020001' };
+  assert.equal((await post('/auth/register', person)).status, 201);
+  const { accessToken } = await (await verify(person.email, person.password)).json();
+  const me = await fetch(`${baseUrl}/api/v1/auth/me`, { headers: { authorization: `Bearer ${accessToken}` } });
+  assert.equal((await me.json()).entrySemester, '2024-3');
+  await sql.query('DELETE FROM users WHERE email = $1', [person.email]);
+});
+
 test('rechaza dominio, apodo, código, contraseña y propiedades ajenas en HTTP', async () => {
   for (const patch of [
     { email: 'alumno@gmail.com' }, { email: 'a@udistrital.edu.co.evil' },

@@ -1,6 +1,6 @@
 /*
  * Paleta, letra, medidas y movimiento. Los componentes usan solo los roles (D042).
- * Cada color lleva juntos su valor claro y su valor oscuro; cuál se ve lo decide `color-scheme` (D185).
+ * Cada color lleva juntos su valor claro y su valor oscuro; cuál se ve lo decide `color-scheme` (D185 de la feature 16).
  * GUIA-VISUAL.md repite estos valores y una prueba los compara: si cambia uno aquí, cambia allá.
  */
 @font-face {

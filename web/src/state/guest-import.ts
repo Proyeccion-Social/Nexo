@@ -10,7 +10,7 @@ import { createStore } from './store.ts';
 /** Horario que se está llenando y su cuenta. Si la página se cierra a la mitad, por aquí se sabe cuál quedó incompleto. */
 const UNFINISHED_KEY = 'nexo.guestImport';
 
-/** Paso del horario de invitado a la cuenta (D187). `error` es el motivo cuando el estado es `failed`. */
+/** Paso del horario de invitado a la cuenta (D187 de la feature 16). `error` es el motivo cuando el estado es `failed`. */
 export const guestImport = createStore<{ status: 'idle' | 'saving' | 'saved' | 'failed'; error: string | null }>({ status: 'idle', error: null });
 
 let running: Promise<void> = Promise.resolve();

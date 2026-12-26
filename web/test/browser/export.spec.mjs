@@ -21,6 +21,17 @@ async function exportAs(page, name) {
   return { name: download.suggestedFilename(), bytes: await readFile(await download.path()) };
 }
 
+/**
+ * Corre `read` en una página en blanco. La política de la aplicación no admite imágenes `data:`, y solo estas lecturas las
+ * necesitan: así la aplicación sigue con su política completa.
+ */
+async function onBlankPage(page, read, data) {
+  const blank = await page.context().newPage();
+  const result = await blank.evaluate(read, data);
+  await blank.close();
+  return result;
+}
+
 /** Fondo de la interfaz en ese modo, que es el que deben tener el archivo y la hoja. */
 const backgroundOf = (page, mode) => page.evaluate((value) => {
   const probe = document.createElement('span');
@@ -36,7 +47,7 @@ const backgroundOf = (page, mode) => page.evaluate((value) => {
  * Compara dos imágenes leídas por el propio navegador. De la primera trae las medidas, el fondo, cuántos días tiene y cuánto
  * contrasta con el fondo el texto del título; de las dos, cuánto se diferencian sus colores en promedio, de 0 a 255.
  */
-const inspect = (page, png, jpg) => page.evaluate(async (files) => {
+const inspect = (page, png, jpg) => onBlankPage(page, async (files) => {
   const [a, b] = await Promise.all(files.map(async ({ data, type }) => {
     const image = new Image();
     image.src = `data:${type};base64,${data}`;
@@ -145,7 +156,7 @@ async function sheetEdges(page, colorScheme) {
   const sheet = page.getByRole('region', { name: 'Hoja para imprimir' });
   await expect(sheet).toBeVisible();
   const shot = (await page.screenshot()).toString('base64');
-  return page.evaluate(async (data) => {
+  return onBlankPage(page, async (data) => {
     const image = new Image();
     image.src = `data:image/png;base64,${data}`;
     await image.decode();
