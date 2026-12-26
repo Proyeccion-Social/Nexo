@@ -4,6 +4,7 @@ import { after, before, test } from 'node:test';
 import { importOffer } from '../dist/offer/offer-import.js';
 import { startApp } from './support/app.mjs';
 import { createTestDatabase } from './support/database.mjs';
+import { place } from './support/offer.mjs';
 
 const C40 = 'Sede Ingeniería (Calle 40)';
 const MAC_A = 'Sede Macarena A';
@@ -42,7 +43,9 @@ before(async () => {
   app = await startApp(sql);
   api = app.client();
   for (const row of await sql.query('SELECT id, name FROM campuses')) campus[row.name] = Number(row.id);
-  for (const row of await sql.query("SELECT id, code FROM study_plans WHERE version = 'NUEVO'")) plan[row.code] = Number(row.id);
+  // Cada carrera queda como antes de cargarle planes por número: manda lo que se le registre aquí.
+  await sql.query('DELETE FROM study_plans WHERE number IS NOT NULL');
+  for (const row of await sql.query("SELECT id, code FROM study_plans WHERE number IS NULL")) plan[row.code] = Number(row.id);
   await sql.query('UPDATE semesters SET active = FALSE');
   await sql.query("INSERT INTO semesters (code, active) VALUES ('2030-1', TRUE)");
 
@@ -201,15 +204,85 @@ test('R034: al filtrar por sede cada sesión dice si es de ella, de otra o sin s
 test('R014: una materia cargada desde los PDF no tiene tipo registrado', async () => {
   await importOffer(sql, '2031-1', [{ codigo: 'P01', nombre: 'DESDE PDF', facultad: 'Ingenieria', carrera: 'SISTEMAS',
     carrera_codigo: '020', grupos: [{ grupo: '020-81', docente: 'X',
-      horarios: [{ dia: 'LUNES', horaInicio: 6, horaFin: 8, ubicacion: 'MACARENA - B AULA 1' }] }] }], false);
+      horarios: [{ dia: 'LUNES', horaInicio: 6, horaFin: 8, ...place('MACARENA - B', 'BLOQUE 1', 'AULA 1') }] }] }], false);
   const semester = await id("SELECT id FROM semesters WHERE code = '2031-1'");
   const result = await search(`semesterId=${semester}&studyPlanId=${plan['020']}&campusId=${campus[MAC_B]}`);
   assert.deepEqual(result.items.map((i) => [i.internalCode, i.electiveType]), [['P01', null]]);
 });
 
+/** Resultado que no pasa por la búsqueda: grupos con una clase en alguna de esas sedes, de materias de esas filas. */
+const apart = async (planIds, campusIds) => (await sql.query(`SELECT DISTINCT s.internal_code || ':' || g.code AS found
+  FROM plan_subjects ps JOIN subjects s ON s.id = ps.subject_id JOIN course_groups g ON g.subject_id = s.id JOIN semesters x ON x.id = g.semester_id
+  WHERE x.active AND ps.study_plan_id = ANY($1::bigint[])
+    AND EXISTS (SELECT 1 FROM course_sessions c WHERE c.group_id = g.id AND c.campus_id = ANY($2::bigint[]))`, [planIds, campusIds]))
+  .map((row) => row.found).sort();
+
+test('R165: varias sedes traen los grupos con una clase en cualquiera, y solo la de otra se marca así', async () => {
+  const query = `campusId=${campus[MAC_A]},${campus[TEC]}`;
+  assert.deepEqual(await found(query), ['S01:015-83', 'S02:578-1']);
+  assert.deepEqual(await found(`campusId=${campus[TEC]},${campus[MAC_A]}`), await found(query));
+  const statuses = async (sedes) => (await search(`campusId=${sedes.map((name) => campus[name]).join(',')}&group=015-83`)).items[0].groups[0].sessions.map((s) => s.campusStatus);
+  assert.deepEqual(await statuses([MAC_A, MAC_B]), ['REQUESTED', 'REQUESTED']);
+  assert.deepEqual(await statuses([MAC_A, C40]), ['REQUESTED', 'OTHER']);
+});
+
+test('R165: dos planes que comparten una materia la traen una vez, con todos sus grupos', async () => {
+  const [{ id: shared }] = await sql.query("SELECT id FROM subjects WHERE internal_code = 'S02'");
+  await sql.query("INSERT INTO plan_subjects (study_plan_id, subject_id, elective_type, level) VALUES ($1, $2, 'NINGUNA', 5)", [plan['015'], shared]);
+  try {
+    const both = await search(`limit=50&studyPlanId=${plan['020']},${plan['015']}`);
+    assert.deepEqual(both.items.map((i) => i.internalCode), ['S06', 'S01', 'S03', 'S02', 'S05', 'S04']);
+    assert.deepEqual(both.totals, { subjects: 6, groups: 8 });
+    // Es electiva en una y obligatoria en la otra: no tiene un tipo, y se encuentra con los dos.
+    const item = both.items.find((i) => i.internalCode === 'S02');
+    assert.deepEqual([item.electiveType, item.level, item.groups.length], [null, 5, 1]);
+    for (const type of ['OBLIGATORIA', 'INTRINSECA']) assert.ok((await found(`studyPlanId=${plan['020']},${plan['015']}&type=${type}`)).includes('S02:578-1'), type);
+    assert.ok(!(await found(`studyPlanId=${plan['020']},${plan['015']}&type=EXTRINSECA`)).includes('S02:578-1'));
+  } finally {
+    await sql.query('DELETE FROM plan_subjects WHERE study_plan_id = $1 AND subject_id = $2', [plan['015'], shared]);
+  }
+});
+
+test('R165: con varias sedes y varios planes, recorrer las páginas da cada materia una vez y todo lo que cumple', async () => {
+  const plans = [plan['020'], plan['015'], plan['007']];
+  const campuses = [campus[C40], campus[MAC_B], campus[TEC]];
+  const query = `studyPlanId=${plans}&campusId=${campuses}`;
+  const expected = await apart(plans, campuses);
+  assert.ok(expected.length > 5);
+  const pages = await walk(query, 2);
+  const items = pages.flatMap((page) => page.items);
+  assert.ok(pages.length > 2);
+  assert.equal(new Set(items.map((i) => i.id)).size, items.length);
+  assert.deepEqual(items.flatMap((i) => i.groups.map((g) => `${i.internalCode}:${g.code}`)).sort(), expected);
+  for (const page of pages) assert.deepEqual(page.totals, { subjects: items.length, groups: expected.length });
+  // El orden en que se escriben no cambia la búsqueda, así que el cursor sigue sirviendo.
+  assert.equal((await api.get(`/catalog/subjects?limit=2&studyPlanId=${[...plans].reverse()}&campusId=${[...campuses].reverse()}&cursor=${pages[0].nextCursor}`)).status, 200);
+  assert.equal((await api.get(`/catalog/subjects?limit=2&studyPlanId=${plans.slice(1)}&campusId=${campuses}&cursor=${pages[0].nextCursor}`)).status, 400);
+});
+
+test('R165: la carrera completa suma sus planes, y un plan por su número trae solo los suyos', async () => {
+  const numbered = async (number, ...codes) => {
+    const planId = await id("INSERT INTO study_plans (code, name, faculty, number) VALUES ('020', 'Sistemas', 'Ingeniería', $1) RETURNING id", [number]);
+    await sql.query("INSERT INTO plan_subjects (study_plan_id, subject_id, elective_type, level) SELECT $1, id, 'NINGUNA', 1 FROM subjects WHERE internal_code = ANY($2::text[])", [planId, codes]);
+    return planId;
+  };
+  const [old, recent] = [await numbered(205, 'S07', 'S01'), await numbered(335, 'S05', 'S01', '1001')];
+  try {
+    const codes = async (...ids) => (await search(`limit=50&studyPlanId=${ids}`)).items.map((i) => i.internalCode).sort();
+    // La 1001 no se ofrece en este semestre.
+    assert.deepEqual(await codes(recent), ['S01', 'S05']);
+    assert.deepEqual(await codes(old), ['S01', 'S07']);
+    assert.deepEqual(await codes(old, recent), ['S01', 'S05', 'S07']);
+    assert.deepEqual(await codes(plan['020']), ['S01', 'S02', 'S03', 'S04', 'S05', 'S06', 'S07']);
+    assert.equal((await search(`studyPlanId=${plan['020']}`)).totals.subjects, 7);
+  } finally {
+    await sql.query('DELETE FROM study_plans WHERE number IS NOT NULL');
+  }
+});
+
 test('R030: parámetros inválidos responden 400 y un semestre inexistente 404', async () => {
   for (const query of ['days=8', 'days=1&days=2', 'bands=DIA', 'type=NINGUNA', 'blocks=1-9-9', 'blocks=1-10-8',
-    'groupIds=999999', 'teacher=', 'campusId=1&campusId=2', 'otro=1']) {
+    'groupIds=999999', 'teacher=', 'campusId=1&campusId=2', 'campusId=1,1', 'studyPlanId=1,a', 'studyPlanId=', 'otro=1']) {
     assert.equal((await api.get(`/catalog/subjects?${query}`)).status, 400, query);
   }
   assert.equal((await api.get('/catalog/subjects?semesterId=999999')).status, 404);

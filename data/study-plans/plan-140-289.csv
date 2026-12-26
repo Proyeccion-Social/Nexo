@@ -1,0 +1,125 @@
+codigo,nombre,snies,creditos,semestre,tipo,prerrequisitos
+4,Cátedra Francisco José de Caldas,,1,1,NINGUNA,
+5003,Álgebra y Trigonometría,,2,1,NINGUNA,
+5004,Biología General,,3,1,NINGUNA,
+5005,"Educación, Cultura y Sociedad",,2,1,NINGUNA,
+5006,Geología,,2,1,NINGUNA,
+5007,Psicología General,,2,1,NINGUNA,
+5008,Química General,,3,1,NINGUNA,
+5009,Invertebrados,,2,2,NINGUNA,5004
+5011,Química Orgánica,,3,2,NINGUNA,5008
+5012,Cálculo,,2,2,NINGUNA,5003
+5013,Práctica Profesional I,,2,2,NINGUNA,
+5014,Psicología del Aprendizaje,,2,2,NINGUNA,5007
+5015,Plantas no Vasculares,,3,2,NINGUNA,5004
+9901,Segunda Lengua I - Inglés,,2,3,NINGUNA,
+9904,Segunda Lengua I - Francés,,2,3,NINGUNA,
+9907,Segunda Lengua I - Alemán,,2,3,NINGUNA,
+9910,Segunda Lengua I - Italiano,,2,3,NINGUNA,
+9913,Segunda Lengua I - Portugués,,2,3,NINGUNA,
+9916,Segunda Lengua I - Mandarín,,2,3,NINGUNA,
+5016,Artrópodos,,2,3,NINGUNA,5009
+5017,Plantas Vasculares,,3,3,NINGUNA,5015
+5019,Bioquímica,,3,3,NINGUNA,"5008;5011"
+5020,Biofísica I,,3,3,NINGUNA,
+5021,Sistemas Educativos Comparados,,2,3,NINGUNA,
+5043,Histología,,3,3,NINGUNA,5004
+9902,Segunda Lengua II - Ingles,,2,4,NINGUNA,9901
+9905,Segunda Lengua II - Francés,,2,4,NINGUNA,9904
+9908,Segunda Lengua II - Alemán,,2,4,NINGUNA,9907
+9911,Segunda Lengua II - Italiano,,2,4,NINGUNA,9910
+9914,Segunda Lengua II - Portugués,,2,4,NINGUNA,9913
+9917,Segunda Lengua II - Mandarín,,2,4,NINGUNA,9916
+5024,Sistemática Animal,,3,4,NINGUNA,"5009;5016"
+5027,Práctica Profesional II,,2,4,NINGUNA,5013
+5052,Vertebrados,,2,4,NINGUNA,5016
+5053,Sistemática Vegetal,,3,4,NINGUNA,5017
+5054,Biofísica II,,2,4,NINGUNA,5020
+5055,Bioestadística,,2,4,NINGUNA,5012
+5058,Legislación Educativa Colombiana,,2,4,NINGUNA,
+9903,Segunda Lengua III - Inglés,,2,5,NINGUNA,9902
+9906,Segunda Lengua III - Francés,,2,5,NINGUNA,9905
+9909,Segunda Lengua III - Alemán,,2,5,NINGUNA,9908
+9912,Segunda Lengua III - Italiano,,2,5,NINGUNA,9911
+9915,Segunda Lengua III - Portugués,,2,5,NINGUNA,9914
+9918,Segunda Lengua III - Mandarín,,2,5,NINGUNA,9917
+5030,Fisiología vegetal,,3,5,NINGUNA,5017
+5031,Genética,,3,5,NINGUNA,"5004;5055"
+5032,Ecología,,3,5,NINGUNA,"5017;5052"
+5033,Epistemología de la Biología,,2,5,NINGUNA,
+5034,Didáctica de la Biología,,2,5,NINGUNA,5014
+5059,Fisiología animal,,3,5,NINGUNA,"5043;5052"
+5065,Profundización en Líquenes,,2,6,INTRINSECA,
+5066,Paleontología,,2,6,INTRINSECA,
+5067,Sistemas de Información Geográfica aplicados a estudios biológicos y ambientales,,2,6,INTRINSECA,
+5068,Briófitos,,2,6,INTRINSECA,
+5091,Herpetología,,2,6,INTRINSECA,
+6602,Introducción al Estudio de las Aves,,2,6,INTRINSECA,
+6603,Bioética y Sostenibilidad,,2,6,INTRINSECA,
+6605,Diseño de Experimentos,,2,6,INTRINSECA,
+6615,Genética Evolutiva,,2,6,INTRINSECA,
+6616,El ecoturismo una empresa rentable,,2,6,INTRINSECA,
+6617,Paleontología de vertebrados,,2,6,INTRINSECA,
+5035,Microbiología,,3,6,NINGUNA,"5004;5019"
+5037,Educación Ambiental,,3,6,NINGUNA,5032
+5038,Embriología,,2,6,NINGUNA,5059
+5060,Genética Molecular,,2,6,NINGUNA,5031
+5061,Aula Experimental y Recursos Educativos,,2,6,NINGUNA,5034
+5069,Análisis Bioinformático de Secuencias Biológicas,,2,7,INTRINSECA,
+5070,Parasitología,,2,7,INTRINSECA,
+5077,Fundamentos de Restauración Ecológica,,2,7,INTRINSECA,
+5086,Agroecología,,2,7,INTRINSECA,
+5100,Técnica de Manejo de Fauna Silvestre,,2,7,INTRINSECA,
+6608,Evaluación y Restauración de Áreas Afectadas por Minería,,2,7,INTRINSECA,
+4206,Cátedra de Contexto,,1,7,NINGUNA,
+4235,Necesidades Educativas Especiales (NEES),,2,7,NINGUNA,
+5040,Seminario de Evolución,,2,7,NINGUNA,"5030;5059"
+5041,Biotecnología,,3,7,NINGUNA,5031
+5042,Práctica Profesional III,,4,7,NINGUNA,5027
+5071,E.T.S y Genital,,2,8,INTRINSECA,
+5074,Farmacognosia y Fotoquímica,,2,8,INTRINSECA,
+5081,Parasitología,,2,8,INTRINSECA,
+5089,Ecología Evolutiva,,2,8,INTRINSECA,
+5097,Patrones Biogeográficos,,2,8,INTRINSECA,
+6610,Patrones Biogeográficos de Especies Marinas y Terrestres,,2,8,INTRINSECA,
+12,Cátedra Democracia y Ciudadanía,,1,8,NINGUNA,
+5045,Seminario de Salud,,3,8,NINGUNA,5014
+5047,Práctica Profesional IV,,4,8,NINGUNA,5042
+5062,Metodología de la Investigación,,3,8,NINGUNA,
+5075,Entomología,,2,9,INTRINSECA,
+5078,Geología Ambiental,,2,9,INTRINSECA,
+5079,Virología,,2,9,INTRINSECA,
+5083,Fundamentos de Restauración Ecológica,,2,9,INTRINSECA,
+5084,Contexto de la Relación Hombre - Ambiente,,2,9,INTRINSECA,
+5085,Biogeografía,,2,9,INTRINSECA,5024
+5088,Diseño Experimental y Análisis de Datos,,3,9,INTRINSECA,
+5093,Ciencia Agroecológica,,3,9,INTRINSECA,
+5094,Profundización en Briófitos,,3,9,INTRINSECA,
+5095,Líquenes,,3,9,INTRINSECA,
+5099,Histología Vegetal,,3,9,INTRINSECA,
+6606,Desarrollo Sostenible,,3,9,INTRINSECA,
+6607,Ecosistemas Acuáticos Epicontinentales,,3,9,INTRINSECA,
+22548,Pteridofitos,,3,9,INTRINSECA,
+22549,Morfometría y Colorimetría,,3,9,INTRINSECA,
+22555,Educación en Biología y Construcción de Ciudadanías,,3,9,INTRINSECA,
+5072,Bioética,,1,9,INTRINSECA,
+4288,Educación en Tecnología,,2,9,NINGUNA,
+5049,Trabajo de Grado I,,4,9,NINGUNA,5062
+6604,Restauración Ecológica de Ecosistemas Colombianos,,3,9,INTRINSECA,
+5090,Restauración Ecológica,,3,10,INTRINSECA,
+5098,Colecciones y Técnicas de Estudios Biológicos,,3,10,INTRINSECA,
+6613,Diversidad de Hexápoda,,3,10,INTRINSECA,
+6614,Biología y Ecología de Crustáceos,,3,10,INTRINSECA,
+6618,Anatomía,,3,10,INTRINSECA,
+5096,Taxonomía de Insectos,,3,10,INTRINSECA,
+6601,Macro invertebrados Acuaticos,,3,10,INTRINSECA,
+6609,Biodiversidad y Comunidad,,3,10,INTRINSECA,
+6612,Diversidad y Conservación de Mamíferos Neotropicales,,3,10,INTRINSECA,
+5076,Bioética y Sostenibilidad,,2,10,INTRINSECA,
+5080,Ornitología,,2,10,INTRINSECA,
+5082,Diseño Curricular,,2,10,INTRINSECA,
+5087,Mastozoologia,,2,10,INTRINSECA,
+5092,Interpretación de Datos Biológicos,,2,10,INTRINSECA,
+6611,Ornitología Básica,,2,10,INTRINSECA,6602
+22553,Python para Bioinformática,,2,10,INTRINSECA,
+5051,Trabajo de Grado II,,10,10,NINGUNA,

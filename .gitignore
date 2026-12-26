@@ -9,6 +9,9 @@ dist/
 web/playwright-report/
 web/test-results/
 
+# Las páginas guardadas del SGA traen la sesión de quien las abrió
+data/**/*.html
+
 # Variables de entorno: nunca se versionan (salvo el ejemplo)
 .env
 .env.*

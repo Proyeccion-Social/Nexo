@@ -1,5 +1,4 @@
 import { calendarItems } from '../../../format/items.ts';
-import { visibleWeek } from '../../../format/week.ts';
 import { useOffer, useSession } from '../../../state/context.ts';
 import { ButtonLink } from '../../../ui/Button.tsx';
 import { useMedia } from '../../../ui/useMedia.ts';
@@ -8,7 +7,8 @@ import { CalendarGrid } from '../../schedule/CalendarGrid.tsx';
 import styles from '../home.module.css';
 import { SAMPLE } from './sample.ts';
 
-const WEEK = visibleWeek([]);
+/** Los días de la muestra son fijos: no siguen la regla del calendario. */
+const WEEK = { days: [1, 2, 3, 4, 5, 6], fromHour: 7, toHour: 18 };
 
 /** Qué es Nexo, con un horario de ejemplo. No depende de la oferta: si no responde, omite el semestre. */
 export function Presentation() {

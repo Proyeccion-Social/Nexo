@@ -1,10 +1,15 @@
-/* Paleta y roles. Los componentes usan solo los roles (D042). */
+/*
+ * Paleta, letra, medidas y movimiento. Los componentes usan solo los roles (D042).
+ * Cada color lleva juntos su valor claro y su valor oscuro; cuál se ve lo decide `color-scheme` (D185).
+ * GUIA-VISUAL.md repite estos valores y una prueba los compara: si cambia uno aquí, cambia allá.
+ */
 @font-face {
-  font-family: 'Geist Variable';
+  font-family: 'Archivo Variable';
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url('@fontsource-variable/geist/files/geist-latin-wght-normal.woff2') format('woff2-variations');
+  font-stretch: 62% 125%;
+  src: url('@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2') format('woff2-variations');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
@@ -19,56 +24,60 @@
   --ink-900: #1a1a1a;
   --white: #ffffff;
 
-  --font: 'Geist Variable', system-ui, sans-serif;
+  --font: 'Archivo Variable', system-ui, sans-serif;
+  /* Tamaños de letra. La portada, los nombres del calendario y la hoja impresa tienen además los suyos, en su archivo. */
+  --size-title: 28px;
+  --size-section: 20px;
+  --size-field: 16px;
+  --size-name: 15px;
+  --size-text: 14px;
+  --size-small: 13px;
+  --size-tiny: 12px;
+
   --radius: 10px;
   --radius-small: 6px;
+  --radius-tiny: 4px;
+  --radius-sheet: 14px;
+
+  /* Lo que aparece o se va, lo que cambia de lugar o se despliega, y las hojas que suben. */
+  --time-fade: 150ms;
+  --time-move: 200ms;
+  --time-sheet: 240ms;
+  --ease: cubic-bezier(0.33, 1, 0.68, 1);
 
   color-scheme: light;
-  --background: #ffffff;
-  --sunken: #f8f7fb;
-  --surface: #ffffff;
-  --text: #1a1a1a;
-  --text-soft: #3c3c3c;
-  --text-muted: #5f5f5f;
-  --line: #e8e8e8;
-  --border: #8a8a8a;
-  --primary: var(--purple-500);
-  --primary-hover: var(--purple-600);
-  --on-primary: #ffffff;
-  --link: var(--purple-600);
-  --tint: #f3edff;
-  --tint-strong: #e7dcff;
-  --danger: #c0242e;
+  --background: light-dark(#ffffff, #121214);
+  --sunken: light-dark(#f8f7fb, #1a1a1a);
+  --surface: light-dark(#ffffff, #1a1a1a);
+  --text: light-dark(#1a1a1a, #f4f4f4);
+  --text-soft: light-dark(#3c3c3c, #dcdcdc);
+  --text-muted: light-dark(#5f5f5f, #b4b4b4);
+  --line: light-dark(#e8e8e8, #33333a);
+  --border: light-dark(#8a8a8a, #7d7d86);
+  --primary: light-dark(var(--purple-500), var(--purple-450));
+  --primary-hover: light-dark(var(--purple-600), var(--purple-400));
+  --on-primary: light-dark(#ffffff, #121214);
+  --link: light-dark(var(--purple-600), var(--purple-400));
+  --tint: light-dark(#f3edff, #2a2338);
+  --tint-strong: light-dark(#e7dcff, #3a2d57);
+  --danger: light-dark(#c0242e, #f68189);
   --highlight: var(--lime);
   --on-highlight: var(--ink-900);
-  --inverse: #1a1a1a;
-  --on-inverse: #ffffff;
-  --backdrop: rgb(26 26 26 / 45%);
-  --shadow: 0 12px 32px rgb(26 26 26 / 18%);
+  --inverse: light-dark(#1a1a1a, #f4f4f4);
+  --on-inverse: light-dark(#ffffff, #1a1a1a);
+  --backdrop: light-dark(rgb(26 26 26 / 45%), rgb(0 0 0 / 65%));
+  --shadow: 0 12px 32px light-dark(rgb(26 26 26 / 18%), rgb(0 0 0 / 50%));
 }
 
-/* Solo en pantalla: la impresión siempre usa el modo claro. */
+/* Solo en pantalla: lo que se imprime sale en claro, salvo una zona que diga otra cosa. */
 @media screen {
-  :root[data-theme='dark'] {
-    color-scheme: dark;
-    --background: #121214;
-    --sunken: #1a1a1a;
-    --surface: #1a1a1a;
-    --text: #f4f4f4;
-    --text-soft: #dcdcdc;
-    --text-muted: #b4b4b4;
-    --line: #33333a;
-    --border: #7d7d86;
-    --primary: var(--purple-450);
-    --primary-hover: var(--purple-400);
-    --on-primary: #121214;
-    --link: var(--purple-400);
-    --tint: #2a2338;
-    --tint-strong: #3a2d57;
-    --danger: #f68189;
-    --inverse: #f4f4f4;
-    --on-inverse: #1a1a1a;
-    --backdrop: rgb(0 0 0 / 65%);
-    --shadow: 0 12px 32px rgb(0 0 0 / 50%);
-  }
+  :root[data-theme='dark'] { color-scheme: dark; }
 }
+
+/*
+ * Una zona con su propio modo, sin cambiar el resto de la página. El texto y el fondo se repiten porque lo que se hereda
+ * es el color ya resuelto en el modo de afuera.
+ */
+[data-mode] { background: var(--background); color: var(--text); }
+[data-mode='light'] { color-scheme: light; }
+[data-mode='dark'] { color-scheme: dark; }

@@ -4,9 +4,11 @@ import { Link, useNavigate } from 'react-router';
 import type { ScheduleSummary } from '../../api/types.ts';
 import { dateText, plural } from '../../format/text.ts';
 import { useOffer, usePlanner, useSession } from '../../state/context.ts';
-import { loadPlanner, rememberSchedule } from '../../state/planner.ts';
+import { openPlanner } from '../../state/guest-import.ts';
+import { rememberSchedule } from '../../state/planner.ts';
 import { Button, ButtonLink, IconButton } from '../../ui/Button.tsx';
 import { Chip } from '../../ui/Chip.tsx';
+import { useLate } from '../../ui/useLate.ts';
 import { LoginRequired } from '../account/LoginRequired.tsx';
 import { Heading } from '../frame/Heading.tsx';
 import frame from '../frame/frame.module.css';
@@ -19,7 +21,8 @@ export default function SchedulesPage() {
   const { status: offerStatus } = useOffer();
   const { status, error, saved } = usePlanner();
   const userId = user?.id;
-  useEffect(() => { if (ready && userId && offerStatus !== 'loading') void loadPlanner(); }, [ready, userId, offerStatus]);
+  const late = useLate(status === 'loading');
+  useEffect(() => { if (ready && userId && offerStatus !== 'loading') void openPlanner(); }, [ready, userId, offerStatus]);
 
   if (!user) {
     return <LoginRequired title="Mis horarios" message="Inicia sesión para ver tus horarios guardados y los de semestres anteriores." />;
@@ -28,7 +31,7 @@ export default function SchedulesPage() {
   return (
     <div className={frame.page}>
       <Heading title="Mis horarios" />
-      {status === 'loading' && <p className={frame.muted} role="status">Cargando…</p>}
+      {late && <p className={frame.muted} role="status">Cargando…</p>}
       {status === 'failed' && <p role="alert">{(error as Error).message}</p>}
       {status === 'ready' && saved.length === 0 && (
         <p className={frame.empty}><span>Aún no has guardado horarios. <Link to="/planificador">Ir al planificador</Link></span></p>

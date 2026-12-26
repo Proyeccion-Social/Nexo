@@ -1,0 +1,70 @@
+/* Ficha: la misma en «Mis materias» y en la búsqueda. */
+.card { flex: none; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); font-size: var(--size-small); line-height: 18px; }
+.open { border-color: var(--border); }
+.face { position: relative; padding: 11px 13px; border-radius: var(--radius); }
+/* Con el dedo no hay cursor: lo que se toca se quedaría pintado. */
+@media (hover: hover) {
+  .face:hover { background: var(--tint); }
+}
+.open .face { border-radius: var(--radius) var(--radius) 0 0; }
+.withColor { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 0 10px; }
+.face > svg { position: absolute; top: 12px; right: 13px; color: var(--text-muted); transition: transform var(--time-move) var(--ease); }
+/* Se voltea al pulsar, aunque los grupos todavía no hayan llegado. */
+.data:has(> [aria-expanded='true']) + svg { transform: rotate(180deg); }
+.data { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.data > * { max-width: 100%; }
+
+/* El botón del nombre se extiende sobre toda la ficha, y los demás controles van por encima de él. */
+.name { margin: 0 28px 0 0; padding: 0; border: 0; background: none; font-size: var(--size-name); line-height: 20px; font-weight: 600; text-align: left; overflow-wrap: anywhere; }
+.name::after, .whole::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius); }
+.name:focus-visible, .whole:focus-visible { outline: none; }
+.name:focus-visible::after, .whole:focus-visible::after { outline: 2px solid var(--primary); outline-offset: 1px; }
+.face button:not(.name, .whole) { position: relative; z-index: 1; }
+.muted { color: var(--text-muted); }
+.inside { color: var(--link); font-weight: 600; }
+.foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; align-self: stretch; margin: 0 -10px -5px 0; }
+.foot button { flex: none; min-height: 28px; padding: 0 10px; font-size: var(--size-small); }
+
+/* Grupos: una tarjeta por cada uno, en las columnas que quepan. */
+.groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); gap: 8px; padding: 2px 10px 10px; }
+.problem { padding: 2px 13px 12px; color: var(--text-muted); font-size: var(--size-text); line-height: 20px; }
+.option {
+  display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 10px 12px 12px; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface); font-size: var(--size-small); line-height: 18px; text-align: left; overflow-wrap: anywhere;
+}
+.option[aria-pressed='true'] { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); cursor: default; }
+.option[aria-disabled='true'] { cursor: not-allowed; }
+@media (hover: hover) {
+  .option:hover { border-color: var(--primary); background: var(--tint); }
+  .option[aria-disabled='true']:hover { border-color: var(--danger); background: var(--surface); }
+}
+.optionHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; }
+.optionHead b { font-size: var(--size-name); line-height: 22px; font-weight: 600; }
+.reason { color: var(--danger); font-weight: 500; }
+.part, .place { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.part { gap: 6px; }
+.teacher, .campus { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+.teacher { font-weight: 500; }
+.teacher svg, .campus svg { margin-top: 1px; color: var(--text-muted); }
+.class { display: grid; grid-template-columns: 34px 88px minmax(0, 1fr); gap: 0 8px; align-items: center; min-height: 24px; font-variant-numeric: tabular-nums; }
+.class b { font-weight: 600; hyphens: auto; }
+.day {
+  display: grid; place-items: center; width: 34px; height: 22px; border: 1px solid transparent; border-radius: var(--radius-small);
+  background: var(--tint-strong); color: light-dark(var(--link), var(--text)); font-size: var(--size-tiny); font-weight: 600;
+}
+.crossed { color: var(--danger); }
+.crossed .day { border-color: var(--danger); background: none; color: var(--danger); }
+.action { display: flex; align-items: center; gap: 6px; color: var(--link); font-size: var(--size-text); line-height: 20px; font-weight: 600; }
+
+/* En la columna los grupos van más juntos, para que el primero se vea completo al lado del calendario. */
+@media (min-width: 1024px) {
+  .open .now { display: none; }
+  .option { gap: 4px; padding: 8px 12px; }
+  /* Con estas medidas cabe entera «ADMINISTRATIVO» también en la columna de 320 px. */
+  .class { grid-template-columns: 30px 80px minmax(0, 1fr); min-height: 22px; }
+  .day { width: 30px; height: 20px; }
+}
+@media (max-width: 767px) {
+  .class { grid-template-columns: 34px 94px minmax(0, 1fr); }
+  .foot button { min-height: 36px; }
+}

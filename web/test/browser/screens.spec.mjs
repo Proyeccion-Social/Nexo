@@ -1,4 +1,4 @@
-import { createAccount, expect, expectAccessible, groupId, guestData, openPlanner, planCsv, reviewPlan, test } from './support.mjs';
+import { createAccount, dayButton, expect, expectAccessible, findProblems, groupId, guestData, hiddenHeight, openPlanner, openSearch, openTab, openWeek, planCsv, REAL_WEEK, settled, test } from './support.mjs';
 
 const WIDTHS = [360, 390, 768, 1024, 1200, 1280, 1440, 1920];
 // Nombres largos, un domingo y una franja llena: el caso más apretado de la oferta de prueba.
@@ -6,63 +6,13 @@ const GROUPS = [['Cátedra Francisco José de Caldas', '020-81'], ['Física I: M
   ['Contabilidad General', '015-82'], ['Cálculo Diferencial', '020-82']];
 const BLOCKS = [{ label: 'Acompañamiento extracurricular', day: 7, startHour: 8, endHour: 9 }, { label: 'Trabajo', day: 3, startHour: 11, endHour: 14 }];
 
-/** Lo que se sale de su contenedor o queda partido. Un contenido recortado no produce desplazamiento, por eso se mide. */
-function findProblems() {
-  const problems = new Set();
-  const page = document.documentElement;
-  if (page.scrollWidth > page.clientWidth) problems.add(`desplazamiento horizontal de ${page.scrollWidth - page.clientWidth} px`);
-  const top = document.querySelector('dialog[open]') ?? document.body;
-  const walker = document.createTreeWalker(top, NodeFilter.SHOW_TEXT);
-  const range = document.createRange();
-  while (walker.nextNode()) {
-    const node = walker.currentNode;
-    const parent = node.parentElement;
-    if (!node.data.trim() || parent.closest('.sr-only, option, script, [aria-hidden="true"] svg') || !parent.checkVisibility({ visibilityProperty: true })) continue;
-    range.selectNodeContents(node);
-    const text = range.getBoundingClientRect();
-    if (text.width < 2) continue;
-    const name = `«${node.data.trim().slice(0, 40)}»`;
-    const control = parent.closest('button, a, label');
-    const box = control?.getBoundingClientRect();
-    if (box && getComputedStyle(control).display !== 'inline'
-      && (text.left < box.left - 1 || text.right > box.right + 1 || text.top < box.top - 2 || text.bottom > box.bottom + 2)) problems.add(`${name} se sale de su control`);
-    let scrolls = false;
-    for (let holder = parent; holder && holder !== page; holder = holder.parentElement) {
-      const { overflowX, overflowY } = getComputedStyle(holder);
-      const frame = holder.getBoundingClientRect();
-      if (overflowY === 'auto' || overflowY === 'scroll') scrolls = true;
-      if (overflowX !== 'visible' && (text.right > frame.right + 1 || text.left < frame.left - 1)) problems.add(`${name} queda cortado a lo ancho`);
-      if (!scrolls && ['hidden', 'clip'].includes(overflowY) && text.bottom > frame.bottom + 2) problems.add(`${name} queda cortado a lo alto`);
-    }
-    for (const { 0: word, index } of node.data.matchAll(/[\p{L}\p{N}]+/gu)) {
-      range.setStart(node, index);
-      range.setEnd(node, index + word.length);
-      const lines = [...range.getClientRects()].filter((rect) => rect.width > 0);
-      if (new Set(lines.map((rect) => Math.round(rect.top))).size < 2) continue;
-      // Una palabra más ancha que su columna se puede separar por sílabas, con guion.
-      const style = getComputedStyle(parent);
-      const room = (style.display === 'inline-block' ? parent.parentElement : parent).getBoundingClientRect().width;
-      const width = lines.reduce((sum, rect) => sum + rect.width, 0);
-      if (style.hyphens !== 'auto' || width < room) problems.add(`«${word}» se parte en dos líneas`);
-    }
-  }
-  for (const field of top.querySelectorAll('input:not([type=checkbox], [type=color], [type=file]), select')) {
-    const context = document.createElement('canvas').getContext('2d');
-    const style = getComputedStyle(field);
-    context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-    const shown = field.tagName === 'SELECT' ? field.selectedOptions[0]?.text : field.value || field.placeholder;
-    const room = field.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-    if (field.checkVisibility() && context.measureText(shown ?? '').width > room + 1) problems.add(`«${shown}» no cabe en su campo`);
-  }
-  return [...problems];
-}
-
 async function sweep(page, view) {
   const found = {};
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: width < 768 ? 740 : 800 });
-    // La vista cambia de disposición un instante después del ancho.
+    // La vista cambia de disposición un instante después del ancho, y lo que se mueve todavía no está en su lugar.
     await page.evaluate(() => new Promise((resolve) => { requestAnimationFrame(() => requestAnimationFrame(resolve)); }));
+    await settled(page);
     const problems = await page.evaluate(findProblems);
     if (problems.length) found[`${view} a ${width} px`] = problems;
   }
@@ -97,13 +47,125 @@ for (const [path, heading] of [['/', 'Arma tu horario antes de inscribirlo'], ['
   });
 }
 
-test('R057, R081: planificador lleno, con una materia abierta y resultados de búsqueda', async ({ page, request }) => {
+test('R057, R081: planificador lleno, con una materia abierta', async ({ page, request }) => {
   await openPlanner(page, request, 'invitado', GROUPS, BLOCKS);
-  await page.getByRole('button', { name: 'Cambiar grupo de Física I: Mecánica Newtoniana' }).click();
-  await page.getByRole('article').first().getByRole('button').first().click();
-  await expect(page.getByText('Compatible').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Física I: Mecánica Newtoniana', exact: true }).click();
+  await expect(page.getByRole('group', { name: 'Grupos de Física I: Mecánica Newtoniana' })).toBeVisible();
   await sweep(page, 'planificador');
   await accessible(page);
+});
+
+test('R057, R081: pestaña de búsqueda, con los filtros, una lista y una materia abiertos', async ({ page, request }) => {
+  await openPlanner(page, request, 'invitado', GROUPS, BLOCKS);
+  await openSearch(page);
+  await page.getByRole('button', { name: 'Física I: Mecánica Newtoniana', exact: true }).click();
+  await expect(page.getByRole('group', { name: 'Grupos de Física I: Mecánica Newtoniana' })).toBeVisible();
+  // Con varias marcadas, para que haya etiquetas. En pantallas angostas no están: la hoja se prueba aparte.
+  const wide = async (view) => {
+    for (const width of [1024, 1200, 1366, 1920]) {
+      await page.setViewportSize({ width, height: 800 });
+      await settled(page);
+      expect(await page.evaluate(findProblems), `${view} a ${width} px`).toEqual([]);
+    }
+  };
+  await wide('búsqueda');
+  await page.getByRole('button', { name: /^Filtrar por sede/ }).click();
+  await settled(page);
+  for (const list of ['Plan de estudios', 'Sede']) {
+    await page.getByRole('group', { name: 'Filtros' }).getByRole('button', { name: new RegExp(`^${list}`) }).click();
+    await settled(page);
+    const options = page.getByRole('listbox').getByRole('option');
+    await options.nth(1).click();
+    await options.nth(2).click();
+    await settled(page);
+    await wide(`filtros, ${list}`);
+    for (const colorScheme of ['light', 'dark']) {
+      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+      await expectAccessible(page);
+    }
+  }
+});
+
+for (const [width, height] of [[1024, 768], [1280, 800], [1920, 1080]]) {
+  test(`R081: a ${width} px se ven la columna y el calendario a la vez, y recorrer la columna no lo mueve`, async ({ page, request }) => {
+    await page.setViewportSize({ width, height });
+    await openPlanner(page, request, 'invitado', GROUPS, BLOCKS);
+    const calendar = page.locator('[data-calendar]');
+    const place = () => calendar.evaluate((element) => [...element.querySelectorAll('[data-column]')].map((day) => { const { left, top, width: wide } = day.getBoundingClientRect(); return [left, top, wide]; }));
+    const before = await place();
+    expect(before).toHaveLength(7);
+    for (const name of ['Mis materias (5)', 'Buscar materias']) {
+      await openTab(page, name);
+      await settled(page);
+      const panel = page.locator('[role=tabpanel][data-state=active]');
+      const [column, board] = [await panel.boundingBox(), await calendar.boundingBox()];
+      expect(column.x + column.width).toBeLessThanOrEqual(board.x);
+      expect(before.at(-1)[0] + before.at(-1)[2]).toBeLessThanOrEqual(width);
+      await panel.hover();
+      await page.mouse.wheel(0, 20_000);
+      await expect.poll(() => panel.evaluate((element) => Math.round(element.scrollHeight - element.clientHeight - element.scrollTop))).toBeLessThanOrEqual(1);
+      expect(await page.evaluate(() => scrollY)).toBe(0);
+      expect(await place()).toEqual(before);
+    }
+  });
+}
+
+for (const mode of ['invitado', 'cuenta']) {
+  for (const width of [1024, 1280, 1440]) {
+    test(`R081: a ${width} px, el nombre del horario y sus botones van en la misma fila (${mode})`, async ({ page, request }) => {
+      await page.setViewportSize({ width, height: 800 });
+      const account = await openPlanner(page, request, mode, GROUPS);
+      const main = page.getByRole('main');
+      const title = main.getByRole('heading', { level: 1 });
+      const buttons = ['Bloque personal', 'Exportar', mode === 'cuenta' ? 'Horarios' : 'Guardar horario'].map((name) => main.getByRole('button', { name, exact: true }));
+      // Todo con el centro a la misma altura, sin montarse y sin salirse de la ventana.
+      const sameRow = async () => {
+        const [name, ...rest] = await Promise.all([title, ...buttons].map((place) => place.boundingBox()));
+        for (const box of rest) {
+          expect(box.y).toBeLessThan(name.y + name.height);
+          expect(box.y + box.height).toBeGreaterThan(name.y);
+          expect(box.x).toBeGreaterThanOrEqual(name.x + name.width);
+          expect(box.x + box.width).toBeLessThanOrEqual(width);
+        }
+        const credits = await main.getByText(/de 21 créditos$/).boundingBox();
+        if (width >= 1280) expect(credits.y).toBeLessThan(name.y + name.height);
+        else expect(credits.y).toBeGreaterThanOrEqual(rest[0].y + rest[0].height);
+      };
+      await sameRow();
+      if (mode !== 'cuenta') return;
+      const long = 'Horario con un nombre larguísimo para el segundo semestre, B';
+      const { id } = (await account.call('GET', '/schedules'))[0];
+      await account.call('PATCH', `/schedules/${id}`, { name: long });
+      await page.reload();
+      // Se acorta con «…», pero un lector de pantalla lo lee entero.
+      await expect(title).toHaveText(long);
+      await expect(page.getByRole('heading', { level: 1, name: long })).toBeVisible();
+      expect(await title.evaluate((element) => element.scrollWidth > element.clientWidth && getComputedStyle(element).textOverflow)).toBe('ellipsis');
+      await sameRow();
+    });
+  }
+}
+
+for (const width of [1024, 1280, 1440, 1920]) {
+  test(`R072, R081: a ${width} px, el aviso de materias sin créditos se lee completo y el calendario le deja su lugar`, async ({ page, request }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await openWeek(page, request, REAL_WEEK.map(([name, code, sessions]) => [name, code, sessions]), { credits: 0 });
+    const warning = page.getByRole('main').getByText('6 materias sin créditos registrados: confirma el límite en el SGA.');
+    await expect(warning).toBeVisible();
+    const [text, board] = [await warning.boundingBox(), await page.locator('[data-calendar]').boundingBox()];
+    expect(await warning.evaluate((element) => element.scrollWidth <= element.clientWidth && element.scrollHeight <= element.clientHeight)).toBe(true);
+    expect(text.x + text.width).toBeLessThanOrEqual(width);
+    expect(text.y + text.height).toBeLessThanOrEqual(board.y);
+    expect(await hiddenHeight(page)).toBeLessThanOrEqual(0);
+  });
+}
+
+test('R081: con el horario vacío se abre en «Buscar materias»; con materias, en «Mis materias» con su cantidad', async ({ page, request }) => {
+  await openPlanner(page, request, 'invitado');
+  await expect(page.getByRole('tab', { selected: true })).toHaveText('Buscar materias');
+  await page.evaluate((data) => localStorage.setItem('nexo.guest', data), JSON.stringify(await guestData(request, GROUPS, BLOCKS)));
+  await page.reload();
+  await expect(page.getByRole('tab', { selected: true })).toHaveText('Mis materias (5)');
 });
 
 test('R057, R081: planificador con cuenta', async ({ page, request }) => {
@@ -115,11 +177,16 @@ test('R057, R081: planificador con cuenta', async ({ page, request }) => {
 test('R057, R081: hoja de búsqueda en celular y tableta', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 740 });
   await page.goto('/planificador');
-  await page.getByRole('button', { name: 'Buscar materias' }).last().click();
+  await openSearch(page);
   await page.getByRole('dialog').getByRole('article').first().getByRole('button').first().click();
-  for (const width of [360, 390, 768, 1000]) {
-    await page.setViewportSize({ width, height: 740 });
-    expect(await page.evaluate(findProblems), `hoja a ${width} px`).toEqual([]);
+  await expect(page.getByRole('group', { name: /^Grupos de/ })).toBeVisible();
+  for (const view of ['hoja', 'hoja con filtros']) {
+    if (view !== 'hoja') await page.getByRole('button', { name: /^Filtrar por sede/ }).click();
+    for (const width of [360, 390, 768, 1000]) {
+      await page.setViewportSize({ width, height: 740 });
+      await settled(page);
+      expect(await page.evaluate(findProblems), `${view} a ${width} px`).toEqual([]);
+    }
   }
   await page.setViewportSize({ width: 390, height: 740 });
   await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' });
@@ -128,13 +195,19 @@ test('R057, R081: hoja de búsqueda en celular y tableta', async ({ page }) => {
 
 const DIALOGS = {
   ingresar: (page) => page.getByRole('button', { name: 'Guardar horario' }).click(),
-  bloque: (page) => page.getByRole('button', { name: 'Editar Trabajo' }).click(),
   términos: async (page) => {
     await page.getByRole('button', { name: 'Guardar horario' }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Crear cuenta' }).click();
   },
-  detalle: (page) => page.getByRole('group', { name: /^Calendario/ }).getByRole('button', { name: /^Física I/ }).click(),
   color: (page) => page.getByRole('button', { name: 'Cambiar color de Trabajo' }).click(),
+  'otro color': async (page) => {
+    await page.getByRole('button', { name: 'Cambiar color de Contabilidad General' }).click();
+    await page.getByRole('button', { name: 'Otro color' }).click();
+  },
+  imprimir: async (page) => {
+    await page.getByRole('button', { name: 'Exportar' }).click();
+    await page.getByRole('menuitem', { name: 'Imprimir' }).click();
+  },
 };
 for (const [name, open] of Object.entries(DIALOGS)) {
   test(`R057, R081: diálogo ${name}`, async ({ page, request }) => {
@@ -149,6 +222,16 @@ for (const [name, open] of Object.entries(DIALOGS)) {
     await expect(dialog).toHaveCount(0);
   });
 }
+
+test('R057, R081, R162: formulario de bloque personal con varios días', async ({ page, request }) => {
+  await openPlanner(page, request, 'invitado', GROUPS, BLOCKS);
+  await page.getByRole('button', { name: 'Bloque personal', exact: true }).click();
+  const form = page.getByRole('form', { name: 'Nuevo bloque personal' });
+  await form.getByLabel('Nombre').fill('Acompañamiento extracurricular');
+  for (const day of ['Miércoles', 'Viernes', 'Domingo']) await dayButton(form, day).click();
+  await sweep(page, 'bloque');
+  await accessible(page);
+});
 
 test('los diálogos se abren y se cierran uno tras otro', async ({ page, request }) => {
   await openPlanner(page, request, 'invitado', GROUPS, BLOCKS);
@@ -172,6 +255,13 @@ test('R057, R081: mis horarios y detalle', async ({ page, account }) => {
   await expect(page.getByRole('table')).toBeVisible();
   await sweep(page, 'detalle');
   await accessible(page);
+  // Sin columna al lado, el detalle de una clase es un diálogo.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.getByRole('group', { name: /^Calendario/ }).getByRole('button', { name: /^Física I/ }).first().click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await sweep(page, 'detalle de una clase');
+  await accessible(page);
+  await page.keyboard.press('Escape');
   await page.goto('/');
   await expect(page.getByRole('heading', { name: /^Hola/ })).toBeVisible();
   await sweep(page, 'inicio con sesión');
@@ -192,12 +282,26 @@ test('R041, R057, R081: planes de estudio y su vista previa', async ({ page, acc
   await page.getByText('Columnas del archivo').click();
   await sweep(page, 'planes');
   await accessible(page);
-  for (const [name, credits] of [['vista previa', 2], ['vista previa con errores', 99]]) {
+  // Todos los casos y avisos, con los nombres más largos. Solo se revisa: la oferta de este servidor es de todas las pruebas.
+  const long = 'MATERIA FICTICIA CON NOMBRE LARGO '.repeat(4);
+  const rows = (credits) => [`1001,Cálculo,FICTICIO-1,${credits},1,NINGUNA,"NOEXISTE;1002"`, `1002,Otro nombre ficticio,,2,1,,1001`, `1003,,,1,2,,"1003;1001"`,
+    `01004,,,2,,,01005`, `F-ABCDEFGHIJKLMNOPQR,${long},,3,2,EXTRINSECA,"1001;1002;1003;1004;1005"`, `0777,${long},,,,,`, `777,${long},,,,PROPEDEUTICA,`];
+  const views = [['vista previa', planCsv('plan-107-1.csv', ...rows(2))], ['vista previa con errores', planCsv('plan-107-1.csv', ...rows(99))],
+    ['varios archivos', planCsv(`plan-107-${'9'.repeat(9)}.csv`, ...rows(3)), planCsv('plan-133-2.csv', ...rows(99)), planCsv(`${'nombre-largo-'.repeat(12)}.csv`, ...rows(2)),
+      planCsv('plan-020-335.csv', '1001,,,,,,')]];
+  for (const [name, ...files] of views) {
     await page.setViewportSize({ width: 1280, height: 800 });
-    // Solo se revisa: la oferta de este servidor es de todas las pruebas.
-    await reviewPlan(page, '107', planCsv(`1001,Otro nombre ficticio,FICTICIO-1,${credits},1,NINGUNA,NOEXISTE`,
-      `F-ABCDEFGHIJKLMNOPQR,${'MATERIA FICTICIA CON NOMBRE LARGO '.repeat(4)},,3,2,EXTRINSECA,"1001;1002;1003;1004;1005"`));
-    await expect(page.getByRole('form', { name: 'Vista previa' })).toBeVisible();
+    await page.getByLabel('Archivos CSV').setInputFiles(files);
+    if (files.length > 1) {
+      await page.getByRole('combobox', { name: 'Carrera' }).fill('107');
+      await page.getByRole('option').first().click();
+      await page.getByLabel('Número del plan').fill('3');
+    }
+    await page.getByRole('button', { name: 'Revisar' }).click();
+    const form = page.getByRole('form', { name: 'Vista previa' });
+    await expect(form).toBeVisible();
+    // Se abren todas las listas para medirlas.
+    await form.evaluate((element) => { for (const details of element.querySelectorAll('details')) details.open = true; });
     await sweep(page, name);
     await accessible(page);
   }
@@ -278,7 +382,7 @@ test('R123, R124: mis reportes, bandeja y detalle', async ({ page, request, acco
 
 test('R060: inicio y planificador cargan en 3G en 5 s o menos y con 1 MB o menos', async ({ browser, baseURL, request }) => {
   const saved = JSON.stringify(await guestData(request, GROUPS, BLOCKS));
-  for (const [path, ready] of [['/', 'Oferta vigente: 2027-1.'], ['/planificador', 'Análisis de Sistemas']]) {
+  for (const [path, ready, loaded] of [['/', 'Oferta vigente: 2027-1.', 'Oferta vigente: 2027-1.'], ['/planificador', 'Contabilidad General', 'Análisis de Sistemas']]) {
     // Contexto nuevo: nada en la caché.
     const context = await browser.newContext({ baseURL });
     const page = await context.newPage();
@@ -290,7 +394,9 @@ test('R060: inicio y planificador cargan en 3G en 5 s o menos y con 1 MB o menos
     session.on('Network.loadingFinished', ({ encodedDataLength }) => { bytes += encodedDataLength; });
     const start = Date.now();
     await page.goto(path);
-    await page.getByText(ready).first().waitFor();
+    // El planificador se abre en las materias del horario; la oferta también tiene que haber llegado, aunque esté en la otra pestaña.
+    await page.getByText(ready).filter({ visible: true }).first().waitFor();
+    await page.getByText(loaded).first().waitFor({ state: 'attached' });
     const seconds = (Date.now() - start) / 1000;
     await page.waitForLoadState('networkidle');
     test.info().annotations.push({ type: path, description: `${seconds.toFixed(1)} s, ${Math.round(bytes / 1000)} kB` });

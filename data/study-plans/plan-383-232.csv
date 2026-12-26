@@ -1,0 +1,94 @@
+codigo,nombre,snies,creditos,semestre,tipo,prerrequisitos
+9901,Segunda Lengua I - Inglés,,2,1,NINGUNA,
+9904,Segunda Lengua I - Francés,,2,1,NINGUNA,
+9907,Segunda Lengua I - Alemán,,2,1,NINGUNA,
+9910,Segunda Lengua I - Italiano,,2,1,NINGUNA,
+9913,Segunda Lengua I - Portugués,,2,1,NINGUNA,
+1,Cálculo Diferencial,,4,1,NINGUNA,
+4,Cátedra Francisco José de Caldas,,1,1,NINGUNA,
+9,Álgebra Lineal,,3,1,NINGUNA,
+12,Cátedra Democracia y Ciudadanía,,1,1,NINGUNA,
+1054,Producción y Comprensión de Textos I,,3,1,NINGUNA,
+1206,Informática y Algoritmos,,2,1,NINGUNA,
+1207,Introducción a la Electrónica,,2,1,NINGUNA,
+3,Física I: Mecánica Newtoniana,,3,2,NINGUNA,
+7,Cálculo Integral,,3,2,NINGUNA,
+1056,Producción y comprensión de Textos II,,2,2,NINGUNA,
+1060,Ciencia Tecnología y Sociedad,,2,2,NINGUNA,
+1082,Cátedra de Contexto,,1,2,NINGUNA,
+1213,Lenguaje de Programación,,3,2,NINGUNA,
+1214,Circuitos Eléctricos I,,4,2,NINGUNA,
+13,Física II: Electromagnetismo,,3,3,NINGUNA,
+16,Cálculo Multivariado,,3,3,NINGUNA,
+1216,Circuitos Eléctricos II,,4,3,NINGUNA,
+1217,Circuitos Digitales I,,4,3,NINGUNA,
+1218,Electrónica I,,4,3,NINGUNA,
+88,Ecuaciones Diferenciales,,3,4,NINGUNA,
+1075,Ética y Sociedad,,2,4,NINGUNA,
+1223,Circuitos Digitales II,,3,4,NINGUNA,
+1225,Electrónica II,,3,4,NINGUNA,
+1428,Física III: Ondas y Física Moderna,,3,4,NINGUNA,
+11201,Prototipos Electrónicos,,2,4,NINGUNA,
+9902,Segunda Lengua II - Ingles,,2,5,NINGUNA,
+9905,Segunda Lengua II - Francés,,2,5,NINGUNA,
+9908,Segunda Lengua II - Alemán,,2,5,NINGUNA,
+9911,Segunda Lengua II - Italiano,,2,5,NINGUNA,
+9914,Segunda Lengua II - Portugués,,2,5,NINGUNA,
+1072,Administración,,3,5,NINGUNA,
+1228,Electrónica Aplicada,,2,5,NINGUNA,
+1229,Máquinas Eléctricas,,3,5,NINGUNA,
+1512,Matemáticas Especiales,,3,5,NINGUNA,
+1638,Taller de Investigación I,,2,5,NINGUNA,
+11202,Diseño Digital Avanzado,,3,5,NINGUNA,
+9903,Segunda Lengua III - Inglés,,2,6,NINGUNA,
+9906,Segunda Lengua III - Francés,,2,6,NINGUNA,
+9909,Segunda Lengua III - Alemán,,2,6,NINGUNA,
+9912,Segunda Lengua III - Italiano,,2,6,NINGUNA,
+9915,Segunda Lengua III - Portugués,,2,6,NINGUNA,
+7327,Electiva Profesional I (Hom),,2,6,INTRINSECA,
+7328,Electiva Profesional II (Hom),,2,6,INTRINSECA,
+7329,Electiva Profesional III (Hom),,3,6,INTRINSECA,
+7330,Electiva Profesional IV(Hom),,3,6,INTRINSECA,
+1235,Electrónica Industrial,,3,6,NINGUNA,
+1446,Trabajo de Grado Tecnológico,,2,6,NINGUNA,
+11204,Señales y Sistemas,,3,,NINGUNA,
+11205,Sensores y Actuadores,,3,,NINGUNA,
+11206,Sistemas Dinámicos,,3,,NINGUNA,
+1426,Termodinámica,,3,7,NINGUNA,"11204;11205;11206"
+7302,Automática I (Arquitectura de Sistemas de Automatización),,3,7,NINGUNA,"11204;11205;11206"
+7303,Control I (Análogo),,3,7,NINGUNA,"11204;11205;11206"
+7304,Intrumentación Industrial,,3,7,NINGUNA,"11204;11205;11206"
+7305,Química de Procesos,,3,7,NINGUNA,"11204;11205;11206"
+7301,DSP I,,2,8,INTRINSECA,"11204;11205;11206"
+7313,Robótica Movil Autónoma I,,2,8,INTRINSECA,"11204;11205;11206"
+7331,Sistemas Mecatrónicos I,,2,8,INTRINSECA,
+7335,Desarrollo de aplicaciones multiplataforma,,2,8,INTRINSECA,
+7336,Pensamiento Científico,,2,8,INTRINSECA,
+7306,Automática II (Redes Industriales),,3,8,NINGUNA,"11204;11205;11206"
+7307,Control II (Digital),,3,8,NINGUNA,"11204;11205;11206"
+7308,Instrumentación de Procesos I,,3,8,NINGUNA,"11204;11205;11206"
+7309,Sistemas Eléctricos y Electrónicos de Potencia,,2,8,NINGUNA,"11204;11205;11206"
+7314,DSP II,,2,9,INTRINSECA,"11204;11205;11206"
+7315,Robótica Móvil Autónoma II,,2,9,INTRINSECA,
+7332,Sistemas MecatrónicosII,,2,9,INTRINSECA,
+1619,Ingeniería Económica,,3,9,NINGUNA,"11204;11205;11206"
+1670,Trabajo de Grado I,,2,9,NINGUNA,"11204;11205;11206"
+7310,Automática III (Sistemas de Manufactura),,3,9,NINGUNA,"11204;11205;11206"
+7311,Control III (Sistemas Linéales Multivariados),,3,9,NINGUNA,"11204;11205;11206"
+7312,Instrumentación de Procesos II,,3,9,NINGUNA,"11204;11205"
+7316,Control Inteligente,,2,10,INTRINSECA,"11204;11205;11206"
+7317,Control no Lineal,,2,10,INTRINSECA,"11204;11205;11206"
+7337,Procesamiento de imágenes médicas,,2,10,INTRINSECA,
+7338,Bases de datos en Ingeniería,,2,10,INTRINSECA,
+7318,Automática DSC,,2,10,INTRINSECA,"11204;11205;11206"
+7319,Aplicaciones Industriales en Control y Automática,,2,10,INTRINSECA,"11204;11205;11206"
+7320,Bioingeniería,,2,10,INTRINSECA,"11204;11205;11206"
+7323,Nanotecnología,,2,10,INTRINSECA,"11204;11205;11206"
+7334,Energías Alternativas,,2,10,INTRINSECA,
+7324,DSP III,,2,10,INTRINSECA,"11204;11205;11206"
+7325,Robótica Móvil III,,2,10,INTRINSECA,"11204;11205;11206"
+7333,Sistemas Mecatrónicos III,,2,10,INTRINSECA,
+7425,Minería de Datos,,2,10,INTRINSECA,
+7429,"Tecnologías, Plataformas y Protocolos de Red para IOT e IIOT",,2,10,INTRINSECA,
+1608,Formulación y Evaluación de Proyectos,,3,10,NINGUNA,"11204;11205;11206"
+1673,Trabajo de Grado II,,2,10,NINGUNA,

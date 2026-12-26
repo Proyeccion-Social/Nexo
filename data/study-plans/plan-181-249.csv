@@ -1,0 +1,94 @@
+codigo,nombre,snies,creditos,semestre,tipo,prerrequisitos
+9901,Segunda Lengua I - Inglés,,2,1,NINGUNA,
+9904,Segunda Lengua I - Francés,,2,1,NINGUNA,
+9907,Segunda Lengua I - Alemán,,2,1,NINGUNA,
+9910,Segunda Lengua I - Italiano,,2,1,NINGUNA,
+9913,Segunda Lengua I - Portugués,,2,1,NINGUNA,
+9916,Segunda Lengua I - Mandarín,,2,1,NINGUNA,
+3,Física I: Mecánica Newtoniana,,3,1,NINGUNA,
+4,Cátedra Francisco José de Caldas,,1,1,NINGUNA,
+5,Producción y Comprensión de Textos,,2,1,NINGUNA,
+9,Álgebra Lineal,,3,1,NINGUNA,
+2112,Fundamentos de Química,,3,1,NINGUNA,
+2501,Biología General,,3,1,NINGUNA,
+11801,Introducción a la Ingeniería Sanitaria,,1,1,NINGUNA,
+9902,Segunda Lengua II - Ingles,,2,2,NINGUNA,9901
+9905,Segunda Lengua II - Francés,,2,2,NINGUNA,9904
+9908,Segunda Lengua II - Alemán,,2,2,NINGUNA,9907
+9911,Segunda Lengua II - Italiano,,2,2,NINGUNA,9910
+9914,Segunda Lengua II - Portugués,,2,2,NINGUNA,9913
+9917,Segunda Lengua II - Mandarín,,2,2,NINGUNA,9916
+1,Cálculo Diferencial,,4,2,NINGUNA,9
+2027,Fundamentos de Ecología,,3,2,NINGUNA,2501
+2118,Química Orgánica,,3,2,NINGUNA,2112
+2120,Topografía y Cartografía,,2,2,NINGUNA,
+2509,Sociedad y Ambiente,,2,2,NINGUNA,11801
+11805,Dibujo Técnico,,2,2,NINGUNA,
+9903,Segunda Lengua III - Inglés,,2,3,NINGUNA,9902
+9906,Segunda Lengua III - Francés,,2,3,NINGUNA,9905
+9909,Segunda Lengua III - Alemán,,2,3,NINGUNA,9908
+9912,Segunda Lengua III - Italiano,,2,3,NINGUNA,9911
+9915,Segunda Lengua III - Portugués,,2,3,NINGUNA,9914
+9918,Segunda Lengua III - Mandarín,,2,3,NINGUNA,9917
+7,Cálculo Integral,,3,3,NINGUNA,"1;9"
+12,Cátedra Democracia y Ciudadanía,,1,3,NINGUNA,
+2014,Física Ondulatoria,,3,3,NINGUNA,3
+2517,Microbiología,,3,3,NINGUNA,"2027;2118"
+2711,Bioquímica,,3,3,NINGUNA,2118
+11806,Estadística,,3,3,NINGUNA,
+2353,Diseño de Redes de Acueducto y Alcantarrillado,,3,4,INTRINSECA,
+2357,Legislación Ambiental,,3,4,INTRINSECA,
+2542,Economía Ambiental,,3,4,INTRINSECA,
+11824,Comunicación y Educación Sanitaria,,3,4,INTRINSECA,
+16303,Electiva Intrínseca I,,3,4,INTRINSECA,
+88,Ecuaciones Diferenciales,,3,4,NINGUNA,"1;7;9"
+2035,Cátedra de Contexto,,1,4,NINGUNA,
+2717,Físico-Química,,3,4,NINGUNA,"3;2112"
+11802,Ecología Humana,,2,4,NINGUNA,2027
+11803,Mecánica de Fluidos,,3,4,NINGUNA,"3;2014"
+11804,Zoonosis y Epidemiología,,3,4,NINGUNA,2517
+2359,Evaluación Ambiental de los Residuos Peligrosos,,3,5,INTRINSECA,
+2540,Salud Ocupacional y Seguridad Industrial,,3,5,INTRINSECA,
+11825,Higiene y Manejo de Alimentos,,3,5,INTRINSECA,
+11826,Evaluación del Impacto Ambiental,,3,5,INTRINSECA,
+16304,Electiva Intrínseca II,,3,5,INTRINSECA,
+2052,Metodología de la Investigación,,2,5,NINGUNA,
+2506,Hidráulica,,3,5,NINGUNA,"3;2014;11803"
+2533,Hidrología,,3,5,NINGUNA,"1;7;9;88;2120;11806"
+2534,Administracion Municipal,,2,5,NINGUNA,
+11807,Biotecnología,,3,5,NINGUNA,"2027;2118;2501;2517"
+2528,Organización Comunitaria,,2,6,NINGUNA,"2509;11801;11802"
+2531,Emisiones Atmosféricas,,3,6,NINGUNA,"1;9;88"
+2532,Residuos Sólidos,,3,6,NINGUNA,11806
+2539,Saneamiento Urbano y Rural,,2,6,NINGUNA,2534
+11809,Química Sanitaria,,3,6,NINGUNA,2717
+11810,Acueductos,,3,6,NINGUNA,"1;7;9;88;2506;2533;11803;11806"
+2515,Taller de Control Sanitario de Alimentos y Bebidas Alcóholicas,,3,7,INTRINSECA,
+2721,Sistemas de Información Geográfica,,3,7,INTRINSECA,
+11828,Áreas protegidas y Senderos Ecológicos,,3,7,INTRINSECA,
+11829,Gestión de la Seguridad Industrial,,3,7,INTRINSECA,
+16305,Electiva Intrínseca III,,3,7,INTRINSECA,
+2547,Bioindicadores de Calidad Ambiental,,3,7,INTRINSECA,
+11830,Biorremediación,,3,7,INTRINSECA,
+11831,Introducción a las Cuencas Hidrográficas y el Ordenamiento,,3,7,INTRINSECA,
+16306,Instalaciones Hidrosanitarias y de Gas en Edificaciones,,3,7,INTRINSECA,2506
+11811,Procesos Unitarios I,,3,7,NINGUNA,"2717;11809"
+11812,Calidad del Aire,,3,7,NINGUNA,"88;2531"
+11813,Alcantarillados,,3,7,NINGUNA,"9;88;2120;2506;2533;11803"
+11814,Tratamiento y Disposición de Residuos Sólidos,,3,7,NINGUNA,"2532;11806"
+2519,Calidad del Agua,,3,8,INTRINSECA,
+2743,Manejo Técnico Ambiental,,3,8,INTRINSECA,
+11832,Higiene y Manejo de Alimentos,,3,8,INTRINSECA,
+11815,Procesos Unitarios II,,3,8,NINGUNA,"88;2120;2506;2533;11803;11813"
+11816,Política Sanitaria,,2,8,NINGUNA,2534
+11817,Plantas de Agua Potable,,3,8,NINGUNA,"88;2506;2533;11809;11810;11811"
+11818,Salud Pública,,3,8,NINGUNA,"2517;11804"
+11819,Modelización Sanitaria,,2,8,NINGUNA,11812
+11833,Tratamiento de Agua para Consumo,,3,9,INTRINSECA,
+11835,Balance de Masa y energía Aplicado a Problemas de Ingeniería Sanitaria,,3,9,INTRINSECA,
+11836,Elementos de Planificación Ambiental Territorial,,3,9,INTRINSECA,
+11820,Plantas de Agua Residual,,3,9,NINGUNA,"88;2506;2533;11803;11813;11815"
+11821,Salida Integral de Ingeniería Sanitaria,,2,9,NINGUNA,"11812;11813;11814;11815;11817;11818"
+11822,Presupuestos y Contratación,,2,9,NINGUNA,11816
+11823,Formulación y Evaluación de Proyectos,,2,9,NINGUNA,11816
+11827,Opción de Grado,,6,9,NINGUNA,2052

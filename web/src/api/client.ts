@@ -1,6 +1,6 @@
 import type {
-  AdminReport, AdminReportDetail, AdminSemester, Campus, Conflict, CreditDecision, CreditItem, GroupOption, ImportJob, NewBlock,
-  NewReport, OfferedSubject, Page, PlanPreview, Report, ReportStatus, ReportType, Schedule, ScheduleSummary, Semester, SlotTime,
+  AdminReport, AdminReportDetail, AdminSemester, Campus, Conflict, CreditItem, GroupOption, ImportJob, NewBlock,
+  NewReport, OfferedSubject, Page, PlansImported, PlansPreview, Report, ReportStatus, ReportType, Schedule, ScheduleSummary, Semester, SlotTime,
   StudyPlan, User, Validation,
 } from './types.ts';
 
@@ -75,7 +75,7 @@ function parse(text: string): unknown {
 }
 
 /** Única salida a la red. Lanza ApiError solo si la solicitud no llega. */
-async function send(method: string, path: string, body: unknown, bearer: string | null) {
+async function send(method: string, path: string, body: unknown, bearer: string | null, keepalive = false) {
   const form = body instanceof FormData; // el navegador pone el boundary
   const headers: Record<string, string> = {};
   if (body !== undefined && !form) headers['content-type'] = 'application/json';
@@ -83,7 +83,7 @@ async function send(method: string, path: string, body: unknown, bearer: string 
   let response: Response;
   try {
     response = await fetch(`${API_PREFIX}${path}`,
-      { method, headers, body: body === undefined || form ? body as FormData | undefined : JSON.stringify(body) });
+      { method, headers, keepalive, body: body === undefined || form ? body as FormData | undefined : JSON.stringify(body) });
   } catch {
     throw new ApiError(0, { message: 'No hay conexión con el servidor. Inténtalo de nuevo.' });
   }
@@ -135,10 +135,13 @@ export function renew(): Promise<boolean> {
   return renewal;
 }
 
-/** Devuelve el cuerpo de la respuesta, o null si no trae; lanza ApiError en cualquier otro caso. */
-async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+/**
+ * Devuelve el cuerpo de la respuesta, o null si no trae; lanza ApiError en cualquier otro caso. Con `keepalive`, el
+ * navegador termina de enviarla aunque se cierre la página.
+ */
+async function request<T>(method: string, path: string, body?: unknown, keepalive = false): Promise<T> {
   const sent = accessToken;
-  let answer = await send(method, path, body, sent);
+  let answer = await send(method, path, body, sent, keepalive);
   if (answer.status === 401 && sent) {
     // El token de acceso dura 15 minutos: se renueva una vez y se repite la solicitud.
     if (accessToken === sent) await renew();
@@ -148,22 +151,27 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   return answer.data as T;
 }
 
-/** Filtros de la búsqueda; null es «sin filtrar». */
+/** Filtros de la búsqueda; una lista vacía es «sin filtrar». Dentro de una lista basta con cumplir una opción. */
 export interface Search {
   q: string;
-  campusId: number | null;
-  studyPlanId: number | null;
+  campusIds: number[];
+  studyPlanIds: number[];
+}
+/** Primera página de resultados y cuántos hay en total. */
+export interface Found {
+  items: OfferedSubject[];
+  totals: { subjects: number; groups: number };
 }
 
 /** Bloques de un invitado como los espera la API: sin id ni color. */
 export type GuestSlots = (SlotTime & { label: string })[];
 
-function searchQuery({ q, campusId, studyPlanId }: Search): string {
+function searchQuery({ q, campusIds, studyPlanIds }: Search): string {
   // Se muestra solo la primera página; pedir las siguientes con su cursor queda para la feature 12.
   const query = new URLSearchParams({ limit: '30' });
   if (q.trim()) query.set('q', q.trim());
-  if (campusId) query.set('campusId', String(campusId));
-  if (studyPlanId) query.set('studyPlanId', String(studyPlanId));
+  if (campusIds.length) query.set('campusId', campusIds.join());
+  if (studyPlanIds.length) query.set('studyPlanId', studyPlanIds.join());
   return query.toString();
 }
 
@@ -181,17 +189,22 @@ function pageQuery(cursor: number | null, filter: Partial<ReportFilter> = {}): s
   return query && `?${query}`;
 }
 
-/** Archivo de un plan de estudios y a qué plan va. */
+/** Archivo de un plan de estudios. */
 export interface PlanUpload {
-  planCode: string;
-  version: StudyPlan['version'];
+  /** De aquí saca la API el plan: `plan-<carrera>-<número>.csv`. */
+  name: string;
   file: Blob;
+  /** El plan, si el nombre no lo dice. */
+  target: { planCode: string; number: number } | null;
 }
+/** Opción elegida por id de caso. Los que no están quedan con la sugerencia. */
+export type PlanChoices = Record<string, string>;
 
-function planForm({ planCode, version, file }: PlanUpload, extra: Record<string, string> = {}): FormData {
+function plansForm(uploads: PlanUpload[], choices: PlanChoices, extra: Record<string, string>): FormData {
   const form = new FormData();
-  for (const [name, value] of Object.entries({ planCode, version, ...extra })) form.set(name, value);
-  form.set('file', file, 'plan.csv');
+  const targets = Object.fromEntries(uploads.flatMap(({ target }, index) => target ? [[index, target]] : []));
+  for (const [name, value] of Object.entries({ targets: JSON.stringify(targets), choices: JSON.stringify(choices), ...extra })) form.set(name, value);
+  for (const { name, file } of uploads) form.append('files', file, name);
   return form;
 }
 
@@ -216,8 +229,7 @@ export const api = {
   semesters: () => request<Semester[]>('GET', '/catalog/semesters'),
   campuses: () => request<Campus[]>('GET', '/catalog/campuses'),
   studyPlans: () => request<StudyPlan[]>('GET', '/catalog/study-plans'),
-  searchSubjects: (search: Search) => request<{ items: OfferedSubject[] }>('GET', `/catalog/subjects?${searchQuery(search)}`)
-    .then(({ items }) => items),
+  searchSubjects: (search: Search) => request<Found>('GET', `/catalog/subjects?${searchQuery(search)}`),
 
   validate: (groupIds: number[], blocks: GuestSlots) =>
     request<Validation>('POST', '/planner/validate', { groupIds, blocks }),
@@ -227,6 +239,7 @@ export const api = {
   schedules: () => request<ScheduleSummary[]>('GET', '/schedules'),
   schedule: (id: number) => request<Schedule>('GET', `/schedules/${id}`),
   createSchedule: (name: string, notes: string) => request<Schedule>('POST', '/schedules', { name, notes }),
+  updateNotes: (id: number, notes: string, leaving: boolean) => request<Schedule>('PATCH', `/schedules/${id}`, { notes }, leaving),
   updateSchedule: (id: number, changes: { name?: string; notes?: string }) =>
     request<Schedule>('PATCH', `/schedules/${id}`, changes),
   deleteSchedule: (id: number) => request<null>('DELETE', `/schedules/${id}`),
@@ -256,10 +269,11 @@ export const api = {
     upload: (form: FormData) => request<{ id: string }>('POST', '/admin/offer/imports', form),
     job: (id: string) => request<ImportJob>('GET', `/admin/offer/imports/${id}`),
     latestJob: () => request<{ job: ImportJob | null }>('GET', '/admin/offer/imports/latest').then(({ job }) => job),
-    previewPlan: (upload: PlanUpload) => request<PlanPreview>('POST', '/admin/study-plans/preview', planForm(upload)),
-    importPlan: (upload: PlanUpload, shown: string, decisions: Record<string, CreditDecision>) =>
-      request<{ plan: Pick<StudyPlan, 'code'>; added: number; changed: number }>('POST', `/admin/study-plans/import`,
-        planForm(upload, { token: shown, decisions: JSON.stringify(decisions) })),
+    /** `detail`: posición del archivo del que se quieren las filas. */
+    previewPlans: (uploads: PlanUpload[], choices: PlanChoices, detail: number | null = null) =>
+      request<PlansPreview>('POST', '/admin/study-plans/preview', plansForm(uploads, choices, detail === null ? {} : { detail: String(detail) })),
+    importPlans: (uploads: PlanUpload[], choices: PlanChoices, shown: string) =>
+      request<PlansImported>('POST', `/admin/study-plans/import`, plansForm(uploads, choices, { token: shown })),
     semesters: () => request<AdminSemester[]>('GET', '/admin/offer/semesters'),
     activate: (id: number) => request<unknown>('POST', `/admin/offer/semesters/${id}/activate`),
     missingCredits: (q: string) => request<{ total: number; items: { internalCode: string; name: string }[] }>(

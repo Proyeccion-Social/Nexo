@@ -29,6 +29,32 @@ test('R056: el modo elegido se recuerda; mientras no se elija, sigue al sistema'
   expect(await background(page)).toBe(LIGHT);
 });
 
+for (const [theme, zone, expected, text] of [['dark', 'light', LIGHT, 'rgb(26, 26, 26)'], ['light', 'dark', DARK, 'rgb(244, 244, 244)']]) {
+  test(`R056: una zona en modo ${zone} dentro de la página en modo ${theme}`, async ({ page }) => {
+    await page.addInitScript((value) => localStorage.setItem('nexo.theme', value), theme);
+    await page.goto('/');
+    const outside = await background(page);
+    const colors = await page.evaluate((mode) => {
+      const box = document.createElement('div');
+      box.dataset.mode = mode;
+      const link = box.appendChild(document.createElement('a'));
+      document.body.append(box);
+      return [getComputedStyle(box).backgroundColor, getComputedStyle(box).color, getComputedStyle(link).color];
+    }, zone);
+    // El enlace toma su propio rol: también debe ser el del modo de la zona.
+    expect(colors).toEqual([expected, text, zone === 'light' ? 'rgb(108, 65, 204)' : 'rgb(183, 151, 255)']);
+    expect(await background(page)).toBe(outside);
+  });
+}
+
+test('R056: lo que se imprime desde otra vista sale en claro, aunque se esté en modo oscuro', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('nexo.theme', 'dark'));
+  await page.goto('/terminos');
+  await page.emulateMedia({ media: 'print' });
+  expect(await background(page)).toBe(LIGHT);
+  expect(await page.evaluate(() => getComputedStyle(document.body).color)).toBe('rgb(26, 26, 26)');
+});
+
 test('R060: la tipografía es propia y nada se pide a otro origen', async ({ page, baseURL }) => {
   const origins = new Set();
   page.on('request', (request) => origins.add(new URL(request.url()).origin));
@@ -40,5 +66,5 @@ test('R060: la tipografía es propia y nada se pide a otro origen', async ({ pag
     await document.fonts.ready;
     return [...document.fonts].map(({ family, status }) => `${family}: ${status}`);
   });
-  expect(fonts).toEqual([expect.stringMatching(/^"?Geist Variable"?: loaded$/)]);
+  expect(fonts).toEqual([expect.stringMatching(/^"?Archivo Variable"?: loaded$/)]);
 });

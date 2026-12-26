@@ -25,6 +25,7 @@ export function Credits() {
   useEffect(() => {
     let current = true;
     const timer = setTimeout(() => {
+      setError(null);
       api.admin.missingCredits(query.trim()).then((result) => { if (current) setMissing(result); },
         (problem: Error) => { if (current) setError(problem.message); });
     }, 300);

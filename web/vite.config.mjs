@@ -8,7 +8,7 @@ const preloadFont = {
   transformIndexHtml: {
     order: 'post',
     handler(_html, { bundle }) {
-      const font = Object.keys(bundle ?? {}).find((file) => /geist-latin-wght-normal.*\.woff2$/.test(file));
+      const font = Object.keys(bundle ?? {}).find((file) => /archivo-latin-standard-normal.*\.woff2$/.test(file));
       return font ? [{ tag: 'link', injectTo: 'head',
         attrs: { rel: 'preload', as: 'font', type: 'font/woff2', href: `/${font}`, crossorigin: '' } }] : [];
     },
@@ -26,5 +26,10 @@ export default defineConfig({
     proxy: { '/api': process.env.NEXO_API_URL ?? 'http://localhost:3000' },
   },
   // Nada va incrustado como data:, para que valga una CSP estricta.
-  build: { assetsInlineLimit: 0 },
+  build: {
+    assetsInlineLimit: 0,
+    // Los primeros navegadores que entienden `light-dark()`. Con el valor por defecto, Vite lo reescribe de una forma que
+    // no respeta el modo de cada zona (D185). Todos son anteriores a los que pide R082.
+    cssTarget: ['chrome123', 'edge123', 'firefox120', 'safari17.5'],
+  },
 });

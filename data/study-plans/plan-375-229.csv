@@ -1,0 +1,153 @@
+codigo,nombre,snies,creditos,semestre,tipo,prerrequisitos
+1,Cálculo Diferencial,,4,1,NINGUNA,
+4,Cátedra Francisco José de Caldas,,1,1,NINGUNA,
+9,Álgebra Lineal,,3,1,NINGUNA,
+1054,Producción y Comprensión de Textos I,,3,1,NINGUNA,1056
+1406,Geometría Descriptiva,,2,1,NINGUNA,
+1407,Introducción a la Tecnología Mecánica,,1,1,NINGUNA,
+1408,Química de los Materiales,,3,1,NINGUNA,
+9901,Segunda Lengua I - Inglés,,2,2,NINGUNA,
+9904,Segunda Lengua I - Francés,,2,2,NINGUNA,
+9907,Segunda Lengua I - Alemán,,2,2,NINGUNA,
+9910,Segunda Lengua I - Italiano,,2,2,NINGUNA,
+9913,Segunda Lengua I - Portugués,,2,2,NINGUNA,
+9916,Segunda Lengua I - Mandarín,,2,2,NINGUNA,
+3,Física I: Mecánica Newtoniana,,3,2,NINGUNA,
+7,Cálculo Integral,,3,2,NINGUNA,1
+1056,Producción y comprensión de Textos II,,2,2,NINGUNA,
+1060,Ciencia Tecnología y Sociedad,,2,2,NINGUNA,
+1410,Taller 1,,1,2,NINGUNA,
+1411,Dibujo Técnico,,2,2,NINGUNA,1406
+1415,Metalografia,,3,2,NINGUNA,1408
+9902,Segunda Lengua II - Ingles,,2,3,NINGUNA,9901
+9905,Segunda Lengua II - Francés,,2,3,NINGUNA,
+9908,Segunda Lengua II - Alemán,,2,3,NINGUNA,
+9911,Segunda Lengua II - Italiano,,2,3,NINGUNA,
+9914,Segunda Lengua II - Portugués,,2,3,NINGUNA,
+9917,Segunda Lengua II - Mandarín,,2,3,NINGUNA,
+13,Física II: Electromagnetismo,,3,3,NINGUNA,3
+16,Cálculo Multivariado,,3,3,NINGUNA,7
+1075,Ética y Sociedad,,2,3,NINGUNA,
+1419,Taller II,,1,3,NINGUNA,1410
+1420,Materiales no Metalicos,,2,3,NINGUNA,1415
+1421,Estatica,,3,3,NINGUNA,3
+1432,Introducción a la Programación y a los Métodos Numéricos,,3,4,INTRINSECA,7
+1435,Geometria Euclidiana,,3,4,INTRINSECA,
+1439,Lógica Proposicional,,3,4,INTRINSECA,
+1452,Oscilaciones y Ondas,,3,4,INTRINSECA,3
+1453,Herramientas Informáticas en Matemáticas y Física,,3,4,INTRINSECA,"1;3"
+1459,Temas de Optimización,,3,4,INTRINSECA,1
+1841,Teoría de Conjuntos,,3,4,INTRINSECA,
+1842,Probabilidad,,3,4,INTRINSECA,
+1843,Edición de Textos Matemáticos con Latex,,3,4,INTRINSECA,
+1844,Matemáticas Financieras,,3,4,INTRINSECA,
+1845,Geometría Analítica,,3,4,INTRINSECA,
+1846,Física Óptica,,3,4,INTRINSECA,"3;13"
+1847,Introducción a la Astronomía,,3,4,INTRINSECA,1
+9903,Segunda Lengua III - Inglés,,2,4,NINGUNA,"9901;9902"
+9906,Segunda Lengua III - Francés,,2,4,NINGUNA,
+9909,Segunda Lengua III - Alemán,,2,4,NINGUNA,
+9912,Segunda Lengua III - Italiano,,2,4,NINGUNA,
+9915,Segunda Lengua III - Portugués,,2,4,NINGUNA,
+9918,Segunda Lengua III - Mandarín,,2,4,NINGUNA,
+1072,Administración,,3,4,NINGUNA,
+1082,Cátedra de Contexto,,1,4,NINGUNA,
+1426,Termodinámica,,3,4,NINGUNA,"3;7"
+1427,Taller III,,1,4,NINGUNA,1419
+1431,Dinamica,,3,4,NINGUNA,1421
+1443,Electrotecnia,,2,4,NINGUNA,13
+1413,Metodologías de Diseño,,3,5,INTRINSECA,
+1414,Corrosión,,3,5,INTRINSECA,"1408;1415"
+1416,Tratamientos Térmicos,,3,5,INTRINSECA,1415
+1418,Hidraúlica y Electrohidraúlica,,3,5,INTRINSECA,
+1422,Introducción al Estudio del Automovil,,3,5,INTRINSECA,"1421;1431"
+1423,Introducción a los Elementos Finitos,,3,5,INTRINSECA,
+1425,Sistemas de Acondicionamiento Pasivo,,3,5,INTRINSECA,1426
+1444,Procesos de Diseño Mecánico,,3,5,INTRINSECA,
+1454,Fundamentos de CAE,,3,5,INTRINSECA,"1421;1436"
+1455,Controladores Lógicos Programables PLCs,,3,5,INTRINSECA,
+1456,Taller de Soldadura,,3,5,INTRINSECA,
+1457,Introducción a la Transferencia de Calor,,3,5,INTRINSECA,1426
+1460,Energías Renovables,,3,5,INTRINSECA,1426
+1848,Ergonomía,,3,5,INTRINSECA,
+1849,CAD Avanzado,,3,5,INTRINSECA,
+1850,Montajes Industriales,,3,5,INTRINSECA,
+1851,Recipientes a Presión,,3,5,INTRINSECA,1436
+1852,Mediciones Industriales,,3,5,INTRINSECA,
+1853,Nuevos Materiales,,3,5,INTRINSECA,1415
+1854,Control Automático de Procesos,,3,5,INTRINSECA,
+1855,Análisis Estructural de Aeronaves,,3,5,INTRINSECA,
+1856,Introducción al Análisis de Falla,,3,5,INTRINSECA,"1415;1421"
+1857,Tecnologías de Manufactura Flexible,,3,5,INTRINSECA,
+1858,Instalaciones para Hidrocarburos,,3,5,INTRINSECA,1433
+1859,Sistemas Térmicos Solares,,3,5,INTRINSECA,1426
+1860,Biocombustibles,,3,5,INTRINSECA,
+1861,Motores de Combustión Interna,,3,5,INTRINSECA,1426
+1862,Tecnologías de Invernaderos I,,3,5,INTRINSECA,1426
+1863,Aplicacion de Tubos de Calor para Refrigeración,,3,5,INTRINSECA,1426
+1864,Ventilación Natural en Edificaciones,,3,5,INTRINSECA,
+12,Cátedra Democracia y Ciudadanía,,1,5,NINGUNA,
+1409,Mantenimiento,,2,5,NINGUNA,
+1433,Mecanica de Fluidos,,3,5,NINGUNA,1421
+1436,Resistencia de Materiales,,3,5,NINGUNA,1421
+1438,Mecanismos,,3,5,NINGUNA,1431
+1441,Diseño de Elementos,,3,6,NINGUNA,1436
+1442,Dibujo de Máquinas,,2,6,NINGUNA,"1411;1436"
+1446,Trabajo de Grado Tecnológico,,2,6,NINGUNA,
+1824,Máquinas Hidráulicas,,3,6,NINGUNA,1433
+1836,Tecnología Neumática e Hidráulica,,3,6,NINGUNA,
+88,Ecuaciones Diferenciales,,3,,NINGUNA,16
+1807,Termodinámica Aplicada,,3,,NINGUNA,1426
+1810,Diseño de elementos no normalizados,,3,,NINGUNA,"1436;1441"
+1808,Probabilidad y Estadística,,3,7,INTRINSECA,
+1839,Variable Compleja,,3,7,INTRINSECA,1
+1840,Diseño de Experimentos,,3,7,INTRINSECA,1865
+1865,Inferencia Estadística,,3,7,INTRINSECA,1842
+1866,procesos Estocásticos,,3,7,INTRINSECA,1865
+1878,Ecuaciones Diferenciales Parciales,,3,7,INTRINSECA,1839
+1879,Introducción al Análisis de Fourier,,3,7,INTRINSECA,1839
+1880,Métodos Numéricos,,3,7,INTRINSECA,88
+1881,Introducción a la Mecánica Lagrangiana,,3,7,INTRINSECA,"3;13;88;1428"
+1882,Programación Lineal,,3,7,INTRINSECA,
+1805,Sistemas Dnámicos y de Control,,3,7,NINGUNA,
+1806,Mantenimiento Avanzado,,2,7,NINGUNA,
+1809,Aseguramiento Metrológico,,3,7,NINGUNA,
+1817,Diseño por Elementos Finitos,,3,7,NINGUNA,1810
+1818,Transferencia de Calor,,3,7,NINGUNA,1807
+1619,Ingeniería Económica,,3,8,NINGUNA,
+1819,Automatización Industrial,,3,8,NINGUNA,1805
+1820,Procesos de Manufactura,,3,8,NINGUNA,1809
+1823,Diseño de Máquinas,,3,8,NINGUNA,1817
+1835,Textos Académicos y Científicos,,2,8,NINGUNA,
+1838,Máquinas Térmicas,,3,8,NINGUNA,1818
+1883,Diseño y Desarrollo de Producto,,3,9,INTRINSECA,
+1884,Fundamentos de Selección de Materiales,,3,9,INTRINSECA,1823
+1885,Diseño de Troqueles,,3,9,INTRINSECA,1810
+1886,Diseño de Moldes,,3,9,INTRINSECA,1810
+1887,Fundamentos de Diseño Öptimo,,3,9,INTRINSECA,1823
+1888,Máquinas de Elevación y Transporte,,3,9,INTRINSECA,
+1889,Diseño Estructural de Aeronaves,,3,9,INTRINSECA,1817
+1890,Diseño de Vehículos Impulsados por Potencia Humana,,3,9,INTRINSECA,1810
+1891,Ingeniería del Automovil,,3,9,INTRINSECA,1823
+1892,Vibraciones Mecánicas,,3,9,INTRINSECA,
+1893,Diseño para la Manufactura y Ensamble DFMA,,3,9,INTRINSECA,
+1894,Fundamentos de Biomecánica,,3,9,INTRINSECA,
+1895,Confiabilidad,,3,9,INTRINSECA,1806
+1896,Control Avanzado de Procesos,,3,9,INTRINSECA,
+1897,Simulación de Sistemas,,3,9,INTRINSECA,1819
+1898,Servohidráulica y Servoneumática,,3,9,INTRINSECA,"1805;1836"
+1899,Eficiencia Energética,,3,9,INTRINSECA,1426
+1900,Modelamiento de Sistemas Térmicos,,3,9,INTRINSECA,1426
+11901,Plantas Térmicas,,3,9,INTRINSECA,1807
+11902,Refrigeración y Aire Acondicionado,,3,9,INTRINSECA,1807
+11903,Diseño de Intercambiadores de Calor,,3,9,INTRINSECA,1426
+11904,Aplicaciones de Sistemas Térmicos Solares,,3,9,INTRINSECA,1426
+11905,Tecnología de Invernaderos II,,3,9,INTRINSECA,1426
+11906,Flujos de Calor Internos y Externos,,3,9,INTRINSECA,1426
+11907,Uso Racional de la Energía,,3,9,INTRINSECA,1426
+11908,Gestión Integral de Residuos Sólidos,,3,9,INTRINSECA,
+11909,Aplicaciones de la Energía Solar Fotovoltáica,,3,9,INTRINSECA,1426
+11910,Aplicaciones de la Biomasa y otras Fuentes Alternas,,3,9,INTRINSECA,1426
+1608,Formulación y Evaluación de Proyectos,,3,9,NINGUNA,1619
+1825,Taller de Investigación,,2,9,NINGUNA,1835
+1831,Trabajo de Grado II,,2,10,NINGUNA,

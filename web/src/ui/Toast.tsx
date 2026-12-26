@@ -1,6 +1,6 @@
 import { Check, TriangleAlert, X } from 'lucide-react';
 import { Toast as RadixToast } from 'radix-ui';
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useLayoutEffect, useRef, useSyncExternalStore, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import styles from './Toast.module.css';
 
@@ -27,6 +27,10 @@ const useToastState = () => useSyncExternalStore((listener) => {
   return () => { listeners.delete(listener); };
 }, () => state);
 
+/** Cuánto dura en pantalla un aviso, y cuánto el de un problema, que toma más tiempo leer. */
+const NOTICE_MS = 4000;
+const PROBLEM_MS = 9000;
+
 let lastId = 0;
 
 /**
@@ -48,21 +52,35 @@ export function useToastHost(host: HTMLElement | null): string {
   return host && hosts.at(-1) === host ? message?.text ?? '' : '';
 }
 
+/** Publica en `--toast-room` cuánto alto ocupa el aviso, para que la columna del planificador le deje su lugar. */
+function useRoom(viewport: RefObject<HTMLElement | null>, message: Message | null, covered: boolean): void {
+  useLayoutEffect(() => {
+    if (!message || covered) return;
+    const { style } = document.documentElement;
+    style.setProperty('--toast-room', `${viewport.current!.offsetHeight + 2 * EDGE}px`);
+    return () => { style.removeProperty('--toast-room'); };
+  }, [viewport, message, covered]);
+}
+/** Espacio entre el aviso y el borde de la ventana, como en Toast.module.css. */
+const EDGE = 16;
+
 /** Va una sola vez, en la raíz de la aplicación. */
 export function ToastRegion() {
   const { message, hosts } = useToastState();
+  const viewport = useRef<HTMLOListElement>(null);
+  useRoom(viewport, message, hosts.length > 0);
   return (
     <RadixToast.Provider label="Aviso" swipeDirection="down">
       {message && (
         <RadixToast.Root key={message.id} className={styles.toast} type={message.problem ? 'foreground' : 'background'}
-          duration={message.problem ? 9000 : 4000}
+          duration={message.problem ? PROBLEM_MS : NOTICE_MS}
           onOpenChange={(open) => { if (!open && state.message?.id === message.id) update({ message: null }); }}>
           {message.problem ? <TriangleAlert size={18} aria-hidden="true" /> : <Check size={18} aria-hidden="true" />}
           <RadixToast.Description>{message.text}</RadixToast.Description>
           <RadixToast.Close className={styles.close} aria-label="Cerrar aviso"><X size={16} /></RadixToast.Close>
         </RadixToast.Root>
       )}
-      {createPortal(<RadixToast.Viewport className={styles.viewport} label="Avisos ({hotkey})" />, hosts.at(-1) ?? document.body)}
+      {createPortal(<RadixToast.Viewport ref={viewport} className={styles.viewport} label="Avisos ({hotkey})" />, hosts.at(-1) ?? document.body)}
     </RadixToast.Provider>
   );
 }

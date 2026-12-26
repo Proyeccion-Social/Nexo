@@ -1,55 +1,85 @@
-import { useEffect, useRef, useState } from 'react';
-import type { Block, Group, Schedule, SlotTime } from '../../api/types.ts';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { Block, Schedule, SlotTime } from '../../api/types.ts';
 import { calendarItems, type CalendarItem } from '../../format/items.ts';
-import { freeHours, scheduleSlots, visibleWeek } from '../../format/week.ts';
+import { ALL_DAYS, freeHours, scheduleSlots, visibleWeek } from '../../format/week.ts';
 import { DayPicker } from '../../ui/DayPicker.tsx';
 import { useMedia } from '../../ui/useMedia.ts';
 import styles from './Calendar.module.css';
-import { CalendarGrid } from './CalendarGrid.tsx';
-import type { Preview } from './preview.ts';
+import { CalendarGrid, type GridActions } from './CalendarGrid.tsx';
+import type { Ghost } from './preview.ts';
 
 interface CalendarProps {
   schedule: Schedule;
+  /** Día que se ve en el celular. */
   day: number;
   onDay: (day: number) => void;
   onOpen: (item: CalendarItem) => void;
   onCreate?: (slot: SlotTime) => void;
   /** Pide el cambio al servidor; termina cuando se sabe si se aceptó. */
   onMove?: (block: Block, slot: SlotTime) => Promise<unknown>;
-  preview?: Preview | null;
-  /** Grupos que se podrían mostrar: el calendario abarca sus horas para no cambiar de tamaño bajo el cursor. */
-  candidates?: Group[];
-  /** Hay una materia abierta debajo: las horas libres se encogen para que quepan también sus grupos. */
-  compact?: boolean;
+  /** Lo que se está comparando o armando, encima de lo demás. */
+  ghosts?: Ghost[];
+  /**
+   * Lo que se podría mostrar después. El calendario abarca sus días y sus horas, y le guarda el alto, para no cambiar de
+   * tamaño bajo el cursor.
+   */
+  candidates?: Ghost[];
+  /** Id de la materia que se compara: sus clases de ahora se ven más claras. */
+  compared?: number | null;
+  /** Desde 1024 px ocupa el alto que le deja su contenedor y se desplaza por dentro. */
+  fill?: boolean;
 }
 
 // Pausa después de la última flecha antes de enviar el cambio (D045).
 const KEY_PAUSE_MS = 400;
+const NONE: Ghost[] = [];
 
-/** Semana completa desde 768 px, y un día a la vez en pantallas más angostas. Al imprimir, siempre la semana. */
-export function Calendar({ schedule, day, onDay, onOpen, onCreate, onMove, preview = null, candidates = [], compact = false }: CalendarProps) {
+/** Semana completa desde 768 px, y un día a la vez en pantallas más angostas. */
+export function Calendar(props: CalendarProps) {
+  const { schedule, day, onDay, ghosts = NONE, candidates = NONE, compared = null, fill = false } = props;
   const narrow = useMedia('(max-width: 767px)');
-  const { moving, drop, nudge } = useMoves(schedule, onMove);
-  const slots = scheduleSlots(schedule, candidates);
-  const week = visibleWeek(moving ? [...slots, moving] : slots);
-  const items = calendarItems(schedule).map((item) =>
-    moving && item.block?.id === moving.id ? { ...item, day: moving.day, startHour: moving.startHour, endHour: moving.endHour } : item);
-  const shownDay = week.days.includes(day) ? day : week.days[0];
-  const idle = compact && !narrow ? freeHours(week, slots) : undefined;
+  const [dragging, setDragging] = useState(false);
+  const { moving, drop, nudge } = useMoves(schedule, props.onMove);
   const label = `Calendario de ${schedule.name}`;
 
-  const actions = {
-    onOpen, onCreate,
-    ...(onMove && {
-      onDrop: drop,
-      onNudge: (block: Block, days: number, hours: number) => onDay(nudge(block, week.days, days, hours)),
+  // Las acciones son siempre las mismas funciones, para que un cambio no obligue a dibujar otra vez cada clase.
+  const latest = useRef({ props, drop, nudge });
+  useLayoutEffect(() => { latest.current = { props, drop, nudge }; });
+  const [creates, moves] = [Boolean(props.onCreate), Boolean(props.onMove)];
+  const actions = useMemo((): GridActions => ({
+    onOpen: (item) => latest.current.props.onOpen(item),
+    ...(creates && { onCreate: (slot) => latest.current.props.onCreate!(slot) }),
+    ...(moves && {
+      onDragging: setDragging,
+      onDrop: (block, at, startHour) => latest.current.drop(block, at, startHour),
+      onNudge: (block, days, hours) => latest.current.props.onDay(latest.current.nudge(block, days, hours)),
     }),
-  };
+  }), [creates, moves]);
+
+  // En el celular no hay vista previa: solo cuenta el horario. El destino de un bloque que se está moviendo cuenta siempre.
+  const slots = useMemo(() => [...scheduleSlots(schedule), ...(narrow ? [] : [...candidates, ...ghosts]), ...(moving ? [moving] : [])],
+    [schedule, narrow, candidates, ghosts, moving]);
+  const week = useMemo(() => {
+    const visible = visibleWeek(slots);
+    return dragging && !narrow ? { ...visible, days: ALL_DAYS } : visible;
+  }, [slots, dragging, narrow]);
+  const free = useMemo(() => freeHours(week, slots), [week, slots]);
+  const items = useMemo(() => calendarItems(schedule).map((item) =>
+    moving && item.block?.id === moving.id ? { ...item, day: moving.day, startHour: moving.startHour, endHour: moving.endHour } : item),
+  [schedule, moving]);
+
+  if (!narrow) {
+    return (
+      <CalendarGrid week={week} days={week.days} items={items} label={label} free={free} ghosts={ghosts} reserved={candidates} compared={compared}
+        fill={fill} actions={actions} />
+    );
+  }
+  // El día que se veía pudo quedar fuera: se muestra el más cercano.
+  const shownDay = Math.min(Math.max(day, week.days[0]), week.days.at(-1)!);
   return (
-    <div className={styles.box} data-calendar>
-      {narrow && <div className={styles.picker}><DayPicker days={week.days} day={shownDay} onChange={onDay} /></div>}
-      {narrow && <CalendarGrid single week={week} days={[shownDay]} items={items} label={label} preview={preview} actions={actions} />}
-      <CalendarGrid idle={idle} week={week} days={week.days} items={items} label={label} preview={preview} actions={actions} />
+    <div className={styles.box} data-motion="box">
+      <DayPicker days={week.days} day={shownDay} onChange={onDay} />
+      <CalendarGrid single week={week} days={[shownDay]} items={items} label={label} actions={actions} />
     </div>
   );
 }
@@ -69,11 +99,11 @@ function useMoves({ blocks }: Schedule, onMove: CalendarProps['onMove']) {
     // Si mientras tanto empezó otro movimiento, su posición provisional se conserva.
     setMoving((current) => (current === target ? null : current));
   }
-  /** Ubica el bloque en pantalla, con la misma duración y sin salirse del día. */
+  /** Ubica el bloque en pantalla, con la misma duración y sin salirse de la semana ni del día. */
   function placed(block: Block, day: number, startHour: number): Block {
     const length = block.endHour - block.startHour;
     const start = Math.min(Math.max(startHour, 0), 24 - length);
-    const target = { ...block, day, startHour: start, endHour: start + length };
+    const target = { ...block, day: Math.min(Math.max(day, 1), 7), startHour: start, endHour: start + length };
     setMoving(target);
     clearTimeout(timer.current);
     return target;
@@ -81,10 +111,13 @@ function useMoves({ blocks }: Schedule, onMove: CalendarProps['onMove']) {
   return {
     moving,
     drop: (block: Block, day: number, startHour: number) => { void send(placed(block, day, startHour)); },
-    /** Las pulsaciones seguidas se juntan: solo se envía el destino final. Devuelve el día donde queda. */
-    nudge(block: Block, days: number[], dayStep: number, hourStep: number): number {
+    /**
+     * Las pulsaciones seguidas se juntan: solo se envía el destino final. Pasa por los siete días, aunque alguno no se
+     * esté viendo. Devuelve el día donde queda.
+     */
+    nudge(block: Block, dayStep: number, hourStep: number): number {
       const from = moving?.id === block.id ? moving : block;
-      const target = placed(from, days[days.indexOf(from.day) + dayStep] ?? from.day, from.startHour + hourStep);
+      const target = placed(from, from.day + dayStep, from.startHour + hourStep);
       timer.current = window.setTimeout(() => { void send(target); }, KEY_PAUSE_MS);
       return target.day;
     },

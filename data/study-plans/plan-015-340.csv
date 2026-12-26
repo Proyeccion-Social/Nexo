@@ -1,0 +1,64 @@
+codigo,nombre,snies,creditos,semestre,tipo,prerrequisitos
+2,Programación Básica,,3,1,NINGUNA,
+4,Cátedra Francisco José de Caldas,,1,1,NINGUNA,
+9,Álgebra Lineal,,3,1,NINGUNA,
+25941,Cálculo diferencial,,3,1,NINGUNA,
+25943,Seminario de introducción a ingeniería,,1,1,NINGUNA,
+26322,Fundamentos de operaciones unitarias,,2,1,NINGUNA,
+26323,Taller de operaciones unitarias,,1,1,NINGUNA,
+115,Teoría General de Sistemas,,2,2,INTRINSECA,
+7,Cálculo Integral,,3,2,NINGUNA,"9;25941"
+12,Cátedra Democracia y Ciudadanía,,1,2,NINGUNA,
+25942,Física newtoniana,,3,2,NINGUNA,
+26324,Ingeniería de los materiales,,3,2,NINGUNA,
+26325,Seguridad y salud en el trabajo,,3,2,NINGUNA,
+26326,Probabilidad y estadística descriptiva,,3,2,NINGUNA,25941
+10,Programación Orientada a Objetos,,3,3,NINGUNA,2
+16,Cálculo Multivariado,,3,3,NINGUNA,7
+88,Ecuaciones Diferenciales,,3,3,NINGUNA,7
+25944,Electromagnetismo,,3,3,NINGUNA,25942
+26328,Estadística inferencial,,3,3,NINGUNA,26326
+26329,Ingeniería de la manufactura,,3,3,NINGUNA,"25942;26322;26324"
+18,Ética y Bioética,,2,4,NINGUNA,
+47,Economía,,2,4,NINGUNA,
+53,Ingeniería Económica,,2,4,NINGUNA,
+25945,Oscilaciones y ondas,,3,4,NINGUNA,"7;25944"
+26330,Costos y presupuestos,,2,4,NINGUNA,
+26331,Gestión por procesos,,2,4,NINGUNA,
+26332,Programación para el análisis de datos,,3,4,NINGUNA,"10;26328"
+26333,Procesos de la industria química,,2,4,NINGUNA,26322
+178,Comercio Electrónico,,2,5,INTRINSECA,
+179,Emprendimiento Empresarial e Ideas de Negocios,,2,5,INTRINSECA,26334
+26351,Automatización industrial,,2,5,INTRINSECA,
+26354,Machine learning para la ingeniería,,2,5,INTRINSECA,
+16004,Metodología de la Investigación,,2,5,NINGUNA,
+26334,Análisis y decisiones financieras,,2,5,NINGUNA,"53;26330"
+26335,Control y aseguramiento de la calidad,,3,5,NINGUNA,
+26336,Dinámica de sistemas,,3,5,NINGUNA,"88;26326"
+26337,Programación lineal,,3,5,NINGUNA,9
+26338,Ingeniería de métodos y tiempos,,3,5,NINGUNA,
+138,Teoría de Grafos,,2,6,INTRINSECA,26337
+167,Gestión del Conocimiento,,2,6,INTRINSECA,
+168,Higiene Industrial,,2,6,INTRINSECA,
+180,Innovación Empresarial,,2,6,INTRINSECA,53
+16705,Evaluación Social y Económica de Proyectos,,2,6,INTRINSECA,
+16708,Digital Transformation,,2,6,INTRINSECA,
+26350,Gestión integral de riesgos en la industria 5.0,,2,6,INTRINSECA,
+26353,Corrosión y procesos de recubrimientos de superficies,,2,6,INTRINSECA,
+25956,Formulación y evaluación de proyectos,,2,6,NINGUNA,26334
+26339,Ingeniería de diseño,,3,6,NINGUNA,26329
+26340,Modelos estocásticos,,3,6,NINGUNA,26337
+26341,Planeación de operaciones,,3,6,NINGUNA,"26326;26333;26338"
+26342,Logística I,,3,6,NINGUNA,"26324;26330;26337;26338"
+16001,Trabajo de Grado I,,2,7,NINGUNA,
+26343,Análisis y visualización de datos,,3,7,NINGUNA,26332
+26344,Gestión de proyectos,,2,7,NINGUNA,"25956;26330"
+26345,Programación y control de operaciones,,3,7,NINGUNA,26341
+26346,Simulación de eventos discretos,,3,7,NINGUNA,26340
+26347,Gestión de las organizaciones,,2,7,NINGUNA,"25956;26331;26335"
+26348,Logística II,,3,7,NINGUNA,26342
+26349,Metaheurísticas para la gestión y control de operaciones,,2,8,INTRINSECA,
+26352,Ciencia de datos: fundamentos y aplicaciones,,2,8,INTRINSECA,
+182,Programación no Lineal,,2,8,INTRINSECA,
+26355,Práctica empresarial,,4,8,INTRINSECA,
+16002,Trabajo de Grado II,,2,8,NINGUNA,16001

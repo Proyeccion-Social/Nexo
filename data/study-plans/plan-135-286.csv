@@ -1,0 +1,128 @@
+codigo,nombre,snies,creditos,semestre,tipo,prerrequisitos
+2006,Producción y Comprensión de Textos,,2,1,NINGUNA,
+4206,Cátedra de Contexto,,1,1,NINGUNA,
+4701,Física y Matemáticas Básicas,,5,1,NINGUNA,
+4702,Historia Pedagogía y Educación,,3,1,NINGUNA,
+4703,Física Recreativa,,1,1,NINGUNA,
+9901,Segunda Lengua I - Inglés,,2,2,NINGUNA,
+9904,Segunda Lengua I - Francés,,2,2,NINGUNA,
+9910,Segunda Lengua I - Italiano,,2,2,NINGUNA,
+9916,Segunda Lengua I - Mandarín,,2,2,NINGUNA,
+4,Cátedra Francisco José de Caldas,,1,2,NINGUNA,
+4705,Mecánica Clásica I,,4,2,NINGUNA,4701
+4706,Álgebra Lineal,,2,2,NINGUNA,4701
+4707,Cálculo Diferencial,,4,2,NINGUNA,4701
+4708,Pedagogía y Educación Moderna,,2,2,NINGUNA,4702
+4709,Sistemas Computacionales I,,2,2,NINGUNA,
+9902,Segunda Lengua II - Ingles,,2,3,NINGUNA,9901
+9905,Segunda Lengua II - Francés,,2,3,NINGUNA,
+9908,Segunda Lengua II - Alemán,,2,3,NINGUNA,
+9911,Segunda Lengua II - Italiano,,2,3,NINGUNA,
+9914,Segunda Lengua II - Portugués,,2,3,NINGUNA,
+9917,Segunda Lengua II - Mandarín,,2,3,NINGUNA,
+4711,Mecánica Clásica II,,4,3,NINGUNA,4705
+4712,Cálculo Integral,,4,3,NINGUNA,4707
+4713,Teoría de Probabilidades,,2,3,NINGUNA,4707
+4714,Sicología,,2,3,NINGUNA,4708
+4715,Filosofía,,2,3,NINGUNA,
+4716,Sistemas Computacionales II,,2,3,NINGUNA,4709
+9903,Segunda Lengua III - Inglés,,2,4,NINGUNA,9902
+9906,Segunda Lengua III - Francés,,2,4,NINGUNA,
+9909,Segunda Lengua III - Alemán,,2,4,NINGUNA,
+9912,Segunda Lengua III - Italiano,,2,4,NINGUNA,
+9915,Segunda Lengua III - Portugués,,2,4,NINGUNA,
+9918,Segunda Lengua III - Mandarín,,2,4,NINGUNA,
+4718,Mecánica de Fluidos,,3,4,NINGUNA,4711
+4719,Ecuaciones Diferenciales,,3,4,NINGUNA,"4706;4712"
+4720,Cálculo Vectorial,,4,4,NINGUNA,4706
+4721,Pedagogía Y Educación Contemporanea,,3,4,NINGUNA,4714
+4722,Epistemología General,,2,4,NINGUNA,4715
+12,Cátedra Democracia y Ciudadanía,,1,5,NINGUNA,
+4235,Necesidades Educativas Especiales (NEES),,2,5,NINGUNA,
+4725,Vibraciones y Ondas,,3,5,NINGUNA,4719
+4726,Electricidad y Magnétismo,,4,5,NINGUNA,"4718;4720"
+4727,Matemáticas Avanzadas,,3,5,NINGUNA,"4719;4720"
+4736,Historia de la Ciencia,,2,5,NINGUNA,"4711;4722"
+4762,Calculo Variacional,,3,6,INTRINSECA,
+4763,Introducción a la Física Computacional,,3,6,INTRINSECA,
+4781,Fundamentos y Aplicaciones de Energía Solar,,3,6,INTRINSECA,
+4783,Simulaciones Didácticas en Modelius,,3,6,INTRINSECA,
+4792,"Teoría del Funcional de la Densidad en el estudio, introductorio de propiedades vibracionales de sól",,3,6,INTRINSECA,4725
+17505,Robótica Educativa con Software Libre,,3,6,INTRINSECA,
+17511,"Escuela, Museo y Lúdica",,3,6,INTRINSECA,
+17520,Introducción a la Relatividad general,,3,6,INTRINSECA,
+17523,Physics Seminar,,3,6,INTRINSECA,
+17527,Experimentación en Didáctica de la Física,,3,6,INTRINSECA,
+17539,Caracterización Fisicoquímica de Materiales,,3,6,INTRINSECA,
+17547,Introducción a la Astronomía,,3,6,INTRINSECA,"4718;4719"
+4288,Educación en Tecnología,,2,6,NINGUNA,4716
+4732,Termodinámica,,4,6,NINGUNA,"4713;4726"
+4733,Óptica Física,,3,6,NINGUNA,4726
+4734,Instrumentación,,2,6,NINGUNA,4726
+4735,Seminario PEI,,2,6,NINGUNA,4736
+4764,Teoría Cuántica de Campos,,3,7,INTRINSECA,
+4775,Teoría y Práctica de la enseñanza de la Física,,3,7,INTRINSECA,
+4782,Fundamentos Físicos de Imágenes Diagnòsticas,,3,7,INTRINSECA,
+17510,Introducción a la Teoría Especial de la Relatividad,,3,7,INTRINSECA,
+17513,Tópicos de Óptica Física en Materiales,,3,7,INTRINSECA,4726
+17519,Óptica de Medios Estratificados,,3,7,INTRINSECA,4733
+17524,Introducción a Geant 4,,3,7,INTRINSECA,
+17528,Métodos Tensoriales,,3,7,INTRINSECA,
+17541,Introducción a la Física de Agujeros Negros,,3,7,INTRINSECA,
+17542,Teoría de Muchos Cuerpos,,3,7,INTRINSECA,
+4728,Epistemología de la Física I,,2,7,NINGUNA,4736
+4739,Física Moderna I,,3,7,NINGUNA,"4732;4733;4734"
+4740,Seminario Didáctica de la Física I,,3,7,NINGUNA,4735
+4741,Mecánica Teórica,,2,7,NINGUNA,4727
+4766,Energías Alternativas,,3,8,INTRINSECA,
+4769,Hidrodinámica I,,3,8,INTRINSECA,
+4776,Turbulencia,,3,8,INTRINSECA,
+4784,Instrumentación Científica y Didáctica,,3,8,INTRINSECA,
+4786,Elementos de Mecánica Celeste,,3,8,INTRINSECA,
+17506,Análisis Tensorial,,3,8,INTRINSECA,
+17509,Física Nuclear,,3,8,INTRINSECA,
+17514,Introducción a la Mecánica Cuántica Computacional en Estado Sólido,,3,8,INTRINSECA,
+17521,Simulación Computacional Semiclásica de Biosistemas,,3,8,INTRINSECA,
+17525,Electiva Intrínseca III,,3,8,INTRINSECA,
+17531,Modelo Estandar y Partículas Elementales,,3,8,INTRINSECA,
+17532,Métodos Geofísicos,,3,8,INTRINSECA,
+4746,Física Moderna II,,2,8,NINGUNA,4739
+4747,Seminario Didáctica de la Física II,,3,8,NINGUNA,"4288;4732;4740"
+4748,Práctica Docente I,,4,8,NINGUNA,"4288;4732;4740"
+4749,Epistemología de la Física II,,2,8,NINGUNA,"4728;4739"
+4751,Mecánica Cuántica,,4,8,NINGUNA,"4739;4741"
+4768,Teoría de Muchos Cuerpos,,3,9,INTRINSECA,
+4770,Técnicas de Investigación Documental en Educación en Ciencias,,3,9,INTRINSECA,
+4774,Hidrodinámica II,,3,9,INTRINSECA,
+4777,Fundamentos y Aplicaciones de Energía Solar,,3,9,INTRINSECA,
+4778,Dinámica de Fluidos Computacional,,3,9,INTRINSECA,
+4788,Epistemología de la Física para enseñanza,,3,9,INTRINSECA,
+4789,Galaxias con núcleo activo,,3,9,INTRINSECA,
+4790,Magnetohidrodinámica,,3,9,INTRINSECA,
+17533,Principios de Elipsometría Espectral,,3,9,INTRINSECA,
+17534,Estrellas y Exoplanetas,,3,9,INTRINSECA,
+4752,Principios de Electrodinámica Clásica,,2,9,NINGUNA,4746
+4753,Física Estadística,,2,9,NINGUNA,4751
+4754,Seminario Didáctica de la Física III,,3,9,NINGUNA,4747
+4755,Seminario de Investigación,,3,9,NINGUNA,4749
+4756,Práctica Docente II,,4,9,NINGUNA,4748
+4771,Astronomía,,3,10,INTRINSECA,
+4780,Fundamentos de Física Química,,3,10,INTRINSECA,
+4785,Dinámica de Fluidos Computacional II,,3,10,INTRINSECA,
+4787,Instrumentación Virtual y Sistemas de Adquisición de Datos,,3,10,INTRINSECA,
+17515,Simulación Computacional de Biosistemas,,3,10,INTRINSECA,
+17517,Física de Radiaciones Ionizante: Aplicaciones y Protección Radiológica,,3,10,INTRINSECA,
+17526,Electiva Intrínseca V,,3,10,INTRINSECA,
+17530,Mecánica Estadística Computacional,,3,10,INTRINSECA,
+17535,Rumbo a las Estrellas: un Viaje de Ficción y Ciencia,,3,10,INTRINSECA,
+17536,Introducción al Estudio de Propiedades Vibracionales en Sólidos,,3,10,INTRINSECA,
+4744,Mecánica Estadística Computacional,,3,10,INTRINSECA,
+4773,Introducción a la Física del Estado Sólido,,3,10,INTRINSECA,
+4779,Física Computacional,,3,10,INTRINSECA,
+17516,Tópicos de Óptica Física en materiales,,3,10,INTRINSECA,
+17529,Taller de Máquinas y Herramientas,,3,10,INTRINSECA,
+17537,La Cultura y la Ciencia,,3,10,INTRINSECA,
+17538,Geociencias,,3,10,INTRINSECA,
+17540,Simulación Computacional de Biosistemas II,,3,10,INTRINSECA,
+17543,Magnetohidrodinámica,,3,10,INTRINSECA,
+4760,Trabajo de grado,,6,10,NINGUNA,

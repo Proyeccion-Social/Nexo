@@ -4,11 +4,17 @@ import pg from 'pg';
 import { createHash, randomBytes } from 'node:crypto';
 import { fork, spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
+import { readFile } from 'node:fs/promises';
 import { DataSource } from 'typeorm';
 import { createApplication } from '../dist/app.js';
 import { SQL_EXECUTOR } from '../dist/database/sql-executor.js';
 import { ImportJobs } from '../dist/offer/import-jobs.js';
 import { importOffer } from '../dist/offer/offer-import.js';
+import { parsePlanCsv } from '../dist/offer/plan-csv.js';
+import { parsePlanList } from '../dist/offer/plan-lists.js';
+import { StudyPlanImport } from '../dist/offer/study-plan-import.js';
+import { withDatabase } from '../scripts/lib/pg-executor.mjs';
+import { place } from './support/offer.mjs';
 import { fictitiousCsv, fictitiousOffer, planForm } from './support/plans.mjs';
 
 test('registro, login y token contra PostgreSQL real', async () => {
@@ -256,7 +262,7 @@ test('R068: una nueva importación con retiro cuenta los grupos que retiró, en 
   const code = `RT${Date.now().toString().slice(-7)}`;
   const offer = (groups) => [{ codigo: code, nombre: `Prueba ${code}`, facultad: 'Prueba', carrera: 'Carrera de prueba', carrera_codigo: '998',
     grupos: groups.map((grupo, index) => ({ grupo, docente: 'X',
-      horarios: [{ dia: 'LUNES', horaInicio: 6 + index * 2, horaFin: 8 + index * 2, ubicacion: '' }] })) }];
+      horarios: [{ dia: 'LUNES', horaInicio: 6 + index * 2, horaFin: 8 + index * 2, ...place() }] })) }];
   try {
     await importOffer(sql, '2098-1', offer(['998-1', '998-2', '998-3', '998-4']), false);
     assert.equal((await importOffer(sql, '2098-1', offer(['998-1']), false, true)).removedGroups, 3);
@@ -336,7 +342,7 @@ test('R049–R054, R110, R111: reportes contra PostgreSQL real, con envíos y ad
   const report = { type: 'CAMBIO_SALON', description: 'La clase cambió de salón.',
     context: { path: '/planificador?x=1#token=secreto', appVersion: '1.0.0', screen: { width: 360, height: 800 } } };
   const offer = (room, groups) => [{ codigo: code, nombre: `Prueba ${code}`, facultad: 'Prueba', carrera: 'Carrera de prueba', carrera_codigo: '997',
-    grupos: groups.map((grupo) => ({ grupo, docente: 'X', horarios: [{ dia: 'LUNES', horaInicio: 6, horaFin: 8, ubicacion: room }] })) }];
+    grupos: groups.map((grupo) => ({ grupo, docente: 'X', horarios: [{ dia: 'LUNES', horaInicio: 6, horaFin: 8, ...place(undefined, undefined, room) }] })) }];
   try {
     const [author, one, two] = [await account('ESTUDIANTE'), await account('ADMINISTRADOR'), await account('ADMINISTRADOR')];
     const { rows: [{ code: semester }] } = await client.query('SELECT code FROM semesters WHERE active');
@@ -412,7 +418,8 @@ test('R130, R131, R132: el plan ficticio en PostgreSQL real, con confirmaciones 
   const stored = async () => (await client.query(`SELECT s.internal_code AS code, s.credits, s.snies_code AS snies, ps.level, ps.elective_type AS type,
       (SELECT count(*)::int FROM plan_prerequisites r WHERE r.study_plan_id = p.id AND r.subject_id = s.id) AS prerequisites
     FROM plan_subjects ps JOIN subjects s ON s.id = ps.subject_id JOIN study_plans p ON p.id = ps.study_plan_id
-    WHERE p.code = $1 AND p.version = 'NUEVO' ORDER BY s.internal_code`, [planCode])).rows;
+    WHERE p.code = $1 AND p.number = 1 ORDER BY s.internal_code`, [planCode])).rows;
+  const form = (content, options) => planForm([[`plan-${planCode}-1.csv`, content]], options);
   try {
     assert.equal((await post('/auth/register', { email, nickname: `Plan_${suffix}`, studentCode: '20231515088', password: 'ClaveSegura123' })).status, 201);
     await client.query("UPDATE users SET email_verified_at = now(), verify_by = NULL, role = 'ADMINISTRADOR' WHERE email = $1", [email]);
@@ -420,59 +427,61 @@ test('R130, R131, R132: el plan ficticio en PostgreSQL real, con confirmaciones 
     const sql = app.get(SQL_EXECUTOR);
     await importOffer(sql, '2097-3', fictitiousOffer(planCode), false);
 
-    const preview = await send('preview', planForm(csv, { planCode }));
+    const preview = await send('preview', form(csv));
     assert.equal(preview.status, 200, JSON.stringify(preview.body));
-    assert.equal(preview.body.changed.length, 7);
+    assert.deepEqual([preview.body.plans[0].plan.isNew, preview.body.plans[0].totals.added], [true, 7]);
     // La misma vista previa confirmada varias veces mientras se recarga la oferta con las mismas materias.
     const answers = await Promise.all([
-      ...Array.from({ length: 6 }, () => send('import', planForm(csv, { planCode, token: preview.body.token }))),
+      ...Array.from({ length: 6 }, () => send('import', form(csv, { token: preview.body.token }))),
       ...Array.from({ length: 3 }, () => importOffer(sql, '2097-3', fictitiousOffer(planCode), false).then(() => ({ status: 'oferta' })))]);
     assert.deepEqual(answers.map((answer) => answer.status).sort(), [200, 409, 409, 409, 409, 409, 'oferta', 'oferta', 'oferta']);
     assert.ok(answers.filter((answer) => answer.status === 409).every((answer) => answer.body.code === 'PLAN_PREVIEW_CHANGED'));
     const after = await stored();
     assert.deepEqual(after[0], { code: '0990001', credits: 4, snies: 'FICTICIO-1', level: 1, type: 'NINGUNA', prerequisites: 0 });
     assert.deepEqual(after.map((row) => row.prerequisites), [0, 0, 1, 2, 1, 0, 0]);
+    const plans = async () => (await client.query('SELECT number, is_current AS current FROM study_plans WHERE code = $1 ORDER BY number NULLS FIRST', [planCode])).rows;
+    assert.deepEqual(await plans(), [{ number: null, current: false }, { number: 1, current: false }]);
 
-    const again = await send('preview', planForm(csv, { planCode }));
-    assert.equal(again.body.unchanged, 7);
-    assert.equal((await send('import', planForm(csv, { planCode, token: again.body.token }))).status, 200);
+    // Un plan que ya existe se reconoce como tal, y repetirlo no cambia nada.
+    const again = await send('preview', form(csv));
+    assert.deepEqual([again.body.plans[0].plan.isNew, again.body.plans[0].totals.unchanged, again.body.ready], [false, 7, 0]);
+    assert.equal((await send('import', form(csv, { token: again.body.token }))).status, 200);
     assert.deepEqual(await stored(), after);
+    assert.equal((await plans()).length, 2);
 
     // Sin sus ceros a la izquierda, ni el código ni el prerrequisito se confunden con materias nuevas (R132).
-    const header = 'codigo;nombre;snies;creditos;semestre;tipo;prerrequisitos\n';
     const count = async () => (await client.query('SELECT count(*)::int AS n FROM subjects')).rows[0].n;
     const subjects = await count();
-    const trimmed = `${header}990001;MATERIA FICTICIA UNO;;4;1;;\n0990003;;;;;;990002\n`;
-    const { body: rejected } = await send('preview', planForm(trimmed, { planCode }));
-    assert.deepEqual(rejected.errors.map(({ line, message }) => [line, message.match(/\d{6,}/g)]), [[2, ['990001', '0990001']], [3, ['990002', '0990002']]]);
-    const refused = await send('import', planForm(trimmed, { planCode, token: rejected.token }));
-    assert.deepEqual([refused.status, refused.body.code], [400, 'PLAN_FILE_INVALID']);
+    const trimmed = csv.replace('0990001,MATERIA', '990001,MATERIA').replace('"0990001;0990002"', '"990001;990002"');
+    const { body: similar } = await send('preview', form(trimmed));
+    assert.deepEqual(similar.plans[0].cases.map(({ kind, code, chosen }) => [kind, code, chosen]),
+      [['ZEROS', '990001', '0990001'], ['PREREQUISITE_ZEROS', '990002', '0990002']]);
+    assert.equal((await send('import', form(trimmed, { token: similar.token }))).status, 200);
+    assert.deepEqual([await count(), await stored()], [subjects, after]);
     // Tampoco si la materia con ceros aparece entre la vista previa y la confirmación.
-    const fresh = `${header}990008;MATERIA FICTICIA OCHO;;2;;;\n`;
-    const { body: clean } = await send('preview', planForm(fresh, { planCode }));
-    assert.deepEqual(clean.errors, []);
+    const fresh = `${csv.trimEnd()}\n990008,MATERIA FICTICIA OCHO,,2,,,\n`;
+    const { body: clean } = await send('preview', form(fresh));
+    assert.deepEqual(clean.plans[0].cases, []);
     await client.query("INSERT INTO subjects (internal_code, name, credits) VALUES ('0990008', 'MATERIA FICTICIA OCHO', 0)");
-    assert.equal((await send('import', planForm(fresh, { planCode, token: clean.token }))).body.code, 'PLAN_FILE_INVALID');
-    assert.equal(await count(), subjects + 1);
-    assert.deepEqual(await stored(), after);
-    // Si el código exacto existe, se acepta aunque haya otro parecido.
+    assert.equal((await send('import', form(fresh, { token: clean.token }))).body.code, 'PLAN_PREVIEW_CHANGED');
+    assert.deepEqual([await count(), await stored()], [subjects + 1, after]);
+    // Si el código exacto existe, se usa aunque haya otro parecido.
     await client.query("INSERT INTO subjects (internal_code, name, credits) VALUES ('990008', 'MATERIA FICTICIA PARECIDA', 0)");
-    const { body: exact } = await send('preview', planForm(fresh, { planCode }));
-    assert.deepEqual([exact.errors, exact.added.map(({ code }) => code)], [[], ['990008']]);
-    assert.equal((await send('import', planForm(fresh, { planCode, token: exact.token }))).status, 200);
+    const { body: exact } = await send('preview', form(fresh));
+    assert.deepEqual([exact.plans[0].cases, exact.plans[0].detail.added.map(({ code }) => code)], [[], ['990008']]);
+    assert.equal((await send('import', form(fresh, { token: exact.token }))).status, 200);
     assert.deepEqual((await client.query("SELECT internal_code AS code, credits FROM subjects WHERE internal_code IN ('990008', '0990008') ORDER BY 1")).rows,
       [{ code: '0990008', credits: 0 }, { code: '990008', credits: 2 }]);
 
-    // Créditos que se contradicen, en la versión antigua que aún no existe.
-    const other = 'codigo;nombre;snies;creditos;semestre;tipo;prerrequisitos\n0990001;;;3;1;;0990002\n';
-    const old = { planCode, version: 'ANTIGUO' };
-    const { body: conflict } = await send('preview', planForm(other, old));
-    assert.deepEqual([conflict.plan.isNew, conflict.creditConflicts.length], [true, 1]);
-    assert.equal((await send('import', planForm(other, { ...old, token: conflict.token }))).body.code, 'CREDITS_DECISION_REQUIRED');
-    assert.equal((await client.query('SELECT 1 FROM study_plans WHERE code = $1', [planCode])).rowCount, 1);
-    assert.equal((await send('import', planForm(other, { ...old, token: conflict.token, decisions: { '0990001': 'ARCHIVO' } }))).status, 200);
+    // Créditos que se contradicen, en otro plan de la carrera que aún no existe.
+    const other = [[`plan-${planCode}-2.csv`, 'codigo;nombre;snies;creditos;semestre;tipo;prerrequisitos\n0990001;;;3;1;;0990002\n']];
+    const { body: conflict } = await send('preview', planForm(other));
+    assert.deepEqual([conflict.plans[0].plan.isNew, conflict.plans[0].cases.map(({ kind }) => kind)], [true, ['CREDITS']]);
+    const choices = { [conflict.plans[0].cases[0].id]: 'ARCHIVO' };
+    const { body: chosen } = await send('preview', planForm(other, { choices }));
+    assert.equal((await send('import', planForm(other, { token: chosen.token, choices }))).status, 200);
     assert.equal((await stored())[0].credits, 3);
-    assert.equal((await client.query('SELECT 1 FROM study_plans WHERE code = $1', [planCode])).rowCount, 2);
+    assert.equal((await plans()).length, 3);
   } finally {
     await client.query('DELETE FROM users WHERE email = $1', [email]);
     await client.query("DELETE FROM semesters WHERE code = '2097-3'");
@@ -481,6 +490,92 @@ test('R130, R131, R132: el plan ficticio en PostgreSQL real, con confirmaciones 
     await client.query('DELETE FROM study_plans WHERE code = $1', [planCode]);
     await app.close();
     await client.end();
+  }
+});
+
+test('R168: guardar juntos los 136 planes de la universidad toma menos de 10 s, en PostgreSQL real', async (t) => {
+  assert.equal(new URL(process.env.DATABASE_URL).pathname, '/nexo_integration_test');
+  const app = await createApplication();
+  app.useLogger(false);
+  await app.init();
+  const sql = app.get(SQL_EXECUTOR);
+  const careers = Array.from({ length: 60 }, (_, index) => `T${index}`);
+  // Tantas filas, materias y prerrequisitos como los planes reales: unas 100 por plan, y muchas en varios.
+  const code = (index) => `77${String(index % 2900).padStart(5, '0')}`;
+  const files = Array.from({ length: 136 }, (_, plan) => ({ name: `plan-${careers[plan % 60]}-${plan + 100}.csv`,
+    content: Buffer.from(['codigo,nombre,snies,creditos,semestre,tipo,prerrequisitos', ...Array.from({ length: 100 }, (_, row) => {
+      const index = plan * 21 + row;
+      return `${code(index)},Materia de medida ${index % 2900},,${1 + index % 5},${1 + Math.floor(row / 10)},NINGUNA,${row % 2 && row > 10 ? code(index - 10) : ''}`;
+    })].join('\n')) }));
+  try {
+    await sql.query("INSERT INTO study_plans (code, name, faculty) SELECT c, 'Medida', 'Pruebas' FROM unnest($1::text[]) AS c", [careers]);
+    const plans = new StudyPlanImport(sql);
+    const request = { files, targets: new Map(), choices: new Map() };
+    const time = async (work) => { const start = performance.now(); return [await work(), performance.now() - start]; };
+    const [preview, reviewing] = await time(() => plans.preview(request));
+    assert.deepEqual([preview.ready, preview.plans.flatMap(({ errors }) => errors)], [136, []]);
+    const [result, saving] = await time(() => plans.apply(request, preview.token));
+    assert.equal(result.plans.reduce((sum, { added }) => sum + added, 0), 13_600);
+    const [again, repeating] = await time(() => plans.preview(request));
+    assert.equal(again.ready, 0);
+    t.diagnostic(`revisar ${reviewing.toFixed(0)} ms, guardar ${saving.toFixed(0)} ms, revisar otra vez ${repeating.toFixed(0)} ms`);
+    assert.ok(saving < 10_000, `${saving.toFixed(0)} ms`);
+  } finally {
+    await sql.query('DELETE FROM study_plans WHERE code = ANY($1::text[])', [careers]);
+    await sql.query("DELETE FROM subjects WHERE internal_code LIKE '77%' AND name LIKE 'Materia de medida %'");
+    await app.close();
+  }
+});
+
+test('R168: db:import-plans con los planes del repositorio, dos veces a la vez y mientras llegan los horarios, en PostgreSQL real', async () => {
+  const url = new URL(process.env.DATABASE_URL);
+  assert.equal(url.pathname, '/nexo_integration_test');
+  const admin = new pg.Client({ connectionString: url.href });
+  await admin.connect();
+  // En una base aparte, porque carga todas las carreras y cambia sus nombres.
+  const name = `nexo_integration_test_${Date.now()}`;
+  await admin.query(`CREATE DATABASE ${name}`);
+  url.pathname = `/${name}`;
+  const run = async (...args) => {
+    const child = spawn(process.execPath, args, { windowsHide: true, timeout: 60_000, env: { ...process.env, DATABASE_URL: url.href } });
+    let output = '';
+    for (const stream of [child.stdout, child.stderr]) stream.on('data', (chunk) => { output += chunk; });
+    const [status] = await once(child, 'close');
+    assert.equal(status, 0, output);
+    return output;
+  };
+  const data = (file) => readFile(new URL(`../data/study-plans/${file}`, import.meta.url));
+  try {
+    await run('scripts/migrate.mjs');
+    await run('scripts/seed-reference.mjs');
+    const { rows: planned } = parsePlanCsv(await data('plan-020-335.csv'));
+    // Los horarios traen las mismas materias, con un cero más a la izquierda.
+    const offer = planned.map((row, index) => ({ codigo: `0${row.code}`, nombre: row.name.toUpperCase(), facultad: 'Facultad de Ingeniería', carrera: 'INGENIERIA DE SISTEMAS', carrera_codigo: '020',
+      grupos: [{ grupo: '020-1', docente: 'X', horarios: [{ dia: 'LUNES', horaInicio: 6 + index % 14, horaFin: 7 + index % 14, ...place() }] }] }));
+    await withDatabase(url.href, async (sql) => {
+      const command = () => run('scripts/import-plans.mjs');
+      const load = async () => { for (let turn = 0; turn < 3; turn++) await importOffer(sql, '2099-1', offer, true); };
+      await Promise.all([command(), command(), load()]);
+
+      const { plans } = parsePlanList(await data('planes.csv'));
+      const loaded = plans.filter(({ state }) => ['LISTO', 'INCOMPLETO'].includes(state));
+      assert.deepEqual(await sql.query('SELECT code AS career, number, is_current AS current, incomplete_to AS "incompleteTo" FROM study_plans WHERE number IS NOT NULL ORDER BY code COLLATE "C", number'),
+        loaded.map(({ career, number, current, incompleteTo }) => ({ career, number, current, incompleteTo })));
+      assert.deepEqual(await sql.query("SELECT ltrim(internal_code, '0') AS code FROM subjects GROUP BY 1 HAVING count(*) > 1"), []);
+      const stored = await sql.query(`SELECT s.internal_code AS code, s.credits, ps.level, ps.elective_type AS type, count(g.id)::int AS groups
+        FROM study_plans p JOIN plan_subjects ps ON ps.study_plan_id = p.id JOIN subjects s ON s.id = ps.subject_id LEFT JOIN course_groups g ON g.subject_id = s.id
+        WHERE p.code = '020' AND p.number = 335 GROUP BY s.id, ps.level, ps.elective_type ORDER BY s.internal_code COLLATE "C"`);
+      assert.deepEqual(stored, planned.map(({ code, credits, level, type }) => ({ code: `0${code}`, credits, level, type, groups: 1 })).sort((a, b) => (a.code < b.code ? -1 : 1)));
+
+      const snapshot = async () => JSON.stringify([await sql.query('SELECT * FROM study_plans ORDER BY id'), await sql.query('SELECT * FROM subjects ORDER BY id'),
+        await sql.query('SELECT * FROM plan_subjects ORDER BY 1, 2'), await sql.query('SELECT * FROM plan_prerequisites ORDER BY 1, 2, 3')]);
+      const before = await snapshot();
+      assert.match(await command(), new RegExp(`Planes cargados: ${loaded.length}\\. Materias que entran: 0, cambian: 0, salen: 0`));
+      assert.equal(await snapshot(), before);
+    });
+  } finally {
+    await admin.query(`DROP DATABASE ${name} WITH (FORCE)`);
+    await admin.end();
   }
 });
 
@@ -567,13 +662,46 @@ test('dos db:migrate simultáneos aplican cada migración una sola vez', async (
     assert.deepEqual(results.map((r) => r.code), [0, 0], results.map((r) => r.output).join('\n'));
     await client.connect();
     const rows = await client.query('SELECT filename FROM schema_migrations ORDER BY filename');
-    assert.deepEqual(rows.rows.map((r) => r.filename), ['0001_create_users.sql', '0002_academic_planner.sql', '0003_offer_search.sql', '0004_accounts.sql', '0006_reports.sql', '0007_study_plan_and_offer_import.sql']);
+    assert.deepEqual(rows.rows.map((r) => r.filename), ['0001_create_users.sql', '0002_academic_planner.sql', '0003_offer_search.sql', '0004_accounts.sql', '0006_reports.sql', '0007_study_plan_and_offer_import.sql', '0008_study_plan_numbers.sql']);
     const again = await run();
     assert.equal(again.code, 0, again.output);
-    assert.match(again.output, /0 aplicada\(s\), 6 sin cambios/);
+    assert.match(again.output, /0 aplicada\(s\), 7 sin cambios/);
   } finally {
     await client.end().catch(() => {});
     await admin.query(`DROP DATABASE IF EXISTS ${scratch} WITH (FORCE)`);
     await admin.end();
   }
+});
+
+test('R169: volver a cargar corrige los salones, aunque dos grupos intercambien su código, sin tocar los horarios guardados', { timeout: 60_000 }, async () => {
+  assert.equal(new URL(process.env.DATABASE_URL).pathname, '/nexo_integration_test');
+  await withDatabase(process.env.DATABASE_URL, async (sql) => {
+    const code = `RS${Date.now().toString().slice(-7)}`;
+    const hour = (dia, ...where) => ({ dia, horaInicio: 6, horaFin: 8, ...place(...where) });
+    const offer = [{ codigo: code, nombre: `Prueba ${code}`, facultad: 'Prueba', carrera: 'Carrera de prueba', carrera_codigo: '998', grupos: [
+      { grupo: 'IMPL-1', docente: 'X', horarios: [hour('LUNES', 'CALLE 34', 'CALLE 34', 'AULA 1')] },
+      { grupo: '998-1', docente: 'X', horarios: [hour('MARTES', 'CALLE 42', 'CALLE 42', 'AULA 2')] },
+      { grupo: '998-1', docente: 'X', horarios: [hour('JUEVES')] }] }];
+    const load = () => importOffer(sql, '2098-3', offer, false);
+    const rows = () => sql.query(`SELECT g.id::int AS id, g.code, g.project_code, x.day, x.room FROM course_groups g JOIN subjects s ON s.id = g.subject_id
+      JOIN course_sessions x ON x.group_id = g.id WHERE s.internal_code = $1 ORDER BY x.day`, [code]);
+    try {
+      await load();
+      const good = await rows();
+      const [unnumbered, one, two] = good;
+      for (const [id, other] of [[unnumbered.id, '998-S00aa11'], [one.id, 'x'], [two.id, one.code], [one.id, two.code]]) {
+        await sql.query('UPDATE course_groups SET code = $2 WHERE id = $1', [id, other]);
+      }
+      await sql.query("UPDATE course_sessions SET room = 'EDIFICIO EDIFICIO ' || room WHERE group_id = ANY($1::bigint[])", [good.map(({ id }) => id)]);
+      assert.equal((await load()).removedGroups, 0);
+      assert.deepEqual(await rows(), good);
+      await load();
+      assert.deepEqual(await rows(), good);
+    } finally {
+      await sql.query("DELETE FROM course_groups WHERE semester_id = (SELECT id FROM semesters WHERE code = '2098-3')");
+      await sql.query('DELETE FROM subjects WHERE internal_code = $1', [code]);
+      await sql.query("DELETE FROM semesters WHERE code = '2098-3'");
+      await sql.query("DELETE FROM study_plans WHERE code = '998'");
+    }
+  });
 });

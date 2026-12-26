@@ -3,16 +3,18 @@ import { execFile } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { after, before, test } from 'node:test';
 import { promisify } from 'node:util';
+import { extractionFailure } from '../dist/offer/extractor.js';
 import { importOffer } from '../dist/offer/offer-import.js';
 import { normalizeOffer } from '../dist/offer/offer-normalize.js';
 import { startApp, tokenFor } from './support/app.mjs';
 import { createTestDatabase, insertStudent } from './support/database.mjs';
+import { place } from './support/offer.mjs';
 
-const hour = (dia, horaInicio, ubicacion = 'CALLE 40 SABIO CALDAS AULA 301') => ({ dia, horaInicio, horaFin: horaInicio + 1, ubicacion });
+const hour = (dia, horaInicio, where = place('CALLE 40', 'SABIO CALDAS', 'AULA 301')) => ({ dia, horaInicio, horaFin: horaInicio + 1, ...where });
 const raw = [{ codigo: '900001', nombre: 'MATERIA IMPORTADA', facultad: 'Ingenieria', carrera: 'INGENIERIA DE SISTEMAS', carrera_codigo: '020',
   grupos: [
     { grupo: '020-81', docente: 'DOCENTE UNO', horarios: [hour('LUNES', 7), hour('LUNES', 6), hour('MIERCOLES', 6)] },
-    { grupo: 'IMPL-1', docente: 'POR ASIGNAR', horarios: [hour('MARTES', 8, 'POR ASIGNAR')] },
+    { grupo: 'IMPL-1', docente: 'POR ASIGNAR', horarios: [hour('MARTES', 8, place())] },
   ] }];
 
 /** Una asignatura del proyecto 020 con los grupos indicados ([código, día, hora]). */
@@ -90,6 +92,19 @@ test('recargar es idempotente, conserva créditos y retira grupos desaparecidos'
   const partial = [{ ...raw[0], grupos: [raw[0].grupos[0]] }];
   assert.equal((await importOffer(sql, '2028-1', partial, false)).removedGroups, 0);
   assert.equal((await importOffer(sql, '2028-1', partial, false, true)).removedGroups, 1);
+});
+
+test('R169: un PDF sin las columnas de la tabla deja la carga como fallida, con su mensaje, y la oferta no cambia', async () => {
+  const before = await snapshot();
+  extractImpl = async () => { throw extractionFailure({ code: 3 }); };
+  try {
+    const started = await call(admin, '/admin/offer/imports', { method: 'POST', body: pdfForm('2028-3', { activate: 'true', prune: 'true' }) });
+    const job = await waitForJob((await started.json()).id);
+    assert.deepEqual([job.status, job.error], ['failed', 'El PDF no trae las columnas de sede, edificio, salón y docente. Descarga otra vez el horario oficial.']);
+    assert.deepEqual(await snapshot(), before);
+  } finally {
+    extractImpl = async () => raw;
+  }
 });
 
 test('solo un administrador puede usar las rutas de administración', async () => {

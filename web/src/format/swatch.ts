@@ -1,4 +1,4 @@
-import type { Schedule } from '../api/types.ts';
+import type { Block, Entry, Schedule } from '../api/types.ts';
 
 /** Colores que se ofrecen; las materias nuevas toman los seis primeros en orden. */
 export const PALETTE = [
@@ -58,7 +58,10 @@ export function contrast(a: string, b: string): number {
 const readable = (background: string, candidates: string[]): string =>
   candidates.find((text) => contrast(text, background) >= 4.5) ?? candidates.at(-1)!;
 
-/** Color de la paleta actual que corresponde a uno guardado. */
+/**
+ * Color con el que se pinta uno guardado. Los de paletas anteriores pasan a su equivalente y los elegidos con «Otro color»
+ * quedan iguales. Si no es un color, el primero de la paleta.
+ */
 export function currentColor(saved: string): string {
   const color = saved.toUpperCase();
   return EQUIVALENT[color] ?? (/^#[0-9A-F]{6}$/.test(color) ? color : PALETTE[0].color);
@@ -74,6 +77,44 @@ export function swatch(saved: string): { light: Paint; dark: Paint } {
     dark: { background: darkBackground, edge: EDGES[background] ?? mix(background, '#ffffff', 0.7),
       text: readable(darkBackground, [mix(background, '#ffffff', 0.45), '#ffffff']) },
   };
+}
+
+/** Tono en grados, con decimales y sin llegar a 360, y saturación y brillo de 0 a 1. Es como se elige un color con el cursor. */
+export interface Hsv { hue: number; saturation: number; brightness: number }
+
+/** Recibe «#RRGGBB». Es la inversa de `fromHsv`: ir y volver da el mismo color. */
+export function toHsv(hex: string): Hsv {
+  const [r, g, b] = toRgb(hex).map((value) => value / 255);
+  const brightness = Math.max(r, g, b);
+  const spread = brightness - Math.min(r, g, b);
+  // Un gris no tiene tono: se propone el morado de Nexo, para que mover la saturación dé un color reconocible.
+  if (!spread) return { hue: 258, saturation: 0, brightness };
+  const sector = brightness === r ? ((g - b) / spread + 6) % 6 : brightness === g ? (b - r) / spread + 2 : (r - g) / spread + 4;
+  // Sin redondear: así un color que se abre y se confirma sin tocarlo queda idéntico.
+  return { hue: sector * 60, saturation: spread / brightness, brightness };
+}
+
+/** Devuelve «#RRGGBB» en mayúsculas, como lo pide la API. */
+export function fromHsv({ hue, saturation, brightness }: Hsv): string {
+  const channel = (offset: number): number => {
+    const at = (offset + hue / 60) % 6;
+    return 255 * brightness * (1 - saturation * Math.max(0, Math.min(at, 4 - at, 1)));
+  };
+  return toHex([channel(5), channel(3), channel(1)]).toUpperCase();
+}
+
+/** Quiénes usan ya cada color, para no repetirlo sin querer. La clave es el color en mayúsculas. */
+export type UsedColors = ReadonlyMap<string, readonly string[]>;
+
+/** Una actividad con varios días cuenta una sola vez. */
+export function usedColors(entries: Entry[], blocks: Block[]): UsedColors {
+  const used = new Map<string, string[]>();
+  const users = [...entries.map(({ color, subject }) => [color, subject.name]), ...blocks.map(({ color, label }) => [color, label])];
+  for (const [color, user] of users) {
+    const known = used.get(color.toUpperCase()) ?? [];
+    if (!known.includes(user)) used.set(color.toUpperCase(), [...known, user]);
+  }
+  return used;
 }
 
 /** Primer color de la paleta que el horario no usa. Cuando ya están los seis, los va repitiendo. */

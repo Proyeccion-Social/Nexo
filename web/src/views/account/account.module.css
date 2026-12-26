@@ -1,10 +1,10 @@
 .form { display: flex; flex-direction: column; gap: 16px; }
-.small { font-size: 14px; line-height: 20px; }
-.muted { color: var(--text-muted); font-size: 14px; line-height: 20px; }
+.small { font-size: var(--size-text); line-height: 20px; }
+.muted { color: var(--text-muted); font-size: var(--size-text); line-height: 20px; }
 .terms {
   display: flex; flex-direction: column; gap: 12px; max-height: 220px; padding: 16px; overflow-y: auto;
   border: 1px solid var(--border); border-radius: var(--radius-small); background: var(--sunken);
-  color: var(--text-soft); font-size: 14px; line-height: 21px;
+  color: var(--text-soft); font-size: var(--size-text); line-height: 21px;
 }
 .list { display: flex; flex-direction: column; gap: 10px; padding-left: 18px; list-style: disc; }
 .narrow { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 420px; }
@@ -14,5 +14,5 @@
   display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 16px 24px; margin: 0; padding: 20px;
   border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
 }
-.data dt { color: var(--text-muted); font-size: 14px; line-height: 20px; }
+.data dt { color: var(--text-muted); font-size: var(--size-text); line-height: 20px; }
 .data dd { margin: 0; overflow-wrap: anywhere; }
