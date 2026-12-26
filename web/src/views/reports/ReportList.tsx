@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { usePages } from '../../state/usePages.ts';
 import { Button } from '../../ui/Button.tsx';
 import { FormError } from '../../ui/Field.tsx';
+import { useLate } from '../../ui/useLate.ts';
 import styles from './reports.module.css';
 
 interface ReportListProps<T extends { id: number }> {
@@ -15,10 +16,11 @@ interface ReportListProps<T extends { id: number }> {
 export function ReportList<T extends { id: number }>({ pages, empty, children }: ReportListProps<T>) {
   const { status, error, total, items, nextCursor, more, retry } = pages;
   const loading = status === 'loading';
+  const late = useLate(loading && items.length === 0);
   return (
     <div className={styles.list} aria-busy={loading}>
       <p className={styles.muted} role="status">
-        {loading && items.length === 0 && 'Cargando…'}
+        {late && 'Cargando…'}
         {items.length > 0 && `${items.length} de ${total} ${total === 1 ? 'reporte' : 'reportes'}`}
         {status === 'ready' && total === 0 && 'Sin reportes'}
       </p>

@@ -1,0 +1,10 @@
+.sheet {
+  display: flex; flex-direction: column; gap: 8px; min-height: 100vh; padding: 8mm 10mm;
+  /* Si las materias no caben en una hoja, la siguiente empieza con el mismo margen. */
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 24px; }
+.head h1 { font-size: var(--size-section); line-height: 24px; }
+.head p { color: var(--text-muted); font-size: 11px; line-height: 14px; }
+/* Fuera de la impresión no se ve: existe un instante, mientras el navegador la toma. */
+@media screen { .sheet { display: none; } }

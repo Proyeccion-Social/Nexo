@@ -1,0 +1,61 @@
+codigo,nombre,snies,creditos,semestre,tipo,prerrequisitos
+1,Cálculo Diferencial,,4,1,NINGUNA,
+4,Cátedra Francisco José de Caldas,,1,1,NINGUNA,
+9,Álgebra Lineal,,3,1,NINGUNA,
+12,Cátedra Democracia y Ciudadanía,,1,1,NINGUNA,
+1054,Producción y Comprensión de Textos I,,3,1,NINGUNA,
+1507,Introducción a Algoritmos,,3,1,NINGUNA,
+1508,Lógica Matemática,,3,1,NINGUNA,
+3,Física I: Mecánica Newtoniana,,3,2,NINGUNA,
+7,Cálculo Integral,,3,2,NINGUNA,1
+1056,Producción y comprensión de Textos II,,2,2,NINGUNA,1054
+1072,Administración,,3,2,NINGUNA,
+1082,Cátedra de Contexto,,1,2,NINGUNA,
+1513,Estructura de Datos,,3,2,NINGUNA,1508
+1514,Programación Orientada a Objetos,,3,2,NINGUNA,1507
+1503,Contabilidad General,,2,3,INTRINSECA,
+1509,Fundamentos de Organización,,2,3,INTRINSECA,
+9901,Segunda Lengua I - Inglés,,2,3,NINGUNA,
+9904,Segunda Lengua I - Francés,,2,3,NINGUNA,
+9907,Segunda Lengua I - Alemán,,2,3,NINGUNA,
+9910,Segunda Lengua I - Italiano,,2,3,NINGUNA,
+9913,Segunda Lengua I - Portugués,,2,3,NINGUNA,
+9916,Segunda Lengua I - Mandarín,,2,3,NINGUNA,
+13,Física II: Electromagnetismo,,3,3,NINGUNA,3
+88,Ecuaciones Diferenciales,,3,3,NINGUNA,7
+1060,Ciencia Tecnología y Sociedad,,2,3,NINGUNA,
+1518,Programación Multinivel,,3,3,NINGUNA,1514
+1519,Bases de Datos,,3,3,NINGUNA,1513
+1510,Fundamentos de Economía,,2,4,INTRINSECA,
+1511,Tic's en las organizaciones,,2,4,INTRINSECA,
+1512,Matemáticas Especiales,,3,4,INTRINSECA,88
+1515,Análisis y métodos numéricos,,3,4,INTRINSECA,88
+9902,Segunda Lengua II - Ingles,,2,4,NINGUNA,9901
+9905,Segunda Lengua II - Francés,,2,4,NINGUNA,9904
+9908,Segunda Lengua II - Alemán,,2,4,NINGUNA,
+9911,Segunda Lengua II - Italiano,,2,4,NINGUNA,
+9914,Segunda Lengua II - Portugués,,2,4,NINGUNA,
+9917,Segunda Lengua II - Mandarín,,2,4,NINGUNA,
+1075,Ética y Sociedad,,2,4,NINGUNA,
+1089,Electiva Ciencias Básicas,,3,4,INTRINSECA,
+1524,Programación Avanzada,,3,4,NINGUNA,1518
+1525,Bases de Datos Avanzadas,,3,4,NINGUNA,1519
+1526,Diseño Lógico,,3,4,NINGUNA,
+1527,Electiva Económico- Administrativa,,2,4,INTRINSECA,
+1535,Transmisión de Datos,,3,5,INTRINSECA,
+1536,Programación Web,,3,5,INTRINSECA,1524
+1531,Análisis de Sistemas,,3,5,NINGUNA,
+1532,Inteligencia Artificial,,3,5,NINGUNA,
+1533,Sistemas Operacionales,,3,5,NINGUNA,
+1537,Taller de Investigación,,2,5,NINGUNA,
+1542,Programación por Componentes,,3,6,INTRINSECA,1536
+9903,Segunda Lengua III - Inglés,,2,6,NINGUNA,9902
+9906,Segunda Lengua III - Francés,,2,6,NINGUNA,9905
+9909,Segunda Lengua III - Alemán,,2,6,NINGUNA,
+9912,Segunda Lengua III - Italiano,,2,6,NINGUNA,
+9915,Segunda Lengua III - Portugués,,2,6,NINGUNA,
+9918,Segunda Lengua III - Mandarín,,2,6,NINGUNA,
+1446,Trabajo de Grado Tecnológico,,2,6,NINGUNA,
+1538,Ingeniería de Software,,3,6,NINGUNA,1531
+1539,Arquitectura de Computadores,,2,6,NINGUNA,
+1541,Fundamentos de Telemática,,3,6,INTRINSECA,

@@ -1,0 +1,81 @@
+import { Search } from 'lucide-react';
+import { memo, useLayoutEffect, useMemo, useRef, type RefObject } from 'react';
+import type { Schedule, SlotTime } from '../../api/types.ts';
+import { activities } from '../../format/activity.ts';
+import { usedColors } from '../../format/swatch.ts';
+import { scheduleSlots } from '../../format/week.ts';
+import { Button } from '../../ui/Button.tsx';
+import { Moving } from '../../ui/Moving.tsx';
+import { useMedia } from '../../ui/useMedia.ts';
+import { Notes } from './Notes.tsx';
+import styles from './planner.module.css';
+import { ActivityCard, MineCard } from './SubjectCard.tsx';
+import { WAITING, type Options } from './useGroupOptions.ts';
+
+const NOTHING: SlotTime[] = [];
+
+interface MySubjectsProps {
+  schedule: Schedule | null;
+  /** Materias con sus grupos a la vista. */
+  open: number[];
+  /** Grupos de cada materia abierta. Su identidad cambia cuando llega algo. */
+  options: ReadonlyMap<number, Options>;
+  /** Materia que pide el foco, como la de una clase pulsada en el calendario. Un objeto nuevo la vuelve a llamar. */
+  called: { subjectId: number } | null;
+  /** Desde 1024 px va en la columna. En pantallas más angostas es una sección de la página. */
+  column: boolean;
+  onSearch: () => void;
+}
+
+/** Materias y actividades del horario, con sus notas. */
+export const MySubjects = memo(function MySubjects({ schedule, open, options, called, column, onSearch }: MySubjectsProps) {
+  const pointer = useMedia('(hover: hover)');
+  const tablet = useMedia('(min-width: 768px)') && !column;
+  const used = useMemo(() => (schedule ? usedColors(schedule.entries, schedule.blocks) : new Map()), [schedule]);
+  const own = useMemo(() => (schedule ? activities(schedule.blocks) : []), [schedule]);
+  // Lo que ocupa el horario sin cada materia abierta, para señalar qué clases de sus otros grupos se cruzan.
+  const taken = useMemo(() => new Map(open.map((id) => [id, schedule
+    ? scheduleSlots({ entries: schedule.entries.filter(({ subject }) => subject.id !== id), blocks: schedule.blocks }) : NOTHING])), [open, schedule]);
+  const list = useRef<HTMLDivElement>(null);
+  const count = (schedule?.entries.length ?? 0) + own.length;
+  useKeptFocus(list, count);
+
+  if (!schedule) return <p className={styles.empty}>Primero crea un horario.</p>;
+  const { entries } = schedule;
+  // En una tableta, la abierta va de primera: así sus grupos quedan junto al calendario.
+  const ordered = tablet ? [...entries].sort((a, b) => Number(open.includes(b.subject.id)) - Number(open.includes(a.subject.id))) : entries;
+  const content = (
+    <div className={styles.cards} ref={list} tabIndex={-1}>
+      {!column && <h2 data-motion="box">Mis materias ({entries.length})</h2>}
+      {entries.length === 0 && (
+        <div className={styles.empty} data-motion="card">
+          <p>
+            Aún no tienes materias. Busca una y elige un grupo.
+            {pointer && ' Para apartar tus horas de trabajo o estudio, usa «Bloque personal» o haz doble clic en el calendario.'}
+          </p>
+          {column && <Button variant="primary" onClick={onSearch}><Search size={18} aria-hidden="true" />Buscar materias</Button>}
+        </div>
+      )}
+      {ordered.map((entry) => {
+        const { id } = entry.subject;
+        const opened = open.includes(id);
+        return (
+          <MineCard key={id} entry={entry} open={opened} options={(opened && options.get(id)) || WAITING} taken={taken.get(id) ?? NOTHING} used={used}
+            called={called?.subjectId === id ? called : null} />
+        );
+      })}
+      {own.map((activity) => <ActivityCard key={activity.key} activity={activity} used={used} />)}
+      <Notes key={schedule.id} schedule={schedule} />
+    </div>
+  );
+  return column ? <Moving className={styles.zone}>{content}</Moving> : content;
+});
+
+/** Al quitar una ficha, el botón que tenía el foco desaparece: el foco pasa a la lista y no al comienzo de la página. */
+function useKeptFocus(list: RefObject<HTMLElement | null>, count: number): void {
+  const before = useRef(count);
+  useLayoutEffect(() => {
+    if (count < before.current && document.activeElement === document.body) list.current?.focus({ preventScroll: true });
+    before.current = count;
+  }, [list, count]);
+}

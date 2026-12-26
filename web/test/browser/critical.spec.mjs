@@ -1,5 +1,5 @@
 // R064: los flujos críticos por la interfaz, en los tres motores. Buscar, agregar, cambiar de grupo y guardar están en main.spec.mjs.
-import { createAccount, emailedToken, expect, newPerson, notice, openPlanner, openResult, REJECTED, addSubject, row, test } from './support.mjs';
+import { addSubject, calendarItem, card, createAccount, emailedToken, expect, group, newPerson, notice, openPlanner, openResult, openSearch, openTab, REJECTED, settled, test } from './support.mjs';
 
 test.use({ allowed: [REJECTED] });
 
@@ -13,11 +13,16 @@ async function signIn(page, { email, password }) {
   await dialog(page).getByLabel('Contraseña').fill(password);
   await dialog(page).getByRole('button', { name: 'Ingresar' }).click();
 }
+/** Abre la lista de un filtro, si no lo está, y pulsa una opción. La lista queda abierta: admite varias. */
 async function choose(page, field, text) {
-  const box = page.getByRole('combobox', { name: field });
-  await box.click();
-  await box.pressSequentially(text);
-  await page.getByRole('listbox', { name: 'Opciones' }).getByRole('option', { name: text }).first().click();
+  await settled(page);
+  const list = page.getByRole('listbox', { name: field });
+  if (!(await list.isVisible())) {
+    await page.getByRole('group', { name: 'Filtros' }).getByRole('button', { name: new RegExp(`^${field}`) }).click();
+    await expect(list).toBeVisible();
+    await settled(page);
+  }
+  await list.getByRole('option').filter({ hasText: text }).first().click();
 }
 
 test('un estudiante se registra, arma su horario y reporta; un administrador responde; lee la respuesta y elimina su cuenta', async ({ page, browser, request }) => {
@@ -90,17 +95,20 @@ test('un estudiante se registra, arma su horario y reporta; un administrador res
 
 test('elegir un grupo que se cruza dice con cuál, y el horario no cambia', async ({ page, request }) => {
   await openPlanner(page, request, 'invitado', [['Cálculo Diferencial', '020-83']]);
-  const card = await openResult(page, 'Seminario de Ingeniería');
-  const group = card.getByRole('button', { name: 'Agregar Seminario de Ingeniería, grupo 020-81' });
-  await expect(group).toHaveAttribute('aria-disabled', 'true');
-  await group.click({ force: true });
+  const found = await openResult(page, 'Seminario de Ingeniería');
+  const blocked = group(found, '020-81');
+  await expect(blocked).toHaveAttribute('aria-disabled', 'true');
+  await blocked.click({ force: true });
   await expect(notice(page, /Cálculo Diferencial.* se cruza con |se cruza con Cálculo Diferencial/)).toBeVisible();
-  await expect(row(page, 'Cálculo Diferencial')).toHaveCount(1);
-  await expect(row(page, 'Seminario de Ingeniería')).toHaveCount(0);
+  await openTab(page, 'Mis materias (1)');
+  await expect(card(page, 'Cálculo Diferencial')).toHaveCount(1);
+  await expect(card(page, 'Seminario de Ingeniería')).toHaveCount(0);
+  await expect(calendarItem(page, /^Seminario de Ingeniería/)).toHaveCount(0);
 });
 
 test('filtrar por sede y por plan, y quitar los filtros', async ({ page, request }) => {
   await openPlanner(page, request, 'invitado');
+  await openSearch(page);
   const cards = page.getByRole('article');
   const other = cards.filter({ hasText: 'Análisis de Sistemas' });
   await expect(other).toBeVisible();
@@ -113,7 +121,9 @@ test('filtrar por sede y por plan, y quitar los filtros', async ({ page, request
     await expect(cards).toHaveCount(items.length);
     for (const { name } of items.slice(0, 3)) await expect(cards.filter({ hasText: name }).first()).toBeVisible();
   };
-  await filter('Sede', 'Sede Macarena A', (params) => params.has('campusId'));
+  await page.getByRole('button', { name: /^Filtrar por sede/ }).click();
+  // Sistemas (020) no tiene la materia en Bosa, y sí tiene clases allí: al elegir el plan, la sede se conserva.
+  await filter('Sede', 'Ciudadela Universitaria Bosa Porvenir', (params) => params.has('campusId'));
   await expect(other).toHaveCount(0);
   await filter('Plan de estudios', '020', (params) => params.has('studyPlanId') && params.has('campusId'));
   await filter('Sede', 'Todas', (params) => params.has('studyPlanId') && !params.has('campusId'));
@@ -128,7 +138,8 @@ test('contraseña olvidada: entra con la nueva y la anterior deja de servir', as
   await page.goto('/');
   await banner(page).getByRole('button', { name: 'Ingresar' }).click();
   await dialog(page).getByRole('link', { name: '¿Olvidaste tu contraseña?' }).click();
-  await page.getByLabel('Correo institucional').fill(person.email);
+  // El diálogo se desvanece sobre la vista nueva: el campo se busca en ella.
+  await main(page).getByLabel('Correo institucional').fill(person.email);
   await page.getByRole('button', { name: 'Enviar enlace' }).click();
   await expect(main(page)).toContainText('Si existe una cuenta con ese correo');
   await page.goto(`/restablecer#token=${await emailedToken(request, person.email)}`);

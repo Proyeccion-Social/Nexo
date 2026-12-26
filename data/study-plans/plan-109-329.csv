@@ -1,0 +1,89 @@
+codigo,nombre,snies,creditos,semestre,tipo,prerrequisitos
+4,Cátedra Francisco José de Caldas,,1,1,NINGUNA,
+5008,Química General,,3,1,NINGUNA,
+5020,Biofísica I,,3,1,NINGUNA,
+25306,Biología Celular,,3,1,NINGUNA,
+25307,Álgebra y Trigonometría,,2,1,NINGUNA,
+25308,Geología,,2,1,NINGUNA,
+25309,Redacción Científica,,2,1,NINGUNA,
+25310,Bioética,,2,1,NINGUNA,
+25320,Virología,,3,2,INTRINSECA,
+25323,Astrobiología,,3,2,INTRINSECA,
+25358,Manejo Colecciones Botánicas (Herbario,,3,2,INTRINSECA,
+25360,Diversidad de Hexapoda,,3,2,INTRINSECA,
+12,Cátedra Democracia y Ciudadanía,,1,2,NINGUNA,
+5011,Química Orgánica,,3,2,NINGUNA,5008
+25313,Zoología de Invertebrados,,3,2,NINGUNA,25306
+25315,Botánica I,,3,2,NINGUNA,25306
+25318,Cálculo,,2,2,NINGUNA,25307
+25319,Biofísica II,,3,2,NINGUNA,5020
+9901,Segunda Lengua I - Inglés,,2,3,NINGUNA,
+9904,Segunda Lengua I - Francés,,2,3,NINGUNA,
+9907,Segunda Lengua I - Alemán,,2,3,NINGUNA,
+9910,Segunda Lengua I - Italiano,,2,3,NINGUNA,
+9913,Segunda Lengua I - Portugués,,2,3,NINGUNA,
+25366,Sistemática integrativa,,4,3,NINGUNA,
+5019,Bioquímica,,3,3,NINGUNA,5011
+25246,Cátedra de Contexto,,1,3,NINGUNA,
+25324,Zoología de Vertebrados,,3,3,NINGUNA,25313
+25325,Botánica II,,3,3,NINGUNA,25315
+25326,Ecuaciones Diferenciales,,2,3,NINGUNA,25318
+9902,Segunda Lengua II - Ingles,,2,4,NINGUNA,
+9905,Segunda Lengua II - Francés,,2,4,NINGUNA,
+9908,Segunda Lengua II - Alemán,,2,4,NINGUNA,
+9911,Segunda Lengua II - Italiano,,2,4,NINGUNA,
+9914,Segunda Lengua II - Portugués,,2,4,NINGUNA,
+9917,Segunda Lengua II - Mandarín,,2,4,NINGUNA,
+25355,Moleculas Bioactivas,,4,4,INTRINSECA,
+25367,Bioinformática y sistemas operativos,,4,4,NINGUNA,25366
+25368,Sistemas de información geográfica,,4,4,NINGUNA,25366
+25328,Fisiología Animal,,3,4,NINGUNA,25324
+25329,Fisiología Vegetal,,3,4,NINGUNA,25325
+25330,Análisis Químico,,2,4,NINGUNA,5019
+25353,Diversidad y Ecología Microbiana,,3,5,INTRINSECA,
+25354,Geobiología,,3,5,INTRINSECA,
+25356,Briofitos,,3,5,INTRINSECA,
+25359,Biogeoquímica,,3,5,INTRINSECA,
+25377,Antropología molecular y genética forense,,3,5,INTRINSECA,
+25378,Bioensayos,,3,5,INTRINSECA,
+25380,Inmunología Comparativa para Sistemas Biológicos,,3,5,INTRINSECA,
+25381,Modelos de especiación,,3,5,INTRINSECA,
+25382,Macroinvertebrados Acuáticos,,3,5,INTRINSECA,
+25383,Manejo de colecciones científicas - Aves,,3,5,INTRINSECA,
+25385,Interacciones biológicas botánicas,,3,5,INTRINSECA,
+25386,Introducción a la neurociencia,,3,5,INTRINSECA,
+9903,Segunda Lengua III - Inglés,,2,5,NINGUNA,
+9906,Segunda Lengua III - Francés,,2,5,NINGUNA,
+9909,Segunda Lengua III - Alemán,,2,5,NINGUNA,
+9912,Segunda Lengua III - Italiano,,2,5,NINGUNA,
+9915,Segunda Lengua III - Portugués,,2,5,NINGUNA,
+9918,Segunda Lengua III - Mandarín,,2,5,NINGUNA,
+25372,Biogeografía,,4,5,NINGUNA,25368
+25373,Métodos de inferencia filogenética,,4,5,NINGUNA,25367
+25333,Biología del Desarrollo,,3,5,NINGUNA,25328
+25334,Microbiología,,3,5,NINGUNA,25330
+25335,Genética,,3,5,NINGUNA,
+25351,Ornitología,,4,6,INTRINSECA,
+25357,Fundamentos de microscopía e histotecnología,,4,6,INTRINSECA,
+25361,Biología de los Hongos,,4,6,INTRINSECA,
+25362,Herpetología,,4,6,INTRINSECA,
+25363,Botánica Sistemática,,4,6,INTRINSECA,
+25369,Citogenética y evolución del genoma,,4,6,NINGUNA,25373
+25370,Biología de la conservación,,4,6,NINGUNA,25372
+25337,Ecología,,3,6,NINGUNA,"25333;25334;25335"
+25338,Biología Molecular,,3,6,NINGUNA,25335
+25339,Bioestadística,,2,6,NINGUNA,25326
+25341,Practica Integrada I,,2,6,NINGUNA,"25333;25335"
+25379,Mastozoología,,4,7,INTRINSECA,
+25371,Biología molecular avanzada,,4,7,NINGUNA,25369
+25374,Restauración ecológica,,4,7,NINGUNA,25370
+25375,Ecología avanzada,,4,7,NINGUNA,25370
+25376,Modelado y simulación de macromoléculas,,4,7,NINGUNA,25369
+22540,Trabajo de Grado I,,3,7,NINGUNA,
+25342,Diseño Experimental,,3,7,NINGUNA,25339
+25345,Trabajo de Grado II,,6,8,NINGUNA,
+25346,Evolución,,2,8,NINGUNA,25342
+25347,Legislación y Gestión Ambiental,,3,8,NINGUNA,25342
+25348,Practica Integrada II,,2,8,NINGUNA,"25337;25341"
+25349,Emp-Gest. Emp.,,2,8,NINGUNA,
+25350,Educación Ambiental,,3,8,NINGUNA,25342

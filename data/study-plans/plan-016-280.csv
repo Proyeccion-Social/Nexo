@@ -1,0 +1,132 @@
+codigo,nombre,snies,creditos,semestre,tipo,prerrequisitos
+4,Cátedra Francisco José de Caldas,,1,1,NINGUNA,
+3002,Producción y Comprensión de Textos,,2,1,NINGUNA,
+25531,Gramáticas Plásticas y Visuales 1,,3,1,NINGUNA,
+25532,"Configuración Espacial 1: cuerpo, espacio y acción",,2,1,NINGUNA,
+25533,Gramáticas del Dibujo 1,,2,1,NINGUNA,
+25534,Introducción a la Historia del Arte,,2,1,NINGUNA,
+25535,Modernidad: conservación y renovación,,2,1,NINGUNA,
+3398,Pintura Aguada,,2,2,INTRINSECA,
+6501,Colografía,,2,2,INTRINSECA,
+6502,Introducción a los Estudios Visuales,,2,2,INTRINSECA,
+6508,Ilustración Digital,,2,2,INTRINSECA,
+6509,Electiva de Complementación Profesional I,,2,2,INTRINSECA,
+6516,La Imagen Suceso Social,,2,2,INTRINSECA,
+6517,Iniciativas y Emprendimiento Cultural,,2,2,INTRINSECA,
+12,Cátedra Democracia y Ciudadanía,,1,2,NINGUNA,
+25536,Gramáticas Plásticas y Visuales 2,,3,2,NINGUNA,25531
+25537,"Configuración Espacial 2: Espacio, Territorio e Intervención",,2,2,NINGUNA,25532
+25538,Gramáticas del Dibujo 2,,2,2,NINGUNA,25533
+25539,Historia del Arte de Colombia: Localismos y Contextos,,2,2,NINGUNA,25534
+25540,"Arte, Tecnologías y Medios",,2,2,NINGUNA,
+3009,Catedra de Contexto,,1,3,NINGUNA,
+25541,Taller Introductorio de Exploración Técnica Bidimensional,,3,3,NINGUNA,"25531;25532;25533;25536;25537;25538"
+25542,Taller Introductorio de Exploración Técnica Tridimensional,,3,3,NINGUNA,"25531;25532;25533;25536;25537;25538"
+25543,Taller Introductorio de Exploración Técnica Mediaciones,,3,3,NINGUNA,"25531;25532;25533;25536;25537;25538"
+25544,Historia del Arte en América Latina y Miradas Decoloniales,,2,3,NINGUNA,25534
+25545,Impugnaciones: Post-Colonialidad y De-Colonialidad,,2,3,NINGUNA,
+25546,Propedéutica de la Investigación-Creación,,3,3,NINGUNA,"25531;25532;25533;25536;25537;25538"
+3363,Realización Audiovisual,,2,4,INTRINSECA,
+3364,Torno,,2,4,INTRINSECA,
+6503,Taller de Moldes,,2,4,INTRINSECA,
+6504,Litografía,,2,4,INTRINSECA,
+6510,Electiva de Complementación Profesional II,,2,4,INTRINSECA,
+9901,Segunda Lengua I - Inglés,,2,4,NINGUNA,
+9904,Segunda Lengua I - Francés,,2,4,NINGUNA,
+9907,Segunda Lengua I - Alemán,,2,4,NINGUNA,
+9910,Segunda Lengua I - Italiano,,2,4,NINGUNA,
+9913,Segunda Lengua I - Portugués,,2,4,NINGUNA,
+9916,Segunda Lengua I - Mandarín,,2,4,NINGUNA,
+25585,Dibujo y Mímesis,,3,4,NINGUNA,"25541;25542;25543"
+25586,Representaciones Pictóricas de lo Sagrado,,3,4,NINGUNA,"25541;25542;25543"
+25587,Grabado en Relieve,,3,4,NINGUNA,"25541;25542;25543"
+25588,Contenidos y Procesos Escultóricos,,3,4,NINGUNA,
+25597,Cerámica escultórica,,3,4,NINGUNA,"25541;25542;25543"
+25599,Experimentación fotográfica,,3,4,NINGUNA,"25541;25542;25543"
+25600,Hecho cinematográfico / audiovisual,,3,4,NINGUNA,
+25853,Imagen dinámica,,3,4,NINGUNA,"25541;25542;25543"
+25547,Historia del Arte y Manifestaciones de lo Sagrado,,2,4,NINGUNA,25534
+25548,"Arte, Consumo y Sostenibilidad",,2,4,NINGUNA,
+25549,Taller de Investigación-Creación en la Experiencia Existencial Íntima,,3,4,NINGUNA,25546
+9902,Segunda Lengua II - Ingles,,2,5,NINGUNA,
+9905,Segunda Lengua II - Francés,,2,5,NINGUNA,
+9908,Segunda Lengua II - Alemán,,2,5,NINGUNA,
+9911,Segunda Lengua II - Italiano,,2,5,NINGUNA,
+9914,Segunda Lengua II - Portugués,,2,5,NINGUNA,
+9917,Segunda Lengua II - Mandarín,,2,5,NINGUNA,
+3365,Arte y Desarrollo Social,,2,5,INTRINSECA,
+3366,Practicas Artisticas en la Vida Real,,2,5,INTRINSECA,
+3367,Macrofotografía,,2,5,INTRINSECA,
+3368,Fotograbado,,2,5,INTRINSECA,
+3393,Arte y Revolución,,2,5,INTRINSECA,
+3394,Prácticas Ancestrales,,2,5,INTRINSECA,
+3395,Libro y Arte,,2,5,INTRINSECA,
+3396,Arte y Revolución II,,2,5,INTRINSECA,
+3400,Taller de Gráfica Experimental,,2,5,INTRINSECA,
+6511,Electiva de Complementación Profesional III,,2,5,INTRINSECA,
+6513,Imágenes Indias. Cultura Visual desde Abya Yala,,2,5,INTRINSECA,25546
+6514,Configuración Espacial para los Escenarios Artísticos,,2,5,INTRINSECA,
+6515,Vidrio II: Vitrofusión,,2,5,INTRINSECA,
+6518,Arte Contemporáneo y Moda,,2,5,INTRINSECA,
+25581,Libro y Arte,,2,5,INTRINSECA,
+25589,Dibujo y Pensamiento,,3,5,NINGUNA,"25541;25542;25543"
+25590,Representaciones de las subjetividades,,3,5,NINGUNA,"25541;25542;25543"
+25591,Grabado calcográfico,,3,5,NINGUNA,"25541;25542;25543"
+25592,El objeto y sus estéticas,,3,5,NINGUNA,"25541;25542;25543"
+25593,Acabados cerámicos,,3,5,NINGUNA,"25541;25542;25543"
+25595,Manipulación de la imagen,,3,5,NINGUNA,"25541;25542;25543"
+25596,Narraciones audiovisuales,,3,5,NINGUNA,
+25856,Tecnologías del sonido,,3,5,NINGUNA,"25541;25542;25543"
+25552,"Historia del Arte, Nación y Estado",,2,5,NINGUNA,25534
+25553,Corporeidades y Administración de la Mirada,,2,5,NINGUNA,
+25554,Taller Investigación-Creación en la Experiencia Existencial de la Proximidad Social,,3,5,NINGUNA,25546
+9903,Segunda Lengua III - Inglés,,2,6,NINGUNA,
+9906,Segunda Lengua III - Francés,,2,6,NINGUNA,
+9909,Segunda Lengua III - Alemán,,2,6,NINGUNA,
+9912,Segunda Lengua III - Italiano,,2,6,NINGUNA,
+9915,Segunda Lengua III - Portugués,,2,6,NINGUNA,
+9918,Segunda Lengua III - Mandarín,,2,6,NINGUNA,
+25840,Dibujo y socialidades,,3,6,NINGUNA,"25541;25542;25543"
+25841,Representaciones de la naturaleza,,3,6,NINGUNA,"25541;25542;25543"
+25842,Litografía,,3,6,NINGUNA,
+25843,Espacios comunes,,3,6,NINGUNA,"25541;25542;25543"
+25844,Reproducción de piezas cerámicas,,3,6,NINGUNA,"25541;25542;25543"
+25846,"El retrato, imágenes de los otros",,3,6,NINGUNA,
+25847,Espacios artísticos para ver y oír,,3,6,NINGUNA,"25541;25542;25543"
+25859,Procesos reactivos,,3,6,NINGUNA,"25541;25542;25543"
+3044,Gestión y Producción Artística y Cultural,,2,6,NINGUNA,
+25558,Historia del Arte y Revoluciones,,2,6,NINGUNA,25534
+25559,Poder y Hegemonías Culturales,,2,6,NINGUNA,
+25560,Taller Investigación-Creación en la Experiencia Existencial Ciudadana,,3,6,NINGUNA,25546
+25848,Dibujo e intermedialidades,,3,7,NINGUNA,"25541;25542;25543"
+25849,Alternativas no representativas,,3,7,NINGUNA,"25541;25542;25543"
+25850,Serigrafía,,3,7,NINGUNA,"25541;25542;25543"
+25851,Correlación entre el ser humano y el medio ambiente,,3,7,NINGUNA,
+25598,Material sonoro,,3,7,NINGUNA,"25541;25542;25543"
+25852,Torno,,3,7,NINGUNA,"25541;25542;25543"
+25854,La curaduría como arte,,3,7,NINGUNA,"25541;25542;25543"
+25594,Espacios sonoros,,3,7,NINGUNA,"25541;25542"
+25857,Arte en el umbral,,3,7,NINGUNA,"25541;25542;25543"
+25858,El uso de la fotografía en prácticas artísticas contemporáneas,,3,7,NINGUNA,"25541;25542;25543"
+25564,Historia del Arte y Globalización,,2,7,NINGUNA,25534
+25565,"Imagen, Comunicación y Sociedad",,2,7,NINGUNA,
+25566,Taller Investigación-Creación en la Existencialidad y Globalización,,3,7,NINGUNA,25546
+25845,Procesos sonoros,,3,8,NINGUNA,"25541;25542;25543"
+25860,El devenir interdisciplinar,,3,8,NINGUNA,
+25861,Máquinas visuales y sonoras,,3,8,NINGUNA,"25541;25542;25543"
+25855,Cuerpos sonoros,,3,8,NINGUNA,"25541;25542;25543"
+25862,Media Lab,,3,8,NINGUNA,
+25863,Arte y política,,3,8,NINGUNA,"25541;25542;25543"
+25570,Historial del Arte y Medio Ambiente,,2,8,NINGUNA,25534
+25571,Taller Anteproyecto-Definición del Territorio de Investigación-Creación,,3,8,NINGUNA,"25549;25554;25560;25566"
+25574,Prácticas de Escritura,,2,8,NINGUNA,
+3369,Artes e Investigacion Formativa,,2,9,INTRINSECA,
+3370,Hibridación entre Fotografía y Grabado,,2,9,INTRINSECA,
+3397,Curaduría,,2,9,INTRINSECA,
+6505,Prácticas Instalativas,,2,9,INTRINSECA,
+25557,Prácticas Profesionalizantes 1,,3,9,NINGUNA,
+25575,Trabajo de Grado 1,,6,9,NINGUNA,25571
+25576,Ensamble de Facultad,,2,9,NINGUNA,
+25563,Prácticas Profesionalizantes,,3,10,NINGUNA,
+25577,Trabajo de Grado 2,,6,10,NINGUNA,25575
+25578,Prácticas Profesionalizantes,,3,10,NINGUNA,

@@ -1,9 +1,29 @@
 // R141: la política de producción (vercel.json) no estorba en ninguna vista y sí bloquea lo ajeno, en los tres motores.
 // `page` falla si algo se bloquea: el navegador lo anota en la consola.
 import vercel from '../../vercel.json' with { type: 'json' };
-import { calendarItem, createAccount, expect, notice, openResult, test } from './support.mjs';
+import { calendarItem, card, createAccount, expect, notice, openResult, openSearch, openTab, planCsv, reviewPlans, settled, test } from './support.mjs';
 
 const dialog = (page) => page.getByRole('dialog');
+/** Ni React ni Radix pueden haber insertado una hoja de estilo: la política la bloquearía. */
+const expectNoStyleSheets = (page) => expect(page.locator('style')).toHaveCount(0);
+
+async function openFilterLists(page) {
+  await page.getByRole('button', { name: /^Filtrar por sede/ }).click();
+  for (const name of ['Plan de estudios', 'Sede']) {
+    await settled(page);
+    await page.getByRole('group', { name: 'Filtros' }).getByRole('button', { name: new RegExp(`^${name}`) }).click();
+    await expect(page.getByRole('listbox', { name })).toBeVisible();
+  }
+  await settled(page);
+  await page.getByRole('button', { name: /^Cerrar (y ver|filtros)/ }).click();
+}
+
+async function closeForm(page, button, name) {
+  await button.click();
+  await expect(page.getByRole('form', { name })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('form', { name })).toHaveCount(0);
+}
 const POLICY = vercel.headers[0].headers.find(({ key }) => key === 'Content-Security-Policy').value;
 
 async function openAndClose(page, button, title) {
@@ -52,20 +72,36 @@ test('con cuenta de administrador: planificador, exportaciones, horarios, cuenta
   await page.goto('/planificador');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Principal');
   await openResult(page, 'Bases de Datos I');
-  await page.getByRole('combobox', { name: 'Plan de estudios' }).click();
-  await expect(page.getByRole('listbox', { name: 'Opciones' })).toBeVisible();
-  await page.keyboard.press('Escape');
+  await openSearch(page);
+  await openFilterLists(page);
   // La posición y el color salen de estilos que React pone uno a uno; con la política siguen aplicándose.
   const item = calendarItem(page, /^Cálculo Diferencial/).first();
   expect(await item.evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
+  await openTab(page, 'Mis materias (1)');
   await page.getByRole('button', { name: 'Cambiar color de Cálculo Diferencial' }).click();
-  await page.getByRole('button', { name: 'Amarillo', exact: true }).click();
+  await page.getByRole('button', { name: /^Amarillo/ }).click();
   await expect(notice(page, 'Color cambiado.')).toBeVisible();
-  await openAndClose(page, item, 'Cálculo Diferencial');
-  await openAndClose(page, calendarItem(page, /^Trabajo/), 'Editar bloque personal');
-  await openAndClose(page, page.getByRole('button', { name: 'Bloque personal', exact: true }), 'Nuevo bloque personal');
-  await openAndClose(page, page.getByRole('button', { name: 'Renombrar horario' }), 'Renombrar horario');
-  await openAndClose(page, page.getByRole('button', { name: 'Eliminar horario' }), 'Eliminar horario');
+  // El selector propio dibuja su área y su muestra con estilos puestos uno a uno.
+  await page.getByRole('button', { name: 'Cambiar color de Cálculo Diferencial' }).click();
+  await page.getByRole('button', { name: 'Otro color' }).click();
+  await page.getByRole('slider', { name: 'Intensidad' }).press('ArrowLeft');
+  await page.getByRole('button', { name: 'Usar este color' }).click();
+  await expect(notice(page, 'Color cambiado.').first()).toBeVisible();
+  // Pulsar una clase lleva a su ficha, con sus grupos.
+  await openTab(page, 'Buscar materias');
+  await item.click();
+  await expect(card(page, 'Cálculo Diferencial').getByRole('group', { name: 'Grupos de Cálculo Diferencial' })).toBeVisible();
+  await closeForm(page, calendarItem(page, /^Trabajo/), 'Editar bloque personal');
+  await closeForm(page, page.getByRole('button', { name: 'Bloque personal', exact: true }), 'Nuevo bloque personal');
+  const schedules = page.getByRole('button', { name: 'Horarios', exact: true });
+  for (const action of ['Renombrar', 'Eliminar']) {
+    await schedules.click();
+    await openAndClose(page, page.getByRole('menuitem', { name: `${action} «Principal»` }), `${action} horario`);
+  }
+  await page.getByRole('textbox', { name: 'Notas' }).fill('Nota de la prueba.');
+  await page.getByRole('textbox', { name: 'Notas' }).blur();
+  await expect(page.getByRole('status').filter({ hasText: 'Guardado' })).toBeVisible();
+  await expectNoStyleSheets(page);
   for (const name of ['PNG', 'JPG']) {
     const download = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Exportar' }).click();
@@ -76,19 +112,48 @@ test('con cuenta de administrador: planificador, exportaciones, horarios, cuenta
   await page.getByRole('button', { name: 'Exportar' }).click();
   await page.getByRole('menuitem', { name: /^PDF/ }).click();
   await expect.poll(() => page.evaluate(() => window.printed)).toBe(1);
+  await page.getByRole('button', { name: 'Exportar' }).click();
+  await page.getByRole('menuitem', { name: /^Imprimir/ }).click();
+  await dialog(page).getByRole('radio', { name: /^En oscuro/ }).check();
+  await dialog(page).getByRole('button', { name: 'Imprimir' }).click();
+  await expect.poll(() => page.evaluate(() => window.printed)).toBe(2);
+  // La hoja que se imprime, montada como la monta el navegador.
+  await page.evaluate(() => dispatchEvent(new Event('beforeprint')));
+  await expect(page.locator('[data-print] [data-column]').first()).toBeAttached();
+  await page.evaluate(() => dispatchEvent(new Event('afterprint')));
 
   await page.goto('/horarios');
   await openAndClose(page, page.getByRole('button', { name: 'Renombrar Principal' }), 'Renombrar horario');
   await page.goto(`/horarios/${id}`);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Principal');
+  await openAndClose(page, calendarItem(page, /^Cálculo Diferencial/).first(), 'Cálculo Diferencial');
+  await openAndClose(page, calendarItem(page, /^Trabajo/), 'Trabajo');
   await page.goto('/cuenta');
   await openAndClose(page, page.getByRole('main').getByRole('button', { name: 'Eliminar cuenta' }), 'Eliminar cuenta');
   await page.goto('/admin');
   await openAndClose(page, page.getByRole('button', { name: /^Activar/ }).first(), /^Activar/);
   await page.goto('/admin/planes');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Planes de estudio');
+  // Un archivo cuyo nombre no dice el plan pide la carrera en una lista. Solo se revisa: nada se guarda.
+  await reviewPlans(page, planCsv('ficticio.csv', '990001,MATERIA FICTICIA,,2,1,NINGUNA,'));
+  await page.getByRole('combobox', { name: 'Carrera' }).click();
+  await expect(page.getByRole('listbox')).toBeVisible();
+  await page.keyboard.press('Escape');
   await page.goto('/admin/reportes');
   await openAndClose(page, page.getByRole('button', { name: `Atender el reporte ${report}`, exact: true }), `Reporte ${report}`);
+  await expectNoStyleSheets(page);
+});
+
+test('en el celular: la búsqueda, las materias y el bloque personal se abren en hojas', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto('/planificador');
+  await openSearch(page);
+  await openFilterLists(page);
+  await openResult(page, 'Cálculo Diferencial');
+  await page.getByRole('button', { name: 'Ver mi horario' }).click();
+  await expect(dialog(page)).toHaveCount(0);
+  await openAndClose(page, page.getByRole('button', { name: 'Bloque personal', exact: true }), 'Nuevo bloque personal');
+  await expectNoStyleSheets(page);
 });
 
 test.describe('código insertado', () => {

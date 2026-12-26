@@ -1,0 +1,81 @@
+codigo,nombre,snies,creditos,semestre,tipo,prerrequisitos
+4901,Cálculo I,,4,1,NINGUNA,
+4902,Geometría I,,4,1,NINGUNA,
+4903,Teoría de Números I,,3,1,NINGUNA,
+4904,Fundamentos de las Matemáticas,,3,1,NINGUNA,
+4905,Ciencia y Sociedad,,3,1,NINGUNA,
+4906,Cálculo II,,4,2,NINGUNA,4901
+4907,Geometría II,,3,2,NINGUNA,4902
+4908,Algebra Lineal I,,4,2,NINGUNA,
+4909,Teoría de Números II,,3,2,NINGUNA,4903
+4938,Seminario Francisco José de Caldas,,3,2,NINGUNA,
+4911,Cálculo III,,4,3,NINGUNA,4906
+4912,Algebra Lineal II,,4,3,NINGUNA,4908
+4913,Lógica y Conjuntos,,3,3,NINGUNA,
+4914,Matemática Discreta,,3,3,NINGUNA,"4906;4908"
+4915,Física I,,3,3,NINGUNA,
+4916,Ecuaciones Diferenciales,,4,4,NINGUNA,
+4917,Teoría de Grupos,,4,4,NINGUNA,
+4918,Probabilidad,,3,4,NINGUNA,"4911;4914"
+4919,Programación I,,3,4,NINGUNA,
+4920,Física II,,3,4,NINGUNA,
+4921,Ecuaciones Diferenciales II,,4,5,NINGUNA,
+4922,Anillos y Campos,,4,5,NINGUNA,4917
+4924,Programación II,,3,5,NINGUNA,
+4925,Física III,,3,5,NINGUNA,
+4950,Estadística,,3,5,NINGUNA,4918
+12,Cátedra Democracia y Ciudadanía,,1,6,NINGUNA,
+4926,Análisis Matemático,,4,6,NINGUNA,
+4927,Geometría de superficies,,3,6,NINGUNA,
+4928,Simulación,,3,6,NINGUNA,
+4929,Procesos Estocásticos,,3,6,NINGUNA,
+4930,Ética y Política,,3,6,NINGUNA,
+4954,Análisis Vectorial,,2,7,INTRINSECA,
+4955,Tópicos en Geometría y Topología,,2,7,INTRINSECA,
+4956,Tópicos en Análisis Matemático,,2,7,INTRINSECA,
+4957,Tópicos en Algebra,,2,7,INTRINSECA,
+4958,Tópicos en Ecuaciones Diferenciales,,2,7,INTRINSECA,4916
+4959,Tópicos en Teoría de Probabilidad y Procesos Estocásticos,,2,7,INTRINSECA,
+4960,Tópicos en Educación Matemática,,2,7,INTRINSECA,
+4961,Conceptos de la Topología,,2,7,INTRINSECA,
+4962,Álgebra de Matrices,,2,7,INTRINSECA,
+4963,Vectores y Geometría Analítica,,2,7,INTRINSECA,
+4965,Isometría y Grupos,,2,7,INTRINSECA,
+4966,Geometría de Números Complejos,,2,7,INTRINSECA,
+4967,Computación Matemática,,2,7,INTRINSECA,4945
+19934,Introducción a la Estadística con R,,2,7,INTRINSECA,
+4,Cátedra Francisco José de Caldas,,1,7,NINGUNA,
+4931,Análisis Numérico,,4,7,NINGUNA,
+4932,Topología General,,4,7,NINGUNA,
+4933,Seminario Ciencia y Tecnología.,,3,7,NINGUNA,
+4934,Seminario Línea de Aplicación,,4,7,NINGUNA,
+9901,Segunda Lengua I - Inglés,,2,8,NINGUNA,
+9904,Segunda Lengua I - Francés,,2,8,NINGUNA,
+9907,Segunda Lengua I - Alemán,,2,8,NINGUNA,
+9910,Segunda Lengua I - Italiano,,2,8,NINGUNA,
+9913,Segunda Lengua I - Portugués,,2,8,NINGUNA,
+9916,Segunda Lengua I - Mandarín,,2,8,NINGUNA,
+4937,Línea de Aplicación I,,4,8,INTRINSECA,
+4206,Cátedra de Contexto,,1,8,NINGUNA,
+4935,Variable Compleja,,4,8,NINGUNA,
+4936,Geometría Diferencial,,4,8,NINGUNA,
+4939,Seminario de Investigación,,3,8,NINGUNA,
+9902,Segunda Lengua II - Ingles,,2,9,NINGUNA,
+9905,Segunda Lengua II - Francés,,2,9,NINGUNA,
+9908,Segunda Lengua II - Alemán,,2,9,NINGUNA,
+9911,Segunda Lengua II - Italiano,,2,9,NINGUNA,
+9914,Segunda Lengua II - Portugués,,2,9,NINGUNA,
+9917,Segunda Lengua II - Mandarín,,2,9,NINGUNA,
+4942,Línea de Aplicación II,,4,9,INTRINSECA,
+4940,Análisis Aplicado,,4,9,NINGUNA,
+4941,Historia de las Matemáticas,,3,9,NINGUNA,4926
+4944,Trabajo de Grado I,,3,9,NINGUNA,
+9903,Segunda Lengua III - Inglés,,2,10,NINGUNA,9902
+9906,Segunda Lengua III - Francés,,2,10,NINGUNA,
+9909,Segunda Lengua III - Alemán,,2,10,NINGUNA,
+9912,Segunda Lengua III - Italiano,,2,10,NINGUNA,
+9915,Segunda Lengua III - Portugués,,2,10,NINGUNA,
+9918,Segunda Lengua III - Mandarín,,2,10,NINGUNA,
+4946,Línea de Aplicación III,,4,10,INTRINSECA,
+4945,Seminario Avanzado,,4,10,NINGUNA,4940
+4948,Trabajo de Grado II,,6,10,NINGUNA,

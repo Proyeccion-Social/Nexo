@@ -1,0 +1,377 @@
+codigo,nombre,snies,creditos,semestre,tipo,prerrequisitos
+22602,Práctica Profesionalizante 1,,1,,INTRINSECA,
+22603,Taller de tiple,,1,,INTRINSECA,
+14601,Arpa Llanera,,4,1,NINGUNA,
+14602,Bajo Eléctrico,,4,1,NINGUNA,
+14603,Bandola Andina,,4,1,NINGUNA,
+14604,Canto,,4,1,NINGUNA,
+14605,Charango,,4,1,NINGUNA,
+14606,Clarinete,,4,1,NINGUNA,
+14607,Contrabajo,,4,1,NINGUNA,
+14608,Corno Francés,,4,1,NINGUNA,
+14609,Cuatro,,4,1,NINGUNA,
+14610,Fagot,,4,1,NINGUNA,
+14611,Flauta Traversa,,4,1,NINGUNA,
+14612,Eufonio,,4,1,NINGUNA,
+14613,Guitarra Acústica,,4,1,NINGUNA,
+14614,Guitarra Eléctrica,,4,1,NINGUNA,
+14615,Oboe,,4,1,NINGUNA,
+14616,Percusión,,4,1,NINGUNA,
+14617,Piano,,4,1,NINGUNA,
+14618,Saxofón,,4,1,NINGUNA,
+14619,Tiple,,4,1,NINGUNA,
+14620,Trombón,,4,1,NINGUNA,
+14621,Trompeta,,4,1,NINGUNA,
+14622,Tuba,,4,1,NINGUNA,
+14623,Viola,,4,1,NINGUNA,
+14624,Violín,,4,1,NINGUNA,
+14625,Violonchelo,,4,1,NINGUNA,
+3002,Producción y Comprensión de Textos,,2,1,NINGUNA,
+3402,Formación Auditiva I,,3,1,NINGUNA,
+3403,Armonía I,,3,1,NINGUNA,
+14201,Sistemas Musicales I,,2,1,NINGUNA,
+14627,Arpa Llanera II,,4,2,NINGUNA,14601
+14628,Bajo Eléctrico II,,4,2,NINGUNA,14602
+14629,Bandola Andina II,,4,2,NINGUNA,14603
+14630,Canto II,,4,2,NINGUNA,14604
+14631,Charango II,,4,2,NINGUNA,14605
+14632,Clarinete II,,4,2,NINGUNA,14606
+14633,Contrabajo II,,4,2,NINGUNA,14607
+14634,Corno Francés II,,4,2,NINGUNA,14608
+14635,Cuatro II,,4,2,NINGUNA,14609
+14636,Fagot II,,4,2,NINGUNA,14610
+14637,Flauta Traversa II,,4,2,NINGUNA,14611
+14638,Eufonio II,,4,2,NINGUNA,14612
+14639,Guitarra Acústica II,,4,2,NINGUNA,14613
+14640,Guitarra Eléctrica II,,4,2,NINGUNA,14614
+14641,Oboe II,,4,2,NINGUNA,14615
+14642,Percusión II,,4,2,NINGUNA,14616
+14643,Piano II,,4,2,NINGUNA,14617
+14644,Saxofón II,,4,2,NINGUNA,14618
+14645,Tiple II,,4,2,NINGUNA,14619
+14646,Trombón II,,4,2,NINGUNA,14620
+14647,Trompeta II,,4,2,NINGUNA,14621
+14648,Tuba II,,4,2,NINGUNA,14622
+14649,Viola II,,4,2,NINGUNA,14623
+14650,Violín II,,4,2,NINGUNA,14624
+14651,Violonchelo II,,4,2,NINGUNA,14625
+8468,Música y COVID 19,,2,2,INTRINSECA,
+8469,Preparación y Gestión para Estudiar en el Exterior,,2,2,INTRINSECA,
+8470,Solos Orquestales para Instrumentos de Metal,,2,2,INTRINSECA,
+8471,Música y Literatura: Amantes Inseparables,,2,2,INTRINSECA,
+14246,Música y Contexto,,2,2,INTRINSECA,
+14257,Ritmos Aplicados a la Guitarra,,2,2,INTRINSECA,
+14263,Taller de Creación Contemporánea,,2,2,INTRINSECA,
+14286,El Clown de la Música,,2,2,INTRINSECA,
+14291,La técnica de la guitarra a través de la meditación,,2,2,INTRINSECA,
+14292,Clínica de Metales con Extensión a Vientos en General,,2,2,INTRINSECA,
+14427,Principios y práctica de la Dirección musical,,2,2,INTRINSECA,
+19397,"Seminario: Un libro, un autor - Música",,2,2,INTRINSECA,
+14626,Ensamble I,,2,2,NINGUNA,
+4,Cátedra Francisco José de Caldas,,1,2,NINGUNA,
+3407,Formación Auditiva II,,3,2,NINGUNA,3402
+3408,Armonía II,,3,2,NINGUNA,3403
+14204,Sistemas Musicales II,,2,2,NINGUNA,14201
+14653,Arpa LLanera III,,4,3,NINGUNA,14627
+14654,Bajo Eléctrico III,,4,3,NINGUNA,14628
+14655,Bandola Andina III,,4,3,NINGUNA,14629
+14656,Canto III,,4,3,NINGUNA,14630
+14657,Charango III,,4,3,NINGUNA,14631
+14658,Clarinete III,,4,3,NINGUNA,14632
+14659,Contrabajo III,,4,3,NINGUNA,14633
+14660,Corno Francés III,,4,3,NINGUNA,14634
+14661,Cuatro III,,4,3,NINGUNA,14635
+14662,Fagot III,,4,3,NINGUNA,14636
+14663,Flauta Traversa III,,4,3,NINGUNA,14637
+14664,Eufonio III,,4,3,NINGUNA,14638
+14665,Guitarra Acústica III,,4,3,NINGUNA,14639
+14666,Guitarra Eléctrica III,,4,3,NINGUNA,14640
+14667,Oboe III,,4,3,NINGUNA,14641
+14668,Percusión III,,4,3,NINGUNA,14642
+14669,Piano III,,4,3,NINGUNA,14643
+14670,Saxofón III,,4,3,NINGUNA,14644
+14671,Tiple III,,4,3,NINGUNA,14645
+14672,Trombón III,,4,3,NINGUNA,14646
+14673,Trompeta III,,4,3,NINGUNA,14647
+14674,Tuba III,,4,3,NINGUNA,14648
+14675,Viola III,,4,3,NINGUNA,14649
+14676,Violín III,,4,3,NINGUNA,14650
+14677,Violonchelo III,,4,3,NINGUNA,14651
+14247,Pedagogía Vocal y de la Interpretación,,2,3,INTRINSECA,
+14256,Armonía Aplicada a la Guitarra,,2,3,INTRINSECA,
+14268,Introducción a los Estudios Sonoros,,2,3,INTRINSECA,
+14283,La interpretación Musical analizada en el evento PERFORMUS VII,,2,3,INTRINSECA,
+22604,Gestión de Proyectos Musicales,,2,3,INTRINSECA,
+14652,Ensamble II,,2,3,NINGUNA,
+3462,Formación Auditiva III,,3,3,NINGUNA,3407
+3463,Armonía III,,3,3,NINGUNA,3408
+14207,Sistemas Musicales III,,2,3,NINGUNA,14204
+14209,Taller Sonoro I,,1,3,NINGUNA,
+14678,Arpa Llanera IV,,4,4,NINGUNA,14653
+14679,Bajo Eléctrico IV,,4,4,NINGUNA,14654
+14680,Bandola andina IV,,4,4,NINGUNA,14655
+14681,Canto IV,,4,4,NINGUNA,14656
+14682,Charango IV,,4,4,NINGUNA,14657
+14683,Clarinete IV,,4,4,NINGUNA,14658
+14684,Contrabajo IV,,4,4,NINGUNA,14659
+14685,Corno Francés IV,,4,4,NINGUNA,14660
+14686,Cuatro IV,,4,4,NINGUNA,14661
+14687,Fagot IV,,4,4,NINGUNA,14662
+14688,Flauta Traversa IV,,4,4,NINGUNA,14663
+14689,Eufonio IV,,4,4,NINGUNA,14664
+14690,Guitarra Acústica IV,,4,4,NINGUNA,14665
+14691,Guitarra Eléctrica IV,,4,4,NINGUNA,14666
+14692,Oboe IV,,4,4,NINGUNA,14667
+14693,Percusión IV,,4,4,NINGUNA,14668
+14694,Piano IV,,4,4,NINGUNA,14669
+14695,Saxofón IV,,4,4,NINGUNA,14670
+14696,Tiple IV,,4,4,NINGUNA,14671
+14697,Trombón IV,,4,4,NINGUNA,14672
+14698,Trompeta IV,,4,4,NINGUNA,14673
+14699,Tuba IV,,4,4,NINGUNA,14674
+14700,Viola IV,,4,4,NINGUNA,14675
+14701,Violín IV,,4,4,NINGUNA,14676
+14702,Violonchelo IV,,4,4,NINGUNA,14677
+8475,Historia del Rock y Contracultura,,2,4,INTRINSECA,
+8476,"Ritmo, Percusiones y Artefactos",,2,4,INTRINSECA,
+14248,La Voz y la Puesta en Escena del Teatro Musical,,2,4,INTRINSECA,
+14255,Taller Llanero,,2,4,INTRINSECA,
+14264,Colectivo Instrumental,,2,4,INTRINSECA,
+14277,Canto Complementario I,,2,4,INTRINSECA,
+14278,Música y Matemáticas,,2,4,INTRINSECA,
+19400,Improvisación instrumental a partir del jazz,,2,4,INTRINSECA,
+14703,Ensamble III,,2,4,NINGUNA,
+3009,Catedra de Contexto,,1,4,NINGUNA,
+14212,Sistemas Musicales IV,,2,4,NINGUNA,14207
+14215,Taller Sonoro II,,1,4,NINGUNA,14209
+14216,Formación Auditiva IV,,3,4,NINGUNA,3462
+14704,Arpa Llanera V,,6,5,NINGUNA,"3462;3463;14207;14209;14678"
+14711,Bajo Eléctrico V,,6,5,NINGUNA,"3462;3463;14207;14209;14679"
+14712,Bandola Andina V,,6,5,NINGUNA,"3462;3463;14207;14209;14680"
+14713,Canto V,,6,5,NINGUNA,"3462;3463;14209;14681"
+14714,Charango V,,6,5,NINGUNA,"3462;3463;14207;14209;14682"
+14715,Clarinete V,,6,5,NINGUNA,"3462;3463;14207;14209;14683"
+14716,Contrabajo V,,6,5,NINGUNA,"3462;3463;14207;14209;14684"
+14717,Corno Francés V,,6,5,NINGUNA,"3462;3463;14207;14209;14685"
+14718,Cuatro V,,6,5,NINGUNA,"3462;3463;14207;14209;14686"
+14719,Fagot V,,6,5,NINGUNA,"3462;3463;14207;14209;14687"
+14720,Flauta Traversa V,,6,5,NINGUNA,"3462;3463;14207;14209;14688"
+14721,Eufonio V,,6,5,NINGUNA,"3462;3463;14207;14209;14689"
+14722,Guitarra Acústica V,,6,5,NINGUNA,"3462;3463;14207;14209;14690"
+14723,Guitarra Eléctrica V,,6,5,NINGUNA,"3462;3463;14207;14209;14691"
+14724,Oboe V,,6,5,NINGUNA,"3462;3463;14207;14209;14692"
+14725,Percusión V,,6,5,NINGUNA,"3462;3463;14207;14209;14693"
+14726,Piano V,,6,5,NINGUNA,"3462;3463;14207;14209;14694"
+14727,Saxofón V,,6,5,NINGUNA,"3462;3463;14207;14209;14695"
+14728,Tiple V,,6,5,NINGUNA,"3462;3463;14207;14209;14696"
+14729,Trombón V,,6,5,NINGUNA,"3462;3463;14207;14209;14697"
+14730,Trompeta V,,6,5,NINGUNA,"3462;3463;14207;14209;14698"
+14731,Tuba V,,6,5,NINGUNA,"3462;3463;14207;14209;14699"
+14732,Viola V,,6,5,NINGUNA,"3462;3463;14207;14209;14700"
+14733,Violín V,,6,5,NINGUNA,"3462;3463;14207;14209;14701"
+14734,Violonchelo V,,6,5,NINGUNA,"3462;3463;14207;14209;14702"
+14249,Jazz y Música Afroamericana: Apreciación y Análisis,,2,5,INTRINSECA,
+14254,Orquestación Cobres-Percusión,,2,5,INTRINSECA,
+14265,Piano Popular,,2,5,INTRINSECA,
+14270,Contrapunto Modal I,,2,5,INTRINSECA,
+14276,Aprestamiento Técnico para Contrabajistas y Bajistas Eléctricos,,2,5,INTRINSECA,
+14285,Herramientas de Especialización del Sonido y del Sonido 3D,,2,5,INTRINSECA,
+14705,Ensamble IV,,2,5,NINGUNA,
+3044,Gestión y Producción Artística y Cultural,,2,5,NINGUNA,
+3465,Músicas Regionales en Colombia I,,2,5,NINGUNA,14215
+3846,Música de Cámara I,,2,5,NINGUNA,3462
+14217,Sistemas Musicales V,,2,5,NINGUNA,14212
+14735,Arpa Llanera VI,,6,6,NINGUNA,14704
+14736,Bajo Eléctrico VI,,6,6,NINGUNA,14711
+14737,Bandola Andina VI,,6,6,NINGUNA,14712
+14738,Canto VI,,6,6,NINGUNA,14713
+14739,Charango VI,,6,6,NINGUNA,14714
+14740,Clarinete VI,,6,6,NINGUNA,14715
+14741,Contrabajo VI,,6,6,NINGUNA,14716
+14742,Corno Francés VI,,6,6,NINGUNA,14717
+14743,Cuatro VI,,6,6,NINGUNA,14718
+14744,Fagot VI,,6,6,NINGUNA,14719
+14745,Flauta Traversa VI,,6,6,NINGUNA,14720
+14746,Eufonio VI,,6,6,NINGUNA,14721
+14747,Guitarra Acústica VI,,6,6,NINGUNA,14722
+14748,Guitarra Eléctrica VI,,6,6,NINGUNA,14723
+14749,Oboe VI,,6,6,NINGUNA,14724
+14750,Percusión VI,,6,6,NINGUNA,14725
+14751,Piano VI,,6,6,NINGUNA,14726
+14752,Saxofón VI,,6,6,NINGUNA,14727
+14753,Tiple VI,,6,6,NINGUNA,14728
+14754,Trombón VI,,6,6,NINGUNA,14729
+14755,Trompeta VI,,6,6,NINGUNA,14730
+14756,Tuba VI,,6,6,NINGUNA,14731
+14757,Viola VI,,6,6,NINGUNA,14732
+14758,Violín VI,,6,6,NINGUNA,14733
+14759,Violonchelo VI,,6,6,NINGUNA,14734
+3658,Taller en Música Antigua,,2,6,INTRINSECA,
+14250,Lectura Rápida al Piano,,2,6,INTRINSECA,
+14253,Orquestación Cuerdas- Maderas,,2,6,INTRINSECA,
+14271,Contrapunto Modal II,,2,6,INTRINSECA,
+14293,Música y políticas culturales,,2,6,INTRINSECA,
+14294,El tango y sus principales exponentes,,2,6,INTRINSECA,
+14295,"Producción Musical Expandida: Circulación, Identidad Digital y Gestión de Proyec",,2,6,INTRINSECA,
+14296,Mezcla en Vivo I,,2,6,INTRINSECA,
+14706,Ensamble V,,2,6,NINGUNA,
+12,Cátedra Democracia y Ciudadanía,,1,6,NINGUNA,
+3489,Músicas Regionales en Colombia II,,2,6,NINGUNA,3465
+3847,Música de Cámara II,,2,6,NINGUNA,3462
+14220,Anteproyecto de Grado,,2,6,NINGUNA,"3463;14212;14215;14216"
+14707,Literatura del Instrumento,,1,6,NINGUNA,
+14760,Arpa Llanera VII,,6,7,NINGUNA,14735
+14761,Bajo Eléctrico VII,,6,7,NINGUNA,14736
+14762,Bandola Andina VII,,6,7,NINGUNA,14737
+14763,Canto VII,,6,7,NINGUNA,14738
+14764,Charango VII,,6,7,NINGUNA,14739
+14765,ClarineteVII,,6,7,NINGUNA,14740
+14766,Contrabajo VII,,6,7,NINGUNA,14741
+14767,Corno Francés VIÌ,,6,7,NINGUNA,14742
+14768,Cuatro VII,,6,7,NINGUNA,14743
+14769,Fagot VII,,6,7,NINGUNA,14744
+14770,Flauta Traversa VII,,6,7,NINGUNA,14745
+14771,Eufonio VII,,6,7,NINGUNA,14746
+14772,Guitarra Acústica VII,,6,7,NINGUNA,14747
+14773,Guitarra Eléctrica VII,,6,7,NINGUNA,14748
+14774,Oboe VII,,6,7,NINGUNA,14749
+14775,Percusión VII,,6,7,NINGUNA,14750
+14776,Piano VII,,6,7,NINGUNA,14751
+14777,Saxofón VII,,6,7,NINGUNA,14752
+14778,Tiple VII,,6,7,NINGUNA,14753
+14779,Trombón VII,,6,7,NINGUNA,14754
+14780,Trompeta VII,,6,7,NINGUNA,14755
+14781,Tuba VII,,6,7,NINGUNA,14756
+14782,Viola VII,,6,7,NINGUNA,14757
+14783,Violín VII,,6,7,NINGUNA,14758
+14784,Violonchelo VII,,6,7,NINGUNA,14759
+3659,Exploración e Improvisación Vocal,,2,7,INTRINSECA,
+14251,Seminario de Música Andina Suramericana,,2,7,INTRINSECA,
+14252,Estill Voice Training: Anatomía y Fisiología de la Voz en Músicas Populares...,,2,7,INTRINSECA,
+14272,Colectivo Instrumental II,,2,7,INTRINSECA,
+14284,Taller de Armonía Moderna,,2,7,INTRINSECA,
+19393,Seminario-taller de Investigación-Creación del estudio de las prácticas,,2,7,INTRINSECA,
+14708,Ensamble VI,,2,7,NINGUNA,
+3053,Ensamble de Facultad,,2,7,NINGUNA,
+3848,Música de Cámara III,,2,7,NINGUNA,
+14227,Proyecto de Grado,,2,7,NINGUNA,14220
+9901,Segunda Lengua I - Inglés,,2,8,NINGUNA,
+9904,Segunda Lengua I - Francés,,2,8,NINGUNA,
+9907,Segunda Lengua I - Alemán,,2,8,NINGUNA,
+9910,Segunda Lengua I - Italiano,,2,8,NINGUNA,
+9913,Segunda Lengua I - Portugués,,2,8,NINGUNA,
+14785,Arpa Llanera VIII,,6,8,NINGUNA,
+14786,Bajo Eléctrico VIII,,6,8,NINGUNA,
+14787,Bandola Andina VIII,,6,8,NINGUNA,
+14788,Canto VIII,,6,8,NINGUNA,
+14789,Charango VIII,,6,8,NINGUNA,
+14790,Clarinete VIII,,6,8,NINGUNA,
+14791,Contrabajo VIII,,6,8,NINGUNA,
+14792,Corno Francés VIII,,6,8,NINGUNA,
+14793,Cuatro VIII,,6,8,NINGUNA,
+14794,Fagot VIII,,6,8,NINGUNA,
+14795,Flauta Traversa VIII,,6,8,NINGUNA,
+14796,Eufonio VIII,,6,8,NINGUNA,
+14797,Guitarra Acústica VIII,,6,8,NINGUNA,
+14798,Guitarra Eléctrica VIII,,6,8,NINGUNA,
+14799,Oboe VIII,,6,8,NINGUNA,
+14800,Percusión VIII,,6,8,NINGUNA,
+19301,Piano VIII,,6,8,NINGUNA,
+19302,Saxofón VIII,,6,8,NINGUNA,
+19303,Tiple VIII,,6,8,NINGUNA,
+19304,Trombón VIII,,6,8,NINGUNA,
+19305,Trompeta VIII,,6,8,NINGUNA,
+19306,Tuba VIII,,6,8,NINGUNA,
+19307,Viola VIII,,6,8,NINGUNA,
+19308,Violín VIII,,6,8,NINGUNA,
+19309,Violonchelo VIII,,6,8,NINGUNA,
+14236,Una Aproximación Cualitativa al Entrono Sonoro,,2,8,INTRINSECA,
+14238,Discografía Popular,,2,8,INTRINSECA,
+19394,Didáctica de la Percusión,,2,8,INTRINSECA,
+14709,Ensamble VII,,2,8,NINGUNA,
+14231,Trabajo de Grado I,,4,8,NINGUNA,
+9902,Segunda Lengua II - Ingles,,2,9,NINGUNA,9901
+9905,Segunda Lengua II - Francés,,2,9,NINGUNA,9904
+9908,Segunda Lengua II - Alemán,,2,9,NINGUNA,9907
+9911,Segunda Lengua II - Italiano,,2,9,NINGUNA,9910
+9914,Segunda Lengua II - Portugués,,2,9,NINGUNA,9913
+19310,Arpa Llanera IX,,6,9,NINGUNA,
+19311,Bajo Eléctrico IX,,6,9,NINGUNA,
+19312,Bandola Andina IX,,6,9,NINGUNA,
+19313,Canto IX,,6,9,NINGUNA,
+19314,Charango IX,,6,9,NINGUNA,
+19315,Clarinete IX,,6,9,NINGUNA,
+19316,Contrabajo IX,,6,9,NINGUNA,
+19317,Corno Francés IX,,6,9,NINGUNA,
+19318,Cuatro IX,,6,9,NINGUNA,
+19319,Fagot IX,,6,9,NINGUNA,
+19320,Flauta Traversa IX,,6,9,NINGUNA,
+19321,Eufonio IX,,6,9,NINGUNA,
+19322,Guitarra Acústica IX,,6,9,NINGUNA,
+19323,Guitarra Eléctrica IX,,6,9,NINGUNA,
+19324,Oboe IX,,6,9,NINGUNA,
+19325,Percusión IX,,6,9,NINGUNA,
+19326,Piano IX,,6,9,NINGUNA,
+19327,Saxofón IX,,6,9,NINGUNA,
+19328,Tiple IX,,6,9,NINGUNA,
+19329,Trombón IX,,6,9,NINGUNA,
+19330,Trompeta IX,,6,9,NINGUNA,
+19331,Tuba IX,,6,9,NINGUNA,
+19332,Viola IX,,6,9,NINGUNA,
+19333,Violín IX,,6,9,NINGUNA,
+19334,Violonchelo IX,,6,9,NINGUNA,
+3660,Técnica Vocal II para Instrumentistas,,2,9,INTRINSECA,
+8419,Grabación Digital de Audio I,,2,9,INTRINSECA,
+8423,Música Culta en Colombia,,2,9,INTRINSECA,
+8451,Pianista Acompañante,,2,9,INTRINSECA,
+14237,Seminario Taller de Investigación,,2,9,INTRINSECA,
+14266,Digitalización y Edición en Partituras en Finale,,2,9,INTRINSECA,
+14273,Introducción a la Trompeta Piccolo,,2,9,INTRINSECA,
+14279,"El Fenómeno Tímbrico, Percepción en Contexto",,2,9,INTRINSECA,
+14287,Conjunto Instrumental IV,,2,9,INTRINSECA,
+14426,Iniciación a la dirección musical,,2,9,INTRINSECA,
+19396,Ensamble Complementario,,2,9,INTRINSECA,
+19398,Práctica Profesionalizante 2,,2,9,INTRINSECA,
+22601,Música de Cámara Complementaria,,2,9,INTRINSECA,
+14710,Ensamble VIII,,2,9,NINGUNA,
+14232,Trabajo de Grado II,,4,9,NINGUNA,14231
+9903,Segunda Lengua III - Inglés,,2,10,NINGUNA,9902
+9906,Segunda Lengua III - Francés,,2,10,NINGUNA,9905
+9909,Segunda Lengua III - Alemán,,2,10,NINGUNA,9908
+9912,Segunda Lengua III - Italiano,,2,10,NINGUNA,9911
+9915,Segunda Lengua III - Portugués,,2,10,NINGUNA,9914
+19335,Arpa Llanera X,,6,10,NINGUNA,
+19336,Bajo Eléctrico X,,6,10,NINGUNA,
+19337,Bandola Andina X,,6,10,NINGUNA,
+19338,Canto X,,6,10,NINGUNA,
+19339,Charango X,,6,10,NINGUNA,
+19340,Clarinete X,,6,10,NINGUNA,
+19341,Contrabajo X,,6,10,NINGUNA,
+19342,Corno Francés X,,6,10,NINGUNA,
+19343,Cuatro X,,6,10,NINGUNA,
+19344,Fagot X,,6,10,NINGUNA,
+19345,Flauta Traversa X,,6,10,NINGUNA,
+19346,Eufonio X,,6,10,NINGUNA,
+19347,Guitarra Acústica X,,6,10,NINGUNA,
+19348,Guitarra Eléctrica X,,6,10,NINGUNA,
+19349,Oboe X,,6,10,NINGUNA,
+19350,Percusión X,,6,10,NINGUNA,
+19351,Piano X,,6,10,NINGUNA,
+19352,Saxofón X,,6,10,NINGUNA,
+19353,Tiple X,,6,10,NINGUNA,
+19354,Trombón X,,6,10,NINGUNA,
+19355,Trompeta X,,6,10,NINGUNA,
+19356,Tuba X,,6,10,NINGUNA,
+19357,Viola X,,6,10,NINGUNA,
+19358,Violín X,,6,10,NINGUNA,
+19359,Violonchelo X,,6,10,NINGUNA,
+3548,Taller Electiva Formación Auditiva,,3,10,INTRINSECA,
+3549,Taller Electiva Armonía,,3,10,INTRINSECA,
+8410,Arte y Contexto,,3,10,INTRINSECA,
+8411,Arte y Ciencia,,3,10,INTRINSECA,
+8412,Arte e Investigación,,3,10,INTRINSECA,
+8413,Arte y Cognición,,3,10,INTRINSECA,
+14267,Laboratorio de Opera de Cámara,,3,10,INTRINSECA,
+14289,Seminario Taller de Investigación: La Experiencia Tímbrica en la Música,,3,10,INTRINSECA,
+19360,Seminario-taller de Investigación-creación del Semillero Estudio de las Práctica,,3,10,INTRINSECA,
+19399,Práctica profesionalizante 3,,3,10,INTRINSECA,

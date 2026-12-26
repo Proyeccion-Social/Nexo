@@ -1,5 +1,5 @@
 // R087: reenviar el enlace, recuperar la contraseña y aviso de las cuentas anteriores sin verificar.
-import { emailedToken, expect, expectAccessible, newPerson, notice, openResult, REJECTED, test } from './support.mjs';
+import { emailedToken, expect, expectAccessible, group, newPerson, notice, openResult, REJECTED, test } from './support.mjs';
 
 test.use({ allowed: [REJECTED] });
 
@@ -50,7 +50,10 @@ test('cambiar la contraseña con la sesión abierta la cierra y lo dice', async 
   await page.goto(`/restablecer#token=${await emailedToken(request, account.email)}`);
   await page.getByLabel('Contraseña nueva').fill('Otra-clave-2');
   await page.getByRole('button', { name: 'Cambiar contraseña' }).click();
-  await expect(notice(page, 'Tu sesión venció. Ingresa de nuevo.')).toBeVisible();
+  const dialog = page.getByRole('dialog', { name: 'Ingresar' });
+  await expect(dialog.getByRole('alert').filter({ hasText: 'Tu sesión venció. Ingresa de nuevo para seguir donde estabas.' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
   await expect(banner(page).getByRole('button', { name: 'Ingresar' })).toBeVisible();
 });
 
@@ -62,7 +65,8 @@ test('un enlace vencido ofrece pedir otro', async ({ page, request }) => {
   await expectAccessible(page);
   await page.getByLabel('Correo institucional').fill(person.email);
   await page.getByRole('button', { name: 'Enviar enlace' }).click();
-  await expect(main(page)).toContainText('te enviamos un enlace');
+  // En el mensaje de estado, porque la página ya trae esa frase antes de enviar.
+  await expect(main(page).getByRole('status')).toContainText('te enviamos un enlace');
   expect(await emailedToken(request, person.email)).not.toBe(first);
   await page.goto(`/verificar#token=${first}`);
   await page.getByRole('button', { name: 'Confirmar' }).click();
@@ -81,12 +85,12 @@ test('una cuenta anterior sin verificar entra, ve el aviso, no guarda y lo confi
   await page.setViewportSize({ width: 320, height: 700 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.setViewportSize({ width: 1280, height: 720 });
-  // El planificador no cambió: muestra el mensaje con el que la API rechaza el guardado.
+  // El planificador muestra el mensaje con el que la API rechaza el guardado.
   await page.goto('/planificador');
   const card = await openResult(page, 'Cálculo Diferencial');
-  await card.getByRole('button', { name: 'Agregar Cálculo Diferencial, grupo 020-81' }).click();
+  await group(card, '020-81').click();
   await expect(notice(page, 'Confirma tu correo para guardar cambios.')).toBeVisible();
-  await expect(page.getByRole('table').getByRole('rowheader')).toHaveCount(0);
+  await expect(page.getByRole('tab', { name: 'Mis materias (0)' })).toBeVisible();
 
   await warning.getByRole('button', { name: 'Reenviar enlace' }).click();
   await expect(notice(page, `Te enviamos un enlace a ${account.email}.`)).toBeVisible();

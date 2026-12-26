@@ -6,14 +6,14 @@ import type { Schedule } from '../../api/types.ts';
 import type { CalendarItem } from '../../format/items.ts';
 import { plural } from '../../format/text.ts';
 import { useSession } from '../../state/context.ts';
+import { useLate } from '../../ui/useLate.ts';
 import { LoginRequired } from '../account/LoginRequired.tsx';
 import { Heading } from '../frame/Heading.tsx';
 import frame from '../frame/frame.module.css';
-import { BlockDetails } from '../schedule/BlockDialog.tsx';
+import { BlockDetails } from '../schedule/BlockDetails.tsx';
 import { Calendar } from '../schedule/Calendar.tsx';
 import { EntryDialog } from '../schedule/EntryDialog.tsx';
 import { ExportMenu } from '../schedule/ExportMenu.tsx';
-import { PrintHead } from '../schedule/PrintHead.tsx';
 import { ScheduleTable } from '../schedule/ScheduleTable.tsx';
 import styles from './schedules.module.css';
 
@@ -23,6 +23,7 @@ export default function SchedulePage() {
   const { user } = useSession();
   const [loaded, setLoaded] = useState<{ id: string; schedule?: Schedule; error?: string } | null>(null);
   const userId = user?.id;
+  const late = useLate(loaded?.id !== id);
   useEffect(() => {
     if (!userId || !id) return;
     let current = true;
@@ -41,7 +42,7 @@ export default function SchedulePage() {
     <div className={frame.page}>
       {back}
       <Heading title={error ? 'No se pudo abrir el horario' : 'Detalle del horario'} />
-      {error ? <p role="alert">{error}</p> : <p className={frame.muted} role="status">Cargando…</p>}
+      {error ? <p role="alert">{error}</p> : <p className={frame.muted} role="status">{late && 'Cargando…'}</p>}
     </div>
   );
 }
@@ -61,9 +62,8 @@ function Details({ schedule }: { schedule: Schedule }) {
             Semestre {semester.code}{readOnly && ', solo lectura'} · {plural(totalCredits, 'crédito')}
           </p>
         </div>
-        <div className="no-print"><ExportMenu schedule={schedule} primary /></div>
+        <ExportMenu schedule={schedule} primary />
       </div>
-      <PrintHead schedule={schedule} />
       <Calendar schedule={schedule} day={day} onDay={setDay} onOpen={setItem} />
       {entries.length + blocks.length > 0 && <ScheduleTable schedule={schedule} />}
       {notes && <section className={styles.notes}><h2>Notas</h2><p>{notes}</p></section>}

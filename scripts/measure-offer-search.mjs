@@ -47,13 +47,15 @@ async function databaseInfo() {
 async function sample() {
   const plans = (await request('/catalog/study-plans')).body;
   const campuses = (await request('/catalog/campuses')).body;
-  const plan = plans.find((p) => p.code === '020' && p.version === 'NUEVO') ?? plans[0];
+  const plan = plans.find((p) => p.code === '020' && p.number === null) ?? plans[0];
   const { items, semester } = (await search({ studyPlanId: plan.id, limit: 50 })).body;
   const groups = items.flatMap((item) => item.groups).filter((group) => group.sessions.length > 0);
   if (groups.length === 0) throw new Error('El plan de muestra no tiene grupos con sesiones.');
   const first = groups[0];
   const other = items.find((item) => item.id !== items[0].id)?.groups[0] ?? first;
-  return { plan, semester, campus: campuses.find((c) => c.name.includes('Calle 40')) ?? campuses[0],
+  const list = (items) => items.map(({ id }) => id).join(',');
+  return { plan, semester, tenPlans: list([plan, ...plans.filter((p) => p !== plan && p.number === null).slice(0, 9)]),
+    everyPlan: list(plans.slice(0, 300)), threeCampuses: list(campuses.slice(0, 3)), everyCampus: list(campuses), campus: campuses.find((c) => c.name.includes('Calle 40')) ?? campuses[0],
     teacher: first.teacher.split(' ')[0], group: first.code.split('~')[0], faculty: first.project.faculty,
     groupIds: [...new Set([first.id, other.id])].join(',') };
 }
@@ -79,7 +81,7 @@ async function cases() {
     'dos palabras': { q: 'trabajo grado' },
     'sin resultados': { q: 'zzzzzz' },
     'sede': { campusId: s.campus.id },
-    'plan': { studyPlanId: s.plan.id },
+    'una carrera': { studyPlanId: s.plan.id },
     'semestre': { semesterId: s.semester.id },
     'días': { days: '1,3,5' },
     'franja': { bands: 'MANANA,TARDE' },
@@ -91,6 +93,9 @@ async function cases() {
     'tipo': { studyPlanId: s.plan.id, type: 'OBLIGATORIA' },
     'grupos de invitado': { groupIds: s.groupIds },
     'bloques de invitado': { blocks },
+    'diez planes': { studyPlanId: s.tenPlans },
+    'diez planes y tres sedes': { studyPlanId: s.tenPlans, campusId: s.threeCampuses },
+    'todo marcado': { studyPlanId: s.everyPlan, campusId: s.everyCampus },
     'combinada': { studyPlanId: s.plan.id, campusId: s.campus.id, days: '1,2,3,4,5', bands: 'MANANA,TARDE',
       groupIds: s.groupIds, blocks },
     'combinada amplia': { q: 'a', campusId: s.campus.id, bands: 'MANANA,TARDE,NOCHE', days: '1,2,3,4,5,6', blocks, limit: 50 },

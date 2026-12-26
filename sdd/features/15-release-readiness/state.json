@@ -10,10 +10,10 @@
     "created_at": "2026-12-24T22:14:34Z"
   },
   "number": 15,
-  "revision": 26,
+  "revision": 27,
   "status": "archived",
   "created_at": "2026-12-24T22:14:34Z",
-  "updated_at": "2026-12-25T20:06:11Z",
+  "updated_at": "2026-12-26T12:05:51Z",
   "openspec": {
     "root": "openspec",
     "change_name": "sdd-15-release-readiness",
@@ -230,9 +230,12 @@
     "evidence": [
       "Con la implementación completa: test:unit 99/99, test:e2e 174/174, test:db 14/14 en PostgreSQL 18 local, web:test 52/52, web:test:browser 182/182 en Chromium, Firefox y WebKit, sdd-policy 15/15, auditoría sin avisos e instalación congelada.",
       "Tras el ajuste de colores de la demo: test:e2e 174/174, web:test 52/52 y recorrido de la demo en Chromium. No se repitieron las demás, porque el cambio solo toca los datos de scripts/demo.mjs y su prueba.",
-      "Sin comprobar: respaldo y migración 0008 contra Neon, cabeceras en Vercel, Docker y pruebas unitarias en Linux."
+      "Sin comprobar: respaldo y migración 0008 contra Neon, cabeceras en Vercel, Docker y pruebas unitarias en Linux.",
+      "Tras el merge con la 16, en Windows: test:unit 143/143, test:e2e 219/219, test:db 17/17 en PostgreSQL 18 local, web:test 100/100, sdd-policy 15/15, navegador 315/315 en Chromium, Firefox y WebKit (con administración y muestra), openspec --strict válido y pnpm audit sin avisos. Movimiento 10/11: R058 con el procesador frenado no cumple sus límites en este equipo, igual que en develop sin la 15.",
+      "Respaldo y restauración con el esquema nuevo y los 136 planes en bases locales: 22 tablas y 26.705 filas iguales. Recorrido de la demo: sin hojas de estilo insertadas.",
+      "En la base del usuario (Neon), por pedido suyo del 26-dic-2026: respaldo previo y 0008_study_plan_numbers y 0009_entry_semester aplicadas."
     ],
-    "verified_at": "2026-12-25T20:06:11Z"
+    "verified_at": "2026-12-26T12:05:51Z"
   },
   "history": [
     {
@@ -288,6 +291,12 @@
       "event": "archived",
       "status": "archived",
       "detail": "Mensaje del usuario del 25-dic-2026: «Apruebo la implementación de 15-release-readiness, con un ajuste», los colores de la demo, y pidió archivarla. Specs sincronizadas y specs globales actualizadas."
+    },
+    {
+      "at": "2026-12-26T12:05:51Z",
+      "event": "verification_refreshed",
+      "status": "archived",
+      "detail": "Se trajo develop (afb53ea, feature 16-calendar-visible-days) con un merge, por pedido del usuario. La migración 0008_entry_semester pasa a ser 0009_entry_semester; el despliegue pasa a ser la feature 17. D180–D192 existen en la 15 y en la 16 y se citan con su número de feature. El funcional, el técnico y las tareas archivados no se reescriben: donde dicen 0008 o feature 16 para el despliegue, vale lo de este evento. Sin cambios de requisitos ni de tareas."
     }
   ]
 }

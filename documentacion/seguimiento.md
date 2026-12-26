@@ -1,6 +1,6 @@
 # Nexo: seguimiento del proyecto
 
-Última actualización: 25 de diciembre de 2026. Rama de referencia: `develop`.
+Última actualización: 26 de diciembre de 2026. Rama de referencia: `develop`.
 
 Este archivo es el punto de entrada para quien herede el proyecto. El detalle de requerimientos y arquitectura está en [`nexo-1.0.md`](nexo-1.0.md), y la instalación en el [`README.md`](../README.md).
 
@@ -9,7 +9,7 @@ Este archivo es el punto de entrada para quien herede el proyecto. El detalle de
 - Nexo es un planificador de horarios para estudiantes de la Universidad Distrital. No es un sistema oficial.
 - Funciona en local. **No está desplegado.**
 - `develop` tiene lo último. `main` conserva la versión anterior.
-- De las 11 features planeadas para la 1.0 (6 a 16) hay 9 terminadas. Faltan la 12 y la 16.
+- De las 12 features planeadas para la 1.0 (6 a 17) hay 10 terminadas. Faltan la 12 (parte ya la adelantó la 16) y la 17.
 
 ## Features
 
@@ -26,7 +26,8 @@ Este archivo es el punto de entrada para quien herede el proyecto. El detalle de
 | 13 | `account-and-feedback-ui` | Mi cuenta, mis reportes y bandeja de administración | En `develop` |
 | 14 | `study-plan-and-offer-import` | Planes de estudio desde CSV y estado de las cargas | En `develop` |
 | 15 | `release-readiness` | Cabeceras de seguridad, respaldo, flujos críticos, demo y guías, todo en local | En `develop` |
-| 16 | `production-release` | Despliegue, lectura de PDF en producción, respaldo diario y revisión final | **Pendiente** |
+| 16 | `calendar-visible-days` | Calendario y búsqueda rediseñados, planes de estudio oficiales y horario de invitado que se conserva | En `develop` |
+| 17 | `production-release` | Despliegue, lectura de PDF en producción, respaldo diario y revisión final | **Pendiente** |
 
 El funcional, el técnico, las tareas y la verificación de cada feature archivada están en `sdd/features/`; su propuesta y sus cambios a las especificaciones, en `openspec/changes/archive/`.
 
@@ -34,19 +35,18 @@ El funcional, el técnico, las tareas y la verificación de cada feature archiva
 
 **Desarrollo**
 
-- Ajustes visuales, incluida la regla de días: el calendario muestra solo los días con clases, sin quitar los días intermedios.
-- Feature 12: filtros en la interfaz, canasta, cambio de grupo con un clic, deshacer y rehacer, pestañas de horarios y conexión de "¿Algo está mal?".
-- Feature 16: la función que lee los PDF en producción, las reglas de `web/vercel.json`, el respaldo diario, el despliegue y la revisión final de accesibilidad.
+- Feature 12, según las Exclusiones de la 16: deshacer y rehacer, la canasta, el contador de créditos animado y las transiciones entre vistas. En la búsqueda: los demás filtros (días, franja, docente, tipo y sin choque), cargar más resultados, guardar la búsqueda en la dirección y decir cuántos grupos son compatibles sin abrir la materia.
+- Feature 17: la función que lee los PDF en producción, las reglas de `web/vercel.json`, el respaldo diario, el despliegue y la revisión final de accesibilidad.
 
 **Datos**
 
-- Cargar los planes de estudio oficiales (CSV). Los PDF no traen créditos, tipo, semestre ni SNIES, y la carga por CSV solo se ha probado con planes ficticios.
+- Los planes de estudio oficiales ya están en [`data/study-plans`](../data/study-plans/README.md). Falta cargarlos en la base real (`pnpm run db:import-plans`) y actualizarlos cuando la universidad publique cambios.
+- Las migraciones `0008` y `0009` ya están aplicadas en Neon (26-dic-2026).
 
 **Sin probar todavía**
 
 - `docker compose` en una máquina con Docker.
-- Respaldo y restauración contra Neon. En PostgreSQL local sí se probaron, con la oferta real 2026-1.
-- La migración `0008` sobre Neon.
+- Restaurar un respaldo en Neon. El respaldo desde Neon se hizo el 26-dic-2026; restaurar solo se ha probado en PostgreSQL local.
 - Envío real de correos (SQS y SES).
 - Cookie segura sobre HTTPS.
 - Safari real y lector de pantalla.
@@ -57,6 +57,7 @@ El funcional, el técnico, las tareas y la verificación de cada feature archiva
 - Acceso a la infraestructura: proyecto en Vercel, base en Neon, cola de correos y subdominio. Los pasos están en [`despliegue.md`](despliegue.md).
 - Decidir dónde se guardan los respaldos.
 - Decidir quién administra los reportes y quién mantiene la oferta y los planes cada semestre.
+- Definir cómo será el ingreso único con PS Hub.
 
 ## Cómo se trabaja
 
@@ -71,7 +72,9 @@ Se agrega una línea por cada feature o decisión importante, la más reciente a
 
 | Fecha | Qué pasó |
 | --- | --- |
-| 25-dic-2026 | Feature 15 terminada: cabeceras de seguridad, respaldo y restauración, demo local, flujos críticos en tres navegadores y guías. El despliegue pasa a la feature 16. La migración `0008` corrige el semestre de ingreso (`2024-3`). |
+| 26-dic-2026 | La 15 incorpora lo de la 16: su migración pasa a ser la `0009` y el despliegue, la feature 17. |
+| 26-dic-2026 | Feature 16 en `develop`: calendario y búsqueda rediseñados y planes de estudio oficiales. |
+| 25-dic-2026 | Feature 15 terminada: cabeceras de seguridad, respaldo y restauración, demo local, flujos críticos en tres navegadores y guías. El despliegue pasa a una feature posterior. Una migración corrige el semestre de ingreso (`2024-3`). |
 | 25-dic-2026 | Las features 9, 10, 13 y 14 quedan en `develop`, junto con la corrección de códigos con ceros a la izquierda. |
 | 23-dic-2026 | Feature 8 en `develop`. |
 | 22-dic-2026 | Feature 11 en `develop`. |

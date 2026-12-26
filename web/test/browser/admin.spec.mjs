@@ -1,4 +1,4 @@
-import { createAccount, expect, groupId, notice, planCsv, REJECTED, reviewPlan, test, watchRequests } from './support.mjs';
+import { createAccount, expect, groupId, notice, planCsv, REJECTED, reviewPlans, test, watchRequests } from './support.mjs';
 
 // La oferta es de todos: estas pruebas van en orden, en su propio servidor.
 test.describe.configure({ mode: 'serial' });
@@ -36,13 +36,14 @@ test.describe('con cuenta de administrador', () => {
     await page.getByRole('button', { name: 'Cargar horarios' }).click();
   };
 
-  test('ADMIN: cargar un PDF muestra el avance, el error y el resultado', async ({ page }) => {
+  test('ADMIN, R161: cargar un PDF muestra el avance, el error y el resultado; al volver a intentar, el error se va', async ({ page }) => {
     await page.getByRole('checkbox', { name: /Dejar como semestre activo/ }).uncheck();
     await upload(page, '2028-1', 'dañado');
     await expect(page.getByText('Procesando los PDF.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Cargar horarios' })).toBeDisabled();
     await expect(page.getByText('No se encontraron horarios en el PDF.')).toBeVisible();
     await upload(page, '2028-1', 'bueno');
+    await expect(page.getByText('No se encontraron horarios en el PDF.')).toHaveCount(0);
     // Mientras se procesa se puede seguir en otra vista.
     await expect(page.getByText('Procesando los PDF.')).toBeVisible();
     await page.getByRole('link', { name: 'Guía SGA' }).click();
@@ -50,6 +51,7 @@ test.describe('con cuenta de administrador', () => {
     await expect(page.getByText('Semestre 2028-1: 1 asignaturas, 1 grupos y 1 sesiones.')).toBeVisible();
     await expect(page.getByRole('article').filter({ hasText: '2028-1' })).toContainText('1 asignaturas · 1 grupos');
     await expect(page.getByRole('article').filter({ hasText: '2027-1' })).toContainText('Activo');
+    await expect(page.getByText('No se encontraron horarios en el PDF.')).toHaveCount(0);
   });
 
   test('R133: al recargar la página se retoma la carga, y luego se ve la última', async ({ page }) => {
@@ -83,7 +85,7 @@ test.describe('con cuenta de administrador', () => {
     await expect(notice(page, 'Semestre 2028-1 activado.')).toBeVisible();
     await expect(card('2028-1')).toContainText('Activo');
     await page.getByRole('link', { name: 'Planificador' }).click();
-    await expect(page.getByRole('heading', { name: 'Oferta 2028-1' })).toBeVisible();
+    await expect(page.getByText('1 materia en la oferta 2028-1')).toBeVisible();
     await expect(page.getByRole('article')).toContainText('MATERIA IMPORTADA');
     await expect(page.getByRole('article')).toContainText('Créditos sin registrar');
     await page.getByRole('link', { name: 'Administrar' }).click();
@@ -118,62 +120,140 @@ test.describe('con cuenta de administrador', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Planes de estudio');
   };
 
-  test('R130, R132: dice lo que falta, y con errores no se puede aplicar', async ({ page }) => {
+  const chosen = (page) => page.getByRole('list', { name: 'Archivos elegidos' }).getByRole('listitem');
+  const subjectsOf = async (request, code, number) => {
+    const plan = (await (await request.get('/api/v1/catalog/study-plans')).json()).find((item) => item.code === code && item.number === number);
+    if (!plan) return null;
+    const subjects = await (await request.get(`/api/v1/catalog/study-plans/${plan.id}/subjects`)).json();
+    return subjects.map(({ internalCode, credits, level, prerequisites }) => [internalCode, credits, level, prerequisites.length]);
+  };
+
+  test('R130: pide lo que falta, también la carrera y el número que el nombre no dice', async ({ page }) => {
     await plans(page);
-    const alert = page.getByRole('alert').filter({ hasText: /^Elige/ });
-    await page.getByRole('button', { name: 'Revisar archivo' }).click();
-    await expect(alert).toHaveText('Elige el proyecto curricular.');
-    await reviewPlan(page, '577', planCsv('F001,MATERIA FICTICIA UNO,,45,1,,', 'F002,MATERIA FICTICIA DOS,,3,1,,F003', 'F003,MATERIA FICTICIA TRES,,3,2,,F002'));
-    await expect(preview(page).getByRole('heading', { level: 2 })).toBeFocused();
-    await expect(preview(page)).toContainText('2 errores en el archivo');
-    await expect(preview(page).getByRole('listitem').filter({ hasText: 'Línea 2.' }).first()).toContainText('de 1 a 30, y dice «45»');
-    await expect(preview(page)).toContainText('Los prerrequisitos forman un ciclo: F002 → F003 → F002.');
-    await expect(page.getByRole('button', { name: 'Aplicar al plan' })).toHaveCount(0);
-    // Cambiar el plan o el archivo descarta la vista previa.
-    await page.getByLabel('Versión').selectOption('Pensum antiguo');
+    const alert = page.getByRole('main').getByRole('alert').filter({ hasText: /^(Elige|Escribe)/ });
+    await page.getByRole('button', { name: 'Revisar' }).click();
+    await expect(alert).toHaveText('Elige al menos un archivo CSV.');
+    const fields = page.getByRole('group', { name: 'Plan de sistemas.csv' });
+    await reviewPlans(page, planCsv('sistemas.csv', '1001,Cálculo Diferencial,,,1,NINGUNA,'));
+    await expect(alert).toHaveText('Elige la carrera de sistemas.csv.');
+    await fields.getByLabel('Carrera').fill('577');
+    await page.getByRole('option').first().click();
+    await page.getByRole('button', { name: 'Revisar' }).click();
+    await expect(alert).toHaveText('Escribe el número del plan de sistemas.csv.');
+    await fields.getByLabel('Número del plan').fill('9');
+    // Otra versión del mismo archivo conserva lo que se escribió.
+    await reviewPlans(page, planCsv('sistemas.csv', '1001,Cálculo Diferencial,,,2,NINGUNA,'));
+    await expect(chosen(page)).toHaveCount(1);
+    await expect(preview(page).getByRole('heading', { level: 2 })).toHaveText('Vista previa: 577 · Tecnología en Gestión de la Producción Industrial, plan 9');
+    await expect(preview(page)).toContainText('Semestre: 2');
+    // Cambiar el plan o los archivos descarta la vista previa.
+    await fields.getByLabel('Número del plan').fill('10');
     await expect(preview(page)).toHaveCount(0);
+    await page.getByRole('button', { name: 'Quitar sistemas.csv' }).click();
+    await expect(chosen(page)).toHaveCount(0);
+    await expect(page.getByLabel('Archivos CSV')).toBeFocused();
   });
 
-  test('R041, R130, R131: revisar, elegir créditos y aplicar', async ({ page, request }) => {
+  test('R130: con errores dice en qué línea y no se puede aplicar', async ({ page }) => {
+    await plans(page);
+    await reviewPlans(page, planCsv('plan-577-1.csv', 'F001,MATERIA FICTICIA UNO,,45,1,,', 'F002,MATERIA FICTICIA DOS,,3,1,,', 'F002,MATERIA FICTICIA DOS,,3,1,,'));
+    await expect(preview(page).getByRole('heading', { level: 2 })).toBeFocused();
+    await expect(preview(page)).toContainText('2 errores en el archivo');
+    await expect(preview(page).getByRole('listitem').filter({ hasText: 'Línea 2.' })).toContainText('de 1 a 30, y dice «45»');
+    await expect(preview(page).getByRole('listitem').filter({ hasText: 'Línea 4.' })).toContainText('F002');
+    await expect(page.getByRole('button', { name: /^Aplicar/ })).toHaveCount(0);
+  });
+
+  test('R041, R130, R131: un archivo; sin decidir nada se aplican las sugerencias', async ({ page, request }) => {
     await plans(page);
     // 1001 tiene 4 créditos en la oferta de prueba.
-    const file = planCsv('F001,MATERIA FICTICIA UNO,,3,1,NINGUNA,', '1001,Cálculo Diferencial,,2,1,NINGUNA,F001', 'F002,MATERIA FICTICIA DOS,,2,,EXTRINSECA,"F001;1001"');
-    await reviewPlan(page, '577', file, 'Pensum antiguo');
-    await expect(preview(page)).toContainText('Esta versión del plan no existe en Nexo: se creará al aplicar.');
-    await expect(preview(page)).toContainText('3 asignaturas entran al plan. 1 asignatura con créditos distintos.');
+    const file = planCsv('plan-577-1.csv', 'F001,MATERIA FICTICIA UNO,,3,1,NINGUNA,', '1001,Cálculo Diferencial,,2,1,NINGUNA,F001', 'F002,MATERIA FICTICIA DOS,,2,,EXTRINSECA,"F001;1001"');
+    await reviewPlans(page, file);
+    await expect(chosen(page)).toContainText('577 · Tecnología en Gestión de la Producción Industrial, plan 1');
+    await expect(preview(page)).toContainText('Este plan no existe en Nexo: se creará al aplicar.');
+    await expect(preview(page)).toContainText('3 asignaturas entran al plan.');
     await expect(preview(page)).toContainText('Asignaturas que se crearán (2)');
-    await page.getByRole('button', { name: 'Aplicar al plan' }).click();
-    await expect(preview(page).getByRole('alert')).toHaveText('Elige qué créditos valen en: 1001.');
     const conflict = preview(page).getByRole('group', { name: /Cálculo Diferencial/ });
-    await expect(conflict).toContainText('020 · Ingeniería de Sistemas');
-    await conflict.getByRole('radio', { name: 'Conservar 4 créditos, como está en Nexo' }).check();
+    await expect(conflict).toContainText('020 · Ingeniería de Sistemas, plan 335');
+    await expect(conflict.getByRole('radio', { name: 'Conservar 4 créditos Sugerido' })).toBeChecked();
     await page.getByRole('button', { name: 'Aplicar al plan' }).click();
-    await expect(notice(page, 'Plan 577 actualizado: 3 asignaturas agregadas y 0 con cambios.')).toBeVisible();
+    await expect(notice(page, 'Plan 1 de Tecnología en Gestión de la Producción Industrial actualizado: 3 asignaturas agregadas, 0 con cambios y 0 retiradas.')).toBeVisible();
     await expect(preview(page)).toHaveCount(0);
-    await expect(page.getByLabel('Archivo CSV')).toBeFocused();
+    await expect(chosen(page)).toHaveCount(0);
+    await expect(page.getByLabel('Archivos CSV')).toBeFocused();
+    expect(await subjectsOf(request, '577', 1)).toEqual([['1001', 4, 1, 1], ['F001', 3, 1, 0], ['F002', 2, null, 2]]);
 
-    const plan = (await (await request.get('/api/v1/catalog/study-plans')).json()).find(({ code, version }) => code === '577' && version === 'ANTIGUO');
-    const subjects = await (await request.get(`/api/v1/catalog/study-plans/${plan.id}/subjects`)).json();
-    expect(subjects.map(({ internalCode, credits, level, prerequisites }) => [internalCode, credits, level, prerequisites.length]))
-      .toEqual([['1001', 4, 1, 1], ['F001', 3, 1, 0], ['F002', 2, null, 2]]);
-    await reviewPlan(page, '577', planCsv('F001,MATERIA FICTICIA UNO,,3,1,NINGUNA,'), 'Pensum antiguo');
+    await reviewPlans(page, planCsv('plan-577-1.csv', 'F001,,,,,,', '1001,,,,,,', 'F002,,,,,,'));
     await expect(preview(page)).toContainText('El plan ya tiene estos datos: no hay nada que aplicar.');
+    await expect(page.getByRole('button', { name: /^Aplicar/ })).toHaveCount(0);
     await page.getByRole('button', { name: 'Descartar' }).click();
     await expect(preview(page)).toHaveCount(0);
   });
 
+  test('R130, R131: cambiar una sugerencia actualiza la vista previa, también la de otro archivo', async ({ page, request }) => {
+    await plans(page);
+    await reviewPlans(page, planCsv('plan-577-1.csv', 'F001,,,3,1,,', '1001,,,,,,'), planCsv('plan-577-2.csv', 'F001,MATERIA FICTICIA UNO,,6,1,,'),
+      planCsv('plan-577-3.csv', 'F001,MATERIA FICTICIA UNO,,3,1,,'));
+    await expect(preview(page)).toContainText('3 planes con cambios. 2 casos con sugerencia, que puedes cambiar.');
+    const plan = (number) => preview(page).locator('details').filter({ hasText: `plan ${number}` }).first();
+    const leaving = plan(1).getByRole('group', { name: /FICTICIA DOS/ });
+    await expect(leaving).toContainText('Está en el plan y el archivo no la trae.');
+    await leaving.getByRole('radio', { name: 'Dejarla en el plan' }).check();
+    await expect(plan(1)).toContainText('Sin cambios.');
+    await expect(page.getByRole('button', { name: 'Aplicar a 2 planes' })).toBeVisible();
+    // El plan 3 coincide con Nexo mientras no se cambien los créditos en el 2.
+    await expect(plan(3)).not.toContainText('caso');
+    const change = plan(2).getByRole('radio', { name: 'Cambiar a 6 créditos' });
+    await change.check();
+    await expect(plan(3)).toContainText('1 caso con sugerencia.');
+    await expect(change).toBeChecked();
+    await expect(change).toBeFocused();
+    // El 3 empezó cerrado: al abrirlo se piden sus filas.
+    await plan(3).locator('summary').first().click();
+    await expect(plan(3).getByRole('radio', { name: 'Conservar 6 créditos Sugerido' })).toBeChecked();
+    await expect(plan(3)).toContainText('Entran al plan (1)');
+    await plan(2).getByRole('button', { name: 'Ver las asignaturas del plan 2' }).click();
+    await expect(plan(2)).toContainText('Créditos: de 3 a 6');
+    await page.getByRole('button', { name: 'Aplicar a 2 planes' }).click();
+    await expect(notice(page, '2 planes actualizados: 2 asignaturas agregadas, 0 con cambios y 0 retiradas.')).toBeVisible();
+    expect((await subjectsOf(request, '577', 1)).map(([code]) => code)).toEqual(['1001', 'F001', 'F002']);
+    expect(await subjectsOf(request, '577', 3)).toEqual([['F001', 6, 1, 0]]);
+  });
+
+  test('R130: tres archivos y uno con errores; los otros dos se cargan y ese se queda para corregirlo', async ({ page, request }) => {
+    await plans(page);
+    await reviewPlans(page, planCsv('plan-577-11.csv', 'F011,MATERIA FICTICIA ONCE,,3,1,,F012'), planCsv('plan-577-12.csv', 'F012,MATERIA FICTICIA DOCE,,3,1,PROPEDEUTICA,'),
+      planCsv('plan-577-13.csv', 'F013,MATERIA FICTICIA TRECE,,99,1,,'));
+    await expect(preview(page).getByRole('heading', { level: 2 })).toHaveText('Vista previa');
+    await expect(preview(page)).toContainText('2 planes con cambios. 1 archivo con errores, que no se cargará.');
+    // Con errores empieza abierto; los demás, cerrados.
+    await expect(preview(page).getByText('Línea 2.')).toBeVisible();
+    await expect(preview(page).locator('details[open]')).toHaveCount(1);
+    await page.getByRole('button', { name: 'Aplicar a 2 planes' }).click();
+    await expect(notice(page, '2 planes actualizados: 2 asignaturas agregadas, 0 con cambios y 0 retiradas. 1 archivo con errores sin cargar.')).toBeVisible();
+    await expect(chosen(page)).toHaveCount(1);
+    await expect(chosen(page)).toContainText('plan-577-13.csv');
+    // La 11 exige una materia que solo trae el otro archivo.
+    expect(await subjectsOf(request, '577', 11)).toEqual([['F011', 3, 1, 1]]);
+    expect(await subjectsOf(request, '577', 13)).toBe(null);
+    await reviewPlans(page, planCsv('plan-577-13.csv', 'F013,MATERIA FICTICIA TRECE,,9,1,,'));
+    await expect(chosen(page)).toHaveCount(1);
+    await expect(page.getByRole('button', { name: 'Aplicar al plan' })).toBeVisible();
+  });
+
   test('R130: si otro administrador cambió los datos, se ve la vista previa nueva', async ({ page, request }) => {
     await plans(page);
-    await reviewPlan(page, '577', planCsv('F001,,,5,,,', 'F002,,,,4,,'), 'Pensum antiguo');
-    await expect(preview(page).getByRole('group', { name: /FICTICIA UNO/ })).toContainText('Conservar 3 créditos');
+    await reviewPlans(page, planCsv('plan-577-11.csv', 'F011,,,5,,,', 'F012,,,,4,,'));
+    await expect(preview(page).getByRole('group', { name: /FICTICIA ONCE/ })).toContainText('Conservar 3 créditos');
     await preview(page).getByRole('radio', { name: /^Cambiar a 5/ }).check();
     const other = await createAccount(request);
     await other.setup('promote');
-    await other.call('PUT', '/admin/subjects/credits', { items: [{ internalCode: 'F001', credits: 6 }] });
+    await other.call('PUT', '/admin/subjects/credits', { items: [{ internalCode: 'F011', credits: 6 }] });
     await page.getByRole('button', { name: 'Aplicar al plan' }).click();
     await expect(notice(page, 'Los datos de Nexo cambiaron mientras revisabas.')).toBeVisible();
-    await expect(preview(page).getByRole('group', { name: /FICTICIA UNO/ })).toContainText('Conservar 6 créditos');
-    await expect(preview(page).getByRole('radio', { checked: true })).toHaveCount(0);
+    await expect(preview(page).getByRole('group', { name: /FICTICIA ONCE/ })).toContainText('Conservar 6 créditos');
+    await expect(preview(page).getByRole('radio', { name: 'Conservar 6 créditos Sugerido' })).toBeChecked();
+    await expect(preview(page).getByRole('heading', { level: 2 })).toBeFocused();
   });
 
   const inbox = async (page) => {
@@ -252,6 +332,7 @@ test.describe('con cuenta de administrador', () => {
     await sheet.getByLabel('Estado nuevo').selectOption('Resuelto');
     await sheet.getByRole('button', { name: 'Guardar cambio' }).click();
     await expect(notice(page, `Reporte ${id}: resuelto.`)).toBeVisible();
+    await expect(page.getByText('Otro administrador cambió este reporte.')).toHaveCount(0);
     expect((await student.call('GET', `/me/reports/${id}`)).status).toBe('RESUELTO');
   });
 });

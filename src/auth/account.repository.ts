@@ -7,7 +7,7 @@ export interface Account {
   email: string;
   nickname: string;
   studentCode: string;
-  /** Lo escribe la base a partir del código (D180). */
+  /** Lo escribe la base a partir del código (D180 de la feature 15). */
   entrySemester: string;
   passwordHash: string;
   role: UserRole;

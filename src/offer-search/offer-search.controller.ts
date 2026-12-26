@@ -1,6 +1,6 @@
 import { Controller, Get, Headers, Query, Res, UseFilters } from '@nestjs/common';
 import {
-  ApiBadRequestResponse, ApiBearerAuth, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiTags,
+  ApiBadRequestResponse, ApiBearerAuth, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiServiceUnavailableResponse, ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { Public } from '../auth/public.decorator.js';
@@ -10,6 +10,7 @@ import { OfferSearchService } from './offer-search.service.js';
 import type { OfferSearchResult } from './offer-search.types.js';
 
 @ApiTags('catalog')
+@ApiServiceUnavailableResponse({ description: 'La conexión a PostgreSQL no está configurada.' })
 @Public()
 @Controller('catalog')
 @UseFilters(PlannerErrorFilter)

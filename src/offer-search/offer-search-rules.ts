@@ -2,8 +2,10 @@
 import type { PlannedBlock, PlannedGroup } from '../planner/domain/schedule.js';
 
 export type TimeBand = 'MANANA' | 'TARDE' | 'NOCHE';
+/** Lo que devuelve `campusStatus`. UNKNOWN: los horarios no dicen la sede. */
 export type CampusStatus = 'REQUESTED' | 'OTHER' | 'UNKNOWN';
 
+/** Hora en que empieza y en que termina cada franja; la última no se incluye. */
 export const TIME_BANDS: Record<TimeBand, readonly [number, number]> = {
   MANANA: [6, 12], TARDE: [12, 18], NOCHE: [18, 22],
 };
@@ -24,11 +26,11 @@ export function groupTerm(value: string): { full: boolean; value: string } {
   return { full: value.includes('-'), value };
 }
 
-/** Dónde queda una sesión respecto de la sede filtrada (R034); null si no se filtró por sede. */
-export function campusStatus(sessionCampusId: number | null, requestedCampusId: number | undefined): CampusStatus | null {
-  if (requestedCampusId === undefined) return null;
+/** Dónde queda una sesión respecto de las sedes filtradas (R034, R165); null si no se filtró por sede. */
+export function campusStatus(sessionCampusId: number | null, requestedCampusIds: number[] | undefined): CampusStatus | null {
+  if (requestedCampusIds === undefined) return null;
   if (sessionCampusId === null) return 'UNKNOWN';
-  return sessionCampusId === requestedCampusId ? 'REQUESTED' : 'OTHER';
+  return requestedCampusIds.includes(sessionCampusId) ? 'REQUESTED' : 'OTHER';
 }
 
 /** `día-inicio-fin`, como viaja un bloque personal en la URL. El DTO ya validó la forma. */
@@ -45,6 +47,7 @@ export interface BusySlot {
   z: number;
 }
 
+/** Lo que un horario ya tiene ocupado, para descartar los grupos que se cruzan con él. */
 export function busySlots(schedule: { groups: PlannedGroup[]; blocks: PlannedBlock[] }): BusySlot[] {
   return [
     ...schedule.groups.flatMap((group) => group.sessions.map((session) => (

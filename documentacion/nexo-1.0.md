@@ -68,7 +68,7 @@ El planeador nuevo necesita seis casos de uso que el modelo no tiene. Se propone
 | HOR-08 a HOR-11, HOR-18, HOR-19 | R016, R039, R044 | 12 |
 | HOR-15, ESTUD-06, ADMIN-07 | R049–R054 | 10 (API), 13 (interfaz; R122–R124), 12 (abrirlo desde un grupo y mostrar R054) |
 | ESTUD-01, ESTUD-02, ESTUD-04 | R048 | 9 (API), 13 (pantalla Mi cuenta); R120 y R121 |
-| ADMIN-01, ADMIN-04, ADMIN-05 | R041, R065–R073, R130–R135 | 6 (carga local), 14 (CSV de planes y estado de la carga en PostgreSQL), 16 (extractor en Vercel) |
+| ADMIN-01, ADMIN-04, ADMIN-05 | R041, R065–R073, R130–R135 | 6 (carga local), 14 (CSV de planes y estado de la carga en PostgreSQL), 17 (extractor en Vercel) |
 
 ## Diagnóstico de la versión actual
 
@@ -285,11 +285,11 @@ El navegador solo habla con `nexo.proysocial.org`. Vercel sirve la interfaz est�
 ### Qué cambia en Nexo por correr en Vercel
 
 1. **La interfaz sale de Nest.** Pasa a un segundo proyecto de Vercel con Root Directory `web/`. Esto reemplaza la decisión D009: Nest ya no sirve `/app/` en producción (puede seguir haciéndolo en local).
-2. **El extractor de PDF no puede ser un subproceso.** La función de Node no trae Python. Pasa a una función Python aparte (Vercel admite funciones Python de hasta 500 MB) que recibe un PDF y devuelve JSON; Nest importa ese JSON. Se hace en la feature 16; hasta entonces sigue como subproceso local detrás de su interfaz. Cada solicitud admite hasta 4,5 MB de cuerpo, así que los PDF se suben de a uno (o por Vercel Blob si alguno pesa más).
+2. **El extractor de PDF no puede ser un subproceso.** La función de Node no trae Python. Pasa a una función Python aparte (Vercel admite funciones Python de hasta 500 MB) que recibe un PDF y devuelve JSON; Nest importa ese JSON. Se hace en la feature 17; hasta entonces sigue como subproceso local detrás de su interfaz. Cada solicitud admite hasta 4,5 MB de cuerpo, así que los PDF se suben de a uno (o por Vercel Blob si alguno pesa más).
 3. **El estado compartido va a Postgres.** Varias instancias atienden a la vez, así que los límites (10 reportes al día, intentos de login) se cuentan en la base y no en memoria.
 4. **Tiempo y tamaño.** En el plan Hobby una invocación dura como máximo 300 s y las respuestas no pasan de 4,5 MB. La importación se hace por lotes y la búsqueda siempre pagina.
 5. **Conexiones.** Se usa `pg` con el pooler de Neon y un pool pequeño por instancia (máximo 5). Las transacciones con `SELECT … FOR UPDATE` siguen funcionando.
-6. **Respaldos (RNF-8).** El restore a un punto en el tiempo de Neon más un respaldo diario con 30 días de retención. Los comandos y su prueba son de la feature 15; programarlo, de la 16. No puede guardarse como artefacto de Actions: el repositorio es público y cualquiera podría descargarlo. Hay que verificar cuántos días de historial da el plan de Neon que use Proyección Social.
+6. **Respaldos (RNF-8).** El restore a un punto en el tiempo de Neon más un respaldo diario con 30 días de retención. Los comandos y su prueba son de la feature 15; programarlo, de la 17. No puede guardarse como artefacto de Actions: el repositorio es público y cualquiera podría descargarlo. Hay que verificar cuántos días de historial da el plan de Neon que use Proyección Social.
 7. **Versión de Node.** Nexo fija Node 24 y Atlas usa 22. Antes de desplegar hay que confirmar que Vercel ofrece 24.x, o ampliar `engines` a 22.
 
 ### Módulos backend
@@ -353,11 +353,12 @@ Cada paso es una feature SDD con su rama `feature/<id>` desde `develop`, y recor
 | 9 | `9-accounts-session-verification` | INI-02, INI-03, INI-06, ESTUD-02, ESTUD-04; R045–R048; R062 (límite de intentos) | 7 | La sesión sobrevive a cerrar el navegador. Una cuenta sin verificar no reporta. Los correos salen por la cola SQS. Borrar la cuenta deja cero filas del usuario. |
 | 10 | `10-feedback-reports` | HOR-15, ESTUD-06, ADMIN-07 (API); R049–R054 | 9 | Un usuario verificado reporta un grupo, el admin cambia su estado, queda el evento, y el reporte 11 del día responde 429. |
 | 11 | `11-web-app-and-design-system` | INI-01; R056, R057, R059, R060 | 7 | `web/` se despliega como proyecto aparte con la reescritura `/api/*`. Hay tokens, tipografía propia y componentes base, y no queda nada visual de Atlas salvo la paleta. |
-| 12 | `12-planner-experience` | HOR-01 a HOR-04, HOR-07 a HOR-11, HOR-16 a HOR-19; R035–R044, R058 | 8, 11 | El flujo principal funciona en escritorio y móvil. Cambiar de grupo toma 1 clic, los choques se ven antes de agregar y todo cambio se puede deshacer. |
+| 12 | `12-planner-experience` | HOR-01 a HOR-04, HOR-07 a HOR-11, HOR-16 a HOR-19; R035–R044, R058 | 8, 11, 16 | Lo que queda después de la 16, según las Exclusiones de su funcional: deshacer y rehacer (R038), la canasta, el contador de créditos animado y las transiciones entre vistas; en la búsqueda, los demás filtros (días, franja, docente, tipo y sin choque), cargar más resultados, guardar la búsqueda en la dirección y decir cuántos grupos son compatibles sin abrir la materia. |
 | 13 | `13-account-and-feedback-ui` | ESTUD-01, ESTUD-02, ESTUD-04, ESTUD-06, ADMIN-07, HOR-15 (interfaz); R120–R124 | 9, 10 | "Mi cuenta", "Mis reportes" y la bandeja de admin funcionan con teclado, y el formulario se puede abrir ya lleno. Se hizo antes que la 12, que lo conecta con "¿Algo está mal?" (ver el README). |
 | 14 | `14-study-plan-and-offer-import` | ADMIN-01, ADMIN-04, ADMIN-05; R041, R130–R135 | 6, 7 | Un CSV por plan carga créditos, semestre, tipo y prerrequisitos con vista previa y confirmación, y el estado de la carga de oferta vive en Postgres. Probado con planes ficticios: cargar los pensums oficiales queda en manos del administrador. |
 | 15 | `15-release-readiness` | RNF-7, RNF-8, ESTUD-02; R062–R064, R140–R145 | 13, 14 | Todo en local: CSP y HSTS, un respaldo restaurado de prueba, los flujos críticos en tres motores, la demo con un comando y la guía de despliegue. El semestre de ingreso se muestra como `2024-3`, igual que en la oferta. |
-| 16 | `16-production-release` | RNF-1 a RNF-11; R057, R080 | 12, 15 | El extractor de PDF corre como función Python aparte (venía de la 14), el respaldo se hace cada día, axe no encuentra errores en la interfaz final y `nexo.proysocial.org` está en producción. Luego `release/1.0` → `main`. |
+| 16 | `16-calendar-visible-days` | HOR-02, HOR-03, HOR-17, ADMIN-04; R044, R058, R160–R169 | 14 | El calendario muestra solo los días que se usan y se ve completo, la búsqueda filtra por varias sedes y planes, y los planes oficiales de todas las carreras están en `data/study-plans` y se cargan con un comando. |
+| 17 | `17-production-release` | RNF-1 a RNF-11; R057, R080 | 12, 15 | El extractor de PDF corre como función Python aparte (venía de la 14), el respaldo se hace cada día, axe no encuentra errores en la interfaz final y `nexo.proysocial.org` está en producción. Luego `release/1.0` → `main`. |
 
 La 6 se insertó el 16-dic-2026 para formalizar trabajo ya hecho, así que las demás corrieron un número. Después de ella va la 7, porque cambia dónde corre todo: con Preview desde el inicio, cada PR se puede probar en Vercel. Luego 8, 9, 11 y 14 pueden avanzar en paralelo. La 12 es la más grande, así que conviene dividir su `tasks.json` por zona (panel de oferta, canasta, calendario, móvil y motion) para revisarla por partes.
 

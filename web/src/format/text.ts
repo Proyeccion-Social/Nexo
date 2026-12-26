@@ -5,6 +5,11 @@ export const DAYS = ['', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', '
 
 /** «Lun». */
 export const shortDay = (day: number): string => DAYS[day].slice(0, 3);
+/**
+ * «Lun, lunes»: nombre de un botón que muestra «Lun». Quien lo maneja con la voz dice lo que ve, y un lector de pantalla lee el
+ * día completo.
+ */
+export const dayLabel = (day: number): string => `${shortDay(day)}, ${DAYS[day].toLowerCase()}`;
 /** «7:00». */
 export const hour = (value: number): string => `${value}:00`;
 /** «7:00 a 9:00». */
@@ -24,6 +29,10 @@ export function plural(count: number, one: string, many = `${one}s`): string {
   return `${count} ${count === 1 ? one : many}`;
 }
 
+/** «Lun», «Lun y Mié», «Lun, Mié y Vie». */
+export const joined = (words: string[]): string =>
+  words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} y ${words.at(-1)}`;
+
 /** 0 créditos significa que la oferta no los trae (R072). */
 export function creditsText(credits: number): string {
   return credits > 0 ? plural(credits, 'crédito') : 'Créditos sin registrar';
@@ -33,8 +42,13 @@ export function creditsText(credits: number): string {
 export function electiveText(type: ElectiveType | null): string | null {
   if (type === 'INTRINSECA') return 'Electiva intrínseca';
   if (type === 'EXTRINSECA') return 'Electiva extrínseca';
+  if (type === 'PROPEDEUTICA') return 'Propedéutica';
   return null;
 }
+
+/** Aclara los tipos que no se explican solos. null si el nombre basta. */
+export const electiveNote = (type: ElectiveType | null): string | null =>
+  type === 'PROPEDEUTICA' ? 'Opcional para el título de tecnólogo y necesaria para seguir a la ingeniería.' : null;
 
 /** «5 de enero de 2027». */
 export function dateText(iso: string): string {

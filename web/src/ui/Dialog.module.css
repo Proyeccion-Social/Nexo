@@ -2,25 +2,26 @@
   width: min(480px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0;
   border: 1px solid var(--line); border-radius: var(--radius);
   background: var(--surface); color: var(--text); box-shadow: var(--shadow);
-  overflow: hidden; animation: appear 150ms ease-out;
+  overflow: hidden; animation: appear var(--time-fade) var(--ease);
 }
 .dialog[open] { display: flex; flex-direction: column; }
-.dialog::backdrop { background: var(--backdrop); }
+.dialog::backdrop { background: var(--backdrop); animation: appear var(--time-fade) var(--ease); }
 .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 12px 8px 24px; }
-.body { display: flex; flex-direction: column; gap: 16px; padding: 8px 24px 24px; overflow-y: auto; overscroll-behavior: contain; }
+/* Con posición propia, lo de adentro se mide desde aquí en todos los navegadores (ver reveal.ts). */
+.body { position: relative; display: flex; flex-direction: column; gap: 16px; padding: 8px 24px 24px; overflow-y: auto; overscroll-behavior: contain; }
 .foot { padding: 10px 24px; border-top: 1px solid var(--line); }
 
 .sheet {
   width: min(440px, 100%); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto;
-  border-radius: var(--radius) 0 0 var(--radius); animation-name: from-right;
+  border-radius: var(--radius) 0 0 var(--radius); animation: from-right var(--time-sheet) var(--ease);
 }
 .sheet .body { flex: 1; }
 @media (max-width: 767px) {
   .head { padding-left: 16px; }
   .body { padding-inline: 16px; }
   .foot { padding-inline: 16px; }
-  .sheet { width: 100%; height: calc(100dvh - 40px); margin: auto 0 0; border-radius: 14px 14px 0 0; animation-name: from-bottom; }
+  .sheet { width: 100%; height: calc(100dvh - 40px); margin: auto 0 0; border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; animation-name: from-bottom; }
 }
 @keyframes appear { from { opacity: 0; } }
-@keyframes from-right { from { transform: translateX(32px); opacity: 0; } }
-@keyframes from-bottom { from { transform: translateY(32px); opacity: 0; } }
+@keyframes from-right { from { transform: translateX(100%); } }
+@keyframes from-bottom { from { transform: translateY(100%); } }

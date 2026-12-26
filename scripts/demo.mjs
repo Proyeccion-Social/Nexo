@@ -1,4 +1,4 @@
-// Demo local con datos ficticios (R143, D188): pnpm run demo [--port 4180]. Todo vive en memoria y se pierde al cerrar.
+// Demo local con datos ficticios (R143, D188 de la feature 15): pnpm run demo [--port 4180]. Todo vive en memoria y se pierde al cerrar.
 import { once } from 'node:events';
 import { createServer } from 'node:net';
 import { VARIABLES } from '../dist/config/env.js';

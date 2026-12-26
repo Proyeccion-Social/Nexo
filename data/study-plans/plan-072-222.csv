@@ -1,0 +1,83 @@
+codigo,nombre,snies,creditos,semestre,tipo,prerrequisitos
+1,Cálculo Diferencial,,4,1,NINGUNA,
+4,Cátedra Francisco José de Caldas,,1,1,NINGUNA,
+9,Álgebra Lineal,,3,1,NINGUNA,
+1054,Producción y Comprensión de Textos I,,3,1,NINGUNA,
+1060,Ciencia Tecnología y Sociedad,,2,1,NINGUNA,
+1075,Ética y Sociedad,,2,1,NINGUNA,
+1131,Introducción a la Electricidad,,2,1,NINGUNA,
+9901,Segunda Lengua I - Inglés,,2,2,NINGUNA,
+9904,Segunda Lengua I - Francés,,2,2,NINGUNA,
+9907,Segunda Lengua I - Alemán,,2,2,NINGUNA,
+9910,Segunda Lengua I - Italiano,,2,2,NINGUNA,
+9913,Segunda Lengua I - Portugués,,2,2,NINGUNA,
+9916,Segunda Lengua I - Mandarín,,2,2,NINGUNA,
+3,Física I: Mecánica Newtoniana,,3,2,NINGUNA,"1;9"
+7,Cálculo Integral,,3,2,NINGUNA,1
+12,Cátedra Democracia y Ciudadanía,,1,2,NINGUNA,
+1056,Producción y comprensión de Textos II,,2,2,NINGUNA,1054
+1072,Administración,,3,2,NINGUNA,
+1134,Programación,,2,2,NINGUNA,
+1610,Economía,,2,3,INTRINSECA,
+1680,Electiva en Economía I,,2,3,INTRINSECA,
+1692,Contabilidad General,,2,3,INTRINSECA,
+1624,Lógica matemática,,3,3,INTRINSECA,
+1625,Estadística,,3,3,INTRINSECA,
+1626,Astronomía,,3,3,INTRINSECA,
+1627,Optica,,3,3,INTRINSECA,
+1628,Termodinámica,,3,3,INTRINSECA,
+1629,Introducción a la Teoría Electromagnética,,3,3,INTRINSECA,
+1679,Electiva en Ciencias Básicas I,,3,3,INTRINSECA,
+1691,Mecanica de Fluidos,,3,3,INTRINSECA,
+9902,Segunda Lengua II - Ingles,,2,3,NINGUNA,9901
+9905,Segunda Lengua II - Francés,,2,3,NINGUNA,9904
+9908,Segunda Lengua II - Alemán,,2,3,NINGUNA,9907
+9911,Segunda Lengua II - Italiano,,2,3,NINGUNA,9910
+9914,Segunda Lengua II - Portugués,,2,3,NINGUNA,9913
+9917,Segunda Lengua II - Mandarín,,2,3,NINGUNA,9916
+13,Física II: Electromagnetismo,,3,3,NINGUNA,3
+88,Ecuaciones Diferenciales,,3,3,NINGUNA,7
+1082,Cátedra de Contexto,,1,3,NINGUNA,
+1609,Análisis de Circuitos I,,4,3,NINGUNA,"7;1131"
+1138,Emprendimiento,,2,4,INTRINSECA,
+1620,Análisis Financiero,,2,4,INTRINSECA,
+1681,Electiva en Economía II,,2,4,INTRINSECA,
+1693,Mercado de Capitales,,2,4,INTRINSECA,
+9903,Segunda Lengua III - Inglés,,2,4,NINGUNA,9902
+9906,Segunda Lengua III - Francés,,2,4,NINGUNA,9905
+9909,Segunda Lengua III - Alemán,,2,4,NINGUNA,9908
+9912,Segunda Lengua III - Italiano,,2,4,NINGUNA,9911
+9915,Segunda Lengua III - Portugués,,2,4,NINGUNA,9914
+9918,Segunda Lengua III - Mandarín,,2,4,NINGUNA,9917
+1630,Materiales en Ingeniería,,2,4,NINGUNA,3
+1631,Dispositivos Semiconductores,,3,4,NINGUNA,1609
+1632,Análisis de Circuitos II,,4,4,NINGUNA,1609
+1633,Medidas Eléctricas,,3,4,NINGUNA,1609
+1643,Instrumentación,,2,5,INTRINSECA,1609
+1644,Distorsiones Electromagnéticas,,2,5,INTRINSECA,
+1682,Electiva Intrinseca I,,2,5,INTRINSECA,
+1133,Aprendizaje Automático,,2,5,INTRINSECA,1609
+1645,Sistemas de lógica difusa,,2,5,INTRINSECA,
+1646,Redes Neuronales,,2,5,INTRINSECA,
+1647,Arquitectura de microcontroladores,,2,5,INTRINSECA,1609
+1683,Electiva Intrinseca II,,2,5,INTRINSECA,
+1634,Análisis de Sistemas Dinámicos,,4,5,NINGUNA,"88;1632"
+1635,Circuitos Digitales,,4,5,NINGUNA,1631
+1636,Conversión Electromagnética,,4,5,NINGUNA,"13;1632"
+1638,Taller de Investigación I,,2,5,NINGUNA,1632
+1136,Software Aplicado,,2,6,INTRINSECA,1609
+1139,Principios de Robótica,,2,6,INTRINSECA,
+1140,Principios de Ondas Electromagnéticas,,2,6,INTRINSECA,
+1409,Mantenimiento,,2,6,INTRINSECA,1609
+1648,Introducción a la Alta Tensión,,2,6,INTRINSECA,1632
+1649,Energías alternativas,,2,6,INTRINSECA,1609
+1684,Electiva Intrinseca III,,2,6,INTRINSECA,1609
+1446,Trabajo de Grado Tecnológico,,2,6,NINGUNA,1638
+1637,Instalaciones e Iluminación,,3,6,NINGUNA,"1609;1632"
+1639,Automatismos,,4,6,NINGUNA,"1635;1636"
+1640,Maquinas Eléctricas,,4,6,NINGUNA,1636
+1641,Redes Eléctricas,,3,6,NINGUNA,"1632;1636"
+16,Cálculo Multivariado,,3,,PROPEDEUTICA,88
+1614,Métodos Numéricos,,3,,PROPEDEUTICA,
+1616,Seminario de Profundización,,3,,PROPEDEUTICA,
+1617,Sistemas de Potencia,,3,,PROPEDEUTICA,"1640;1641"

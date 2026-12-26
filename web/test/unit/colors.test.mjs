@@ -4,19 +4,15 @@ import { test } from 'node:test';
 import { contrast, currentColor, PALETTE, suggestedColor, swatch } from '../../src/format/swatch.ts';
 
 const css = readFileSync(new URL('../../src/ui/tokens.css', import.meta.url), 'utf8');
-/** Variables de un bloque de tokens.css, con las referencias a la paleta resueltas. */
-function tokens(selector) {
-  const start = css.indexOf(`${selector} {`);
-  assert.ok(start >= 0, selector);
-  return Object.fromEntries([...css.slice(start, css.indexOf('}', start)).matchAll(/--([\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value]));
-}
-const light = tokens(':root');
-const themes = { claro: light, oscuro: { ...light, ...tokens(":root[data-theme='dark']") } };
-const color = (theme, name) => {
-  const value = theme[name];
+const start = css.indexOf(':root {');
+const roles = Object.fromEntries([...css.slice(start, css.indexOf('\n}', start)).matchAll(/--([\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value]));
+/** Valor de un rol en un modo: elige su lado de `light-dark()` y sigue las referencias a la paleta. */
+function color(mode, name) {
+  const [, light, dark] = /^light-dark\((.+), (.+)\)$/.exec(roles[name]) ?? [null, roles[name], roles[name]];
+  const value = mode === 'claro' ? light : dark;
   const reference = /^var\(--([\w-]+)\)$/.exec(value)?.[1];
-  return reference ? color(theme, reference) : value;
-};
+  return reference ? color(mode, reference) : value;
+}
 
 const SURFACES = ['background', 'sunken', 'surface', 'tint'];
 const TEXT = [
@@ -26,11 +22,11 @@ const TEXT = [
 // Bordes de campos y botones, y el anillo de foco.
 const EDGES = ['border', 'primary', 'danger'].flatMap((name) => ['background', 'sunken', 'surface'].map((surface) => [name, surface]));
 
-for (const [name, theme] of Object.entries(themes)) {
-  test(`R057: contraste de texto y de bordes en modo ${name}`, () => {
+for (const mode of ['claro', 'oscuro']) {
+  test(`R057: contraste de texto y de bordes en modo ${mode}`, () => {
     for (const [pairs, minimum] of [[TEXT, 4.5], [EDGES, 3]]) {
       for (const [front, back] of pairs) {
-        const ratio = contrast(color(theme, front), color(theme, back));
+        const ratio = contrast(color(mode, front), color(mode, back));
         assert.ok(ratio >= minimum, `${front} sobre ${back}: ${ratio.toFixed(2)}`);
       }
     }

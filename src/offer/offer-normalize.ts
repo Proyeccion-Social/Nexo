@@ -1,17 +1,42 @@
-import { createHash } from 'node:crypto';
+import { sessionsKey, withCodes, type UncodedGroup } from './group-codes.js';
 
-/** Convierte la salida del extractor (data.json de NEXO-UD) a las filas de Nexo. */
+/** Materia de una carrera, como la entrega `OfferExtractor`: textos sin corregir y una fila por cada hora de clase. */
 export interface RawSubject {
   codigo: string;
   nombre: string;
   facultad: string;
   carrera: string;
   carrera_codigo: string;
-  grupos: { grupo: string; docente: string; horarios: { dia: string; horaInicio: number; horaFin: number; ubicacion: string }[] }[];
+  grupos: { grupo: string; docente: string; horarios: RawHour[] }[];
 }
 
-export interface SessionRow { day: number; startHour: number; endHour: number; campus: string | null; room: string }
-export interface GroupRow { subject: string; career: string; code: string; teacher: string; sessions: SessionRow[] }
+/** Una hora de clase. El lugar viene en tres columnas del PDF, cada una tal como la escribe la universidad (D193). */
+export interface RawHour {
+  dia: string;
+  horaInicio: number;
+  horaFin: number;
+  sede: string;
+  edificio: string;
+  salon: string;
+}
+
+export interface SessionRow {
+  day: number;
+  startHour: number;
+  endHour: number;
+  /** Nombre de la sede en Nexo; null si está por asignar o Nexo no la conoce. */
+  campus: string | null;
+  /** Edificio y salón, sin repetir la sede. */
+  room: string;
+}
+export interface GroupRow {
+  subject: string;
+  career: string;
+  /** Único en su materia y semestre. Si el PDF no lo trae, o lo repite, lo completa Nexo. */
+  code: string;
+  teacher: string;
+  sessions: SessionRow[];
+}
 export interface Offer {
   plans: { code: string; name: string; faculty: string }[];
   subjects: { code: string; name: string }[];
@@ -21,7 +46,7 @@ export interface Offer {
 
 const DAYS = ['LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO', 'DOMINGO'];
 
-/** El PDF trae la sede como prefijo de la ubicación; se asocia a las sedes de referencia. */
+/** Cómo escribe cada sede el PDF y cuál es en Nexo. */
 const CAMPUSES: [RegExp, string][] = [
   [/^CALLE 40\b/, 'Sede Ingeniería (Calle 40)'],
   // Un «MACARENA» sin letra queda sin sede: elegir una de las dos sería inventar el dato (D063).
@@ -38,36 +63,54 @@ const CAMPUSES: [RegExp, string][] = [
 
 const clip = (value: unknown, max: number) => String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 
-export function campusFor(location: string): string | null {
-  return CAMPUSES.find(([pattern]) => pattern.test(location.toUpperCase()))?.[1] ?? null;
+/** Sede de Nexo según la columna de sede del PDF; null si está por asignar o no es ninguna de las conocidas. */
+export function campusFor(sede: string): string | null {
+  return CAMPUSES.find(([pattern]) => pattern.test(sede.toUpperCase()))?.[1] ?? null;
 }
 
-/** Une horas seguidas del mismo día y salón (el PDF lista una fila por hora). */
+const PENDING = 'POR ASIGNAR';
+
+/**
+ * Sede y salón de una hora (D194). El salón lleva el edificio solo si no se llama igual que la sede, y el nombre de una sede
+ * que Nexo no conoce, para que no se pierda. Lo que está por asignar se dice una sola vez.
+ */
+export function placeOf({ sede, edificio, salon }: Pick<RawHour, 'sede' | 'edificio' | 'salon'>): Pick<SessionRow, 'campus' | 'room'> {
+  const [site, building, room] = [sede, edificio, salon].map((text) => {
+    const name = clip(text, 255);
+    return name.toUpperCase() === PENDING ? '' : name;
+  });
+  const campus = campusFor(site);
+  const own = building.toUpperCase() === site.toUpperCase() ? '' : building;
+  return { campus, room: clip([campus ? '' : site, own, room || PENDING].filter(Boolean).join(' '), 255) };
+}
+
+/** Une horas seguidas del mismo día y lugar (el PDF lista una fila por hora). */
 function sessionsFrom(horarios: RawSubject['grupos'][number]['horarios']): SessionRow[] {
   const rows = horarios.flatMap((h) => {
     const day = DAYS.indexOf(String(h.dia).toUpperCase()) + 1;
     const [start, end] = [Number(h.horaInicio), Number(h.horaFin)];
     if (!day || !Number.isInteger(start) || !Number.isInteger(end) || start < 0 || end > 24 || start >= end) return [];
-    const room = clip(h.ubicacion, 255);
-    return [{ day, startHour: start, endHour: end, campus: campusFor(room), room }];
+    return [{ day, startHour: start, endHour: end, ...placeOf(h) }];
   }).sort((a, b) => a.day - b.day || a.startHour - b.startHour);
   const merged: SessionRow[] = [];
   for (const row of rows) {
     const last = merged.at(-1);
-    if (last && last.day === row.day && last.room === row.room && row.startHour <= last.endHour) {
+    if (last && last.day === row.day && last.campus === row.campus && last.room === row.room && row.startHour <= last.endHour) {
       last.endHour = Math.max(last.endHour, row.endHour);
     } else merged.push(row);
   }
   return merged;
 }
 
-const signature = (sessions: SessionRow[]) => sessions.map((s) => `${s.day}-${s.startHour}-${s.endHour}-${s.room}`).join('|');
-
+/**
+ * Convierte lo que entrega el extractor en las filas que se guardan, sin repetidos. Deja por fuera las materias sin código, sin
+ * nombre o sin carrera, y los grupos sin ninguna hora válida.
+ */
 export function normalizeOffer(raw: RawSubject[]): Offer {
   const plans = new Map<string, Offer['plans'][number]>();
   const subjects = new Map<string, Offer['subjects'][number]>();
   const planSubjects = new Map<string, Offer['planSubjects'][number]>();
-  const candidates = new Map<string, Omit<GroupRow, 'code'> & { rawCode: string; signature: string }>();
+  const groups = new Map<string, UncodedGroup>();
 
   for (const item of raw) {
     const code = clip(item.codigo, 20);
@@ -81,25 +124,13 @@ export function normalizeOffer(raw: RawSubject[]): Offer {
       plans.set(career, { code: career, name: clip(item.carrera, 255) || `Carrera ${career}`,
         faculty: clip(`Facultad de ${item.facultad}`, 120) });
       planSubjects.set(`${career}|${code}`, { plan: career, subject: code });
-      // Los grupos sin código ("IMPL-n") se identifican por su horario para que la recarga sea estable.
-      const rawCode = String(group.grupo).startsWith('IMPL') ? `${career}-S` : clip(group.grupo, 13);
-      const key = `${code}|${rawCode}|${signature(sessions)}`;
-      candidates.set(key, { subject: code, career, rawCode, signature: signature(sessions),
-        teacher: clip(group.docente, 255) || 'POR ASIGNAR', sessions });
+      // «IMPL-n» es lo que entrega el extractor cuando el PDF no trae el código del grupo.
+      const own = String(group.grupo).startsWith('IMPL') ? null : clip(group.grupo, 13);
+      groups.set(`${code}|${own ?? career}|${sessionsKey(sessions)}`, { subject: code, career, code: own,
+        teacher: clip(group.docente, 255) || PENDING, sessions });
     }
   }
 
-  const used = new Map<string, number>();
-  const groups = [...candidates.values()]
-    .sort((a, b) => `${a.subject}|${a.rawCode}|${a.signature}`.localeCompare(`${b.subject}|${b.rawCode}|${b.signature}`))
-    .map(({ rawCode, signature, ...group }): GroupRow => {
-      const key = `${group.subject}|${rawCode}`;
-      const count = (used.get(key) ?? 0) + 1;
-      used.set(key, count);
-      // El sufijo sale del horario, no del orden: no cambia si se sube solo una parte de los PDF.
-      const hash = createHash('sha256').update(signature).digest('hex').slice(0, 6);
-      const code = rawCode.endsWith('-S') ? `${rawCode}${hash}` : count === 1 ? rawCode : `${rawCode}~${hash}`;
-      return { ...group, code };
-    });
-  return { plans: [...plans.values()], subjects: [...subjects.values()], planSubjects: [...planSubjects.values()], groups };
+  return { plans: [...plans.values()], subjects: [...subjects.values()], planSubjects: [...planSubjects.values()],
+    groups: withCodes([...groups.values()]) };
 }

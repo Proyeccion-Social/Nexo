@@ -1,29 +1,64 @@
-.search { display: flex; flex-direction: column; gap: 20px; }
-.filters { display: flex; flex-direction: column; gap: 20px; }
-.muted { color: var(--text-muted); font-size: 14px; line-height: 20px; }
-.empty { padding: 20px; border: 1px dashed var(--border); border-radius: var(--radius); color: var(--text-soft); font-size: 14px; line-height: 20px; }
-.results { display: flex; flex-direction: column; gap: 12px; }
-.subject { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
-.head {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 14px 16px;
-  border: 0; background: none; font-size: 14px; line-height: 20px; text-align: left;
+/* `--bar` es el alto del buscador, que va por encima: useFollow.ts lo mide. `--edge` es el margen de quien lo contiene. */
+.search { --edge: 16px; --back: var(--sunken); position: relative; display: flex; flex-direction: column; gap: 10px; padding: calc(var(--bar, 65px) + 12px) var(--edge) 20px; }
+:global(dialog) .search { --edge: 24px; --back: var(--surface); margin: 0 -24px -24px; }
+
+/* Riel: tan alto como la lista. El espacio de adentro fija a qué altura queda el buscador; de ahí en adelante, el navegador lo mueve. */
+.rail { position: absolute; inset: 0; z-index: 3; overflow: clip; pointer-events: none; }
+.rail > i { display: block; }
+.bar {
+  position: sticky; top: calc(-1 * var(--bar, 65px)); bottom: calc(100% - var(--bar, 65px)); padding: 10px var(--edge);
+  border-bottom: 1px solid var(--line); background: var(--back); pointer-events: auto;
 }
-.head:hover { background: var(--tint); }
-.head:focus-visible { border-radius: var(--radius); outline-offset: -2px; }
-.head > span { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
-.head strong { font-size: 16px; line-height: 22px; font-weight: 600; }
-.head svg { transition: transform 150ms; }
-.head[aria-expanded='true'] > svg { transform: rotate(180deg); }
-.inside { color: var(--link); font-weight: 600; }
-.group {
-  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 12px 16px;
-  border-top: 1px solid var(--line); color: var(--text-soft); font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums;
+.fixed { top: 0; bottom: auto; }
+
+/* El campo y los filtros son una sola pieza. */
+.piece { overflow: clip; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.piece:has(input[type='search']:focus-visible) { outline: 2px solid var(--primary); outline-offset: 1px; }
+.field { display: flex; align-items: center; height: 42px; padding: 0 3px 0 11px; }
+.field > svg { color: var(--text-muted); }
+.field input {
+  flex: 1; min-width: 0; height: 100%; padding: 0 8px 0 10px; border: 0; outline: none; background: none; color: var(--text);
+  font-size: var(--size-text); text-overflow: ellipsis; appearance: none;
 }
-.group:hover { background: var(--tint); }
-.info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.info b { color: var(--text); font-weight: 600; }
-.reason { color: var(--danger); }
+.field input::placeholder { color: var(--text-muted); opacity: 1; }
+.field input::-webkit-search-cancel-button { display: none; }
+.inner {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 34px; height: 34px; padding: 0 8px;
+  border: 0; border-radius: var(--radius-small); background: none; color: var(--text-soft); font-size: var(--size-small);
+}
+.inner:hover { background: var(--tint); }
+.toggle { position: relative; margin-left: 9px; }
+.toggle::before { content: ''; position: absolute; left: -5px; top: 5px; bottom: 5px; border-left: 1px solid var(--line); }
+.toggle[aria-expanded='true'], .set { background: var(--tint-strong); color: var(--text); }
+.toggle b { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Miden lo mismo con diez opciones que con sesenta: la que se acorta es la lista abierta. `--space` es el alto de quien los contiene. */
+.filters { display: flex; flex-direction: column; max-height: max(330px, calc(var(--space) - 180px)); border-top: 1px solid var(--line); }
+.search { --space: calc(var(--room, 100dvh) - 49px); }
+:global(dialog) .search { --space: calc(100dvh - 160px); }
+.close { flex: none; display: flex; gap: 8px; padding: 10px 16px; background: var(--surface); }
+.see { flex: 1; }
+
+.summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--text-muted); font-size: var(--size-small); line-height: 18px; }
+.summary p { flex: 1 0 100%; min-height: 18px; font-variant-numeric: tabular-nums; }
+.tag {
+  display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 28px; padding: 4px 8px 4px 10px; border: 0;
+  border-radius: var(--radius-small); background: var(--tint-strong); color: var(--text); font-size: var(--size-small); line-height: 18px; font-weight: 500; text-align: left;
+}
+.tag:hover { background: var(--tint); color: var(--link); }
+.muted { color: var(--text-muted); font-size: var(--size-text); line-height: 20px; }
+.empty {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding: 20px; border: 1px dashed var(--border); border-radius: var(--radius);
+  color: var(--text-soft); font-size: var(--size-text); line-height: 20px;
+}
+.empty:is(p) { display: block; }
+
+@media (min-width: 1024px) and (max-width: 1279px) { .search { --edge: 12px; } }
+/* La letra de 16 px evita que el celular acerque la página al tocar el campo. */
+@media (max-width: 1023px) { .field input { font-size: var(--size-field); } }
 @media (max-width: 767px) {
-  .search { gap: 16px; }
-  .filters { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .field { height: 46px; }
+  .inner { min-width: 40px; height: 40px; }
+  .tag { min-height: 36px; }
+  :global(dialog) .search { --edge: 16px; margin-inline: -16px; }
 }

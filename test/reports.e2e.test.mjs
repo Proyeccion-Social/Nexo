@@ -4,6 +4,7 @@ import { after, before, beforeEach, test } from 'node:test';
 import { importOffer } from '../dist/offer/offer-import.js';
 import { startApp, tokenFor } from './support/app.mjs';
 import { createTestDatabase, insertStudent } from './support/database.mjs';
+import { place } from './support/offer.mjs';
 
 const context = { path: '/planificador', appVersion: '1.0.0', screen: { width: 1366, height: 768 } };
 const suggestion = { type: 'SUGERENCIA', description: 'Me gustaría imprimir el horario.', context };
@@ -122,9 +123,8 @@ test('R049: lo que no está en la oferta activa responde igual, exista o no', as
 
 test('R049: el reporte conserva su copia si la oferta se recarga o el grupo desaparece', async () => {
   const user = await account();
-  const hour = (dia, ubicacion) => ({ dia, horaInicio: 6, horaFin: 8, ubicacion });
-  const offer = (ubicacion, grupos) => [{ codigo: 'R-902', nombre: 'RECARGADA', facultad: 'Ingenieria', carrera: 'X', carrera_codigo: '996',
-    grupos: grupos.map((grupo) => ({ grupo, docente: 'D', horarios: [hour('LUNES', ubicacion)] })) }];
+  const offer = (room, grupos) => [{ codigo: 'R-902', nombre: 'RECARGADA', facultad: 'Ingenieria', carrera: 'X', carrera_codigo: '996',
+    grupos: grupos.map((grupo) => ({ grupo, docente: 'D', horarios: [{ dia: 'LUNES', horaInicio: 6, horaFin: 8, ...place(undefined, undefined, room) }] })) }];
   const [{ code: semester }] = await sql.query('SELECT code FROM semesters WHERE active');
   await importOffer(sql, semester, offer('AULA 1', ['996-1', '996-2']), false);
   const [{ id }] = await sql.query("SELECT id FROM course_groups WHERE code = '996-2'");

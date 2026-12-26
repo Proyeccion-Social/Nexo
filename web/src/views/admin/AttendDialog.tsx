@@ -7,6 +7,7 @@ import { Button } from '../../ui/Button.tsx';
 import { Dialog } from '../../ui/Dialog.tsx';
 import { Field, FormError, Select, Textarea } from '../../ui/Field.tsx';
 import { toast } from '../../ui/Toast.tsx';
+import { useLate } from '../../ui/useLate.ts';
 import { useSubmit } from '../../ui/useSubmit.ts';
 import frame from '../frame/frame.module.css';
 import { Reported } from '../reports/Reported.tsx';
@@ -26,7 +27,10 @@ export function AttendDialog({ id, onClose, onChange }: AttendDialogProps) {
   const [report, setReport] = useState<AdminReportDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const late = useLate(!report && !error);
+
   function load(): Promise<void> {
+    setError(null);
     return api.admin.report(id).then((fresh) => {
       setReport(fresh);
       onChange(fresh);
@@ -36,7 +40,7 @@ export function AttendDialog({ id, onClose, onChange }: AttendDialogProps) {
 
   return (
     <Dialog sheet title={`Reporte ${id}`} onClose={onClose}>
-      {!report && !error && <p className={reports.muted} role="status">Cargando…</p>}
+      {late && <p className={reports.muted} role="status">Cargando…</p>}
       <FormError message={error} />
       {report && (
         <>

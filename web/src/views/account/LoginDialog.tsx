@@ -8,8 +8,15 @@ import { toast } from '../../ui/Toast.tsx';
 import { useSubmit } from '../../ui/useSubmit.ts';
 import styles from './account.module.css';
 
+interface LoginDialogProps {
+  /** Por qué se pide ingresar, si no lo pidió la persona. */
+  reason?: string | null;
+  onClose: () => void;
+  onRegister: () => void;
+}
+
 /** Ingreso. Al terminar no navega: cada vista se actualiza con la sesión nueva. */
-export function LoginDialog({ onClose, onRegister }: { onClose: () => void; onRegister: () => void }) {
+export function LoginDialog({ reason, onClose, onRegister }: LoginDialogProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const { submit, sending, error } = useSubmit(async () => {
@@ -19,6 +26,7 @@ export function LoginDialog({ onClose, onRegister }: { onClose: () => void; onRe
   });
   return (
     <Dialog title="Ingresar" onClose={onClose}>
+      {reason && <p role="alert">{reason}</p>}
       <form className={styles.form} noValidate onSubmit={submit}>
         <Field label="Correo institucional">
           {(control) => <Input {...control} type="email" autoComplete="username" placeholder="usuario@udistrital.edu.co" required

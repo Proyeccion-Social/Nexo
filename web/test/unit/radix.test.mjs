@@ -1,4 +1,4 @@
-// D182: la CSP bloquea las hojas de estilo que algunas piezas de Radix insertan en la página.
+// D182 de la feature 15: la CSP bloquea las hojas de estilo que algunas piezas de Radix insertan en la página.
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -6,8 +6,8 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const SRC = fileURLToPath(new URL('../../src/', import.meta.url));
-const ALLOWED = new Set(['Popover', 'DropdownMenu', 'ToggleGroup', 'Toast']);
-const ADVICE = 'La CSP bloquea los estilos que inserta. Para algo modal, usa ui/Dialog.tsx (D182).';
+const ALLOWED = new Set(['Popover', 'DropdownMenu', 'ToggleGroup', 'Toast', 'Tabs']);
+const ADVICE = 'La CSP bloquea los estilos que inserta. Para algo modal, usa ui/Dialog.tsx (D182 de la feature 15).';
 
 /** Usos de Radix que insertan estilos, o que no se han comprobado con la CSP. */
 function violations(path, text) {

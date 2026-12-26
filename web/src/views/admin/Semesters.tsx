@@ -18,7 +18,10 @@ export function Semesters() {
   const [semesters, setSemesters] = useState<AdminSemester[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [activating, setActivating] = useState<AdminSemester | null>(null);
-  const load = () => api.admin.semesters().then(setSemesters, (problem: Error) => setError(problem.message));
+  const load = (): Promise<void> => {
+    setError(null);
+    return api.admin.semesters().then(setSemesters, (problem: Error) => setError(problem.message));
+  };
   // Una carga terminada puede haber creado o activado un semestre.
   useEffect(() => { void load(); }, [status]);
   return (

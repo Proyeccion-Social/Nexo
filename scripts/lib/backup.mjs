@@ -1,4 +1,4 @@
-// Respaldo y restauración de la base (R063, D185–D187). El archivo es el SQL de pg_dump, comprimido, que termina
+// Respaldo y restauración de la base (R063, D185–D187 de la feature 15). El archivo es el SQL de pg_dump, comprimido, que termina
 // comparando cada tabla con lo que tenía al respaldarla. Ningún mensaje repite la conexión ni datos de la base.
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';

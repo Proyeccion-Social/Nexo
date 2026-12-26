@@ -1,0 +1,76 @@
+codigo,nombre,snies,creditos,semestre,tipo,prerrequisitos
+1,Cálculo Diferencial,,4,1,NINGUNA,
+4,Cátedra Francisco José de Caldas,,1,1,NINGUNA,
+2002,Ética e Introducción a la Ingeniería,,2,1,NINGUNA,
+2003,Geometría Descriptiva,,2,1,NINGUNA,
+2004,Humanidades,,2,1,NINGUNA,
+2005,Planimetría,,3,1,NINGUNA,
+2006,Producción y Comprensión de Textos,,2,1,NINGUNA,
+3,Física I: Mecánica Newtoniana,,3,2,NINGUNA,1
+7,Cálculo Integral,,3,2,NINGUNA,1
+9,Álgebra Lineal,,3,2,NINGUNA,
+2007,Altimetria,,3,2,NINGUNA,2005
+2008,Lógica de Programación,,2,2,NINGUNA,
+16,Cálculo Multivariado,,3,3,NINGUNA,"7;9"
+2013,Diseño Asistido por Computador,,3,3,NINGUNA,2008
+2014,Física Ondulatoria,,3,3,NINGUNA,3
+2015,Geodesia Geométrica,,3,3,NINGUNA,2007
+2016,Estadística Descriptiva,,3,3,NINGUNA,7
+88,Ecuaciones Diferenciales,,3,4,NINGUNA,16
+2009,Geodesia Posicional,,3,4,NINGUNA,2015
+2019,Ingeniería de Software,,3,4,NINGUNA,2008
+2020,Diseño Geométrico de Vías,,3,4,NINGUNA,2007
+2021,Hidráulica,,3,4,NINGUNA,3
+2024,Localización de Vías,,3,5,NINGUNA,2020
+2025,Geología y Geomorfología,,2,5,NINGUNA,2020
+2026,Hidrológia,,3,5,NINGUNA,"3;2021"
+2027,Fundamentos de Ecología,,3,5,NINGUNA,2021
+2028,Fotogrametría y Fotointerpretación,,3,5,NINGUNA,"2007;2014"
+2029,Métodos Numéricos,,3,5,NINGUNA,88
+2030,Catastro,,2,6,NINGUNA,2007
+2031,Mecánica de Suelos,,2,6,NINGUNA,2025
+2032,Acueductos,,3,6,NINGUNA,"2021;2026"
+2033,Introducción a la Gestión Ambiental,,3,6,NINGUNA,2027
+2034,Cartografiá Digital,,2,6,NINGUNA,2028
+2035,Cátedra de Contexto,,1,6,NINGUNA,
+2036,Bases de Datos Espaciales,,3,6,NINGUNA,2028
+12,Cátedra Democracia y Ciudadanía,,1,7,NINGUNA,
+2037,Alcantarillados,,3,7,NINGUNA,"2021;2026;2032"
+2038,Evaluación Ambiental,,3,7,NINGUNA,2027
+2039,Percepción Remota,,3,7,NINGUNA,2034
+2040,Principios de Economía,,3,7,NINGUNA,
+2041,Levantamientos Especiales,,3,7,NINGUNA,2024
+9901,Segunda Lengua I - Inglés,,2,8,NINGUNA,
+9904,Segunda Lengua I - Francés,,2,8,NINGUNA,
+9907,Segunda Lengua I - Alemán,,2,8,NINGUNA,
+9910,Segunda Lengua I - Italiano,,2,8,NINGUNA,
+9913,Segunda Lengua I - Portugués,,2,8,NINGUNA,
+9916,Segunda Lengua I - Mandarín,,2,8,NINGUNA,
+2044,Pavimentos,,3,8,INTRINSECA,2041
+2043,Topografía Automatizada,,3,8,INTRINSECA,2041
+2045,Análisis y Gestión del Riesgo,,2,8,NINGUNA,2025
+2046,Sistemas de Información Geográfica,,3,8,NINGUNA,2036
+2047,Ordenamiento Territorial,,3,8,NINGUNA,2030
+9902,Segunda Lengua II - Ingles,,2,9,NINGUNA,
+9905,Segunda Lengua II - Francés,,2,9,NINGUNA,
+9908,Segunda Lengua II - Alemán,,2,9,NINGUNA,
+9911,Segunda Lengua II - Italiano,,2,9,NINGUNA,
+9914,Segunda Lengua II - Portugués,,2,9,NINGUNA,
+9917,Segunda Lengua II - Mandarín,,2,9,NINGUNA,
+2042,Tránsito y Transporte,,3,9,INTRINSECA,2024
+2049,Gestión Territorial Ambiental,,3,9,INTRINSECA,
+2048,Cartografía Digital Avanzada,,3,9,INTRINSECA,2034
+2050,Gestión Empresarial,,3,9,INTRINSECA,
+2051,Formulación y Evaluación de Proyectos,,3,9,NINGUNA,2040
+2052,Metodología de la Investigación,,2,9,NINGUNA,2040
+2053,Ingeniería Ambiental,,2,9,NINGUNA,2038
+9903,Segunda Lengua III - Inglés,,2,10,NINGUNA,
+9906,Segunda Lengua III - Francés,,2,10,NINGUNA,
+9909,Segunda Lengua III - Alemán,,2,10,NINGUNA,
+9912,Segunda Lengua III - Italiano,,2,10,NINGUNA,
+9915,Segunda Lengua III - Portugués,,2,10,NINGUNA,
+9918,Segunda Lengua III - Mandarín,,2,10,NINGUNA,
+2056,Métodos de Prospección Geofísica,,3,10,INTRINSECA,"2009;2041"
+2055,Diseño Computacional de Vías,,3,10,INTRINSECA,"2024;2041"
+2057,Gerencia de Proyectos,,3,10,NINGUNA,2051
+2060,Trabajo de Grado,,3,10,NINGUNA,2052

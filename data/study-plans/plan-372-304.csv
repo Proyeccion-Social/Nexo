@@ -1,0 +1,115 @@
+codigo,nombre,snies,creditos,semestre,tipo,prerrequisitos
+1,Cálculo Diferencial,,4,1,NINGUNA,
+4,Cátedra Francisco José de Caldas,,1,1,NINGUNA,
+9,Álgebra Lineal,,3,1,NINGUNA,
+12,Cátedra Democracia y Ciudadanía,,1,1,NINGUNA,
+1054,Producción y Comprensión de Textos I,,3,1,NINGUNA,
+1060,Ciencia Tecnología y Sociedad,,2,1,NINGUNA,
+17801,Introducción a la Electricidad,,2,1,NINGUNA,
+9901,Segunda Lengua I - Inglés,,2,2,NINGUNA,
+9904,Segunda Lengua I - Francés,,2,2,NINGUNA,
+9907,Segunda Lengua I - Alemán,,2,2,NINGUNA,
+9910,Segunda Lengua I - Italiano,,2,2,NINGUNA,
+9913,Segunda Lengua I - Portugués,,2,2,NINGUNA,
+3,Física I: Mecánica Newtoniana,,3,2,NINGUNA,"1;9"
+7,Cálculo Integral,,3,2,NINGUNA,1
+1056,Producción y comprensión de Textos II,,2,2,NINGUNA,1054
+1082,Cátedra de Contexto,,1,2,NINGUNA,
+1134,Programación,,2,2,NINGUNA,
+11104,Análisis de Circuitos I,,3,2,NINGUNA,"1;9;17801"
+1610,Economía,,2,3,INTRINSECA,
+1680,Electiva en Economía I,,2,3,INTRINSECA,
+1692,Contabilidad General,,2,3,INTRINSECA,
+9902,Segunda Lengua II - Ingles,,2,3,NINGUNA,9901
+9905,Segunda Lengua II - Francés,,2,3,NINGUNA,
+9908,Segunda Lengua II - Alemán,,2,3,NINGUNA,
+9911,Segunda Lengua II - Italiano,,2,3,NINGUNA,
+9914,Segunda Lengua II - Portugués,,2,3,NINGUNA,
+13,Física II: Electromagnetismo,,3,3,NINGUNA,"1;3;9"
+88,Ecuaciones Diferenciales,,3,3,NINGUNA,"1;7"
+1075,Ética y Sociedad,,2,3,NINGUNA,
+11106,Análisis de Circuitos II,,3,3,NINGUNA,"1;7;9;11104;17801"
+9903,Segunda Lengua III - Inglés,,2,4,NINGUNA,9902
+9906,Segunda Lengua III - Francés,,2,4,NINGUNA,
+9909,Segunda Lengua III - Alemán,,2,4,NINGUNA,
+9912,Segunda Lengua III - Italiano,,2,4,NINGUNA,
+9915,Segunda Lengua III - Portugués,,2,4,NINGUNA,
+1072,Administración,,3,4,NINGUNA,
+1631,Dispositivos Semiconductores,,3,4,NINGUNA,"1;7;9;11104;11106;17801"
+1633,Medidas Eléctricas,,3,4,NINGUNA,"1;7;9;11104;11106;17801"
+11107,Conversión Electromagnética,,3,4,NINGUNA,"1;3;7;9;13;11104;11106;17801"
+11109,Análisis de Circuitos III,,3,4,NINGUNA,"1;7;9;11104;11106;17801"
+1133,Aprendizaje Automático,,2,5,INTRINSECA,
+1643,Instrumentación,,2,5,INTRINSECA,
+1644,Distorsiones Electromagnéticas,,2,5,INTRINSECA,
+1682,Electiva Intrinseca I,,2,5,INTRINSECA,
+11119,Aprendizaje Profundo,,2,5,INTRINSECA,
+1138,Emprendimiento,,2,5,INTRINSECA,
+1620,Análisis Financiero,,2,5,INTRINSECA,
+1681,Electiva en Economía II,,2,5,INTRINSECA,
+1693,Mercado de Capitales,,2,5,INTRINSECA,
+16,Cálculo Multivariado,,3,5,NINGUNA,"1;7;88"
+11110,Circuitos Digitales,,3,5,NINGUNA,"1;7;9;1134;1631;11104;11106;17801"
+11112,Máquinas Elèctricas,,3,5,NINGUNA,"1;3;7;9;13;11104;11106;11107;17801"
+11113,Instalaciones Eléctricas,,3,5,NINGUNA,"1;7;9;11104;11106;17801"
+11114,Formulación de Proyectos Tecnológicos,,2,5,NINGUNA,"1;7;9;1054;1056;1060;11104;11106;11109;17801"
+1139,Principios de Robótica,,2,6,INTRINSECA,
+1645,Sistemas de lógica difusa,,2,6,INTRINSECA,
+1646,Redes Neuronales,,2,6,INTRINSECA,
+1647,Arquitectura de microcontroladores,,2,6,INTRINSECA,
+1683,Electiva Intrinseca II,,2,6,INTRINSECA,
+1684,Electiva Intrinseca III,,2,6,INTRINSECA,
+19736,Aplicaciones de la Energía Solar Fotovoltaica,,2,6,INTRINSECA,"7;11106"
+1409,Mantenimiento,,2,6,INTRINSECA,
+1648,Introducción a la Alta Tensión,,2,6,INTRINSECA,
+1649,Energías alternativas,,2,6,INTRINSECA,
+1694,Software Aplicado,,2,6,INTRINSECA,
+11120,Robótica ROS,,2,6,INTRINSECA,"1;9;1134;11104"
+19837,Aplicaciones de la Biomasa y otras Fuentes Alternas,,2,6,INTRINSECA,
+24913,Industria 4.0 aplicada,,2,6,INTRINSECA,"7;11106"
+1617,Sistemas de Potencia,,3,6,NINGUNA,"1;3;7;9;13;88;11104;11106;11112;17801"
+1641,Redes Eléctricas,,3,6,NINGUNA,"1;3;7;9;13;11104;11106;11107;17801"
+11116,Automatismos,,3,6,NINGUNA,"1;3;7;9;13;1134;1631;11104;11106;11107;11110;11112;17801"
+11117,Sistemas Dinámicos,,3,6,NINGUNA,"1;7;9;88;11104;11106;11109;17801"
+1614,Métodos Numéricos,,3,7,NINGUNA,"1;7;16;88;1617;11117"
+1615,Probabilidad y Estadística,,3,7,NINGUNA,"1;16;1617;11117"
+17802,Campos Electromagnéticos,,3,7,NINGUNA,"1;3;7;13;16;88;1617;11117"
+17803,Teoría de Control,,3,7,NINGUNA,"1;7;9;16;88;1617;11104;11106;11109;11117;17801"
+17804,Mecánica de Fluidos,,3,7,NINGUNA,"1;7;16;88;1617;11117"
+1674,Gerencia de la Innovación,,2,8,INTRINSECA,"16;1617;11117"
+1675,Costos y Presupuestos,,2,8,INTRINSECA,"16;1617;11117"
+1915,Project Finance,,2,8,INTRINSECA,"16;1617;11117"
+1428,Física III: Ondas y Física Moderna,,3,8,NINGUNA,"1;3;13;16;1617;11117"
+1619,Ingeniería Económica,,3,8,NINGUNA,"9;16;1617;11117"
+17805,Termodinámica,,3,8,NINGUNA,"1;3;7;13;16;88;1617;11117"
+17806,Electrónica de Potencia,,3,8,NINGUNA,"1;7;9;16;1617;1631;11104;11106;11109;11117;17801"
+17807,Análisis de Fallas y Protecciones,,3,8,NINGUNA,"1;3;7;9;13;16;88;1617;11104;11106;11112;11117;17801"
+1618,Iluminación y Alumbrado Público,,3,9,INTRINSECA,"17803;17806"
+1658,Aislamiento eléctrico,,3,9,INTRINSECA,"1;3;7;9;13;88;1617;1631;11104;11106;11109;11112;11117;17801;17803;17806"
+1906,Sistemas Embebidos,,3,9,INTRINSECA,"1;3;7;9;13;16;88;1617;1631;11104;11106;11109;11112;11117;17801;17803;17806"
+1908,Calidad de Potencia,,3,9,INTRINSECA,"1;3;7;9;13;16;88;1617;1631;11104;11106;11109;11112;11117;17801;17803;17806"
+1911,Dinámicas de Sistemas,,3,9,INTRINSECA,"1;3;7;9;13;88;1617;1631;11104;11106;11109;11112;11117;17801;17803;17806"
+1608,Formulación y Evaluación de Proyectos,,3,9,NINGUNA,"9;16;1617;1619;11117"
+1670,Trabajo de Grado I,,2,9,NINGUNA,"16;1617;11117"
+17808,Redes y Automatización Industrial,,3,9,NINGUNA,"1;3;7;9;13;16;1134;1617;11104;11107;11112;11117;17801"
+17810,Generación de Energía Eléctrica,,3,9,NINGUNA,"1;3;7;13;16;88;1617;11117;17804;17805"
+17811,Introducción a la CEM,,3,9,NINGUNA,"1;3;7;9;13;16;88;1617;11104;11106;11112;11117;17801;17802"
+1653,Control digital de movimiento,,3,10,INTRINSECA,"1;3;7;9;13;88;1617;1631;11104;11106;11109;11112;11117;17801;17803;17806"
+1655,Protecciones Eléctricas,,3,10,INTRINSECA,"1;3;7;9;13;16;88;1617;1631;11104;11106;11109;11112;11117;17801;17803;17806"
+1657,Diseño de Sistemas de Puesta a Tierra,,3,10,INTRINSECA,"16;1617;11117;17803;17806"
+1667,Coordinación de aislamiento,,3,10,INTRINSECA,"1;3;7;9;13;16;88;1617;1631;11104;11106;11109;11112;11117;17801;17803"
+1696,Seguridad Electrica,,3,10,INTRINSECA,"16;1617;11117"
+1918,Laboratorio de Aislamiento,,3,10,INTRINSECA,"16;1617;11117"
+1650,Sistemas inteligentes,,3,10,INTRINSECA,"1;3;7;9;13;88;1617;1631;11104;11106;11109;11112;11117;17801;17803;17806"
+1652,Protección contra rayos,,3,10,INTRINSECA,"1;3;7;9;13;88;1617;1631;11104;11106;11109;11112;11117;17801;17803;17806"
+1662,Recursos Distribuidos de Energía Eléctrica,,3,10,INTRINSECA,"16;1617;11117"
+1671,Optimización,,3,10,INTRINSECA,"16;1617;11117"
+1695,Redes de Comunicación,,3,10,INTRINSECA,"1;3;7;9;13;88;1617;1631;11104;11106;11109;11112;11117;17801;17803;17806"
+1698,Planeamiento Energético,,3,10,INTRINSECA,"16;1617;11117"
+1909,Análisis de Señales utilizando Fourier y Wavelets,,3,10,INTRINSECA,"1;3;7;9;13;88;1617;1631;11104;11106;11109;11112;11117;17801;17802;17803;17806"
+1912,Gestión de Proyectos Energéticos,,3,10,INTRINSECA,"16;1617;11117"
+1913,Microredes y Redes Inteligentes,,3,10,INTRINSECA,"16;1617;11117"
+17813,Interventoría de obras eléctricas,,3,10,INTRINSECA,"16;1617;11117"
+1663,Subestaciones de potencia,,3,10,NINGUNA,"1;3;7;9;13;16;88;1617;11104;11106;11112;11117;17801"
+1673,Trabajo de Grado II,,2,10,NINGUNA,"16;1617;11117"
+17812,Energía y Medio Ambiente,,2,10,NINGUNA,"16;1617;11117"

@@ -1,0 +1,59 @@
+codigo,nombre,snies,creditos,semestre,tipo,prerrequisitos
+1,Cálculo Diferencial,,4,1,NINGUNA,
+4,Cátedra Francisco José de Caldas,,1,1,NINGUNA,
+9,Álgebra Lineal,,3,1,NINGUNA,
+1052,Expresión Gráfica,,2,1,NINGUNA,
+1053,Introducción a las Construcciones Civiles,,2,1,NINGUNA,
+1054,Producción y Comprensión de Textos I,,3,1,NINGUNA,
+1055,Química,,3,1,NINGUNA,
+3,Física I: Mecánica Newtoniana,,3,2,NINGUNA,9
+7,Cálculo Integral,,3,2,NINGUNA,1
+1056,Producción y comprensión de Textos II,,2,2,NINGUNA,1054
+1060,Ciencia Tecnología y Sociedad,,2,2,NINGUNA,
+1061,Geometría Descriptiva,,2,2,NINGUNA,1052
+1062,Topografía,,4,2,NINGUNA,1052
+13,Física II: Electromagnetismo,,3,3,NINGUNA,3
+88,Ecuaciones Diferenciales,,3,3,NINGUNA,7
+1065,Diseño Geometrico de Vías,,3,3,NINGUNA,1062
+1066,Materiales de Construcción,,3,3,NINGUNA,1053
+1067,Geología,,3,3,NINGUNA,
+1068,Teoría y Lógica de programación,,3,3,NINGUNA,
+1012,Nuevos Materiales de Construccion,,3,4,INTRINSECA,
+1013,Patologia del Concreto,,3,4,INTRINSECA,
+1014,Lean Construction,,3,4,INTRINSECA,
+1074,Electiva Técnica,,3,4,INTRINSECA,
+9901,Segunda Lengua I - Inglés,,2,4,NINGUNA,
+9904,Segunda Lengua I - Francés,,2,4,NINGUNA,
+9907,Segunda Lengua I - Alemán,,2,4,NINGUNA,
+9910,Segunda Lengua I - Italiano,,2,4,NINGUNA,
+9913,Segunda Lengua I - Portugués,,2,4,NINGUNA,
+9916,Segunda Lengua I - Mandarín,,2,4,NINGUNA,
+1069,Materiales de Construcción II,,3,4,NINGUNA,1066
+1070,Contabilidad,,2,4,NINGUNA,
+1071,Estatica,,3,4,NINGUNA,3
+1072,Administración,,3,4,NINGUNA,
+1075,Ética y Sociedad,,2,4,NINGUNA,
+9902,Segunda Lengua II - Ingles,,2,5,NINGUNA,
+9905,Segunda Lengua II - Francés,,2,5,NINGUNA,
+9908,Segunda Lengua II - Alemán,,2,5,NINGUNA,
+9911,Segunda Lengua II - Italiano,,2,5,NINGUNA,
+9914,Segunda Lengua II - Portugués,,2,5,NINGUNA,
+9917,Segunda Lengua II - Mandarín,,2,5,NINGUNA,
+12,Cátedra Democracia y Ciudadanía,,1,5,NINGUNA,
+1076,Construcción,,4,5,NINGUNA,1069
+1078,Mecánica de Suelos,,3,5,NINGUNA,1067
+1079,Resistencia de Materiales,,3,5,NINGUNA,1071
+1080,Mecànica de Fluidos,,3,5,NINGUNA,"88;1071"
+1082,Cátedra de Contexto,,1,5,NINGUNA,
+1083,Taller de Investigación,,1,5,NINGUNA,
+1017,Residuos Sólidos,,3,6,INTRINSECA,
+1016,Estructura de Bases de Datos,,3,6,INTRINSECA,
+9903,Segunda Lengua III - Inglés,,2,6,NINGUNA,
+9906,Segunda Lengua III - Francés,,2,6,NINGUNA,
+9909,Segunda Lengua III - Alemán,,2,6,NINGUNA,
+9912,Segunda Lengua III - Italiano,,2,6,NINGUNA,
+9915,Segunda Lengua III - Portugués,,2,6,NINGUNA,
+9918,Segunda Lengua III - Mandarín,,2,6,NINGUNA,
+1084,Tuberias y Bombas,,3,6,NINGUNA,1080
+1085,Programación Costos y Presupuestos,,3,6,NINGUNA,1076
+1086,Proyecto de Grado,,2,6,NINGUNA,

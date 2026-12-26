@@ -1,0 +1,93 @@
+codigo,nombre,snies,creditos,semestre,tipo,prerrequisitos
+9901,Segunda Lengua I - Inglés,,2,1,NINGUNA,
+9904,Segunda Lengua I - Francés,,2,1,NINGUNA,
+9907,Segunda Lengua I - Alemán,,2,1,NINGUNA,
+9910,Segunda Lengua I - Italiano,,2,1,NINGUNA,
+9913,Segunda Lengua I - Portugués,,2,1,NINGUNA,
+9916,Segunda Lengua I - Mandarín,,2,1,NINGUNA,
+1,Cálculo Diferencial,,4,1,NINGUNA,
+9,Álgebra Lineal,,3,1,NINGUNA,
+2006,Producción y Comprensión de Textos,,2,1,NINGUNA,
+2111,Biología General,,3,1,NINGUNA,
+2112,Fundamentos de Química,,3,1,NINGUNA,
+2113,Introducción a la Ingeniería Forestal,,1,1,NINGUNA,
+9902,Segunda Lengua II - Ingles,,2,2,NINGUNA,9901
+9905,Segunda Lengua II - Francés,,2,2,NINGUNA,
+9908,Segunda Lengua II - Alemán,,2,2,NINGUNA,
+9911,Segunda Lengua II - Italiano,,2,2,NINGUNA,
+9914,Segunda Lengua II - Portugués,,2,2,NINGUNA,
+9917,Segunda Lengua II - Mandarín,,2,2,NINGUNA,
+3,Física I: Mecánica Newtoniana,,3,2,NINGUNA,
+4,Cátedra Francisco José de Caldas,,1,2,NINGUNA,
+7,Cálculo Integral,,3,2,NINGUNA,1
+2115,Botánica Taxonómica,,2,2,NINGUNA,2111
+2118,Química Orgánica,,3,2,NINGUNA,2112
+2119,Geologia y Geomorfología,,2,2,NINGUNA,
+2120,Topografía y Cartografía,,2,2,NINGUNA,
+12,Cátedra Democracia y Ciudadanía,,1,3,NINGUNA,
+88,Ecuaciones Diferenciales,,3,3,NINGUNA,"1;7"
+2014,Física Ondulatoria,,3,3,NINGUNA,3
+2124,Dendrología I,,2,3,NINGUNA,2115
+2125,Ecología Forestal Básica,,2,3,NINGUNA,
+2126,Percepción Remota e Interpretación de Imágenes,,3,3,NINGUNA,2120
+2127,Suelos I,,2,3,NINGUNA,2119
+2128,Química de Productos Forestales,,2,3,NINGUNA,2118
+2130,Ecología Forestal Avanzada,,2,4,NINGUNA,2125
+2131,Bioestadística,,2,4,NINGUNA,
+2132,Dendrología II,,2,4,NINGUNA,2124
+2133,Suelos II,,2,4,NINGUNA,2127
+2134,Fisiología Forestal,,2,4,NINGUNA,2128
+2135,Sistemas de Información Geográfica,,2,4,NINGUNA,2126
+2137,Practica Integrada I,,1,4,NINGUNA,"1;3;7;9;88;2006;2014;2111;2112;2113;2115;2118;2119;2120;2124;2125;2126;2127;2128"
+2109,Micorrizas,,3,5,INTRINSECA,"2134;2149;2163"
+2116,Sistemas Agroforestales,,3,5,INTRINSECA,2149
+2117,Fertilizantes y Fertilización,,3,5,INTRINSECA,2127
+9903,Segunda Lengua III - Inglés,,2,5,NINGUNA,"9901;9902"
+9906,Segunda Lengua III - Francés,,2,5,NINGUNA,
+9909,Segunda Lengua III - Alemán,,2,5,NINGUNA,
+9912,Segunda Lengua III - Italiano,,2,5,NINGUNA,
+9915,Segunda Lengua III - Portugués,,2,5,NINGUNA,
+9918,Segunda Lengua III - Mandarín,,2,5,NINGUNA,
+2035,Cátedra de Contexto,,1,5,NINGUNA,
+2138,Mediciones Forestales,,2,5,NINGUNA,
+2139,Hidrología,,2,5,NINGUNA,
+2140,Diseño Experimental,,2,5,NINGUNA,2131
+2141,Lenguaje de Programación,,1,5,NINGUNA,
+2151,Arboricultura Urbana,,3,6,INTRINSECA,
+2052,Metodología de la Investigación,,2,6,NINGUNA,2140
+2146,Sanidad Forestal,,3,6,NINGUNA,2134
+2147,Conservación de Suelos,,2,6,NINGUNA,2139
+2148,Aprovechamiento Forestal,,2,6,NINGUNA,2138
+2149,Silvicultura de Plantaciones,,3,6,NINGUNA,2134
+2152,Modelamiento de Fenómenos Biológicos,,2,6,NINGUNA,
+2158,Zonificación Forestal,,3,7,INTRINSECA,
+2153,Cuencas Hidrográficas,,2,7,NINGUNA,2147
+2154,Propiedades de la Madera,,3,7,NINGUNA,
+2155,Fitomejoramiento Forestal,,2,7,NINGUNA,"2134;2149"
+2156,Extensión Forestal,,2,7,NINGUNA,
+2157,Gestión de Recursos Forestales,,2,7,NINGUNA,
+2159,Practica Integrada II,,1,7,NINGUNA,"2052;2130;2131;2132;2133;2134;2135;2137;2138;2139;2140;2141;2146;2147;2148;2149;2152"
+2165,Diversidad Forestal,,3,8,INTRINSECA,
+2184,Datos Moleculares en Biodiversidad,,3,8,INTRINSECA,
+19203,Emprendimiento Forestal,,3,8,INTRINSECA,
+2160,Ordenamiento Territorial,,2,8,NINGUNA,
+2162,Silvicultura Comunitaria,,2,8,NINGUNA,"2155;2156"
+2163,Silvicultura de Bosque Natural,,2,8,NINGUNA,2155
+2164,Economía de Recursos Naturales,,3,8,NINGUNA,
+2167,Industrias Forestales I,,2,8,NINGUNA,2154
+2171,Gobernanza Forestal,,3,9,INTRINSECA,
+2181,Control Biológico,,3,9,INTRINSECA,
+2161,Estructuras de Madera,,2,9,NINGUNA,2154
+2166,Evaluación Ambiental,,2,9,NINGUNA,2160
+2168,Productos no Maderables,,2,9,NINGUNA,
+2169,Evaluación de Proyectos Forestales,,2,9,NINGUNA,2164
+2170,Biología de la Conservación,,2,9,NINGUNA,
+2129,Programación Forestal,,3,10,INTRINSECA,
+2178,Política Forestal Internacional,,3,10,INTRINSECA,
+2173,Ordenación de Bosques,,2,10,NINGUNA,
+2174,Industrias Forestales II,,2,10,NINGUNA,"2161;2167"
+2175,Áreas Protegidas,,2,10,NINGUNA,
+2176,Política y Legislación Forestal,,2,10,NINGUNA,
+2177,Gestión del Riesgo,,2,10,NINGUNA,2160
+2179,Practica Integrada III,,1,10,NINGUNA,"2153;2154;2155;2156;2157;2159;2160;2161;2162;2163;2164;2166;2167;2168;2169;2170"
+2180,Trabajo de Grado,,2,10,NINGUNA,

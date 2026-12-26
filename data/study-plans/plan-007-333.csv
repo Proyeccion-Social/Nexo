@@ -1,0 +1,74 @@
+codigo,nombre,snies,creditos,semestre,tipo,prerrequisitos
+2,Programación Básica,,3,1,NINGUNA,
+4,Cátedra Francisco José de Caldas,,1,1,NINGUNA,
+8,Historia y Cultura Colombiana,,2,1,NINGUNA,
+9,Álgebra Lineal,,3,1,NINGUNA,
+25941,Cálculo diferencial,,3,1,NINGUNA,
+25942,Física newtoniana,,3,1,NINGUNA,
+25943,Seminario de introducción a ingeniería,,1,1,NINGUNA,
+7,Cálculo Integral,,3,2,NINGUNA,25941
+10,Programación Orientada a Objetos,,3,2,NINGUNA,2
+12,Cátedra Democracia y Ciudadanía,,1,2,NINGUNA,
+204,Circuitos I,,3,2,NINGUNA,"9;25942"
+210,Fluidos y Termodinámica,,3,2,NINGUNA,25942
+25944,Electromagnetismo,,3,2,NINGUNA,"25941;25942"
+16,Cálculo Multivariado,,3,3,NINGUNA,7
+47,Economía,,2,3,NINGUNA,
+88,Ecuaciones Diferenciales,,3,3,NINGUNA,7
+213,Circuitos II,,3,3,NINGUNA,204
+25945,Oscilaciones y ondas,,3,3,NINGUNA,25944
+25946,Electrónica analógica,,3,3,NINGUNA,204
+18,Ética y Bioética,,2,4,NINGUNA,
+209,Materiales para Ingeniería,,2,4,NINGUNA,25944
+215,Electrónica Digital,,3,4,NINGUNA,"10;204"
+225,Instalaciones Eléctricas,,2,4,NINGUNA,213
+25948,Métodos numéricos,,3,4,NINGUNA,"2;88"
+25949,Circuitos III,,3,4,NINGUNA,"88;204"
+25950,Campos electromagnéticos,,3,4,NINGUNA,"16;204;25944"
+53,Ingeniería Económica,,2,5,NINGUNA,47
+217,Probabilidad y Estadística,,2,5,NINGUNA,7
+223,Análisis de Sistemas Dinámicos,,2,5,NINGUNA,"88;213"
+230,Conversión Electromagnética,,3,5,NINGUNA,"88;25950"
+25951,Investigación de operaciones,,2,5,NINGUNA,"9;25941"
+25952,Transmisión y distribución de energía eléctrica,,3,5,NINGUNA,"213;225;25950"
+25953,Generación convencional,,2,5,NINGUNA,"210;213"
+25989,Energías renovables,,4,6,INTRINSECA,"225;230;25953"
+25992,Iluminación y seguridad eléctrica,,4,6,INTRINSECA,"225;230"
+25996,Sistemas eléctricos de distribución,,4,6,INTRINSECA,"25948;25952"
+25974,Instrumentación y medidas,,4,6,INTRINSECA,"204;25946"
+25975,Dispositivos digitales programables,,4,6,INTRINSECA,"10;215"
+25977,Protocolos de enrutamiento y swtching aplicados a redes industriales y de comuni,,4,6,INTRINSECA,
+25983,Pequeñas centrales hidroeléctricas,,4,6,INTRINSECA,"225;25949;25953"
+237,Máquinas Eléctricas,,3,6,NINGUNA,230
+239,Análisis de Sistemas de Potencia,,3,6,NINGUNA,"230;25952"
+25955,Generación no convencional,,2,6,NINGUNA,25953
+25956,Formulación y evaluación de proyectos,,2,6,NINGUNA,53
+25978,Sistemas de puesta a tierra,,4,7,INTRINSECA,"225;25949;25950"
+25979,Regulación de energía,,4,7,INTRINSECA,"47;25952;25953"
+25982,Mercados de energía competitivos,,4,7,INTRINSECA,"25952;25953;25956"
+25984,Confiabilidad en sistemas de potencia,,4,7,INTRINSECA,"217;239"
+25985,Planeamiento moderno de redes eléctricas de distribución,,4,7,INTRINSECA,"239;25951;25953"
+25986,Análisis de sistemas de distribución,,4,7,INTRINSECA,25952
+25990,Estrategias de innovación empresarial para la transición energética en el sector,,4,7,INTRINSECA,"25952;25953"
+25991,Aplicación de herramientas computacionales avanzadas utilizadas para ingeniería,,4,7,INTRINSECA,"25952;25955"
+25993,Mantenimiento y gestión de activos para equipos y sistemas eléctricos,,4,7,INTRINSECA,217
+25994,Inteligencia artificial y aprendizaje de máquina enfocado aplicaciones en ingeni,,4,7,INTRINSECA,"9;10;217;223"
+25995,Estabilidad en sistemas de potencia,,4,7,INTRINSECA,"223;239"
+25997,"Modelado, simulación y control de máquinas eléctricas",,4,7,INTRINSECA,"223;237"
+25998,Sistemas energéticos basados en hidrógeno,,4,7,INTRINSECA,"209;25953"
+16001,Trabajo de Grado I,,2,7,NINGUNA,
+16004,Metodología de la Investigación,,2,7,NINGUNA,
+25957,Control,,3,7,NINGUNA,"223;25949"
+25958,Subestaciones eléctricas,,3,7,NINGUNA,239
+25959,Aislamiento eléctrico,,3,7,NINGUNA,25952
+25976,Laboratorio de aislamiento,,4,8,INTRINSECA,"25950;25958;25959"
+25980,Cátedra Siemens,,4,8,INTRINSECA,25953
+25981,Coordinación de aislamiento y protección contra rayos,,4,8,INTRINSECA,25950
+26432,Análisis de sistemas dinámicos no lineales,,4,8,INTRINSECA,
+26433,Subestaciones digitales y diseño secundario basados en IEC 61850,,4,8,INTRINSECA,
+25987,Práctica empresarial,,4,8,INTRINSECA,
+25988,Planeamiento en sistemas energéticos,,4,8,INTRINSECA,47
+236,Electrónica de Potencia,,3,8,NINGUNA,"215;230"
+248,Protecciones Eléctricas,,2,8,NINGUNA,25958
+16002,Trabajo de Grado II,,2,8,NINGUNA,
+25960,Automatización,,3,8,NINGUNA,"215;217"

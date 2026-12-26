@@ -1,4 +1,4 @@
-import { addSubject, calendarItem, expect, guestData, MODES, notice, openPlanner, openResult, REJECTED, row, test, watchRequests } from './support.mjs';
+import { addSubject, calendarItem, card, expect, group, guestData, MODES, notice, openPlanner, openResult, openSearch, openTab, REJECTED, settled, test, watchRequests } from './support.mjs';
 
 const CALCULUS = ['Cálculo Diferencial', '020-81'];
 const FULL = [['Análisis de Sistemas', '020-81'], ['Arquitectura de Computadores', '020-81'], ['Bases de Datos I', '020-81'],
@@ -9,93 +9,64 @@ const WORK = { label: 'Trabajo', day: 5, startHour: 14, endHour: 16 };
 const credits = (page, count) => expect(page.getByText(`${count} de 21 créditos`)).toBeVisible();
 const swatch = (page, name) => page.getByRole('button', { name: `Cambiar color de ${name}` });
 const shade = (locator) => locator.evaluate((element) => getComputedStyle(element).backgroundColor);
+/** Color con el que se ven en el calendario todas las clases de una materia. Falla si no es el mismo en todas. */
+const look = async (page, name) => {
+  const shades = new Set(await calendarItem(page, new RegExp(`^${name}`)).evaluateAll((items) => items.map((item) => getComputedStyle(item).backgroundColor)));
+  expect(shades.size).toBe(1);
+  return [...shades][0];
+};
 const pickColor = async (page, name, color) => {
   await swatch(page, name).click();
   await page.getByRole('button', { name: color, exact: true }).click();
   await expect(notice(page, 'Color cambiado.')).toBeVisible();
 };
+const changes = (requests) => requests.filter((text) => !text.startsWith('GET'));
 
-test('busca por nombre, código y SNIES, con resaltado; filtra por sede y plan', async ({ page, request }) => {
+test('busca por nombre, código y SNIES, con resaltado', async ({ page, request }) => {
   await openPlanner(page, request, 'invitado');
-  const box = page.getByRole('searchbox', { name: 'Buscar' });
+  const box = await openSearch(page);
+  const found = page.getByRole('article');
   for (const [query, subject, mark] of [['calculo dif', 'Cálculo Diferencial', 'Cálculo'], ['1001', 'Cálculo Diferencial', null], ['90001033', 'Bases de Datos I', null]]) {
     await box.fill(query);
-    await expect(page.getByRole('article')).toHaveCount(1);
-    await expect(page.getByRole('article')).toContainText(subject);
-    if (mark) await expect(page.getByRole('article').first().locator('mark').first()).toHaveText(mark);
+    await expect(found).toHaveCount(1);
+    await expect(found).toContainText(subject);
+    if (mark) await expect(found.first().locator('mark').first()).toHaveText(mark);
   }
   await box.fill('zzzz');
-  await expect(page.getByText('Sin resultados.')).toBeVisible();
-  await box.fill('');
-
-  const campus = page.getByRole('combobox', { name: 'Sede' });
-  await campus.click();
-  await campus.pressSequentially('macarena a');
-  let answer = page.waitForResponse((response) => response.url().includes('campusId='));
-  await page.getByRole('option', { name: 'Sede Macarena A' }).click();
-  await expect(page.getByRole('article')).toHaveCount((await (await answer).json()).items.length);
-  await expect(page.getByRole('article').filter({ hasText: 'Contabilidad General' })).toBeVisible();
-  await expect(page.getByRole('article').filter({ hasText: 'Análisis de Sistemas' })).toHaveCount(0);
-  const plan = page.getByRole('combobox', { name: 'Plan de estudios' });
-  await plan.click();
-  await plan.pressSequentially('020');
-  answer = page.waitForResponse((response) => response.url().includes('studyPlanId='));
-  await page.getByRole('option').first().click();
-  await expect(page.getByRole('article')).toHaveCount((await (await answer).json()).items.length);
+  await expect(page.getByText('Ninguna materia coincide con «zzzz». Prueba con otro nombre o código.')).toBeVisible();
+  await page.getByRole('button', { name: 'Borrar la búsqueda' }).click();
+  await expect(box).toBeFocused();
+  await expect(found).toHaveCount(30);
 });
 
 for (const mode of MODES) {
   test.describe(mode, () => {
     test('agregar, recolorear, escribir notas y quitar; todo sigue ahí al recargar', async ({ page, request }) => {
       await openPlanner(page, request, mode);
-      await expect(page.getByText('Tu horario está vacío.')).toBeVisible();
       await addSubject(page, ...CALCULUS);
       await credits(page, 4);
       await expect(calendarItem(page, /^Cálculo Diferencial/)).toHaveCount(2);
+      await openTab(page, 'Mis materias (1)');
       const before = await shade(swatch(page, 'Cálculo Diferencial'));
       await pickColor(page, 'Cálculo Diferencial', 'Amarillo');
       const after = await shade(swatch(page, 'Cálculo Diferencial'));
       expect(after).not.toBe(before);
-      expect(await shade(calendarItem(page, /^Cálculo Diferencial/).first())).toBe(after);
+      expect(await look(page, 'Cálculo Diferencial')).toBe(after);
       await page.getByLabel('Notas').fill('Revisar cupos');
-      await page.getByRole('button', { name: 'Guardar notas' }).click();
-      await expect(notice(page, 'Notas guardadas.')).toBeVisible();
+      await expect(page.getByText('Guardado', { exact: true })).toBeVisible();
       await page.reload();
       await credits(page, 4);
+      await expect(page.getByRole('tab', { name: 'Mis materias (1)' })).toHaveAttribute('aria-selected', 'true');
       await expect(page.getByLabel('Notas')).toHaveValue('Revisar cupos');
       expect(await shade(swatch(page, 'Cálculo Diferencial'))).toBe(after);
       await page.getByRole('button', { name: 'Quitar Cálculo Diferencial' }).click();
       await credits(page, 0);
       await expect(calendarItem(page, /./)).toHaveCount(0);
+      await expect(page.getByText('Aún no tienes materias.')).toBeVisible();
       await page.reload();
-      await expect(page.getByText('Tu horario está vacío.')).toBeVisible();
-    });
-
-    test('bloques: crear, editar, recolorear y eliminar', async ({ page, request }) => {
-      await openPlanner(page, request, mode);
-      await page.getByRole('button', { name: 'Bloque personal' }).click();
-      const dialog = page.getByRole('dialog');
-      const add = dialog.getByRole('button', { name: 'Agregar' });
-      await dialog.getByLabel('Nombre').fill('Trabajo');
-      await dialog.getByLabel('Inicio').selectOption('10:00');
-      await dialog.getByLabel('Fin').selectOption('9:00');
-      await add.click();
-      await expect(dialog.getByRole('alert')).toHaveText('La hora de inicio debe ser menor que la de fin.');
-      await dialog.getByLabel('Fin').selectOption('12:00');
-      await add.click();
-      await expect(notice(page, 'Bloque agregado.')).toBeVisible();
-      await expect(calendarItem(page, /^Trabajo.*Lunes de 10:00 a 12:00/)).toBeVisible();
-      await page.getByRole('button', { name: 'Editar Trabajo' }).click();
-      await dialog.getByLabel('Nombre').fill('Monitoría');
-      await dialog.getByLabel('Día').selectOption('Martes');
-      await dialog.getByRole('button', { name: 'Verde' }).click();
-      await dialog.getByRole('button', { name: 'Guardar' }).click();
-      await expect(calendarItem(page, /^Monitoría.*Martes de 10:00 a 12:00/)).toBeVisible();
-      await pickColor(page, 'Monitoría', 'Morado');
-      await page.reload();
-      await calendarItem(page, /^Monitoría/).click();
-      await dialog.getByRole('button', { name: 'Eliminar' }).click();
-      await expect(calendarItem(page, /./)).toHaveCount(0);
+      // R081: sin nada en el horario, lo primero es buscar.
+      await expect(page.getByRole('tab', { name: 'Buscar materias' })).toHaveAttribute('aria-selected', 'true');
+      await expect(page.getByRole('tab', { name: 'Mis materias (0)' })).toBeVisible();
     });
 
     test.describe('rechazos', () => {
@@ -107,22 +78,24 @@ for (const mode of MODES) {
         const requests = watchRequests(page);
         for (const [subject, code, reason] of [['Ergonomía', '015-83', 'El horario suma 23 créditos y el máximo por semestre es 21'],
           ['Cálculo Integral', '020-83', /Cálculo Integral \(9-11 h\) se cruza con .* el lunes|El horario suma/]]) {
-          const card = await openResult(page, subject);
-          const button = card.getByRole('button', { name: `Agregar ${subject}, grupo ${code}` });
-          await expect(card.getByText(reason).first()).toBeVisible();
+          const button = group(await openResult(page, subject), code);
+          await expect(button).toContainText('No se puede');
+          await expect(button).toContainText(reason);
           await expect(button).toHaveAttribute('aria-disabled', 'true');
+          // `force` no espera a que la ficha termine de abrirse.
+          await settled(page);
           await button.click({ force: true });
           await expect(notice(page, reason)).toBeVisible();
         }
         await credits(page, 21);
-        await expect(page.getByRole('table').getByRole('rowheader')).toHaveCount(FULL.length);
+        await expect(page.getByRole('tab', { name: `Mis materias (${FULL.length})` })).toBeVisible();
         expect(requests.filter((text) => /groups$|validate/.test(text) && text.startsWith('POST'))).toEqual([]);
       });
 
       test('lo que rechaza el servidor muestra el motivo y no cambia el horario', async ({ page, request }) => {
         const account = await openPlanner(page, request, mode);
-        const card = await openResult(page, 'Cálculo Diferencial');
-        await expect(card.getByRole('button', { name: /grupo 020-82/ })).toBeEnabled();
+        const found = await openResult(page, 'Cálculo Diferencial');
+        await expect(group(found, '020-82')).toContainText('Compatible');
         // Mientras tanto, otra pestaña agrega la misma materia.
         if (account) {
           const [{ id }] = await account.call('GET', '/schedules');
@@ -132,19 +105,10 @@ for (const mode of MODES) {
           const data = JSON.stringify(await guestData(request, [CALCULUS]));
           await page.evaluate((text) => localStorage.setItem('nexo.guest', text), data);
         }
-        await card.getByRole('button', { name: /grupo 020-82/ }).click();
+        await group(found, '020-82').click();
         await expect(notice(page, /Cálculo Diferencial ya está en el horario/)).toBeVisible();
-        await expect(page.getByText('Tu horario está vacío.')).toBeVisible();
-        // Un bloque que se cruza deja el error dentro del diálogo, sin perder lo escrito.
-        await page.reload();
-        await page.getByRole('button', { name: 'Bloque personal' }).click();
-        const dialog = page.getByRole('dialog');
-        await dialog.getByLabel('Nombre').fill('Trabajo');
-        await dialog.getByLabel('Inicio').selectOption('0:00');
-        await dialog.getByLabel('Fin').selectOption('24:00');
-        await dialog.getByRole('button', { name: 'Agregar' }).click();
-        await expect(dialog.getByRole('alert')).toContainText('se cruza con');
-        await expect(dialog.getByLabel('Nombre')).toHaveValue('Trabajo');
+        await credits(page, 0);
+        await expect(calendarItem(page, /./)).toHaveCount(0);
       });
     });
   });
@@ -160,7 +124,8 @@ test('R072: una materia sin créditos avisa que hay que confirmar el límite', a
   await expect(page.getByRole('article').first()).toContainText('Créditos sin registrar');
   await addSubject(page, ...CALCULUS);
   await expect(page.getByText('1 materia sin créditos registrados: confirma el límite en el SGA.')).toBeVisible();
-  await expect(row(page, 'Cálculo Diferencial')).toContainText('Sin registrar');
+  await openTab(page, 'Mis materias (1)');
+  await expect(card(page, 'Cálculo Diferencial')).toContainText('Créditos sin registrar');
 });
 
 test('con cuenta: crear hasta cinco horarios, cambiar, renombrar y eliminar', async ({ page, account }) => {
@@ -172,31 +137,36 @@ test('con cuenta: crear hasta cinco horarios, cambiar, renombrar y eliminar', as
   await dialog.getByRole('button', { name: 'Crear' }).click();
   const title = page.getByRole('heading', { level: 1 });
   await expect(title).toHaveText('Primero');
-  await expect(page.getByLabel('Notas')).toHaveValue('Con notas');
+  await openTab(page, 'Mis materias (0)');
+  await expect(page.getByRole('textbox', { name: 'Notas', exact: true })).toHaveValue('Con notas');
   for (const name of ['Dos', 'Tres', 'Cuatro']) await account.schedule(name);
   await page.reload();
-  await page.getByRole('button', { name: 'Nuevo' }).click();
+  const choose = async (name) => {
+    await page.getByRole('button', { name: 'Horarios', exact: true }).click();
+    await page.getByRole('menuitem', { name }).click();
+  };
+  await choose(/^Nuevo horario Tienes 4 de 5/);
   await expect(dialog.getByLabel('Nombre')).toHaveValue('Horario 5');
   await page.keyboard.press('Enter');
   await expect(title).toHaveText('Horario 5');
-  await expect(page.getByText('5 de 5 horarios')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Nuevo' })).toBeDisabled();
+  // Con cinco, la opción sigue ahí y explica por qué no se puede.
+  await choose(/^Nuevo horario Ya tienes 5/);
+  await expect(notice(page, 'Ya tienes 5 horarios en este semestre.')).toBeVisible();
+  await expect(dialog).toHaveCount(0);
 
-  await page.getByRole('button', { name: 'Cambiar', exact: true }).click();
-  await page.getByRole('menuitem', { name: /^Tres/ }).click();
+  await choose(/^Tres/);
   await expect(title).toHaveText('Tres');
-  await page.getByRole('button', { name: 'Renombrar horario' }).click();
+  await choose('Renombrar «Tres»');
   await dialog.getByLabel('Nombre').fill('Plan B');
   await page.keyboard.press('Enter');
   await expect(title).toHaveText('Plan B');
   await page.reload();
   await expect(title).toHaveText('Plan B');
-  await page.getByRole('button', { name: 'Eliminar horario' }).click();
+  await choose('Eliminar «Plan B»');
   await expect(dialog).toContainText('Se borra «Plan B»');
   await expect(dialog.getByRole('button', { name: 'Cancelar' })).toBeFocused();
   await dialog.getByRole('button', { name: 'Eliminar horario' }).click();
   await expect(title).not.toHaveText('Plan B');
-  await expect(page.getByText('4 de 5 horarios')).toBeVisible();
   expect((await account.call('GET', '/schedules')).map(({ name }) => name).sort()).toEqual(['Cuatro', 'Dos', 'Horario 5', 'Primero']);
 });
 
@@ -204,26 +174,179 @@ test.describe('con la API caída', () => {
   test.use({ allowed: [/Failed to load resource/] });
   test('el invitado puede quitar, recolorear y escribir notas; agregar explica el problema', async ({ page, request }) => {
     await openPlanner(page, request, 'invitado', [CALCULUS], [WORK]);
-    const card = await openResult(page, 'Ergonomía');
-    await expect(card.getByRole('button', { name: /^Agregar/ }).first()).toBeEnabled();
+    const found = await openResult(page, 'Ergonomía');
+    await expect(group(found, '015-81')).toContainText('Compatible');
     await page.route('**/api/**', (route) => route.abort());
-    await pickColor(page, 'Cálculo Diferencial', 'Verde');
-    await page.getByLabel('Notas').fill('Sin red');
-    await page.getByRole('button', { name: 'Guardar notas' }).click();
-    await expect(notice(page, 'Notas guardadas.')).toBeVisible();
-    await card.getByRole('button', { name: /^Agregar/ }).first().click();
+    await group(found, '015-81').click();
     await expect(notice(page, /conexión/)).toBeVisible();
     // La vista previa no cambia el alto del calendario: si lo hiciera, la página se correría bajo el cursor.
-    const height = () => page.getByRole('group', { name: /^Calendario de/ }).evaluate((element) => element.offsetHeight);
+    const height = () => page.locator('[data-calendar]').evaluate((element) => element.offsetHeight);
     const before = await height();
-    await card.getByRole('button', { name: /^Agregar/ }).first().hover();
+    await group(found, '015-81').hover();
     await expect(page.locator('[data-preview]')).toHaveCount(2);
     expect(await height()).toBe(before);
+
+    await openTab(page, 'Mis materias (1)');
+    await pickColor(page, 'Cálculo Diferencial', 'Verde');
+    await page.getByLabel('Notas').fill('Sin red');
+    await expect(page.getByText('Guardado', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Quitar Cálculo Diferencial' }).click();
     await expect(notice(page, 'Materia quitada.')).toBeVisible();
     await page.getByRole('button', { name: 'Editar Trabajo' }).click();
-    await page.getByRole('dialog').getByRole('button', { name: 'Eliminar' }).click();
-    await expect(page.getByText('Tu horario está vacío.')).toBeVisible();
+    await page.getByRole('button', { name: 'Eliminar' }).click();
+    await expect(notice(page, 'Trabajo eliminado.')).toBeVisible();
+    await expect(calendarItem(page, /./)).toHaveCount(0);
     await expect(page.getByLabel('Notas')).toHaveValue('Sin red');
   });
+});
+
+test.describe('R160: color con vista previa', () => {
+  const NAME = 'Cálculo Diferencial';
+  const popover = (page) => page.getByRole('dialog', { name: `Color de ${NAME}` });
+
+  test('un color de la paleta se ve en el calendario con el cursor y con el teclado, y se va al retirarlos', async ({ page, request }) => {
+    await openPlanner(page, request, 'cuenta', [CALCULUS], [{ ...WORK, color: '#ABEBC6' }]);
+    const requests = watchRequests(page);
+    const original = await look(page, NAME);
+    await swatch(page, NAME).click();
+    // Los que ya se usan dicen quién los usa.
+    const green = popover(page).getByRole('button', { name: 'Verde, ya lo usa Trabajo' });
+    await green.hover();
+    await expect.poll(() => look(page, NAME)).toBe(await shade(green));
+    await popover(page).getByText('Con punto: ya está en uso.').hover();
+    await expect.poll(() => look(page, NAME)).toBe(original);
+    const yellow = popover(page).getByRole('button', { name: 'Amarillo' });
+    for (let index = 0; index < 8 && !(await yellow.evaluate((element) => element === document.activeElement)); index++) await page.keyboard.press('Tab');
+    await expect(yellow).toBeFocused();
+    await expect.poll(() => look(page, NAME)).toBe(await shade(yellow));
+    expect(changes(requests)).toEqual([]);
+    const picked = await shade(yellow);
+    await page.keyboard.press('Enter');
+    await expect(notice(page, 'Color cambiado.')).toBeVisible();
+    await expect(popover(page)).toHaveCount(0);
+    await expect(swatch(page, NAME)).toBeFocused();
+    expect(changes(requests)).toHaveLength(1);
+    expect(await look(page, NAME)).toBe(picked);
+  });
+
+  test('«Otro color»: el calendario cambia mientras se elige, junto al anterior, y queda al confirmarlo', async ({ page, request }) => {
+    await openPlanner(page, request, 'cuenta', [CALCULUS]);
+    const requests = watchRequests(page);
+    const original = await look(page, NAME);
+    await swatch(page, NAME).click();
+    await popover(page).getByRole('button', { name: 'Otro color' }).click();
+    const samples = () => popover(page).locator('div').filter({ hasText: /^AntesNuevo$/ }).last().locator('span > span').evaluateAll((dots) =>
+      dots.map((dot) => getComputedStyle(dot).backgroundColor));
+    await popover(page).getByRole('slider', { name: 'Tono' }).fill('120');
+    const shades = popover(page).getByRole('slider', { name: 'Intensidad' });
+    await shades.focus();
+    for (const key of ['ArrowRight', 'ArrowRight', 'ArrowDown']) await page.keyboard.press(key);
+    await expect.poll(async () => (await samples())[1]).toBe(await look(page, NAME));
+    const chosen = await look(page, NAME);
+    expect([(await samples())[0], chosen === original]).toEqual([original, false]);
+    // También con el cursor.
+    const area = await shades.boundingBox();
+    await page.mouse.click(area.x + area.width * 0.8, area.y + area.height * 0.3);
+    await expect.poll(() => look(page, NAME)).not.toBe(chosen);
+    const last = await look(page, NAME);
+    expect(changes(requests)).toEqual([]);
+    await popover(page).getByRole('button', { name: 'Usar este color' }).click();
+    await expect(notice(page, 'Color cambiado.')).toBeVisible();
+    await page.reload();
+    await expect(calendarItem(page, /./)).toHaveCount(2);
+    expect(await look(page, NAME)).toBe(last);
+  });
+
+  test('cancelar, Escape y un clic afuera vuelven al color anterior sin guardar nada', async ({ page, request }) => {
+    await openPlanner(page, request, 'cuenta', [CALCULUS]);
+    const requests = watchRequests(page);
+    const original = await look(page, NAME);
+    for (const leave of [() => popover(page).getByRole('button', { name: 'Cancelar' }).click(), () => page.keyboard.press('Escape'),
+      () => page.getByRole('heading', { level: 1 }).click()]) {
+      await swatch(page, NAME).click();
+      await popover(page).getByRole('button', { name: 'Otro color' }).click();
+      await popover(page).getByRole('slider', { name: 'Tono' }).fill('20');
+      await expect.poll(() => look(page, NAME)).not.toBe(original);
+      await leave();
+      await expect(popover(page)).toHaveCount(0);
+      await expect.poll(() => look(page, NAME)).toBe(original);
+    }
+    expect(changes(requests)).toEqual([]);
+  });
+});
+
+test.describe('R161: esperas, errores y notas', () => {
+  test.use({ allowed: [/status of 500/] });
+  const failure = { status: 500, json: { message: 'Falla de prueba.' } };
+
+  test('una búsqueda lenta dice que está buscando y conserva los resultados anteriores', async ({ page, request }) => {
+    await openPlanner(page, request, 'invitado');
+    const found = page.getByRole('article');
+    await expect(found).toHaveCount(30);
+    await page.route(/subjects\?.*q=ergo/, async (route) => {
+      await new Promise((resolve) => { setTimeout(resolve, 1200); });
+      await route.continue();
+    });
+    await (await openSearch(page)).fill('ergo');
+    await expect(page.getByText('Buscando…')).toBeVisible();
+    await expect(found).toHaveCount(30);
+    await expect(found).toHaveCount(1);
+    await expect(page.getByText('Buscando…')).toHaveCount(0);
+  });
+
+  test('una vista que tarda en descargarse dice que está cargando', async ({ page }) => {
+    await page.goto('/');
+    await page.route('**/assets/*.js', async (route) => {
+      await new Promise((resolve) => { setTimeout(resolve, 1200); });
+      await route.continue();
+    });
+    await page.getByRole('navigation').getByRole('link', { name: 'Guía SGA' }).click();
+    await expect(page.getByText('Cargando…')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Guía de inscripción en el SGA');
+    await expect(page.getByText('Cargando…')).toHaveCount(0);
+  });
+
+  for (const mode of MODES) {
+    test(`una nota se guarda al cambiar de vista y sigue ahí al volver (${mode})`, async ({ page, request }) => {
+      await openPlanner(page, request, mode, [CALCULUS]);
+      await page.getByLabel('Notas').pressSequentially('Hablar con la coordinación');
+      await page.getByRole('navigation').getByRole('link', { name: 'Guía SGA' }).click();
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Guía de inscripción en el SGA');
+      await page.getByRole('navigation').getByRole('link', { name: 'Planificador' }).click();
+      await expect(page.getByLabel('Notas')).toHaveValue('Hablar con la coordinación');
+      await page.reload();
+      await expect(page.getByLabel('Notas')).toHaveValue('Hablar con la coordinación');
+    });
+  }
+
+  test('una nota que no se pudo guardar dice por qué, conserva el texto y se puede reintentar', async ({ page, request }) => {
+    await openPlanner(page, request, 'cuenta', [CALCULUS]);
+    const saving = (url) => /\/schedules\/\d+$/.test(url.pathname);
+    await page.route(saving, (route) => (route.request().method() === 'PATCH' ? route.fulfill(failure) : route.continue()));
+    await page.getByLabel('Notas').fill('No me pierdas');
+    await expect(page.getByRole('alert').filter({ hasText: 'No se guardó: Falla de prueba. Lo que escribiste sigue aquí.' })).toBeVisible();
+    await expect(page.getByLabel('Notas')).toHaveValue('No me pierdas');
+    await page.unroute(saving);
+    await page.getByRole('button', { name: 'Reintentar' }).click();
+    await expect(page.getByText('Guardado', { exact: true })).toBeVisible();
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByLabel('Notas')).toHaveValue('No me pierdas');
+  });
+
+  for (const [width, height] of [[1024, 768], [1280, 800], [1920, 1080]]) {
+    test(`a ${width} px un aviso no tapa la columna ni el calendario`, async ({ page, request }) => {
+      await page.setViewportSize({ width, height });
+      await openPlanner(page, request, 'invitado', FULL);
+      await pickColor(page, 'Análisis de Sistemas', 'Amarillo');
+      // El aviso termina de entrar y la columna de acortarse.
+      await settled(page);
+      const toast = await notice(page, 'Color cambiado.').boundingBox();
+      for (const part of [page.getByRole('tabpanel', { name: /^Mis materias/ }), page.locator('[data-calendar]')]) {
+        const box = await part.boundingBox();
+        const apart = toast.x >= box.x + box.width || toast.x + toast.width <= box.x || toast.y >= box.y + box.height || toast.y + toast.height <= box.y;
+        expect(apart, JSON.stringify({ toast, box })).toBe(true);
+      }
+    });
+  }
 });

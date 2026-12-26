@@ -1,15 +1,16 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { SQL_EXECUTOR, type SqlExecutor, type SqlQuery } from '../database/sql-executor.js';
 import type {
-  CampusView, ElectiveType, GroupDetail, GroupView, PlanSubjectView, PlanVersion, SemesterView,
-  StudyPlanView, SubjectInfo,
+  CampusView, ElectiveType, GroupDetail, GroupView, PlanSubjectView, SemesterView,
+  StudyPlanListItem, StudyPlanView, SubjectInfo,
 } from './catalog.types.js';
+import { planMembers } from './plan-members.js';
 
 type Row = Record<string, unknown>;
 const num = (value: unknown): number => Number(value);
 const numOrNull = (value: unknown): number | null => value === null || value === undefined ? null : Number(value);
 
-/** Minúsculas, sin tildes y con comodines de LIKE escapados. */
+/** Palabras de la búsqueda, listas para LIKE: en minúsculas, sin tildes y con sus comodines escapados. Solo cuentan las seis primeras. */
 export function searchTerms(q: string | undefined): string[] {
   if (!q) return [];
   return q.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
@@ -46,6 +47,7 @@ function groupsFrom(rows: Row[]): Map<number, GroupView> {
 const SUBJECT_COLUMNS = `s.id AS subject_id, s.internal_code, s.snies_code, s.name AS subject_name, s.credits`;
 const GROUP_COLUMNS = `g.id AS group_id, g.code AS group_code, g.teacher, g.semester_id, g.subject_id,
   cs.day, cs.start_hour, cs.end_hour, cs.room, c.id AS campus_id, c.name AS campus_name`;
+const PLAN_COLUMNS = 'p.id, p.code, p.name, p.faculty, p.number, p.is_current, p.incomplete_to';
 const GROUP_JOINS = `LEFT JOIN course_sessions cs ON cs.group_id = g.id LEFT JOIN campuses c ON c.id = cs.campus_id`;
 
 @Injectable()
@@ -73,30 +75,46 @@ export class CatalogRepository {
       address: (r.address as string) ?? null }));
   }
 
-  async listStudyPlans(): Promise<StudyPlanView[]> {
-    const rows = await this.sql.query<Row>(
-      'SELECT id, code, name, faculty, version FROM study_plans ORDER BY faculty, name, code, version DESC');
-    return rows.map((r) => this.plan(r));
+  /**
+   * Carreras y planes en una lista plana: cada carrera, y enseguida sus planes con el vigente primero (D171). Las sedes
+   * salen de los grupos que abre la carrera en ese semestre, así que siempre son las de la oferta cargada (R166).
+   */
+  async listStudyPlans(semesterId: number | null): Promise<StudyPlanListItem[]> {
+    const rows = await this.sql.query<Row>(`SELECT ${PLAN_COLUMNS}, o.campus_ids
+      FROM study_plans p
+      LEFT JOIN study_plans career ON career.code = p.code AND career.number IS NULL
+      LEFT JOIN (SELECT g.project_code, array_agg(DISTINCT cs.campus_id) AS campus_ids
+        FROM course_groups g JOIN course_sessions cs ON cs.group_id = g.id
+        WHERE g.semester_id = $1::bigint AND cs.campus_id IS NOT NULL
+        GROUP BY g.project_code) o ON o.project_code = p.code
+      ORDER BY p.faculty, career.name, p.code, p.number IS NOT NULL, p.is_current DESC, p.number DESC`, [semesterId]);
+    return rows.map((r) => ({ ...this.plan(r),
+      campusIds: ((r.campus_ids as unknown[] | null) ?? []).map(Number).sort((a, b) => a - b) }));
   }
 
   async findStudyPlan(id: number, db: SqlQuery = this.sql): Promise<StudyPlanView | null> {
-    const rows = await db.query<Row>('SELECT id, code, name, faculty, version FROM study_plans WHERE id = $1', [id]);
+    const rows = await db.query<Row>(`SELECT ${PLAN_COLUMNS} FROM study_plans p WHERE p.id = $1`, [id]);
     return rows[0] ? this.plan(rows[0]) : null;
   }
 
-  /** Pensum de un plan, ordenado por nivel. */
+  /** Materias de un plan o de una carrera: por semestre si hay un plan guía, con las que no están en él al final (D170). */
   async listPlanSubjects(studyPlanId: number, db: SqlQuery = this.sql): Promise<SubjectInfo[]> {
-    const rows = await db.query<Row>(`SELECT ${SUBJECT_COLUMNS}, ps.elective_type, ps.level
-      FROM plan_subjects ps JOIN subjects s ON s.id = ps.subject_id
-      WHERE ps.study_plan_id = $1 ORDER BY ps.level NULLS LAST, s.name`, [studyPlanId]);
+    const rows = await db.query<Row>(`WITH ${planMembers('ARRAY[$1::bigint]')}
+      SELECT ${SUBJECT_COLUMNS}, m.elective_type, m.level
+      FROM members m JOIN subjects s ON s.id = m.subject_id
+      ORDER BY m.position IN (0, 300), CASE WHEN m.position NOT IN (0, 300) THEN m.level END NULLS LAST, s.name`, [studyPlanId]);
     return rows.map(subjectFrom);
   }
 
-  /** Prerrequisitos del plan, por id de la materia que los pide (R134). */
+  /** Prerrequisitos por id de la materia que los pide (R134). En una carrera, solo los que coinciden en sus planes. */
   async listPrerequisites(studyPlanId: number): Promise<Map<number, PlanSubjectView['prerequisites']>> {
-    const rows = await this.sql.query<Row>(`SELECT r.subject_id AS requires, s.id, s.internal_code, s.name
-      FROM plan_prerequisites r JOIN subjects s ON s.id = r.prerequisite_id
-      WHERE r.study_plan_id = $1 ORDER BY s.name, s.internal_code`, [studyPlanId]);
+    const rows = await this.sql.query<Row>(`WITH ${planMembers('ARRAY[$1::bigint]')},
+      agreed AS (SELECT m.subject_id, (SELECT CASE WHEN count(DISTINCT x.ids) = 1 THEN min(x.ids) END FROM (
+          SELECT ARRAY(SELECT r.prerequisite_id FROM plan_prerequisites r
+            WHERE r.study_plan_id = plan AND r.subject_id = m.subject_id ORDER BY 1) AS ids FROM unnest(m.sources) AS plan) x) AS ids
+        FROM members m)
+      SELECT a.subject_id AS requires, s.id, s.internal_code, s.name
+      FROM agreed a JOIN subjects s ON s.id = ANY(a.ids) ORDER BY s.name, s.internal_code`, [studyPlanId]);
     const bySubject = new Map<number, PlanSubjectView['prerequisites']>();
     for (const row of rows) {
       const list = bySubject.get(num(row.requires)) ?? [];
@@ -106,13 +124,16 @@ export class CatalogRepository {
     return bySubject;
   }
 
-  /** Grupos con su asignatura; el tipo de electiva se resuelve respecto de studyPlanId. */
+  /** Grupos con su asignatura. El tipo y el semestre son los de `studyPlanId`, un plan o una carrera; null si no hay. */
   async findGroups(groupIds: number[], studyPlanId: number | null, db: SqlQuery = this.sql): Promise<GroupDetail[]> {
     if (groupIds.length === 0) return [];
-    const rows = await db.query<Row>(`SELECT ${GROUP_COLUMNS}, ${SUBJECT_COLUMNS}, ps.elective_type, ps.level
+    const members = planMembers('ARRAY[$2::bigint]', 'ps.subject_id IN (SELECT subject_id FROM course_groups WHERE id = ANY($1::bigint[]))');
+    const rows = await db.query<Row>(`WITH ${members}
+      SELECT ${GROUP_COLUMNS}, ${SUBJECT_COLUMNS}, m.level,
+        CASE WHEN $2::bigint IS NULL AND s.common_elective THEN 'EXTRINSECA' ELSE m.elective_type END AS elective_type
       FROM course_groups g
       JOIN subjects s ON s.id = g.subject_id
-      LEFT JOIN plan_subjects ps ON ps.subject_id = s.id AND ps.study_plan_id = $2::bigint
+      LEFT JOIN members m ON m.subject_id = s.id
       ${GROUP_JOINS}
       WHERE g.id = ANY($1::bigint[])
       ORDER BY g.id, cs.day, cs.start_hour`, [groupIds, studyPlanId]);
@@ -123,6 +144,6 @@ export class CatalogRepository {
 
   private plan(r: Row): StudyPlanView {
     return { id: num(r.id), code: String(r.code), name: String(r.name), faculty: String(r.faculty),
-      version: r.version as PlanVersion };
+      number: numOrNull(r.number), current: Boolean(r.is_current), incompleteTo: numOrNull(r.incomplete_to) };
   }
 }

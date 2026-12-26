@@ -1,5 +1,6 @@
 import { useSession } from '../../state/context.ts';
 import { Button } from '../../ui/Button.tsx';
+import { useLate } from '../../ui/useLate.ts';
 import { Heading } from '../frame/Heading.tsx';
 import frame from '../frame/frame.module.css';
 import { useAccount } from './AccountDialogs.tsx';
@@ -8,6 +9,7 @@ import { useAccount } from './AccountDialogs.tsx';
 export function LoginRequired({ title, message }: { title: string; message: string }) {
   const { ready } = useSession();
   const account = useAccount();
+  const late = useLate(!ready);
   return (
     <div className={frame.page}>
       <Heading title={title} />
@@ -21,7 +23,7 @@ export function LoginRequired({ title, message }: { title: string; message: stri
             </div>
           </div>
         )
-        : <p className={frame.muted} role="status">Cargando…</p>}
+        : <p className={frame.muted} role="status">{late && 'Cargando…'}</p>}
     </div>
   );
 }

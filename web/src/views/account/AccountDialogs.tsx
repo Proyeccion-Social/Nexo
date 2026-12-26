@@ -1,5 +1,7 @@
 import { createContext, lazy, Suspense, useContext, useMemo, useState, type ReactNode } from 'react';
+import { expired } from '../../state/expired.ts';
 import { session } from '../../state/session.ts';
+import { useStore } from '../../state/store.ts';
 import type { ReportTarget } from '../reports/ReportDialog.tsx';
 import { LoginDialog } from './LoginDialog.tsx';
 import { RegisterDialog } from './RegisterDialog.tsx';
@@ -20,7 +22,10 @@ export const useAccount = () => useContext(Account);
 
 /** Muestra los diálogos de la cuenta sobre la vista actual. Solo hay uno abierto a la vez. */
 export function AccountDialogs({ children }: { children: ReactNode }) {
-  const [open, setOpen] = useState<'login' | 'register' | null>(null);
+  const [asked, setOpen] = useState<'login' | 'register' | null>(null);
+  // Una sesión vencida pide ingresar aunque nadie lo haya pedido.
+  const { reason } = useStore(expired);
+  const open = asked ?? (reason ? 'login' : null);
   // Se conserva mientras la persona ingresa, para volver al formulario con lo que iba a reportar.
   const [report, setReport] = useState<{ target?: ReportTarget } | null>(null);
   const [sent, setSent] = useState(0);
@@ -29,12 +34,13 @@ export function AccountDialogs({ children }: { children: ReactNode }) {
   }), [sent]);
   function close(): void {
     setOpen(null);
+    expired.set({ reason: null });
     if (!session.get().user) setReport(null);
   }
   return (
     <Account value={actions}>
       {children}
-      {open === 'login' && <LoginDialog onClose={close} onRegister={actions.register} />}
+      {open === 'login' && <LoginDialog reason={reason} onClose={close} onRegister={actions.register} />}
       {open === 'register' && <RegisterDialog onClose={close} onLogin={actions.login} />}
       {report && open === null && (
         <Suspense>

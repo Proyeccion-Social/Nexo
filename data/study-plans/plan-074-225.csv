@@ -1,0 +1,100 @@
+codigo,nombre,snies,creditos,semestre,tipo,prerrequisitos
+1,Cálculo Diferencial,,4,1,NINGUNA,
+4,Cátedra Francisco José de Caldas,,1,1,NINGUNA,
+9,Álgebra Lineal,,3,1,NINGUNA,
+1054,Producción y Comprensión de Textos I,,3,1,NINGUNA,
+1406,Geometría Descriptiva,,2,1,NINGUNA,
+1407,Introducción a la Tecnología Mecánica,,1,1,NINGUNA,
+1408,Química de los Materiales,,3,1,NINGUNA,
+9904,Segunda Lengua I - Francés,,2,2,NINGUNA,
+9907,Segunda Lengua I - Alemán,,2,2,NINGUNA,
+9910,Segunda Lengua I - Italiano,,2,2,NINGUNA,
+9913,Segunda Lengua I - Portugués,,2,2,NINGUNA,
+9916,Segunda Lengua I - Mandarín,,2,2,NINGUNA,
+3,Física I: Mecánica Newtoniana,,3,2,NINGUNA,
+7,Cálculo Integral,,3,2,NINGUNA,1
+1056,Producción y comprensión de Textos II,,2,2,NINGUNA,1054
+1060,Ciencia Tecnología y Sociedad,,2,2,NINGUNA,
+1410,Taller 1,,1,2,NINGUNA,
+1411,Dibujo Técnico,,2,2,NINGUNA,1406
+1415,Metalografia,,3,2,NINGUNA,1408
+9902,Segunda Lengua II - Ingles,,2,3,NINGUNA,9901
+9905,Segunda Lengua II - Francés,,2,3,NINGUNA,
+9908,Segunda Lengua II - Alemán,,2,3,NINGUNA,
+9911,Segunda Lengua II - Italiano,,2,3,NINGUNA,
+9914,Segunda Lengua II - Portugués,,2,3,NINGUNA,9913
+9917,Segunda Lengua II - Mandarín,,2,3,NINGUNA,
+13,Física II: Electromagnetismo,,3,3,NINGUNA,3
+16,Cálculo Multivariado,,3,3,NINGUNA,7
+1075,Ética y Sociedad,,2,3,NINGUNA,
+1419,Taller II,,1,3,NINGUNA,1410
+1420,Materiales no Metalicos,,2,3,NINGUNA,1415
+1421,Estatica,,3,3,NINGUNA,3
+9903,Segunda Lengua III - Inglés,,2,4,NINGUNA,9902
+9906,Segunda Lengua III - Francés,,2,4,NINGUNA,
+9909,Segunda Lengua III - Alemán,,2,4,NINGUNA,
+9912,Segunda Lengua III - Italiano,,2,4,NINGUNA,
+9915,Segunda Lengua III - Portugués,,2,4,NINGUNA,9914
+9918,Segunda Lengua III - Mandarín,,2,4,NINGUNA,
+88,Ecuaciones Diferenciales,,3,4,NINGUNA,16
+1072,Administración,,3,4,NINGUNA,
+1426,Termodinámica,,3,4,NINGUNA,3
+1427,Taller III,,1,4,NINGUNA,1419
+1428,Física III: Ondas y Física Moderna,,3,4,NINGUNA,13
+1431,Dinamica,,3,4,NINGUNA,1421
+1413,Metodologías de Diseño,,3,5,INTRINSECA,
+1414,Corrosión,,3,5,INTRINSECA,
+1416,Tratamientos Térmicos,,3,5,INTRINSECA,
+1417,Neumática y Electroneumática,,3,5,INTRINSECA,
+1418,Hidraúlica y Electrohidraúlica,,3,5,INTRINSECA,
+1422,Introducción al Estudio del Automovil,,3,5,INTRINSECA,
+1423,Introducción a los Elementos Finitos,,3,5,INTRINSECA,
+1425,Sistemas de Acondicionamiento Pasivo,,3,5,INTRINSECA,
+1454,Fundamentos de CAE,,3,5,INTRINSECA,"16;1436"
+1455,Controladores Lógicos Programables PLCs,,3,5,INTRINSECA,
+1456,Taller de Soldadura,,3,5,INTRINSECA,
+1457,Introducción a la Transferencia de Calor,,3,5,INTRINSECA,
+1460,Energías Renovables,,3,5,INTRINSECA,
+1848,Ergonomía,,3,5,INTRINSECA,
+1849,CAD Avanzado,,3,5,INTRINSECA,
+1850,Montajes Industriales,,3,5,INTRINSECA,
+1851,Recipientes a Presión,,3,5,INTRINSECA,
+1852,Mediciones Industriales,,3,5,INTRINSECA,
+1853,Nuevos Materiales,,3,5,INTRINSECA,
+1854,Control Automático de Procesos,,3,5,INTRINSECA,
+1855,Análisis Estructural de Aeronaves,,3,5,INTRINSECA,
+1856,Introducción al Análisis de Falla,,3,5,INTRINSECA,
+1857,Tecnologías de Manufactura Flexible,,3,5,INTRINSECA,
+1858,Instalaciones para Hidrocarburos,,3,5,INTRINSECA,
+1859,Sistemas Térmicos Solares,,3,5,INTRINSECA,
+1860,Biocombustibles,,3,5,INTRINSECA,
+1861,Motores de Combustión Interna,,3,5,INTRINSECA,
+1862,Tecnologías de Invernaderos I,,3,5,INTRINSECA,
+1863,Aplicacion de Tubos de Calor para Refrigeración,,3,5,INTRINSECA,
+1864,Ventilación Natural en Edificaciones,,3,5,INTRINSECA,
+1432,Introducción a la Programación y a los Métodos Numéricos,,3,5,INTRINSECA,1
+1435,Geometria Euclidiana,,3,5,INTRINSECA,
+1452,Oscilaciones y Ondas,,3,5,INTRINSECA,3
+1453,Herramientas Informáticas en Matemáticas y Física,,3,5,INTRINSECA,1
+1459,Temas de Optimización,,3,5,INTRINSECA,
+1841,Teoría de Conjuntos,,3,5,INTRINSECA,
+1842,Probabilidad,,3,5,INTRINSECA,
+1843,Edición de Textos Matemáticos con Latex,,3,5,INTRINSECA,
+1844,Matemáticas Financieras,,3,5,INTRINSECA,
+1845,Geometría Analítica,,3,5,INTRINSECA,
+1846,Física Óptica,,3,5,INTRINSECA,
+1847,Introducción a la Astronomía,,3,5,INTRINSECA,
+12,Cátedra Democracia y Ciudadanía,,1,5,NINGUNA,
+1409,Mantenimiento,,2,5,NINGUNA,
+1429,Electiva de Ciencias básicas I,,3,5,INTRINSECA,
+1433,Mecanica de Fluidos,,3,5,NINGUNA,1421
+1434,Electiva Tecnica,,3,5,INTRINSECA,
+1436,Resistencia de Materiales,,3,5,NINGUNA,1421
+1438,Mecanismos,,3,5,NINGUNA,1431
+1439,Lógica Proposicional,,3,6,INTRINSECA,
+1444,Procesos de Diseño Mecánico,,3,6,INTRINSECA,
+1082,Cátedra de Contexto,,1,6,NINGUNA,
+1441,Diseño de Elementos,,3,6,NINGUNA,1436
+1442,Dibujo de Máquinas,,2,6,NINGUNA,1436
+1443,Electrotecnia,,2,6,NINGUNA,13
+1446,Trabajo de Grado Tecnológico,,2,6,NINGUNA,

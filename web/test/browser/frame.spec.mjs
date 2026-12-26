@@ -1,4 +1,4 @@
-import { expect, test } from './support.mjs';
+import { expect, openPlanner, test } from './support.mjs';
 
 const VIEWS = [
   ['/', 'Arma tu horario antes de inscribirlo', 'Inicio'], ['/planificador', 'Horario de invitado', 'Planificador'],
@@ -84,6 +84,21 @@ test('R059: la guía conserva sus seis pasos y /terminos muestra los cuatro tér
   await page.goto('/terminos');
   await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(4);
 });
+
+for (const session of ['sin sesión', 'con sesión']) {
+  test(`R081: ${session}, los enlaces quedan en el centro de la cabecera en todas las vistas`, async ({ page, request }) => {
+    if (session === 'con sesión') await openPlanner(page, request, 'cuenta');
+    for (const width of [1024, 1366, 1920]) {
+      await page.setViewportSize({ width, height: 800 });
+      for (const [path] of VIEWS) {
+        await page.goto(path);
+        await expect(heading(page)).toBeVisible();
+        const [header, nav] = [await page.getByRole('banner').boundingBox(), await page.getByRole('navigation', { name: 'Principal' }).boundingBox()];
+        expect(Math.abs(nav.x + nav.width / 2 - (header.x + header.width / 2)), `${path} a ${width} px`).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+}
 
 test('en el celular la navegación está en el menú', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
