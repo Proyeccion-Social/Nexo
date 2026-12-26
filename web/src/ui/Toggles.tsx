@@ -4,7 +4,7 @@ import styles from './Toggles.module.css';
 
 interface TogglesProps<T> {
   label: string;
-  /** `hint` va después del texto, más pequeño. `spoken` es cómo se lee, si el texto va abreviado. */
+  /** `hint` va después del texto, más pequeño. `spoken` es cómo se lee, si el texto va abreviado, y empieza por él: «Lun, lunes». */
   options: { value: T; text: string; hint?: string; spoken?: string }[];
   /** Vacío es «sin filtrar». */
   value: T[];

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4,
+  "revision": 5,
   "plan_revision": 1,
   "tasks": [
     {
@@ -522,9 +522,19 @@
         "«Que quepan en mi horario» funciona con cuenta y sin ella, y al cambiar el horario la lista no vuelve al comienzo.",
         "Lo que se crea o cambia queda documentado como dice T026."
       ],
-      "status": "pending",
-      "evidence": [],
-      "history": [],
+      "status": "done",
+      "evidence": [
+        "filters.spec y search.spec: los filtros de R163 a 360, 800 y 1366 px, con cursor y con teclado, y «que quepan» con cuenta y sin ella.",
+        "Corregido al probar: el nombre de los botones de día no contenía su texto visible; ahora es «Lun, lunes». A 360 px, abrir la lista de facultades cortaba su campo. Con «¿Qué estudias?» encima, los botones de los filtros quedaban fuera de la vista.",
+        "La prueba de «que quepan» usaba un horario con el que cabía todo. Ahora tiene un bloque que sí descarta materias."
+      ],
+      "history": [
+        {
+          "at": "2026-12-26T16:13:52Z",
+          "event": "done",
+          "detail": "filters.spec y search.spec: los filtros de R163 a 360, 800 y 1366 px, con cursor y con teclado, y «que quepan» con cuenta y sin ella. Corregido al probar: el nombre de los botones de día no contenía su texto visible; ahora es «Lun, lunes». A 360 px, abrir la lista de facultades cortaba su campo. Con «¿Qué estudias?» encima, los botones de los filtros quedaban fuera de la vista. La prueba de «que quepan» usaba un horario con el que cabía todo. Ahora tiene un bloque que sí descarta materias."
+        }
+      ],
       "block": 4
     },
     {
@@ -544,9 +554,18 @@
         "La dirección nunca lleva las materias del horario, sus bloques ni datos de la cuenta.",
         "Lo que se crea o cambia queda documentado como dice T026."
       ],
-      "status": "pending",
-      "evidence": [],
-      "history": [],
+      "status": "done",
+      "evidence": [
+        "Unitarias de ida y vuelta, valores inválidos, repetidos y que ya no existen. filters.spec e history.spec: cada escenario de R176.",
+        "history.spec espera ahora la búsqueda en la dirección, que antes de D234 no se escribía."
+      ],
+      "history": [
+        {
+          "at": "2026-12-26T16:13:52Z",
+          "event": "done",
+          "detail": "Unitarias de ida y vuelta, valores inválidos, repetidos y que ya no existen. filters.spec e history.spec: cada escenario de R176. history.spec espera ahora la búsqueda en la dirección, que antes de D234 no se escribía."
+        }
+      ],
       "block": 4
     },
     {
@@ -565,9 +584,18 @@
         "Con toda la oferta de prueba cargada, abrir una materia sigue respondiendo en 200 ms o menos.",
         "Lo que se crea o cambia queda documentado como dice T026."
       ],
-      "status": "pending",
-      "evidence": [],
-      "history": [],
+      "status": "done",
+      "evidence": [
+        "results.spec: 600 materias de a páginas, con teclado, sin conexión y con la oferta completa cargada; abrir una materia sigue dentro del límite de R060.",
+        "Corregido al probar: mientras las fichas se deslizaban, el final parecía cerca y se pedía una página tras otra. Se observa un elemento que no se anima. La prueba comprueba que cada acercamiento pide una sola página, y que bajando se llega a las 600."
+      ],
+      "history": [
+        {
+          "at": "2026-12-26T16:13:52Z",
+          "event": "done",
+          "detail": "results.spec: 600 materias de a páginas, con teclado, sin conexión y con la oferta completa cargada; abrir una materia sigue dentro del límite de R060. Corregido al probar: mientras las fichas se deslizaban, el final parecía cerca y se pedía una página tras otra. Se observa un elemento que no se anima. La prueba comprueba que cada acercamiento pide una sola página, y que bajando se llega a las 600."
+        }
+      ],
       "block": 4
     },
     {
@@ -586,9 +614,18 @@
         "La lista no se mueve al actualizarlas.",
         "Lo que se crea o cambia queda documentado como dice T026."
       ],
-      "status": "pending",
-      "evidence": [],
-      "history": [],
+      "status": "done",
+      "evidence": [
+        "results.spec: cada escenario de R178, que la cantidad coincide con los grupos al abrir, y que al elegir un grupo cambian las fichas de las materias que se cruzan sin mover la lista.",
+        "Corregido al probar: cambiar un color o el nombre volvía a pedir las cantidades. Ahora solo cuando cambian los grupos, las materias o las horas (countingKey, con su prueba unitaria)."
+      ],
+      "history": [
+        {
+          "at": "2026-12-26T16:13:52Z",
+          "event": "done",
+          "detail": "results.spec: cada escenario de R178, que la cantidad coincide con los grupos al abrir, y que al elegir un grupo cambian las fichas de las materias que se cruzan sin mover la lista. Corregido al probar: cambiar un color o el nombre volvía a pedir las cantidades. Ahora solo cuando cambian los grupos, las materias o las horas (countingKey, con su prueba unitaria)."
+        }
+      ],
       "block": 4
     },
     {
@@ -613,9 +650,18 @@
         "La vista previa y el cambio con un clic siguen igual, también con el teclado.",
         "Lo que se crea o cambia queda documentado como dice T026."
       ],
-      "status": "pending",
-      "evidence": [],
-      "history": [],
+      "status": "done",
+      "evidence": [
+        "groups.spec: cada escenario de R036, R181 y R179, el filtro rápido contra la búsqueda, y la vista previa con cursor y teclado.",
+        "El recorrido con Tab de groups.spec cuenta una parada más, la de «¿Algo está mal?»."
+      ],
+      "history": [
+        {
+          "at": "2026-12-26T16:13:52Z",
+          "event": "done",
+          "detail": "groups.spec: cada escenario de R036, R181 y R179, el filtro rápido contra la búsqueda, y la vista previa con cursor y teclado. El recorrido con Tab de groups.spec cuenta una parada más, la de «¿Algo está mal?»."
+        }
+      ],
       "block": 4
     },
     {
@@ -634,9 +680,18 @@
         "No se guarda en la cuenta si ya tiene un plan.",
         "Lo que se crea o cambia queda documentado como dice T026."
       ],
-      "status": "pending",
-      "evidence": [],
-      "history": [],
+      "status": "done",
+      "evidence": [
+        "filters.spec: la pregunta, omitirla, recordarla con cuenta y sin ella, y no reemplazar el plan que la cuenta ya tiene. Unitarias de lo mismo.",
+        "Revisión a mano de todo el bloque a 360 y 1366 px, en claro y oscuro. Chromium, administración y capturas: 387 de 388; la que falta, de planes de estudio, pasó su límite de tiempo con el equipo ocupado y sola pasa tres de tres."
+      ],
+      "history": [
+        {
+          "at": "2026-12-26T16:13:52Z",
+          "event": "done",
+          "detail": "filters.spec: la pregunta, omitirla, recordarla con cuenta y sin ella, y no reemplazar el plan que la cuenta ya tiene. Unitarias de lo mismo. Revisión a mano de todo el bloque a 360 y 1366 px, en claro y oscuro. Chromium, administración y capturas: 387 de 388; la que falta, de planes de estudio, pasó su límite de tiempo con el equipo ocupado y sola pasa tres de tres."
+        }
+      ],
       "block": 4
     },
     {

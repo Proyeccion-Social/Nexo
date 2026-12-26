@@ -1,5 +1,5 @@
 import { api, ApiError, type Compared, type Search } from '../api/client.ts';
-import type { Campus, GroupCount, OfferedSubject, StudyPlan } from '../api/types.ts';
+import type { Campus, GroupCount, OfferedSubject, Schedule, StudyPlan } from '../api/types.ts';
 import { readCareer, rememberCareer, type CareerPlan } from './career.ts';
 import { offer } from './offer.ts';
 import { comparedPlan, planner } from './planner.ts';
@@ -50,11 +50,18 @@ export function filtersOf({ q, campusIds, studyPlanIds, fits, days, bands, types
 
 // Número de la última búsqueda enviada. Lo que responda una anterior se descarta.
 let asked = 0;
+/**
+ * Lo que decide si un grupo cabe en un horario: sus materias, sus grupos y las horas de sus bloques. Con un color o un nombre
+ * distinto es la misma clave, y no hay nada que volver a contar.
+ */
+export function countingKey(schedule: Schedule | null): string {
+  if (!schedule) return '';
+  const { id, maxCredits, entries, ungrouped, blocks } = schedule;
+  return JSON.stringify([id, maxCredits, entries.map(({ group }) => group.id), ungrouped.map(({ subject }) => subject.id),
+    blocks.map(({ day, startHour, endHour }) => [day, startHour, endHour])]);
+}
 /** El horario con el que se contaron los grupos. Si cambia mientras responde, hay que contar otra vez. */
-const scheduleKey = (): string => {
-  const { schedule } = planner.get();
-  return schedule ? `${schedule.id}:${schedule.version}` : '';
-};
+const scheduleKey = (): string => countingKey(planner.get().schedule);
 /** Las que la API acepta contar en una sola solicitud. */
 const MAX_COUNTED = 500;
 /** Las que la API entrega como máximo en una página. */

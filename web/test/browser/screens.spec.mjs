@@ -102,8 +102,11 @@ for (const [width, height] of [[1024, 768], [1280, 800], [1920, 1080]]) {
       expect(column.x + column.width).toBeLessThanOrEqual(board.x);
       expect(before.at(-1)[0] + before.at(-1)[2]).toBeLessThanOrEqual(width);
       await panel.hover();
-      await page.mouse.wheel(0, 20_000);
-      await expect.poll(() => panel.evaluate((element) => Math.round(element.scrollHeight - element.clientHeight - element.scrollTop))).toBeLessThanOrEqual(1);
+      // Al acercarse al final llegan más materias (R177): se sigue bajando hasta que ya no hay.
+      await expect.poll(async () => {
+        await page.mouse.wheel(0, 20_000);
+        return panel.evaluate((element) => Math.round(element.scrollHeight - element.clientHeight - element.scrollTop));
+      }).toBeLessThanOrEqual(1);
       expect(await page.evaluate(() => scrollY)).toBe(0);
       expect(await place()).toEqual(before);
     }

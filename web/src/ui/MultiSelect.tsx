@@ -99,7 +99,12 @@ function List({ id, label, options, value, words, about, onChange, onClose }: Pi
   const optionId = (index: number) => `${id}-${index}`;
 
   useLayoutEffect(() => { input.current!.focus({ preventScroll: true }); }, []);
-  useEffect(() => { document.getElementById(optionId(at))?.scrollIntoView({ block: 'nearest' }); });
+  // Al abrir no: la primera ya se ve, y como la lista todavía se está moviendo, el navegador correría de más lo que la contiene.
+  const moved = useRef(false);
+  useEffect(() => {
+    if (moved.current) document.getElementById(optionId(at))?.scrollIntoView({ block: 'nearest' });
+    moved.current = true;
+  }, [at, typed]);
 
   const marked = (option: Choice): boolean => (option.value === ANY ? value.length === 0 : value.includes(option.value));
   function pick(option: Choice): void {

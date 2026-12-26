@@ -12,7 +12,8 @@ const WEEK = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', '
 const days = (page) => page.locator('[data-calendar] [data-column]');
 const day = (page, name) => days(page).filter({ hasText: name });
 const line = (page, hour) => page.locator(`[data-calendar] [data-line="${hour}"]`);
-const changes = (requests) => requests.filter((text) => !text.startsWith('GET'));
+/** Las que cambian el horario. Contar cuántos grupos caben también va con POST, pero solo pregunta (R178). */
+const changes = (requests) => requests.filter((text) => !/^GET|\/selectable$/.test(text));
 
 test('R042: se ve del primer al último día con algo, con los libres de en medio', async ({ page, request }) => {
   await openPlanner(page, request, 'invitado', [TUESDAY_THURSDAY]);

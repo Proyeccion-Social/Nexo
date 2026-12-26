@@ -11,6 +11,8 @@ const SIX = [['Bases de Datos II', '020-81'], ['Bases de Datos I', '020-81'], ['
 /** Botón que abre una ficha: el nombre de su materia. */
 const face = (page, name) => page.getByRole('button', { name, exact: true });
 const picker = (page, name = NAME) => page.getByRole('group', { name: `Grupos de ${name}`, exact: true });
+/** El botón que elige cada grupo. En su tarjeta también está «¿Algo está mal?» (R179). */
+const choices = (page, name = NAME) => picker(page, name).getByRole('button', { name: /^Grupo / });
 const option = (page, code) => group(picker(page), code);
 const openGroups = async (page, name = NAME) => {
   await face(page, name).click();
@@ -92,7 +94,7 @@ for (const place of ['Mis materias', 'la búsqueda']) {
     const { width } = await ficha.boundingBox();
     await ficha.click({ position: { x: width - 8, y: 8 } });
     await expect(face(page, NAME)).toHaveAttribute('aria-expanded', 'true');
-    await expect(picker(page).getByRole('button')).toHaveCount(3);
+    await expect(choices(page)).toHaveCount(3);
     for (const [code, state] of [['020-81', 'Elegido'], ['020-82', 'Compatible'], ['020-83', 'No se puede']]) {
       for (const text of [state, /Docente demo \d+/, /Calle 40|Bosa Porvenir/, /Lun.*Mié/, /AULA|SALA|LABORATORIO/]) await expect(option(page, code)).toContainText(text);
     }
@@ -271,7 +273,7 @@ test('R037: la vista previa sale con el cursor y con el teclado, sin solicitudes
   await expect.poll(faded).toEqual([false, false]);
 
   await face(page, NAME).focus();
-  for (let index = 0; index < 4 && !(await ghosts(page).count()); index++) await page.keyboard.press('Tab');
+  for (let index = 0; index < 6 && !(await ghosts(page).count()); index++) await page.keyboard.press('Tab');
   await expect(option(page, '020-82')).toBeFocused();
   await expect(ghosts(page)).toHaveCount(2);
   await page.keyboard.press('Shift+Tab');
@@ -293,7 +295,7 @@ for (const [width, height, list, least] of [[1024, 768, SIX, 1], [1280, 800, SIX
     expect(await hiddenHeight(page)).toBeLessThanOrEqual(0);
     let seen = 0;
     for (const [name] of list) {
-      for (const one of await picker(page, name).getByRole('button').all()) {
+      for (const one of await choices(page, name).all()) {
         const code = (await one.innerText()).match(/^Grupo (\S+)/)[1];
         for (const point of [() => one.hover(), async () => { await page.mouse.move(700, 5); await page.keyboard.press('Shift'); await one.focus(); }]) {
           await point();
@@ -479,7 +481,7 @@ test.describe('pantalla táctil', () => {
     await settled(page);
     expect(await names.allTextContents()).toEqual(order);
     const title = await face(page, 'Análisis de Sistemas').boundingBox();
-    const boxes = await picker(page, 'Análisis de Sistemas').getByRole('button').evaluateAll((items) => items.map((item) => {
+    const boxes = await choices(page, 'Análisis de Sistemas').evaluateAll((items) => items.map((item) => {
       const { left, top, bottom } = item.getBoundingClientRect();
       return { left, top, bottom };
     }));

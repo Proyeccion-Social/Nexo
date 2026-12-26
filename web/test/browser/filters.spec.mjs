@@ -1,5 +1,5 @@
 // R163: los filtros nuevos. R176: la búsqueda en la dirección. R182: «¿Qué estudias?».
-import { expect, expectAccessible, expectAnnounced, group, MODES, notice, openPlanner, openResult, openSearch, search, settled, test } from './support.mjs';
+import { dayButton, expect, expectAccessible, expectAnnounced, group, MODES, notice, openPlanner, openResult, openSearch, search, settled, test } from './support.mjs';
 
 const SYSTEMS = 'Ingeniería de Sistemas';
 const filters = (page) => page.getByRole('group', { name: 'Filtros' });
@@ -42,14 +42,15 @@ async function choosePlan(page, text) {
 
 for (const mode of MODES) {
   test(`${mode}: «que quepan en mi horario» deja solo lo que cabe, y cambia con el horario sin volver al comienzo`, async ({ page, request }) => {
-    await openPlanner(page, request, mode, [['Cálculo Diferencial', '020-81']]);
+    // Cálculo va lunes y miércoles de 7 a 9, y el trabajo tapa el resto del miércoles: seis materias se quedan sin ningún grupo.
+    await openPlanner(page, request, mode, [['Cálculo Diferencial', '020-81']], [{ label: 'Trabajo', day: 3, startHour: 9, endHour: 22 }]);
     await openFilters(page);
     const fits = filters(page).getByRole('checkbox', { name: 'Que quepan en mi horario' });
     const { items, totals, sent } = await asked(page, () => fits.check());
     expect(sent.onlyCompatible).toBe('true');
-    expect(totals.subjects).toBeLessThan(40);
-    // Cálculo ocupa lunes y miércoles de 7 a 9.
-    for (const { day, startHour, endHour } of code(items.filter(({ name }) => name !== 'Cálculo Diferencial').flatMap(({ groups }) => groups))) expect([1, 3].includes(day) && startHour < 9 && endHour > 7).toBe(false);
+    expect(totals.subjects).toBe(34);
+    const offered = code(items.filter(({ name }) => name !== 'Cálculo Diferencial').flatMap(({ groups }) => groups));
+    expect(offered.filter(({ day, startHour, endHour }) => (day === 1 && startHour < 9 && endHour > 7) || (day === 3 && endHour > 7))).toEqual([]);
     await filters(page).getByRole('button', { name: /^Cerrar/ }).click();
     await expect(tag(page, 'Que quepan en mi horario')).toBeVisible();
     const place = () => page.evaluate(() => document.querySelector('[data-bar]').closest('[data-scroller]').scrollTop);
@@ -71,18 +72,18 @@ test('días y franja: todas las clases del grupo, y lo explica', async ({ page, 
   await openPlanner(page, request, 'invitado');
   await openFilters(page, { more: true });
   await expect(filters(page)).toContainText('Todas las clases del grupo deben ser en esos días.');
-  await asked(page, () => pick(page, 'Martes').click());
-  await asked(page, () => pick(page, 'Jueves').click());
+  await asked(page, () => dayButton(filters(page), 'Martes').click());
+  await asked(page, () => dayButton(filters(page), 'Jueves').click());
   const { items, sent } = await asked(page, () => filters(page).getByRole('button', { name: /^Mañana/ }).click());
   expect([sent.days, sent.bands]).toEqual(['2,4', 'MANANA']);
   expect(items.length).toBeGreaterThan(0);
   for (const { day, startHour, endHour } of code(items.flatMap(({ groups }) => groups))) expect([[2, 4].includes(day), startHour >= 6, endHour <= 12]).toEqual([true, true, true]);
-  await expect(pick(page, 'Martes')).toHaveAttribute('aria-pressed', 'true');
+  await expect(dayButton(filters(page), 'Martes')).toHaveAttribute('aria-pressed', 'true');
   for (const name of ['Martes', 'Jueves', 'Mañana']) await expect(tag(page, name)).toBeVisible();
   // Con el teclado se quita igual.
-  await pick(page, 'Martes').focus();
+  await dayButton(filters(page), 'Martes').focus();
   expect((await asked(page, () => page.keyboard.press('Space'))).sent.days).toBe('4');
-  await expect(pick(page, 'Martes')).toBeFocused();
+  await expect(dayButton(filters(page), 'Martes')).toBeFocused();
 });
 
 test('docente sin tildes, número de grupo y dos facultades; cada uno con su etiqueta', async ({ page, request }) => {
@@ -127,7 +128,7 @@ test('«Más filtros» se abre solo si hay uno puesto adentro, y «Limpiar» los
   await openFilters(page);
   await expect(row(page, 'Más filtros')).toHaveAttribute('aria-expanded', 'false');
   await row(page, 'Más filtros').click();
-  await asked(page, () => pick(page, 'Lunes').click());
+  await asked(page, () => dayButton(filters(page), 'Lunes').click());
   await filters(page).getByRole('button', { name: /^Cerrar/ }).click();
   await toggle(page).click();
   await expect(row(page, 'Más filtros')).toHaveAttribute('aria-expanded', 'true');
@@ -142,7 +143,7 @@ for (const [width, height] of [[360, 740], [800, 900], [1366, 768]]) {
     await openPlanner(page, request, 'invitado');
     await openFilters(page, { more: true });
     const close = filters(page).getByRole('button', { name: /^Cerrar/ });
-    for (const target of [pick(page, 'Domingo'), filters(page).getByRole('button', { name: /^Noche/ }), pick(page, 'Propedéutica'),
+    for (const target of [dayButton(filters(page), 'Domingo'), filters(page).getByRole('button', { name: /^Noche/ }), pick(page, 'Propedéutica'),
       filters(page).getByRole('textbox', { name: 'Docente' }), filters(page).getByRole('textbox', { name: 'Grupo' }), row(page, 'Facultad')]) {
       await target.scrollIntoViewIfNeeded();
       await expect(target).toBeInViewport({ ratio: 1 });
@@ -167,8 +168,8 @@ test.describe('R176: la dirección', () => {
   test('recargar deja el mismo texto, los mismos filtros y los mismos resultados', async ({ page, request }) => {
     await openPlanner(page, request, 'invitado');
     await openFilters(page, { more: true });
-    await asked(page, () => pick(page, 'Lunes').click());
-    await asked(page, () => pick(page, 'Miércoles').click());
+    await asked(page, () => dayButton(filters(page), 'Lunes').click());
+    await asked(page, () => dayButton(filters(page), 'Miércoles').click());
     await row(page, 'Sede').click();
     await settled(page);
     await asked(page, () => option(page, 'Calle 40').click());
@@ -210,8 +211,8 @@ test.describe('R176: la dirección', () => {
     await openPlanner(page, request, 'invitado');
     const steps = await page.evaluate(() => history.length);
     await openFilters(page, { more: true });
-    await asked(page, () => pick(page, 'Viernes').click());
-    await asked(page, () => pick(page, 'Sábado').click());
+    await asked(page, () => dayButton(filters(page), 'Viernes').click());
+    await asked(page, () => dayButton(filters(page), 'Sábado').click());
     await expect.poll(() => params(page)).toEqual({ dias: '5,6' });
     expect(await page.evaluate(() => history.length)).toBe(steps);
     await page.getByRole('link', { name: 'Guía SGA' }).click();
@@ -272,6 +273,17 @@ test.describe('R182: «¿Qué estudias?»', () => {
       await openSearch(page);
       await expect(summary(page)).toHaveText(/^40 materias/);
       await expect(question(page)).toHaveCount(0);
+    });
+  }
+
+  for (const [width, height] of [[360, 740], [1366, 768]]) {
+    test(`a ${width} px, con la pregunta encima, los botones de los filtros quedan a la vista`, async ({ page, request }) => {
+      await page.setViewportSize({ width, height });
+      await openPlanner(page, request, 'invitado');
+      await openFilters(page, { more: true });
+      await settled(page);
+      await expect(filters(page).getByRole('button', { name: /^Cerrar/ })).toBeInViewport({ ratio: 1 });
+      await expect(row(page, 'Plan de estudios')).toBeInViewport({ ratio: 1 });
     });
   }
 

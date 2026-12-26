@@ -7,7 +7,7 @@ import { useOffer, usePlanner, useSearch, useSession } from '../../state/context
 import { loadOffer } from '../../state/offer.ts';
 import { guestImport, openPlanner } from '../../state/guest-import.ts';
 import { addSubject } from '../../state/planner.ts';
-import { followSchedule, runSearch } from '../../state/search.ts';
+import { countingKey, followSchedule, runSearch } from '../../state/search.ts';
 import { useStore } from '../../state/store.ts';
 import { Button } from '../../ui/Button.tsx';
 import { Dialog } from '../../ui/Dialog.tsx';
@@ -282,11 +282,12 @@ function useSearchOnChange(): void {
     return () => clearTimeout(timer);
   }, [written, campusIds, studyPlanIds, fits, days, bands, types, faculties, semester?.id, write]);
   const first = useRef(true);
+  const counting = useMemo(() => countingKey(schedule), [schedule]);
   useEffect(() => {
     // Al llegar, la búsqueda ya se hace con este horario.
     if (first.current) first.current = false;
     else void followSchedule();
-  }, [schedule?.id, schedule?.version]);
+  }, [counting]);
 }
 
 /** Agrega la materia con ese grupo o, si ya está, cambia su grupo. Con `reason` solo explica por qué no se puede. */

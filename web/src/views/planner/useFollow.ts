@@ -68,6 +68,8 @@ function createFollow(bar: HTMLElement, onScroll: () => void) {
       fixed = next;
       // Fijo arriba, el riel no lo puede bajar; al soltarlo, sale desde donde se ve.
       place(fixed ? 0 : scroller.scrollTop);
+      // Lo que haya encima, como «¿Qué estudias?», empujaría los botones de los filtros fuera de la vista.
+      if (fixed && scroller.scrollTop < start()) last = scroller.scrollTop = start();
     },
     restart(): void {
       scroller.scrollTop = Math.min(scroller.scrollTop, Math.max(0, start()));

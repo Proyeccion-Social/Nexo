@@ -29,12 +29,12 @@ Proyección de `sdd/wip/12-planner-experience/tasks/tasks.json`; el JSON es la f
 
 ## 4. Buscador
 
-- [ ] 4.1 T017, Filtros de la búsqueda (D237): Los siete filtros nuevos, con «Más filtros», en su propio archivo. Sede, plan y facultad con MultiSelect. Etiquetas de los puestos, y aviso al quitar el tipo junto con el último plan. Requisitos: R163.
-- [ ] 4.2 T018, Búsqueda en la dirección (D234): Dos funciones puras leen y escriben los filtros en la dirección. Un filtro reemplaza la dirección, sin agregar pasos. Se avisa lo que no se reconoce. Requisitos: R176.
-- [ ] 4.3 T019, Todos los resultados (D239): Carga al acercarse al final, botón «Mostrar más», títulos por semestre y total de materias y de grupos. Una página que llega tarde se descarta. Requisitos: R177.
-- [ ] 4.4 T020, Cuántos grupos sirven, en cada ficha (D239): Cada ficha dice cuántos de sus grupos se pueden elegir. Al cambiar el horario se piden solo las cantidades de las fichas cargadas. Requisitos: R178.
-- [ ] 4.5 T021, Grupos de una materia (D238): La tarjeta pasa a ser un contenedor con sus botones. Orden fijo mientras está abierta, grupos que no cumplen los filtros plegados, clase en otra sede, filtro rápido, aviso de reporte, prerrequisitos y «¿Algo está mal?». Requisitos: R036, R181, R179, R173.
-- [ ] 4.6 T022, «¿Qué estudias?» y la carrera recordada (D240): La pregunta encima de la búsqueda, con Combobox. Con cuenta se guarda en ella; sin cuenta, en el navegador. Requisitos: R182, R176.
+- [x] 4.1 T017, Filtros de la búsqueda (D237): Los siete filtros nuevos, con «Más filtros», en su propio archivo. Sede, plan y facultad con MultiSelect. Etiquetas de los puestos, y aviso al quitar el tipo junto con el último plan. Requisitos: R163.
+- [x] 4.2 T018, Búsqueda en la dirección (D234): Dos funciones puras leen y escriben los filtros en la dirección. Un filtro reemplaza la dirección, sin agregar pasos. Se avisa lo que no se reconoce. Requisitos: R176.
+- [x] 4.3 T019, Todos los resultados (D239): Carga al acercarse al final, botón «Mostrar más», títulos por semestre y total de materias y de grupos. Una página que llega tarde se descarta. Requisitos: R177.
+- [x] 4.4 T020, Cuántos grupos sirven, en cada ficha (D239): Cada ficha dice cuántos de sus grupos se pueden elegir. Al cambiar el horario se piden solo las cantidades de las fichas cargadas. Requisitos: R178.
+- [x] 4.5 T021, Grupos de una materia (D238): La tarjeta pasa a ser un contenedor con sus botones. Orden fijo mientras está abierta, grupos que no cumplen los filtros plegados, clase en otra sede, filtro rápido, aviso de reporte, prerrequisitos y «¿Algo está mal?». Requisitos: R036, R181, R179, R173.
+- [x] 4.6 T022, «¿Qué estudias?» y la carrera recordada (D240): La pregunta encima de la búsqueda, con Combobox. Con cuenta se guarda en ella; sin cuenta, en el navegador. Requisitos: R182, R176.
 
 ## 5. Pantallas angostas
 

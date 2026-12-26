@@ -7,7 +7,7 @@ import { cleanGroup, countText, filterCount, readSearch, sectionTitle, writeSear
 import { readCareer, rememberCareer } from '../../src/state/career.ts';
 import { offer } from '../../src/state/offer.ts';
 import { planner } from '../../src/state/planner.ts';
-import { answerCareer, applySearch, filterBy, filterByPlan, filtersGroups, followSchedule, loadMore, NO_FILTERS, placeCareer, runSearch, search, skipCareer } from '../../src/state/search.ts';
+import { answerCareer, applySearch, countingKey, filterBy, filterByPlan, filtersGroups, followSchedule, loadMore, NO_FILTERS, placeCareer, runSearch, search, skipCareer } from '../../src/state/search.ts';
 import { session } from '../../src/state/session.ts';
 
 const plan = (id, code, number, faculty = 'Facultad de Ingeniería', campusIds = []) => ({ id, code, number, name: `Carrera ${code}`, faculty, campusIds, current: false, incompleteTo: null });
@@ -73,7 +73,7 @@ test('R181 y R036: el elegido, los que se pueden y los que no; el elegido nunca 
 /** Materia de una página, con las cantidades que diga el servidor. */
 const item = (id, counts = { total: 1, selectable: 1, blockedBy: null }) => ({ id, name: `M${id}`, groups: [{ id: id * 10 }], section: null, counts });
 const pageOf = (ids, nextCursor = null, total = ids.length) => ({ body: { items: ids.map((id) => item(id)), totals: { subjects: total, groups: total }, nextCursor } });
-const schedule = (version) => ({ id: 7, version, entries: [{ groupId: 1 }], ungrouped: [], blocks: [] });
+const schedule = (groupId, color = '#CFB9FF') => ({ id: 7, version: 1, maxCredits: 21, entries: [{ subject: { id: 50 }, group: { id: groupId }, color }], ungrouped: [], blocks: [] });
 const ids = () => search.get().results.map(({ id }) => id);
 
 test.beforeEach(() => {
@@ -140,6 +140,18 @@ test('R178: al cambiar el horario se piden solo las cantidades, y la lista sigue
   assert.equal(search.get().round, round);
   assert.equal(search.get().results[0], first, 'la que no cambió es el mismo objeto');
   assert.deepEqual(search.get().results[1].counts, { total: 1, selectable: 0, blockedBy: 'SCHEDULE_CONFLICT' });
+});
+
+test('R178: solo hay que contar otra vez si cambian las materias, los grupos o las horas; no con un color ni con un nombre', () => {
+  const before = { ...schedule(1), blocks: [{ id: 3, label: 'Trabajo', color: '#E8E8E8', day: 1, startHour: 7, endHour: 9 }] };
+  const key = countingKey(before);
+  const [block] = before.blocks;
+  for (const same of [{ version: 9 }, { name: 'Otro' }, { entries: schedule(1, '#ABEBC6').entries }, { blocks: [{ ...block, label: 'Gimnasio', color: '#ABEBC6' }] }]) {
+    assert.equal(countingKey({ ...before, ...same }), key);
+  }
+  for (const other of [{ id: 8 }, { entries: [] }, { entries: schedule(2).entries }, { ungrouped: [{ subject: { id: 9 } }] }, { blocks: [] }, { blocks: [{ ...block, endHour: 10 }] }, { maxCredits: 23 }]) {
+    assert.notEqual(countingKey({ ...before, ...other }), key);
+  }
 });
 
 test('R178: más de 500 materias se cuentan por partes', async () => {

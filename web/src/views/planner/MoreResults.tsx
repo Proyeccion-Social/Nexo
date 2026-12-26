@@ -37,14 +37,18 @@ export function MoreResults() {
 
   if (!count) return null;
   return (
-    <div ref={end} className={styles.end} data-motion="box">
-      {more === 'failed' && <p role="alert">No se pudieron cargar más materias.</p>}
-      {next !== null && (
-        <Button ref={button} aria-disabled={more === 'loading'} onClick={() => { from.current = count; void loadMore(); }}>
-          {more === 'loading' ? 'Cargando más…' : more === 'failed' ? 'Reintentar' : 'Mostrar más'}
-        </Button>
-      )}
-      {next === null && total > PAGE_SIZE && <p>Eso es todo: {plural(total, 'materia')}.</p>}
+    // Se observa lo de afuera, que no se anima: mientras lo de adentro se desliza a su nuevo lugar todavía parece estar cerca, y se
+    // pediría una página tras otra sin que nadie baje.
+    <div ref={end}>
+      <div className={styles.end} data-motion="box">
+        {more === 'failed' && <p role="alert">No se pudieron cargar más materias.</p>}
+        {next !== null && (
+          <Button ref={button} aria-disabled={more === 'loading'} onClick={() => { from.current = count; void loadMore(); }}>
+            {more === 'loading' ? 'Cargando más…' : more === 'failed' ? 'Reintentar' : 'Mostrar más'}
+          </Button>
+        )}
+        {next === null && total > PAGE_SIZE && <p>Eso es todo: {plural(total, 'materia')}.</p>}
+      </div>
     </div>
   );
 }

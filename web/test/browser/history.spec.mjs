@@ -127,7 +127,7 @@ test('R039: otra pestaña trae todo lo de ese horario, cada uno deshace lo suyo 
 
   await scheduleTab(page, 'Segundo').click();
   await expect(title(page)).toHaveText('Segundo');
-  await expect(page).toHaveURL(new RegExp(`/planificador/${second.id}$`));
+  await expect(page).toHaveURL(new RegExp(`/planificador/${second.id}\\?q=ergo$`));
   await expect(scheduleTab(page, 'Segundo')).toHaveAttribute('aria-selected', 'true');
   await expect(calendarItem(page, /./)).toHaveCount(1);
   await expect(page.getByText('3 de 21 créditos')).toBeVisible();
@@ -138,7 +138,7 @@ test('R039: otra pestaña trae todo lo de ese horario, cada uno deshace lo suyo 
 
   await page.goBack();
   await expect(title(page)).toHaveText('Principal');
-  await expect(page).toHaveURL(new RegExp(`/planificador/${first}$`));
+  await expect(page).toHaveURL(new RegExp(`/planificador/${first}\\?q=ergo$`));
   await undo(page).click();
   await expect(calendarItem(page, /^Cálculo/)).toHaveCount(2);
   await page.goForward();

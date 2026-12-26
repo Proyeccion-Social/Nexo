@@ -1,12 +1,12 @@
 // R177: recorrer todos los resultados. R178: cuántos grupos sirven. R036, R179 y R181: los grupos de una materia.
-import { expect, expectAccessible, expectAnnounced, group, MODES, openPlanner, openResult, openSearch, openTab, search, settled, test } from './support.mjs';
+import { dayButton, expect, expectAccessible, expectAnnounced, group, MODES, openPlanner, openResult, openSearch, openTab, search, settled, test } from './support.mjs';
 
 const results = (page) => page.getByRole('article');
 const names = (page) => results(page).evaluateAll((cards) => cards.map((card) => card.querySelector('button').textContent));
 const summary = (page) => page.getByRole('status').filter({ hasText: /en la oferta/ });
 const more = (page) => page.getByRole('button', { name: /^(Mostrar más|Cargando más|Reintentar)/ });
 const place = (page) => page.evaluate(() => document.querySelector('[data-bar]').closest('[data-scroller]').scrollTop);
-const wheel = async (page, y) => { const box = await page.locator('[role=tabpanel][data-state=active]').boundingBox(); await page.mouse.move(box.x + 100, box.y + box.height - 15); await page.mouse.wheel(0, y); };
+const wheel = async (page, y) => { const box = await page.locator('[role=tabpanel][data-state=active][data-scroller]').boundingBox(); await page.mouse.move(box.x + 100, box.y + box.height - 15); await page.mouse.wheel(0, y); };
 const CALCULUS = 'Cálculo Diferencial';
 const cards = (found) => found.getByRole('group', { name: /^Grupos de/ });
 const codes = (found) => cards(found).getByRole('button', { name: /^Grupo / }).evaluateAll((buttons) => buttons.map((button) => /Grupo (\S+?)(?=Compatible|Elegido|No se|\s|$)/.exec(button.textContent)[1]));
@@ -88,7 +88,7 @@ test.describe('R177: la lista', () => {
     await expect(page.getByRole('heading', { name: /^(Semestre \d|Electivas|Sin semestre)/ })).toHaveCount(0);
   });
 
-  test('con seiscientas materias cargadas, abrir una responde en 200 ms o menos', async ({ page, request }) => {
+  test('acercarse al final carga una página, no varias; con seiscientas cargadas, abrir una responde en 200 ms o menos', async ({ page, request }) => {
     // La primera página del servidor, repetida veinte veces con otros ids. Las cantidades de cada materia no cambian.
     let first;
     await page.route('**/catalog/subjects?*', async (route) => {
@@ -99,11 +99,17 @@ test.describe('R177: la lista', () => {
     });
     await openPlanner(page, request, 'invitado');
     await openSearch(page);
-    for (let count = 30; count < 600; count += 30) {
-      await more(page).focus();
-      await expect.poll(() => results(page).count()).toBeGreaterThan(count);
+    const bottom = () => page.evaluate(() => { const list = document.querySelector('[data-bar]').closest('[data-scroller]'); list.scrollTop = list.scrollHeight; });
+    await expect(results(page)).toHaveCount(30);
+    await bottom();
+    await expect(results(page)).toHaveCount(60);
+    await settled(page);
+    await page.waitForTimeout(400);
+    await expect(results(page)).toHaveCount(60);
+    for (let count = 90; count <= 600; count += 30) {
+      await bottom();
+      await expect(results(page)).toHaveCount(count);
     }
-    await expect(results(page)).toHaveCount(600);
     await page.evaluate(() => { document.querySelector('[data-bar]').closest('[data-scroller]').scrollTop = 0; });
     await settled(page);
     const times = [];
@@ -148,7 +154,8 @@ test('R178: con el horario vacío solo dice cuántos grupos hay; si ninguno sirv
     localStorage.setItem('nexo.guest', JSON.stringify(data));
   });
   await page.reload();
-  await search(page, CALCULUS);
+  // La búsqueda sigue en la dirección, y al recargar se hace sola (R176).
+  await openSearch(page);
   await expect(results(page).first()).toContainText('Ninguno de 3 grupos te sirve: se cruzan con tu horario');
 });
 
@@ -170,10 +177,21 @@ test('R178: agregar algo pide solo las cantidades y no mueve la lista', async ({
   expect(searches).toBe(0);
 });
 
+test('R178: al elegir un grupo, las fichas de las materias que se cruzan con él cambian su cantidad', async ({ page, request }) => {
+  await openPlanner(page, request, 'invitado', [['Bases de Datos I', '020-82']]);
+  await openSearch(page);
+  const calculus = results(page).filter({ has: page.getByRole('button', { name: CALCULUS, exact: true }) });
+  await expect(calculus).toContainText('3 de 3 grupos te sirven');
+  const second = results(page).filter({ has: page.getByRole('button', { name: 'Bases de Datos II', exact: true }) });
+  await second.getByRole('button', { name: 'Bases de Datos II', exact: true }).click();
+  await group(second, '020-81').click();
+  await expect(calculus).toContainText('2 de 3 grupos te sirven');
+});
+
 test('R036: con filtros, los que cumplen van primero y los demás se despliegan y se eligen igual', async ({ page }) => {
   await page.goto('/planificador?grupo=82&q=C%C3%A1lculo+Diferencial');
   const found = results(page).first();
-  await found.getByRole('button', { name: CALCULUS }).click();
+  await found.getByRole('button', { name: CALCULUS, exact: true }).click();
   await expect(cards(found).getByRole('button', { name: /^Grupo / })).toHaveCount(1);
   await expect(group(found, '020-82')).toBeVisible();
   const rest = found.getByRole('button', { name: '2 grupos que no cumplen tus filtros' });
@@ -226,7 +244,7 @@ test('R181: elegido, disponibles y bloqueados; el orden no cambia hasta volver a
   await free.click();
   await expect(group(found, next)).toHaveAttribute('aria-pressed', 'true');
   expect(await codes(found)).toEqual(order);
-  const name = found.getByRole('button', { name: CALCULUS });
+  const name = found.getByRole('button', { name: CALCULUS, exact: true });
   await name.click();
   await expect(cards(found)).toHaveCount(0);
   await name.click();
@@ -255,8 +273,8 @@ for (const where of ['la búsqueda', '«Mis materias»']) {
     const address = page.url();
     await found.getByRole('button', { name: 'Filtrar estos 13 grupos' }).click();
     const sent = page.waitForRequest((one) => one.url().includes('subjectId='));
-    await found.getByRole('button', { name: 'Lunes', exact: true }).click();
-    await found.getByRole('button', { name: 'Miércoles', exact: true }).click();
+    await dayButton(found, 'Lunes').click();
+    await dayButton(found, 'Miércoles').click();
     expect(new URL((await sent).url()).searchParams.has('q')).toBe(false);
     await expect(found.getByText('Quedan 3 de 13 grupos.')).toBeVisible();
     await expect(cards(found).getByRole('button', { name: /^Grupo / })).toHaveCount(3);
@@ -309,7 +327,7 @@ test('R179: al abrirla se ven los prerrequisitos del plan elegido; sin plan no s
   });
   await page.goto('/planificador?plan=020-335&q=Bases+de+Datos+II');
   const found = results(page).first();
-  await found.getByRole('button', { name: 'Bases de Datos II' }).click();
+  await found.getByRole('button', { name: 'Bases de Datos II', exact: true }).click();
   await expect(found.getByRole('heading', { name: 'Prerrequisitos' })).toBeVisible();
   await expect(found).toContainText('1002 · Programación Básica');
   await expect(found).toContainText('Nexo no comprueba si ya los aprobaste.');

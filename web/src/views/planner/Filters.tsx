@@ -3,7 +3,7 @@ import { useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } fro
 import type { StudyPlan } from '../../api/types.ts';
 import { planName } from '../../format/plans.ts';
 import { BANDS, cleanGroup, facultiesOf, filterCount, MAX_TEXT, moreCount, TYPES } from '../../format/search.ts';
-import { DAYS, joined, plural } from '../../format/text.ts';
+import { dayLabel, DAYS, joined, plural, shortDay } from '../../format/text.ts';
 import { useOffer, useSearch } from '../../state/context.ts';
 import { campusChoices, clearFilters, filterBy, filterByPlan, type CampusChoices } from '../../state/search.ts';
 import { Button } from '../../ui/Button.tsx';
@@ -19,7 +19,7 @@ const PLAN_WORDS = { any: 'Todos', hint: 'Escribe tu carrera o su código', none
 const CAMPUS_WORDS = { any: 'Todas', hint: 'Escribe el nombre de la sede', none: 'Ninguna sede coincide.', chosen: 'Elegidas', rest: 'Las demás' };
 const FACULTY_WORDS = { any: 'Todas', hint: 'Escribe el nombre de la facultad', none: 'Ninguna facultad coincide.', chosen: 'Elegidas', rest: 'Las demás' };
 /** Los siete días, para marcarlos en un filtro. */
-export const DAY_OPTIONS = [1, 2, 3, 4, 5, 6, 7].map((value) => ({ value, text: DAYS[value].slice(0, 3), spoken: DAYS[value] }));
+export const DAY_OPTIONS = [1, 2, 3, 4, 5, 6, 7].map((value) => ({ value, text: shortDay(value), spoken: dayLabel(value) }));
 
 /**
  * Los filtros, con una sola lista abierta a la vez (D237). Cada cambio se aplica al hacerlo. Los menos usados van en «Más
