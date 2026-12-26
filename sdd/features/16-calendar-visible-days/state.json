@@ -1,0 +1,709 @@
+{
+  "schema_version": 1,
+  "feature_id": "16-calendar-visible-days",
+  "slug": "calendar-visible-days",
+  "description": "16-calendar-visible-days: R042. Mostrar en el calendario desde el primer hasta el último día con clases o bloques personales; ocultar solo los días vacíos de los extremos; de lunes a viernes con el horario vacío; la vista previa de un grupo en un día oculto lo muestra; la misma regla en el celular, la exportación y la impresión.",
+  "git": {
+    "branch": "feature/16-calendar-visible-days",
+    "base_branch": "develop",
+    "base_sha": "d0332e220b11937b52e9f6d513e15584cb47bbf5",
+    "created_at": "2026-12-23T04:24:27Z"
+  },
+  "number": 16,
+  "number_note": "El contrato asignaría el 12 (máximo previo 11). nexo-1.0 reserva del 8 al 15 para otras features, así que se usa el 16, por confirmar con la aprobación del funcional. Falta el issue de reserva que pide el README.",
+  "revision": 45,
+  "status": "archived",
+  "created_at": "2026-12-23T04:24:27Z",
+  "updated_at": "2026-12-26T19:22:12Z",
+  "openspec": {
+    "root": "openspec",
+    "change_name": "sdd-16-calendar-visible-days",
+    "schema_name": "spec-driven",
+    "change_root": "openspec/changes/archive/2026-12-26-sdd-16-calendar-visible-days",
+    "archive_path": "openspec/changes/archive/2026-12-26-sdd-16-calendar-visible-days",
+    "synced_specs": [
+      {
+        "capability": "academic-catalog",
+        "path": "openspec/specs/academic-catalog/spec.md",
+        "sha256": "9b8430118c715a7a659fc75040bffd13ef5ecf8d27501e87ebf25e5bffad056a"
+      },
+      {
+        "capability": "design-system",
+        "path": "openspec/specs/design-system/spec.md",
+        "sha256": "d7822b323b33b1933f9a746c96fc9ccfc24f1d5aff8e12c7d9ade313fba6c846"
+      },
+      {
+        "capability": "offer-administration",
+        "path": "openspec/specs/offer-administration/spec.md",
+        "sha256": "25b9b9b3f0dc1e4923d669f62863e40cd1e11795ad0680bd555450511d261895"
+      },
+      {
+        "capability": "planner-web",
+        "path": "openspec/specs/planner-web/spec.md",
+        "sha256": "4d1e5554262b5234770f96355bdd89aa2004e4bc496282168d3db498bb543acb"
+      }
+    ]
+  },
+  "artifacts": {
+    "functional": {
+      "path": "functional/functional.md",
+      "path_scope": "feature",
+      "revision": 20,
+      "sha256": "2aadf2cbfe24743f39ea574e48be60c841c692cf904c4d6bf9f3c4b48449cf8e",
+      "inputs": {
+        "description": "f5376c827dbd417addd3f57a2beefd507cb4509434633e1efcb53f3a991a0797"
+      },
+      "valid": true,
+      "requirement_ids": [
+        "R011",
+        "R014",
+        "R028",
+        "R036",
+        "R041",
+        "R042",
+        "R044",
+        "R056",
+        "R058",
+        "R081",
+        "R130",
+        "R131",
+        "R132",
+        "R135",
+        "R160",
+        "R161",
+        "R162",
+        "R163",
+        "R164",
+        "R165",
+        "R166",
+        "R167",
+        "R168",
+        "R169"
+      ]
+    },
+    "proposal": {
+      "path": "openspec/changes/archive/2026-12-26-sdd-16-calendar-visible-days/proposal.md",
+      "path_scope": "project",
+      "revision": 20,
+      "sha256": "319fb20112144f490d7ceb5f9221fb1cf5fe9cd992b76f2734c3ee860630efd3",
+      "inputs": {
+        "functional": "2aadf2cbfe24743f39ea574e48be60c841c692cf904c4d6bf9f3c4b48449cf8e"
+      },
+      "valid": true,
+      "source_section": "Propuesta OpenSpec"
+    },
+    "specs.planner-web": {
+      "path": "openspec/changes/archive/2026-12-26-sdd-16-calendar-visible-days/specs/planner-web/spec.md",
+      "path_scope": "project",
+      "revision": 20,
+      "sha256": "c76e82fd2860c1dd490da239821c49319cb79ff97db57fcdea1014ab18942c35",
+      "inputs": {
+        "functional": "2aadf2cbfe24743f39ea574e48be60c841c692cf904c4d6bf9f3c4b48449cf8e"
+      },
+      "valid": true,
+      "source_section": "planner-web"
+    },
+    "specs.design-system": {
+      "path": "openspec/changes/archive/2026-12-26-sdd-16-calendar-visible-days/specs/design-system/spec.md",
+      "path_scope": "project",
+      "revision": 20,
+      "sha256": "65eddc3995f663b3090c742e0c42ccf9faf1174cf047eac74e676359355fd2f5",
+      "inputs": {
+        "functional": "2aadf2cbfe24743f39ea574e48be60c841c692cf904c4d6bf9f3c4b48449cf8e"
+      },
+      "valid": true,
+      "source_section": "design-system"
+    },
+    "specs.academic-catalog": {
+      "path": "openspec/changes/archive/2026-12-26-sdd-16-calendar-visible-days/specs/academic-catalog/spec.md",
+      "path_scope": "project",
+      "revision": 20,
+      "sha256": "3bd32ef98c0aa829e07e4fc50091c51ce8a407047eec5c74db9488867b2b665e",
+      "inputs": {
+        "functional": "2aadf2cbfe24743f39ea574e48be60c841c692cf904c4d6bf9f3c4b48449cf8e"
+      },
+      "valid": true,
+      "source_section": "academic-catalog"
+    },
+    "specs.offer-administration": {
+      "path": "openspec/changes/archive/2026-12-26-sdd-16-calendar-visible-days/specs/offer-administration/spec.md",
+      "path_scope": "project",
+      "revision": 20,
+      "sha256": "1eeb08f1f5e887ad6df3b70b20f17b567289154d279c2242006f76809a4efb53",
+      "inputs": {
+        "functional": "2aadf2cbfe24743f39ea574e48be60c841c692cf904c4d6bf9f3c4b48449cf8e"
+      },
+      "valid": true,
+      "source_section": "offer-administration"
+    },
+    "technical": {
+      "path": "technical/technical.md",
+      "path_scope": "feature",
+      "revision": 7,
+      "sha256": "d206d9d3998a3e80bf1073227ed1472226e6079401bb765f13fe39521e7d5b13",
+      "inputs": {
+        "functional": "2aadf2cbfe24743f39ea574e48be60c841c692cf904c4d6bf9f3c4b48449cf8e"
+      },
+      "valid": true,
+      "decision_ids": [
+        "D169",
+        "D170",
+        "D171",
+        "D172",
+        "D173",
+        "D174",
+        "D175",
+        "D176",
+        "D177",
+        "D178",
+        "D179",
+        "D180",
+        "D181",
+        "D182",
+        "D183",
+        "D184",
+        "D185",
+        "D186",
+        "D187",
+        "D188",
+        "D189",
+        "D190",
+        "D191",
+        "D192",
+        "D193",
+        "D194",
+        "D195",
+        "D196",
+        "D197",
+        "D198",
+        "D199"
+      ]
+    },
+    "design": {
+      "path": "openspec/changes/archive/2026-12-26-sdd-16-calendar-visible-days/design.md",
+      "path_scope": "project",
+      "revision": 7,
+      "sha256": "d206d9d3998a3e80bf1073227ed1472226e6079401bb765f13fe39521e7d5b13",
+      "inputs": {
+        "technical": "d206d9d3998a3e80bf1073227ed1472226e6079401bb765f13fe39521e7d5b13"
+      },
+      "valid": true,
+      "source_section": "technical"
+    },
+    "plan": {
+      "path": "plan/metadata.json",
+      "path_scope": "feature",
+      "revision": 3,
+      "sha256": "b408b6a02eb0d06d714febfd2175ff3447975e3491cdb45a7ed78055749d0d7f",
+      "inputs": {
+        "functional": "2aadf2cbfe24743f39ea574e48be60c841c692cf904c4d6bf9f3c4b48449cf8e",
+        "technical": "d206d9d3998a3e80bf1073227ed1472226e6079401bb765f13fe39521e7d5b13"
+      },
+      "valid": true
+    },
+    "tasks": {
+      "path": "tasks/tasks.json",
+      "path_scope": "feature",
+      "revision": 3,
+      "sha256": "d3008c63dc192c02d7884fd3f72dc7d065371fe3216dd1064d9eab875bddcfcc",
+      "inputs": {
+        "functional": "2aadf2cbfe24743f39ea574e48be60c841c692cf904c4d6bf9f3c4b48449cf8e",
+        "technical": "d206d9d3998a3e80bf1073227ed1472226e6079401bb765f13fe39521e7d5b13"
+      },
+      "valid": true,
+      "task_ids": [
+        "T001",
+        "T002",
+        "T003",
+        "T004",
+        "T005",
+        "T006",
+        "T007",
+        "T008",
+        "T009",
+        "T010",
+        "T011",
+        "T012",
+        "T013",
+        "T014",
+        "T015",
+        "T016",
+        "T017",
+        "T018",
+        "T019",
+        "T020",
+        "T021",
+        "T022",
+        "T023",
+        "T024",
+        "T025",
+        "T031",
+        "T032",
+        "T033",
+        "T034",
+        "T035",
+        "T036",
+        "T037",
+        "T026",
+        "T027",
+        "T028",
+        "T030",
+        "T029"
+      ]
+    },
+    "tasks_md": {
+      "path": "openspec/changes/archive/2026-12-26-sdd-16-calendar-visible-days/tasks.md",
+      "path_scope": "project",
+      "revision": 3,
+      "sha256": "3b87b90dc09465696622b8946b8faa47d41b3f8c0c97c923dcb89f066602539e",
+      "inputs": {
+        "tasks": "d3008c63dc192c02d7884fd3f72dc7d065371fe3216dd1064d9eab875bddcfcc"
+      },
+      "valid": true
+    }
+  },
+  "approvals": {
+    "functional": {
+      "artifact_sha256": "2aadf2cbfe24743f39ea574e48be60c841c692cf904c4d6bf9f3c4b48449cf8e",
+      "approved_at": "2026-12-26T07:42:26Z",
+      "source": "sdd_kit.approve_functional 16-calendar-visible-days (mensaje: «Apruebo el funcional», en respuesta a «¿Apruebas el funcional de la feature 16 en su revisión 20?»)"
+    },
+    "technical": {
+      "artifact_sha256": "d206d9d3998a3e80bf1073227ed1472226e6079401bb765f13fe39521e7d5b13",
+      "approved_at": "2026-12-26T07:53:56Z",
+      "source": "sdd_kit.approve_technical 16-calendar-visible-days (mensaje: «Apruebo el técnico», en respuesta a «¿Apruebas el técnico de la feature 16 en su revisión 7?»)"
+    }
+  },
+  "operation": {
+    "id": "e57c8d65-cc1d-4ecf-bb3a-e07c7fc1e16e",
+    "command": "archive",
+    "phase": "complete",
+    "started_at": "2026-12-26T18:21:52Z",
+    "input_hashes": {
+      "functional": "2aadf2cbfe24743f39ea574e48be60c841c692cf904c4d6bf9f3c4b48449cf8e",
+      "technical": "d206d9d3998a3e80bf1073227ed1472226e6079401bb765f13fe39521e7d5b13",
+      "tasks": "d3008c63dc192c02d7884fd3f72dc7d065371fe3216dd1064d9eab875bddcfcc"
+    },
+    "receipts": [
+      {
+        "action": "prepare",
+        "at": "2026-12-26T18:21:52Z",
+        "source": "mensaje del 26-dic: «Verifica y archiva»",
+        "base_sha": "fc18cc7e2dbc4ddac07513a90ddff044e689118b",
+        "specs_before": {
+          "academic-catalog": "0b15693a4c1a327aa78f1e3c4d517e9346770b89c9586774fbc4714aba517d71",
+          "design-system": "3b33c203cc776bdc09b2f00aaf00191dafee05aad9f2322a0ba8aa2d2fcf8287",
+          "offer-administration": "48e5eff9e071e601a0ed981add856e1f869e52775cb9d573bf91480fa3622903",
+          "planner-web": "7f1d4ae26c55ddd6a6b5078747537ff66df7693a4a24096f00724e8a4a7167dd"
+        },
+        "new_specs": [],
+        "detail": "develop sigue en ese commit. Las specs globales no tenían cambios locales y se recuperan de ahí. Huellas con saltos de línea LF."
+      },
+      {
+        "action": "openspec_archive",
+        "at": "2026-12-26T18:21:53Z",
+        "command": "openspec archive sdd-16-calendar-visible-days --yes",
+        "result": "+12 requisitos y 12 modificados en 4 capacidades; openspec validate --specs 9/9",
+        "output": "openspec/changes/archive/2026-12-26-sdd-16-calendar-visible-days"
+      },
+      {
+        "action": "global_specs",
+        "at": "2026-12-26T18:22:00Z",
+        "global_functional_sha256": "917b0ccf8d8e0d9684ddcfbfc8f228b461f2339cb8ae00b080ce85cdc75f19ea",
+        "global_technical_sha256": "37c58bd606560bc5b450c9a0a17185f27c6f34ff623fe1d76078a4ef011e0924",
+        "detail": "Cuatro capacidades ampliadas y D169 a D199 consolidadas. Dejan de regir la versión del plan, la sede leída del texto y la regla de días de D045."
+      },
+      {
+        "action": "move_feature",
+        "at": "2026-12-26T18:22:00Z",
+        "from": "sdd/wip/16-calendar-visible-days",
+        "to": "sdd/features/16-calendar-visible-days"
+      }
+    ],
+    "error": null,
+    "completed_at": "2026-12-26T18:22:00Z"
+  },
+  "verification": {
+    "status": "pass",
+    "inputs": {
+      "functional": "2aadf2cbfe24743f39ea574e48be60c841c692cf904c4d6bf9f3c4b48449cf8e",
+      "technical": "d206d9d3998a3e80bf1073227ed1472226e6079401bb765f13fe39521e7d5b13",
+      "tasks": "d3008c63dc192c02d7884fd3f72dc7d065371fe3216dd1064d9eab875bddcfcc",
+      "specs.academic-catalog": "3bd32ef98c0aa829e07e4fc50091c51ce8a407047eec5c74db9488867b2b665e",
+      "specs.design-system": "65eddc3995f663b3090c742e0c42ccf9faf1174cf047eac74e676359355fd2f5",
+      "specs.offer-administration": "1eeb08f1f5e887ad6df3b70b20f17b567289154d279c2242006f76809a4efb53",
+      "specs.planner-web": "c76e82fd2860c1dd490da239821c49319cb79ff97db57fcdea1014ab18942c35",
+      "code": "6b9aa0b1592e1abd02e6caed2f39820501295c18019cd1f5d9d74855aff1f80b"
+    },
+    "evidence": [
+      "Compilado de cero: tipos del servidor y de la interfaz sin errores. test:unit 140/140, test:e2e 208/208, test:db 14/14 (PostgreSQL 16 temporal), web:test 98/98, sdd-policy 15/15.",
+      "Navegador, con el Chrome instalado: 284/284, y las pruebas de movimiento, solas, 11/11.",
+      "24 de 24 requisitos con tarea y con prueba. De los 211 escenarios, 208 tienen prueba automática y 3 se comprobaron a mano. Las 37 tareas tienen su evidencia.",
+      "Firefox y WebKit se corrieron en el cierre (T026 a T030). Lo que falla ahí viene de las pruebas y no de la aplicación, y cada caso se midió. En la CI corre solo el flujo principal, como en D048.",
+      "openspec validate: válido. Con --strict, 12 requisitos pasan de los 500 caracteres recomendados: es una advertencia de largo, y la CI no usa esa opción.",
+      "La interfaz que sirve Docker en local es la misma que se compiló y probó aquí.",
+      "No comprobado: la CI de GitHub, que corre al subir la rama; un Safari real; y R061 con varias sedes y planes en Neon.",
+      "inputs.code: sha256 de la lista ordenada «ruta sha256» de los 348 archivos que cambian, sin sdd/ ni openspec/ y con saltos de línea LF.",
+      "Primera corrida de la CI en la PR: 282 pasan y 6 fallan. Cinco, porque el navegador separaba por sílabas los salones de las tarjetas de grupo aunque la palabra cupiera en la línea siguiente; aquí no se veía porque el Chrome de las pruebas arranca sin el diccionario de español. Corregido en GroupCards con Words. La sexta, porque la prueba leía «4.8e-12%» como 12 %; se corrigió la lectura y el límite no cambió.",
+      "Con ese diccionario puesto se reprodujeron las cinco fallas y, ya corregido, pasan 284/284 en Chrome, 11/11 de movimiento y web:test 98/98.",
+      "Segunda corrida de la CI en la PR: 298 pasan y 1 falla, la de R058 «otra acción a mitad del movimiento». La columna se había corrido 14 px para mostrar completa la ficha abierta, que es lo previsto; la prueba suponía que siempre cabe. Se reprodujeron los mismos números con 0,1 px más por letra. Se le dio a la prueba una ventana de 900 px de alto y la comparación no cambió. Después se corrió solo esa prueba: 21/21, con seis anchos de letra. No cambia código de la aplicación."
+    ],
+    "verified_at": "2026-12-26T19:22:12Z"
+  },
+  "history": [
+    {
+      "at": "2026-12-23T04:24:27Z",
+      "event": "feature_initialized",
+      "status": "drafting_functional",
+      "detail": "Identidad 16-calendar-visible-days creada desde develop d0332e2."
+    },
+    {
+      "at": "2026-12-23T04:24:27Z",
+      "event": "init_completed",
+      "status": "pending_functional_review",
+      "detail": "Funcional generado (R042 modificado); proposal y delta spec de planner-web proyectados. La regla se probó en una copia temporal, fuera del repositorio."
+    },
+    {
+      "at": "2026-12-23T04:59:14Z",
+      "event": "functional_revised",
+      "status": "pending_functional_review",
+      "detail": "Revisión 2: se agregan las correcciones pedidas por el usuario y los hallazgos de la revisión de la interfaz (R036, R044, R056, R058, R086 y R087)."
+    },
+    {
+      "at": "2026-12-23T05:23:27Z",
+      "event": "functional_revised",
+      "status": "pending_functional_review",
+      "detail": "Revisión 3: tarjetas para los grupos, materia abierta en el primer puesto, calendario que se mueve con la página y exportación en el modo actual (R028)."
+    },
+    {
+      "at": "2026-12-23T05:41:41Z",
+      "event": "functional_revised",
+      "status": "pending_functional_review",
+      "detail": "Revisión 4: impresión en claro (por defecto y recomendada) o en oscuro (R028), y bloques personales en varios días con horas distintas (R088)."
+    },
+    {
+      "at": "2026-12-24T20:57:27Z",
+      "event": "functional_revised",
+      "status": "pending_functional_review",
+      "detail": "Revisión 5: acomodo con el menú a la izquierda (R081), fichas que se abren con un clic (R036), búsqueda y filtros en un solo campo (R163) y guía de coherencia visual (R164). R086, R087 y R088 pasan a R160, R161 y R162 para no chocar con otras features."
+    },
+    {
+      "at": "2026-12-24T21:44:05Z",
+      "event": "functional_revised",
+      "status": "pending_functional_review",
+      "detail": "Revisión 6: la sede y el plan de estudios se eligen en listas con buscador, no con etiquetas (R163)."
+    },
+    {
+      "at": "2026-12-24T21:48:56Z",
+      "event": "functional_revised",
+      "status": "pending_functional_review",
+      "detail": "Revisión 7: se pueden marcar varias sedes y varios planes a la vez (R163). La API recibe uno de cada uno; queda por decidir quién hace ese cambio."
+    },
+    {
+      "at": "2026-12-24T22:22:52Z",
+      "event": "functional_revised",
+      "status": "pending_functional_review",
+      "detail": "Revisión 8: el buscador y los filtros son una sola pieza que corre las materias al abrirse y se queda arriba hasta cerrarla (R163). Marcar varias sedes y planes se habilita cuando la búsqueda del servidor los reciba."
+    },
+    {
+      "at": "2026-12-24T22:47:53Z",
+      "event": "functional_revised",
+      "status": "pending_functional_review",
+      "detail": "Revisión 9: la búsqueda del servidor recibe varias sedes y varios planes (R165), y las sedes de cada carrera salen de los horarios del semestre (R166)."
+    },
+    {
+      "at": "2026-12-24T23:05:50Z",
+      "event": "functional_revised",
+      "status": "pending_functional_review",
+      "detail": "Revisión 10: entran los dos pedidos iniciales que faltaban, el CSV por plan de estudios (R041) y el programa que los arma para todas las carreras (R167)."
+    },
+    {
+      "at": "2026-12-24T23:21:18Z",
+      "event": "functional_revised",
+      "status": "pending_functional_review",
+      "detail": "Revisión 11: los CSV los arma un módulo de Nexo que se usa prácticamente una vez, y su primera fuente es el reporte de planes de estudio de la universidad (R167)."
+    },
+    {
+      "at": "2026-12-25T00:58:10Z",
+      "event": "functional_revised",
+      "status": "pending_functional_review",
+      "detail": "Revisión 12: cada plan de estudios se identifica por su número y se marca cuál es el vigente; se agregan las reglas para los planes incompletos, las electivas sin clase y los electivos extrínsecos (R041, R165, R166 y R167)."
+    },
+    {
+      "at": "2026-12-25T01:13:14Z",
+      "event": "functional_revised",
+      "status": "pending_functional_review",
+      "detail": "Revisión 13: los tipos de materia siguen la clasificación de la universidad, con uno nuevo para el componente propedéutico de las tecnologías; los CSV y los dos scripts se suben al repositorio (R041 y R167)."
+    },
+    {
+      "at": "2026-12-25T01:44:49Z",
+      "event": "functional_revised",
+      "status": "pending_functional_review",
+      "detail": "Revisión 14: los planes incompletos se cargan con lo que hay y se dice hasta qué semestre llegan; las carreras quedan con el código y el nombre que usa la universidad (R011, R014, R041, R163 y R167)."
+    },
+    {
+      "at": "2026-12-25T02:20:19Z",
+      "event": "functional_approved",
+      "status": "pending_functional_review",
+      "detail": "Aprobada la revisión 14 (3dbb0a3eaf29). Se comprobó la condición antes de registrarla: la hoja impresa del mockup elegido es igual, píxel por píxel, a la del mockup anterior, y conserva el orden de la aplicación actual: calendario arriba y materias abajo, en una hoja carta horizontal."
+    },
+    {
+      "at": "2026-12-25T02:37:17Z",
+      "event": "technical_generated",
+      "status": "pending_technical_review",
+      "detail": "Técnico, revisión 1 (D160 a D182) y design.md. Migración 0007. Reemplaza en parte D036, D042, D045, D046, D053 y D056 a D059, y amplía D062."
+    },
+    {
+      "at": "2026-12-25T03:51:58Z",
+      "event": "approval_invalidated",
+      "status": "pending_functional_review",
+      "detail": "Deja de valer la aprobación funcional de la revisión 14 (3dbb0a3eaf29, 2026-12-25T02:20:19Z) por cambio de alcance pedido por el usuario."
+    },
+    {
+      "at": "2026-12-25T03:51:58Z",
+      "event": "functional_revised",
+      "status": "pending_functional_review",
+      "detail": "Revisión 15: nada de los CSV se corrige ni se confirma a mano, y el plan vigente de cada carrera sale de una regla, comprobada con las 47 que se ofrecen hoy (R041 y R167). Vuelven tres títulos de escenarios de R011 y R036."
+    },
+    {
+      "at": "2026-12-25T03:51:58Z",
+      "event": "technical_revised",
+      "status": "pending_functional_review",
+      "detail": "Técnico, revisión 2, adelantado para la revisión 15 del funcional: cambian D164 a D168. Se revisa cuando el funcional esté aprobado."
+    },
+    {
+      "at": "2026-12-25T04:19:50Z",
+      "event": "functional_approved",
+      "status": "pending_functional_review",
+      "detail": "Aprobación explícita de la revisión 15 (b27812a3199a)."
+    },
+    {
+      "at": "2026-12-25T04:19:50Z",
+      "event": "technical_generated",
+      "status": "pending_technical_review",
+      "detail": "Técnico, revisión 2 (D160 a D182), hecho sobre la revisión 15 del funcional."
+    },
+    {
+      "at": "2026-12-25T04:25:52Z",
+      "event": "technical_revised",
+      "status": "pending_technical_review",
+      "detail": "Técnico, revisión 3, pedida por el usuario para evitar conflictos al fusionar: orden con las features 9, 10, 12 y 13, ensayado en una copia, y D177 sin tocar session.ts."
+    },
+    {
+      "at": "2026-12-25T20:55:37Z",
+      "event": "approval_invalidated",
+      "status": "pending_functional_review",
+      "detail": "Deja de valer la aprobación funcional de la revisión 15 (b27812a3199a, 2026-12-25T04:19:50Z) por cambio de alcance pedido por el usuario."
+    },
+    {
+      "at": "2026-12-25T20:55:37Z",
+      "event": "functional_revised",
+      "status": "pending_functional_review",
+      "detail": "Revisión 16, aceptada por el usuario: la carga de planes se monta sobre la feature 14, ya en develop (R041, R130, R131, R132 y R135 modificados, R168 nuevo), y el horario de invitado se guarda al confirmar el correo (R044)."
+    },
+    {
+      "at": "2026-12-25T20:55:37Z",
+      "event": "technical_revised",
+      "status": "pending_functional_review",
+      "detail": "Técnico, revisión 4, adelantado para la revisión 16 del funcional: decisiones D169 a D192, migración 0008 y la carga de la feature 14 ampliada. Se revisa cuando el funcional esté aprobado."
+    },
+    {
+      "at": "2026-12-25T21:07:04Z",
+      "event": "functional_revised",
+      "status": "pending_functional_review",
+      "detail": "Revisión 17, pedida por el usuario: se conserva la revisión de una persona y ahí se sugiere aplicar las reglas, y se cargan uno o muchos planes a la vez (R041, R130, R131, R132 y R168)."
+    },
+    {
+      "at": "2026-12-25T21:07:04Z",
+      "event": "technical_revised",
+      "status": "pending_functional_review",
+      "detail": "Técnico, revisión 5, adelantado para la revisión 17 del funcional: D176 y D177. Se revisa cuando el funcional esté aprobado."
+    },
+    {
+      "at": "2026-12-25T21:26:13Z",
+      "event": "functional_revised",
+      "status": "pending_functional_review",
+      "detail": "Revisión 18: se anota la comparación con un PDF real de horarios (Ingeniería, 2025-1). No cambian decisiones ni requisitos."
+    },
+    {
+      "at": "2026-12-25T21:26:13Z",
+      "event": "technical_revised",
+      "status": "pending_functional_review",
+      "detail": "Técnico, revisión 6, adelantado para la revisión 18 del funcional: misma comparación, sin cambios de diseño. Se revisa cuando el funcional esté aprobado."
+    },
+    {
+      "at": "2026-12-25T23:02:33Z",
+      "event": "functional_approved",
+      "status": "pending_functional_review",
+      "detail": "Aprobación explícita de la revisión 18 (7c6bf2df864e)."
+    },
+    {
+      "at": "2026-12-25T23:02:33Z",
+      "event": "technical_generated",
+      "status": "pending_technical_review",
+      "detail": "Técnico, revisión 6 (D169 a D192), hecho sobre la revisión 18 del funcional."
+    },
+    {
+      "at": "2026-12-25T23:08:20Z",
+      "event": "technical_approved",
+      "status": "pending_technical_review",
+      "detail": "Aprobación explícita de la revisión 6 (31eae1dc297c)."
+    },
+    {
+      "at": "2026-12-25T23:08:20Z",
+      "event": "tasks_generated",
+      "status": "ready_for_implementation",
+      "detail": "T001 a T029, con cobertura de 23 requisitos y 24 decisiones, sin ciclos."
+    },
+    {
+      "at": "2026-12-25T23:12:35Z",
+      "event": "tasks_revised",
+      "status": "ready_for_implementation",
+      "detail": "Revisión 2: T030, documentar el código, y esa condición en cada tarea de código. Las aprobaciones siguen vigentes."
+    },
+    {
+      "at": "2026-12-25T23:12:35Z",
+      "event": "implementation_started",
+      "status": "implementing",
+      "detail": "Inicio autorizado por el mensaje «dale implementa». Bloque 1: servidor y planes."
+    },
+    {
+      "at": "2026-12-25T23:12:56Z",
+      "event": "tasks_approved",
+      "status": "ready_for_implementation",
+      "detail": "Tareas aprobadas, revisión 2 (300b78888a43), por el mensaje «por implementa me refiero a que se aprueban las tareas». Corrige el evento anterior: la implementación no empezó y no se cambió código."
+    },
+    {
+      "at": "2026-12-25T23:13:51Z",
+      "event": "implementation_started",
+      "status": "implementing",
+      "detail": "Inicio autorizado por el mensaje «Sip dale», en respuesta a «¿Empiezo a programar el bloque 1, servidor y planes?»."
+    },
+    {
+      "at": "2026-12-25T23:57:29Z",
+      "event": "tasks_done",
+      "status": "implementing",
+      "detail": "Bloque 1 terminado: T001 a T009. El bloque 2 espera la revisión del usuario."
+    },
+    {
+      "at": "2026-12-26T04:04:27Z",
+      "event": "tasks_done",
+      "status": "implementing",
+      "detail": "Bloque 2 terminado: T010 a T013. El bloque 3 espera la revisión del usuario."
+    },
+    {
+      "at": "2026-12-26T05:48:59Z",
+      "event": "tasks_done",
+      "status": "implementing",
+      "detail": "Bloque 3 terminado: T014 a T026. El bloque 4 espera la revisión del usuario."
+    },
+    {
+      "at": "2026-12-26T06:36:02Z",
+      "event": "tasks_done",
+      "status": "implementing",
+      "detail": "Bloque 4: T027 y T030 terminadas. T028 y T029 siguen abiertas."
+    },
+    {
+      "at": "2026-12-26T06:49:36Z",
+      "event": "tasks_done",
+      "status": "implementing",
+      "detail": "T028 terminada. T029 espera una decisión del usuario sobre R036, «Grupos junto al calendario»."
+    },
+    {
+      "at": "2026-12-26T07:23:09Z",
+      "event": "approval_invalidated",
+      "status": "pending_functional_review",
+      "detail": "Dejan de valer la aprobación funcional de la revisión 18 (7c6bf2df864e, 2026-12-25T23:02:33Z) y la técnica de la revisión 6 (31eae1dc297c, 2026-12-25T23:08:20Z), por un cambio de alcance pedido por el usuario."
+    },
+    {
+      "at": "2026-12-26T07:23:09Z",
+      "event": "functional_revised",
+      "status": "pending_functional_review",
+      "detail": "Revisión 19: sede, salón y docente leídos por columnas (R169, decisiones 108 a 112) y la semana completa con salones reales (R081 y R036, decisiones 113 a 117). El usuario descartó quitar el nombre en la vista previa. Las 29 tareas terminadas conservan su evidencia; al aprobar el técnico se agregan las nuevas y se reabre lo que toquen."
+    },
+    {
+      "at": "2026-12-26T07:39:57Z",
+      "event": "functional_revised",
+      "status": "pending_functional_review",
+      "detail": "Revisión 20: la semana se ve completa siempre, también con una materia abierta (R081 y R036, decisiones 113 a 119), porque el usuario no aceptó que en algunos casos se desplazara. Medido con un prototipo y 120 horarios reales."
+    },
+    {
+      "at": "2026-12-26T07:42:26Z",
+      "event": "functional_approved",
+      "status": "pending_functional_review",
+      "detail": "Aprobación explícita de la revisión 20 (2aadf2cbfe24)."
+    },
+    {
+      "at": "2026-12-26T07:52:05Z",
+      "event": "technical_generated",
+      "status": "pending_technical_review",
+      "detail": "Técnico, revisión 7, hecho sobre la revisión 20 del funcional: agrega D193 a D199 (lectura de los horarios por columnas y semana siempre completa) y ajusta D180, D181, D186 y D192."
+    },
+    {
+      "at": "2026-12-26T07:53:56Z",
+      "event": "technical_approved",
+      "status": "pending_technical_review",
+      "detail": "Aprobación explícita de la revisión 7 (d206d9d3998a)."
+    },
+    {
+      "at": "2026-12-26T07:53:56Z",
+      "event": "tasks_revised",
+      "status": "ready_for_implementation",
+      "detail": "Tareas, revisión 3: se agregan T031 a T037 y se reabren T026, T027, T028, T029 y T030, con su evidencia anterior en la historia. 24 requisitos y 31 decisiones cubiertos, sin ciclos."
+    },
+    {
+      "at": "2026-12-26T07:54:36Z",
+      "event": "tasks_approved",
+      "status": "ready_for_implementation",
+      "detail": "Tareas aprobadas, revisión 3 (74f5bda78748), por el mensaje «Apruebo, empieza», en respuesta a «¿Apruebas las tareas y empiezo con el bloque 5?»."
+    },
+    {
+      "at": "2026-12-26T07:54:36Z",
+      "event": "implementation_started",
+      "status": "implementing",
+      "detail": "Bloque 5: T031 a T033."
+    },
+    {
+      "at": "2026-12-26T08:14:48Z",
+      "event": "tasks_done",
+      "status": "implementing",
+      "detail": "Bloque 5 terminado: T031 a T033. El bloque 6 espera la revisión del usuario."
+    },
+    {
+      "at": "2026-12-26T09:44:06Z",
+      "event": "tasks_done",
+      "status": "implementing",
+      "detail": "Bloque 6 terminado: T034 a T037. Las tareas de cierre esperan la revisión del usuario."
+    },
+    {
+      "at": "2026-12-26T18:04:46Z",
+      "event": "tasks_done",
+      "status": "implementing",
+      "detail": "Cierre terminado: T026 a T030. Las 37 tareas están hechas. La verificación y el archivado esperan la revisión del usuario."
+    },
+    {
+      "at": "2026-12-26T18:21:35Z",
+      "event": "verified",
+      "status": "merging_specs",
+      "detail": "Verificación final aprobada. Pedido por el usuario el 26-dic-2026: «Verifica y archiva»."
+    },
+    {
+      "at": "2026-12-26T18:22:00Z",
+      "event": "archived",
+      "status": "archived",
+      "detail": "Specs sincronizadas, specs globales actualizadas y feature movida a sdd/features."
+    },
+    {
+      "at": "2026-12-26T19:09:33Z",
+      "event": "verification_refreshed",
+      "status": "archived",
+      "detail": "Corregidos los fallos de la primera corrida de la CI en la PR. Sin cambios de requisitos ni de tareas."
+    },
+    {
+      "at": "2026-12-26T19:22:12Z",
+      "event": "verification_refreshed",
+      "status": "archived",
+      "detail": "Corregido el fallo de la segunda corrida de la CI en la PR. Sin cambios de requisitos ni de tareas."
+    }
+  ]
+}

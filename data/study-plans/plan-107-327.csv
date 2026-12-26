@@ -1,0 +1,92 @@
+codigo,nombre,snies,creditos,semestre,tipo,prerrequisitos
+9901,Segunda Lengua I - Inglés,,2,1,NINGUNA,
+9904,Segunda Lengua I - Francés,,2,1,NINGUNA,
+9907,Segunda Lengua I - Alemán,,2,1,NINGUNA,
+9910,Segunda Lengua I - Italiano,,2,1,NINGUNA,
+9913,Segunda Lengua I - Portugués,,2,1,NINGUNA,
+4,Cátedra Francisco José de Caldas,,1,1,NINGUNA,
+25102,Física I y Laboratorio,,3,1,NINGUNA,
+25103,Matemática I,,3,1,NINGUNA,
+25104,Química General,,2,1,NINGUNA,
+25105,Redacción y Escritura de Textos Científicos I,,2,1,NINGUNA,
+9902,Segunda Lengua II - Ingles,,2,2,NINGUNA,9901
+9905,Segunda Lengua II - Francés,,2,2,NINGUNA,
+9908,Segunda Lengua II - Alemán,,2,2,NINGUNA,
+9911,Segunda Lengua II - Italiano,,2,2,NINGUNA,
+9914,Segunda Lengua II - Portugués,,2,2,NINGUNA,
+12,Cátedra Democracia y Ciudadanía,,1,2,NINGUNA,
+25106,Física II y Laboratorio,,3,2,NINGUNA,25102
+25107,Matemática II,,2,2,NINGUNA,25103
+25108,Álgebra Lineal y Geometría,,2,2,NINGUNA,25103
+25109,Elementos Computacionales,,2,2,NINGUNA,
+25110,Redacción y Escritura de Textos Científicos II,,2,2,NINGUNA,25105
+9903,Segunda Lengua III - Inglés,,2,3,NINGUNA,9902
+9906,Segunda Lengua III - Francés,,2,3,NINGUNA,
+9909,Segunda Lengua III - Alemán,,2,3,NINGUNA,
+9912,Segunda Lengua III - Italiano,,2,3,NINGUNA,
+9915,Segunda Lengua III - Portugués,,2,3,NINGUNA,
+24321,Teoría de las Probabilidades,,2,3,NINGUNA,25103
+25111,Física III y Laboratorio,,3,3,NINGUNA,25106
+25112,Matemática III,,3,3,NINGUNA,25107
+25113,Lenguajes y Algoritmos,,2,3,NINGUNA,25109
+25114,Fundamentos de Metrología,,2,3,NINGUNA,25102
+25115,Historia y Filosofía de la Ciencia I,,1,3,NINGUNA,
+4719,Ecuaciones Diferenciales,,3,4,NINGUNA,25107
+25116,Óptica General y Laboratorio,,3,4,NINGUNA,
+25117,Mecánica de Fluidos,,2,4,NINGUNA,"25111;25112"
+25118,Métodos Numéricos,,2,4,NINGUNA,"25107;25113"
+25119,Instrumentación Electrónica I,,2,4,NINGUNA,"25111;25114"
+25120,Epistemología de la Física,,2,4,NINGUNA,
+25121,Termodinámica y Laboratorio,,2,5,NINGUNA,25117
+25122,Ecuaciones Diferenciales,,2,5,NINGUNA,4719
+25123,Variable Compleja,,2,5,NINGUNA,"4719;25112"
+25124,Teoría Electromagnética y Laboratorio I,,2,5,NINGUNA,"25106;25116"
+25125,Instrumentación Electrónica II,,2,5,NINGUNA,25119
+25126,Astronomía y Laboratorio,,2,5,NINGUNA,"25107;25111"
+25127,Epistemología de la Física II,,2,5,NINGUNA,25120
+25128,Mecánica Estadística,,3,6,NINGUNA,25121
+25129,Métodos Matemáticos de la Física,,2,6,NINGUNA,25122
+25130,Teoría Electromagnética II y Laboratorio,,3,6,NINGUNA,"25122;25124"
+25131,Introducción a la Astrofísica,,2,6,NINGUNA,25126
+25132,Física Computacional I,,2,6,NINGUNA,"25113;25118"
+25133,Electrónica Digital y Laboratorio I,,2,6,NINGUNA,25125
+25155,Minería de datos,,4,7,INTRINSECA,
+25156,Instrumentación en astronomía,,4,7,INTRINSECA,
+25163,Procesamiento de imágenes,,4,7,INTRINSECA,
+25166,Microcontroladores,,4,7,INTRINSECA,
+25169,"Energía solar, térmica y fotovoltaica",,4,7,INTRINSECA,
+25175,Mecánica analítica,,4,7,INTRINSECA,
+25176,Simulación computacional de biosistemas,,4,7,INTRINSECA,25145
+25177,Introducción a la física médica,,4,7,INTRINSECA,"25107;25111"
+25134,Física Moderna y Laboratorio,,2,7,NINGUNA,25121
+25135,Física Atómica y Nuclear,,2,7,NINGUNA,
+25136,Física Computacional II,,2,7,NINGUNA,25132
+25137,Taller de Máquinas y Herramientas,,2,7,NINGUNA,"25111;25119"
+25138,Automatización y Control I,,2,7,NINGUNA,"25125;25133"
+25157,Modelamiento físico computacional,,5,8,INTRINSECA,
+25158,Astronomía observacional,,5,8,INTRINSECA,
+25164,Física de las radiaciones,,5,8,INTRINSECA,
+25167,Electrónica digital,,5,8,INTRINSECA,
+25170,Energía eólica y aerogeneradores,,5,8,INTRINSECA,
+25140,Introducción a la Mecánica Cuántica,,3,8,NINGUNA,"25134;25135"
+25141,Estado Sólido y Dispositivos Semiconductores,,3,8,NINGUNA,
+25142,Modelos y Gestión I,,2,8,NINGUNA,
+25143,Seminario de Investigación,,2,8,NINGUNA,
+25159,Desarrollo de software,,4,9,INTRINSECA,
+25160,Astrofísica,,4,9,INTRINSECA,
+25172,Dosimetría de radiaciones,,4,9,INTRINSECA,
+25173,Instrumentación biomédica,,4,9,INTRINSECA,
+25174,Bioenergía,,4,9,INTRINSECA,
+25145,Mecánica Cuántica Avanzada,,3,9,NINGUNA,
+25146,Ciencias de los Materiales,,3,9,NINGUNA,
+25148,Modelos y Gestión II,,2,9,NINGUNA,
+25149,Trabajo de Grado I,,4,9,NINGUNA,
+25161,Sistemas distribuidos,,5,10,INTRINSECA,
+25162,Cosmología,,5,10,INTRINSECA,
+25165,Protección radiológica,,5,10,INTRINSECA,
+25168,Comunicaciones y redes industriales,,5,10,INTRINSECA,
+25171,Hidrógeno y celdas de combustible,,5,10,INTRINSECA,
+25150,Teoría General de la Relatividad,,2,10,NINGUNA,
+25151,Nanotecnología y Nuevos Materiales,,3,10,NINGUNA,
+25153,Gestión Tecnológica y Compromiso Social,,2,10,NINGUNA,
+25154,Trabajo de Grado II,,4,10,NINGUNA,

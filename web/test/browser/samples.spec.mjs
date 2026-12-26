@@ -1,4 +1,4 @@
-import { createAccount, expect, expectAccessible, notice, test as base } from './support.mjs';
+import { createAccount, expect, expectAccessible, expectAnnounced, notice, test as base } from './support.mjs';
 
 // La página la sirve Vite; los datos se preparan directamente en el servidor de prueba.
 const test = base.extend({
@@ -75,6 +75,38 @@ test('R057: combobox completo con teclado, también dentro de un diálogo', asyn
   await expect(dialog.getByRole('combobox')).toHaveValue('Vivero');
 });
 
+test('R056: un clic al lado de una etiqueta no enfoca ni abre nada, y sobre su texto sí', async ({ page }) => {
+  const labels = page.locator('label');
+  const count = await labels.count();
+  expect(count).toBeGreaterThanOrEqual(6);
+  for (let index = 0; index < count; index++) {
+    const label = labels.nth(index);
+    await label.scrollIntoViewIfNeeded();
+    const { x, y, width, height } = await label.boundingBox();
+    await page.mouse.click(x + width + 6, y + height / 2);
+    expect(await page.evaluate(() => document.activeElement.matches('input, select, textarea')), await label.innerText()).toBe(false);
+    await expect(page.getByRole('listbox')).toHaveCount(0);
+  }
+  await expect(page.getByRole('checkbox', { name: 'Casilla' })).not.toBeChecked();
+  await page.getByText('Sede', { exact: true }).click();
+  await expect(page.getByRole('combobox', { name: 'Sede' })).toBeFocused();
+});
+
+for (const [kind, control, panel] of [
+  ['la lista', (page) => page.getByRole('combobox', { name: 'Sede' }), (page) => page.getByRole('listbox')],
+  ['el popover', (page) => page.getByRole('button', { name: 'Abrir popover' }), (page) => page.getByRole('dialog', { name: 'Información' })],
+  ['el menú', (page) => page.getByRole('button', { name: 'Abrir menú de muestra' }), (page) => page.getByRole('menu')],
+  ['los colores', (page) => page.getByRole('button', { name: 'Cambiar color de la muestra' }), (page) => page.getByRole('dialog', { name: 'Color de la muestra' })],
+]) {
+  test(`R056: el segundo clic cierra ${kind}, y el tercero la vuelve a abrir`, async ({ page }) => {
+    await control(page).scrollIntoViewIfNeeded();
+    for (const shown of [1, 0, 1]) {
+      await control(page).click();
+      await expect(panel(page)).toHaveCount(shown);
+    }
+  });
+}
+
 test('R057: popover y menú: el foco entra y vuelve; el menú se recorre con flechas', async ({ page }) => {
   const popover = page.getByRole('button', { name: 'Abrir popover' });
   await popover.press('Enter');
@@ -93,14 +125,14 @@ test('R057: popover y menú: el foco entra y vuelve; el menú se recorre con fle
 
 test('R057: el aviso se anuncia, también con un diálogo abierto, y se puede cerrar', async ({ page }) => {
   await page.getByRole('button', { name: 'Mostrar aviso' }).click();
-  await expect(page.locator('[role="status"]', { hasText: 'Materia agregada.' }).first()).toBeAttached();
+  await expectAnnounced(page, 'Materia agregada.');
   await page.getByRole('button', { name: 'Cerrar aviso' }).last().click();
   await expect(notice(page, 'Materia agregada.')).toBeHidden();
   await page.getByRole('button', { name: 'Abrir diálogo' }).click();
   const dialog = page.getByRole('dialog', { name: 'Diálogo' });
   await dialog.getByRole('button', { name: 'Mostrar problema' }).click();
+  await expectAnnounced(page, 'Se cruza con Cálculo.', dialog);
   await expect(dialog.getByRole('listitem').filter({ hasText: 'Se cruza con Cálculo.' })).toBeVisible();
-  await expect(dialog.getByRole('status').filter({ hasText: 'Se cruza con Cálculo.' })).toBeAttached();
 });
 
 for (const mode of ['light', 'dark']) {

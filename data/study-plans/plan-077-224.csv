@@ -1,0 +1,67 @@
+codigo,nombre,snies,creditos,semestre,tipo,prerrequisitos
+9901,Segunda Lengua I - Inglés,,2,1,NINGUNA,
+9904,Segunda Lengua I - Francés,,2,1,NINGUNA,
+9907,Segunda Lengua I - Alemán,,2,1,NINGUNA,
+9910,Segunda Lengua I - Italiano,,2,1,NINGUNA,
+9913,Segunda Lengua I - Portugués,,2,1,NINGUNA,
+9916,Segunda Lengua I - Mandarín,,2,1,NINGUNA,
+1,Cálculo Diferencial,,4,1,NINGUNA,
+4,Cátedra Francisco José de Caldas,,1,1,NINGUNA,
+9,Álgebra Lineal,,3,1,NINGUNA,
+1054,Producción y Comprensión de Textos I,,3,1,NINGUNA,
+1311,Dibujo Técnico,,2,1,NINGUNA,
+1312,Introducción a la Producción Industrial,,2,1,NINGUNA,
+9902,Segunda Lengua II - Ingles,,2,2,NINGUNA,
+9905,Segunda Lengua II - Francés,,2,2,NINGUNA,
+9908,Segunda Lengua II - Alemán,,2,2,NINGUNA,
+9911,Segunda Lengua II - Italiano,,2,2,NINGUNA,
+9914,Segunda Lengua II - Portugués,,2,2,NINGUNA,
+9917,Segunda Lengua II - Mandarín,,2,2,NINGUNA,
+3,Física I: Mecánica Newtoniana,,3,2,NINGUNA,
+7,Cálculo Integral,,3,2,NINGUNA,1
+1056,Producción y comprensión de Textos II,,2,2,NINGUNA,1054
+1072,Administración,,3,2,NINGUNA,
+1305,Contabilidad,,2,2,NINGUNA,
+1319,Química Industrial,,3,2,NINGUNA,
+9903,Segunda Lengua III - Inglés,,2,3,NINGUNA,
+9906,Segunda Lengua III - Francés,,2,3,NINGUNA,
+9909,Segunda Lengua III - Alemán,,2,3,NINGUNA,
+9912,Segunda Lengua III - Italiano,,2,3,NINGUNA,
+9915,Segunda Lengua III - Portugués,,2,3,NINGUNA,
+9918,Segunda Lengua III - Mandarín,,2,3,NINGUNA,
+1322,Taller de Mecánica,,3,3,INTRINSECA,
+13,Física II: Electromagnetismo,,3,3,NINGUNA,3
+1060,Ciencia Tecnología y Sociedad,,2,3,NINGUNA,
+1321,Geometria Descriptiva,,1,3,NINGUNA,1311
+1323,Costos y Presupuestos de Produccion,,3,3,NINGUNA,1305
+1324,Seguridad e Higiene Industrial,,3,3,NINGUNA,1072
+1306,Matemàticas Finacieras,,2,4,INTRINSECA,
+1307,Legilaciòn Laboral,,2,4,INTRINSECA,
+1332,Habilidades Gerenciales,,2,4,INTRINSECA,
+1333,Electiva Economico Administrativa,,2,4,INTRINSECA,
+1075,Ética y Sociedad,,2,4,NINGUNA,
+1327,Estadistica,,3,4,NINGUNA,7
+1328,Muestreo y Medicion del Trabajo,,3,4,NINGUNA,
+1329,Neumatica e Hidraulica,,3,4,NINGUNA,
+1330,Aplicaciones Computacionales,,2,4,NINGUNA,
+1331,Gestion Humana,,3,4,NINGUNA,1324
+1308,Investigaciòn de Mercados,,2,5,INTRINSECA,
+1340,Microeconomía,,2,5,INTRINSECA,
+1346,Macroeconomía,,2,5,INTRINSECA,
+12,Cátedra Democracia y Ciudadanía,,1,5,NINGUNA,
+1334,Electiva Economico Administrativa II,,2,5,INTRINSECA,
+1335,Gestion de Produccion I,,3,5,NINGUNA,1327
+1336,Materiales Industriales,,3,5,NINGUNA,
+1337,Cad/Cam,,3,5,NINGUNA,
+1339,Mantenimiento Industrial,,2,5,NINGUNA,
+1341,Trabajo de Grado,,2,5,NINGUNA,
+1349,Cibernética Organizacional,,2,6,INTRINSECA,
+1350,Innovación y Desarrollo,,2,6,INTRINSECA,
+1351,Planeación Estratégica Gerencial,,2,6,INTRINSECA,
+1082,Cátedra de Contexto,,1,6,NINGUNA,
+1342,Control de Calidad,,3,6,NINGUNA,1327
+1343,Procesos Industriales,,3,6,NINGUNA,
+1344,Electiva Tecnica II,,2,6,INTRINSECA,
+1345,Gestion Ambiental de la Produccion,,3,6,NINGUNA,
+1347,Logistica Empresarial,,3,6,NINGUNA,1328
+1348,Trabajo de Grado II,,2,6,NINGUNA,

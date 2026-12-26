@@ -1,20 +1,21 @@
-.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; font-size: 14px; line-height: 20px; }
-.label { font-weight: 600; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; font-size: var(--size-text); line-height: 20px; }
+/* Mide lo que mide su texto: si ocupara todo el renglón, un clic al lado abriría el campo. */
+.label { align-self: flex-start; font-weight: 600; }
 .hint { color: var(--text-muted); }
 .input {
   width: 100%; min-height: 44px; padding: 8px 12px;
   border: 1px solid var(--border); border-radius: var(--radius-small);
-  background: var(--surface); color: var(--text); font-size: 16px; line-height: 24px;
+  background: var(--surface); color: var(--text); font-size: var(--size-field); line-height: 24px;
 }
 .input::placeholder { color: var(--text-muted); opacity: 1; }
 .input:disabled { border-color: var(--line); background: var(--sunken); color: var(--text-muted); }
 textarea.input { resize: vertical; }
 .input::file-selector-button {
   margin-right: 12px; padding: 1px 12px; border: 1px solid var(--border); border-radius: var(--radius-small);
-  background: var(--sunken); color: var(--text); font: 600 14px/24px var(--font); cursor: pointer;
+  background: var(--sunken); color: var(--text); font: 600 var(--size-text)/24px var(--font); cursor: pointer;
 }
-.check { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 14px; line-height: 20px; }
+.check { display: flex; align-items: center; gap: 12px; width: fit-content; min-height: 44px; font-size: var(--size-text); line-height: 20px; }
 .check input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--primary); }
 .check input:disabled + span { color: var(--text-muted); }
-.error { display: flex; align-items: flex-start; gap: 6px; color: var(--danger); font-size: 14px; line-height: 20px; }
+.error { display: flex; align-items: flex-start; gap: 6px; color: var(--danger); font-size: var(--size-text); line-height: 20px; }
 .error svg { margin-top: 2px; }

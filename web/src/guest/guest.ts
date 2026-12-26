@@ -24,6 +24,17 @@ export function readGuest(semester: Semester): GuestData {
   return { semesterId: semester.id, notes: '', entries: [], blocks: [], nextId: 1 };
 }
 
+/** Si hay algo que valga la pena pasar a una cuenta: una materia, un bloque o una nota. */
+export function hasGuestSchedule(semester: Semester): boolean {
+  const { entries, blocks, notes } = readGuest(semester);
+  return entries.length + blocks.length > 0 || notes.trim() !== '';
+}
+
+/** Borra el horario que ya se guardó en otra parte. Si en otra pestaña cambió después de leer `saved`, no toca nada. */
+export function clearGuest(saved: GuestData): void {
+  if (localStorage.getItem(GUEST_KEY) === JSON.stringify(saved)) localStorage.removeItem(GUEST_KEY);
+}
+
 /** Horario de invitado con la forma de uno guardado, para que las vistas no los distingan (D040). */
 export function guestSchedule(semester: Semester, data = readGuest(semester)): Schedule {
   return {
@@ -60,7 +71,8 @@ function needsValidation(operation: Operation): boolean {
     const { day, startHour, endHour } = operation.changes;
     return day !== undefined || startHour !== undefined || endHour !== undefined;
   }
-  return ['addGroup', 'changeGroup', 'addBlock'].includes(operation.type);
+  if (operation.type === 'changeActivity') return operation.change.create.length > 0;
+  return ['addGroup', 'changeGroup'].includes(operation.type);
 }
 
 function applied(data: GuestData, operation: Operation): GuestData {
@@ -80,13 +92,15 @@ function applied(data: GuestData, operation: Operation): GuestData {
         entry.groupId === operation.groupId ? { ...entry, color: operation.color } : entry) };
     case 'removeGroup':
       return { ...data, entries: data.entries.filter(({ groupId }) => groupId !== operation.groupId) };
-    case 'addBlock':
-      return { ...data, blocks: [...data.blocks, { ...operation.block, id: data.nextId }], nextId: data.nextId + 1 };
     case 'updateBlock':
       return { ...data, blocks: data.blocks.map((block) =>
         block.id === operation.blockId ? { ...block, ...operation.changes } : block) };
-    case 'removeBlock':
-      return { ...data, blocks: data.blocks.filter(({ id }) => id !== operation.blockId) };
+    case 'changeActivity': {
+      const { remove, update, create } = operation.change;
+      const kept = data.blocks.filter(({ id }) => !remove.some((block) => block.id === id))
+        .map((block) => ({ ...block, ...update.find((one) => one.block.id === block.id)?.changes }));
+      return { ...data, blocks: [...kept, ...create.map((block, index) => ({ ...block, id: data.nextId + index }))], nextId: data.nextId + create.length };
+    }
     case 'setNotes':
       return { ...data, notes: operation.notes };
   }

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import { fakeApi } from './browser-globals.mjs';
-import { changeGuest, guestOptions, guestSchedule, readGuest } from '../../src/guest/guest.ts';
+import { changeGuest, clearGuest, guestOptions, guestSchedule, hasGuestSchedule, readGuest } from '../../src/guest/guest.ts';
 
 const semester = { id: 2, code: '2027-1', active: true };
 const session = (day, startHour, endHour) => ({ day, startHour, endHour, campus: { id: 1, name: 'Sede' }, room: 'Aula 1' });
@@ -18,6 +18,8 @@ const VALID = { body: { valid: true, violations: [] } };
 const CONFLICT = { body: { valid: false, violations: [{ code: 'SCHEDULE_CONFLICT', message: 'Cálculo se cruza con Física' }, { code: 'X', message: 'Otra' }] } };
 const saved = () => JSON.parse(localStorage.getItem('nexo.guest'));
 const change = (operation) => changeGuest(semester, operation);
+/** Cambia una actividad personal; lo que no se diga queda igual. */
+const activity = (parts) => change({ type: 'changeActivity', change: { remove: [], update: [], create: [], ...parts } });
 
 beforeEach(() => localStorage.clear());
 
@@ -30,7 +32,7 @@ test('empieza vacío y no escribe nada hasta el primer cambio', () => {
 test('agregar valida el horario completo, suma créditos y guarda con el formato de siempre', async () => {
   const calls = fakeApi(() => VALID);
   await change({ type: 'addGroup', subject: calculus, group: g81, color: '#CFB9FF' });
-  await change({ type: 'addBlock', block: work });
+  await activity({ create: [work] });
   const schedule = await change({ type: 'addGroup', subject: physics, group: f10, color: '#ABEBC6' });
   assert.equal(schedule.totalCredits, 7);
   assert.equal(calls[2].url, '/api/v1/planner/validate');
@@ -46,7 +48,7 @@ test('un rechazo lanza el primer motivo con su code y no cambia lo guardado', as
   await change({ type: 'addGroup', subject: calculus, group: g81, color: '#CFB9FF' });
   const before = saved();
   fakeApi(() => CONFLICT);
-  for (const operation of [{ type: 'addGroup', subject: physics, group: f10, color: '#ABEBC6' }, { type: 'addBlock', block: work },
+  for (const operation of [{ type: 'addGroup', subject: physics, group: f10, color: '#ABEBC6' }, { type: 'changeActivity', change: { remove: [], update: [], create: [work] } },
     { type: 'changeGroup', subjectId: 1, group: g82 }]) {
     await assert.rejects(change(operation), { message: 'Cálculo se cruza con Física', code: 'SCHEDULE_CONFLICT', status: 409 });
   }
@@ -67,13 +69,13 @@ test('R035: cambiar de grupo conserva el lugar y el color', async () => {
 test('quitar, recolorear y escribir notas no necesita la API', async () => {
   fakeApi(() => VALID);
   await change({ type: 'addGroup', subject: calculus, group: g81, color: '#CFB9FF' });
-  await change({ type: 'addBlock', block: work });
+  await activity({ create: [work] });
   const calls = fakeApi(() => { throw new TypeError('sin red'); });
   await change({ type: 'recolorGroup', groupId: 81, color: '#FAE9B7' });
   await change({ type: 'updateBlock', blockId: 1, changes: { color: '#DAFFAA' } });
   const schedule = await change({ type: 'setNotes', notes: 'Revisar cupos' });
   assert.deepEqual([schedule.entries[0].color, schedule.blocks[0].color, schedule.notes], ['#FAE9B7', '#DAFFAA', 'Revisar cupos']);
-  await change({ type: 'removeBlock', blockId: 1 });
+  await activity({ remove: [{ ...work, id: 1 }] });
   const empty = await change({ type: 'removeGroup', groupId: 81 });
   assert.deepEqual([empty.entries, empty.blocks, empty.totalCredits, empty.notes], [[], [], 0, 'Revisar cupos']);
   assert.equal(calls.length, 0);
@@ -81,12 +83,45 @@ test('quitar, recolorear y escribir notas no necesita la API', async () => {
 
 test('mover un bloque sí se valida, y cada bloque conserva su id', async () => {
   const calls = fakeApi(() => VALID);
-  await change({ type: 'addBlock', block: work });
-  await change({ type: 'removeBlock', blockId: 1 });
-  await change({ type: 'addBlock', block: work });
+  await activity({ create: [work] });
+  await activity({ remove: [{ ...work, id: 1 }] });
+  await activity({ create: [work] });
   const schedule = await change({ type: 'updateBlock', blockId: 2, changes: { day: 6, startHour: 8, endHour: 12 } });
   assert.deepEqual(schedule.blocks, [{ ...work, id: 2, day: 6, startHour: 8, endHour: 12 }]);
   assert.equal(calls.length, 3);
+});
+
+test('R162: una actividad en varios días se guarda completa o no se guarda', async () => {
+  fakeApi(() => VALID);
+  const days = (blocks) => blocks.map(({ id, day, label }) => [id, day, label]);
+  const first = await activity({ create: [work, { ...work, day: 6 }] });
+  assert.deepEqual(days(first.blocks), [[1, 5, 'Trabajo'], [2, 6, 'Trabajo']]);
+  const calls = fakeApi(() => VALID);
+  const [friday, saturday] = first.blocks;
+  const second = await activity({ remove: [friday], update: [{ block: saturday, changes: { label: 'Turno' } }], create: [{ ...work, label: 'Turno', day: 1 }] });
+  assert.deepEqual(days(second.blocks), [[2, 6, 'Turno'], [3, 1, 'Turno']]);
+  // El servidor revisa el resultado de una sola vez.
+  assert.deepEqual(calls.map(({ body }) => body.blocks.map(({ day }) => day)), [[6, 1]]);
+  const before = saved();
+  fakeApi(() => CONFLICT);
+  await assert.rejects(activity({ remove: [second.blocks[0]], create: [work] }), { code: 'SCHEDULE_CONFLICT' });
+  assert.deepEqual(saved(), before);
+});
+
+test('R044: hay algo que pasar a la cuenta si tiene materias, bloques o notas', async () => {
+  fakeApi(() => VALID);
+  assert.equal(hasGuestSchedule(semester), false);
+  await change({ type: 'setNotes', notes: '  ' });
+  assert.equal(hasGuestSchedule(semester), false);
+  await change({ type: 'setNotes', notes: 'Preguntar' });
+  assert.equal(hasGuestSchedule(semester), true);
+  // El que cambió en otra pestaña mientras se guardaba no se borra.
+  const read = readGuest(semester);
+  await activity({ create: [work] });
+  clearGuest(read);
+  assert.equal(hasGuestSchedule(semester), true);
+  clearGuest(readGuest(semester));
+  assert.equal(localStorage.getItem('nexo.guest'), null);
 });
 
 test('un horario de otro semestre o dañado se descarta', () => {
@@ -108,7 +143,7 @@ test('lee un horario guardado por la interfaz anterior', () => {
 test('R036: el estado de los grupos lo decide el servidor con el horario del invitado', async () => {
   fakeApi(() => VALID);
   await change({ type: 'addGroup', subject: calculus, group: g81, color: '#CFB9FF' });
-  await change({ type: 'addBlock', block: work });
+  await activity({ create: [work] });
   const answer = [{ ...g82, status: 'BLOCKED', reason: 'Se cruza' }];
   const calls = fakeApi(() => ({ body: answer }));
   assert.deepEqual(await guestOptions(semester, 1), answer);

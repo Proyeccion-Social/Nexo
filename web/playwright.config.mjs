@@ -24,12 +24,18 @@ export default defineConfig({
     },
   ],
   projects: [
-    { name: 'chromium', use: devices['Desktop Chrome'], testIgnore: ['admin.spec.mjs', 'samples.spec.mjs'] },
+    { name: 'chromium', use: devices['Desktop Chrome'], testIgnore: ['admin.spec.mjs', 'samples.spec.mjs', 'motion.spec.mjs'] },
     // El flujo principal corre en los tres motores; lo demás, en Chromium (D048).
     { name: 'firefox', use: devices['Desktop Firefox'], testMatch: 'main.spec.mjs' },
     { name: 'webkit', use: devices['Desktop Safari'], testMatch: 'main.spec.mjs' },
     { name: 'admin', use: { ...devices['Desktop Chrome'], baseURL: 'http://127.0.0.1:4174' }, testMatch: 'admin.spec.mjs', fullyParallel: false },
     // La página de muestra solo existe en desarrollo.
     { name: 'samples', use: { ...devices['Desktop Chrome'], baseURL: 'http://localhost:5174' }, testMatch: 'samples.spec.mjs' },
+    // Mide tiempos: corre sola y después de las demás, para que otra prueba no le quite procesador. Para correr solo esta, sin
+    // repetir antes todas las otras: --project=motion --no-deps.
+    {
+      name: 'motion', use: devices['Desktop Chrome'], testMatch: 'motion.spec.mjs', fullyParallel: false, workers: 1,
+      dependencies: ['chromium', 'firefox', 'webkit', 'admin', 'samples'],
+    },
   ],
 });

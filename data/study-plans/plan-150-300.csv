@@ -1,0 +1,102 @@
+codigo,nombre,snies,creditos,semestre,tipo,prerrequisitos
+4,Cátedra Francisco José de Caldas,,1,1,NINGUNA,
+5,Producción y Comprensión de Textos,,2,1,NINGUNA,
+21001,Matemáticas I,,3,1,NINGUNA,
+21002,Química Básica I,,3,1,NINGUNA,
+21003,Biología,,4,1,NINGUNA,
+21004,Historia de la Química,,2,1,NINGUNA,
+21005,Educación y Cultura,,2,1,NINGUNA,
+21006,Matemáticas II,,2,2,NINGUNA,21001
+21007,Física Clásica,,2,2,NINGUNA,
+21008,Química Básica II,,3,2,NINGUNA,21002
+21009,Teorías Cognitivas de Aprendizaje,,2,2,NINGUNA,
+21010,Historia de la Pedagogía,,2,2,NINGUNA,21005
+21011,Epistemología de la Química,,2,2,NINGUNA,21004
+21012,PPDI- Laboratorio de Acercamiento al ejercicio de la profesión docente en química,,2,2,NINGUNA,
+21013,Modelos Didácticos en la Enseñanza de la Química,,2,2,NINGUNA,21004
+9901,Segunda Lengua I - Inglés,,2,3,NINGUNA,
+9904,Segunda Lengua I - Francés,,2,3,NINGUNA,
+9907,Segunda Lengua I - Alemán,,2,3,NINGUNA,
+9910,Segunda Lengua I - Italiano,,2,3,NINGUNA,
+9913,Segunda Lengua I - Portugués,,2,3,NINGUNA,
+6005,Nomenclatura Química,,2,3,INTRINSECA,
+21019,Electiva I,,2,3,INTRINSECA,
+21051,Compuestos Heterocíclicos,,2,3,INTRINSECA,
+21056,Técnicas Avanzadas de Análisis,,2,3,INTRINSECA,
+21058,Productos naturales,,2,3,INTRINSECA,
+21066,Fundamentación Química,,2,3,INTRINSECA,
+21070,Fundamentación teórica,,2,3,INTRINSECA,
+21014,Química Inorgánica I,,3,3,NINGUNA,21008
+21015,Estadística Descriptiva,,2,3,NINGUNA,21006
+21016,Física Moderna,,2,3,NINGUNA,21007
+21017,PPDII: Laboratorio de Diagnósticos de Aprendizaje de la Química en la Escuela,,2,3,NINGUNA,21012
+21018,Diseño de Diagnósticos de Aprendizaje y Unidades Didácticas,,2,3,NINGUNA,21013
+21026,Sociología de la Educación,,2,3,NINGUNA,21010
+21024,Electiva II,,2,4,INTRINSECA,
+21048,Fundamentos de Biojuridica y Biopolitica,,2,4,INTRINSECA,
+21052,Química Industrial,,2,4,INTRINSECA,
+21053,Fisicoquímica de la Atmósfera,,2,4,INTRINSECA,
+21055,Espectrocopía,,2,4,INTRINSECA,
+21060,Radioquímica,,2,4,INTRINSECA,
+21064,Excell avanzado,,2,4,INTRINSECA,
+21065,Analisis físicoquímico de aguas ysuelos,,2,4,INTRINSECA,
+21071,Procesamiento de Alimentos,,2,4,INTRINSECA,
+21074,Excel Avanzado e IA para Ciencias,,2,4,INTRINSECA,
+6020,Quimica Inorganica II,,3,4,NINGUNA,21014
+21020,Físicoquímica I: Termodinámica,,2,4,NINGUNA,"21006;21014;21016"
+21021,Química Analítica,,4,4,NINGUNA,"21006;21014"
+21022,Bioética,,2,4,NINGUNA,
+21023,PPDIII: Aplicación de Metodologías y Estrategias para la Enseñanza de la Química,,3,4,NINGUNA,21017
+21025,Metodologías. Estrategias de Enseñanza y Aprendizaje,,2,4,NINGUNA,21018
+9902,Segunda Lengua II - Ingles,,2,5,NINGUNA,
+9905,Segunda Lengua II - Francés,,2,5,NINGUNA,
+9908,Segunda Lengua II - Alemán,,2,5,NINGUNA,
+9911,Segunda Lengua II - Italiano,,2,5,NINGUNA,
+9914,Segunda Lengua II - Portugués,,2,5,NINGUNA,
+6034,Diseño de Experimentos,,2,5,INTRINSECA,
+6080,Instrumentación Básica,,2,5,INTRINSECA,
+21032,Electiva III,,2,5,INTRINSECA,
+21049,"Flexibilización Curricular en el Área de Química, para personas Sordas",,2,5,INTRINSECA,
+21059,Biología molecular,,2,5,INTRINSECA,
+21062,Análisis químico,,2,5,INTRINSECA,
+21069,Principios de electroquímica,,2,5,INTRINSECA,
+4206,Cátedra de Contexto,,1,5,NINGUNA,
+21027,Química Orgánica,,3,5,NINGUNA,6020
+21028,Físicoquímica II: Espontaneidad y Equilibrio,,2,5,NINGUNA,21020
+21029,Metodología de la Investigación. Cualitativa /Cuantitativa,,2,5,NINGUNA,
+21030,PPD IV. Caracterización de la Investigación Educativa y en el Aula,,3,5,NINGUNA,21023
+21031,Investigación Educativa y en el Aula,,2,5,NINGUNA,21025
+9903,Segunda Lengua III - Inglés,,2,6,NINGUNA,
+9906,Segunda Lengua III - Francés,,2,6,NINGUNA,
+9909,Segunda Lengua III - Alemán,,2,6,NINGUNA,
+9912,Segunda Lengua III - Italiano,,2,6,NINGUNA,
+9915,Segunda Lengua III - Portugués,,2,6,NINGUNA,
+6035,Quimica Organica II,,3,6,NINGUNA,21027
+6039,Politicas Publicas Educativas,,2,6,NINGUNA,
+21033,Análisis Químico Instrumental,,3,6,NINGUNA,"21021;21027"
+21035,PPD V: Aplicación de Lineamientos curriculares en la Escuela,,4,6,NINGUNA,21030
+21036,Modelos Curriculares y Diseño Curricular,,2,6,NINGUNA,21031
+21037,Lineas de Investigación en Didáctica de las Ciencias,,2,6,NINGUNA,21031
+21042,Electiva IV,,2,7,INTRINSECA,
+21050,Química Coloidal,,2,7,INTRINSECA,
+21054,Biotecnología Agrigenómica,,2,7,INTRINSECA,
+21057,Carbones,,2,7,INTRINSECA,
+21061,Análisis Fisicoquímico de aguas y suelos.,,2,7,INTRINSECA,
+21063,Técnicas microbiológicas y de biología celular,,2,7,INTRINSECA,
+21067,Neuroeducación para educadores,,2,7,INTRINSECA,
+21072,Seminario Investigativo de Nanotecnología y Nanociencia,,2,7,INTRINSECA,
+21073,Gestión de residuos,,2,7,INTRINSECA,
+4235,Necesidades Educativas Especiales (NEES),,2,7,NINGUNA,21017
+6044,Bioquimica,,4,7,NINGUNA,"6035;21003;21033"
+21038,Química Ambiental y Sostenible,,2,7,NINGUNA,21021
+21039,Práctica Social,,2,7,NINGUNA,
+21040,PPD VI: Gestión de la Evaluación Educativa,,4,7,NINGUNA,21035
+21041,Evaluación de Aprendizaje,,2,7,NINGUNA,21037
+21045,Electiva V,,4,8,INTRINSECA,
+12,Cátedra Democracia y Ciudadanía,,1,8,NINGUNA,
+6059,Trabajo de Grado I,,3,8,NINGUNA,
+21043,PPD. Inmersión a los Ambientes de Enseñanza y Aprendizaje en la Escuela,,6,8,NINGUNA,"21040;21041"
+21044,TIC en la Enseñanza de las Ciencias Experimentales,,2,8,NINGUNA,
+21046,Electiva VI,,4,9,INTRINSECA,
+6064,Trabajo de Grado II,,3,9,NINGUNA,
+21047,PPD: Inmersión a la Investigación en la Escuela,,6,9,NINGUNA,21043

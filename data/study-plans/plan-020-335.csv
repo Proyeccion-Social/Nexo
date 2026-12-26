@@ -1,0 +1,99 @@
+codigo,nombre,snies,creditos,semestre,tipo,prerrequisitos
+2,Programación Básica,,3,1,NINGUNA,
+4,Cátedra Francisco José de Caldas,,1,1,NINGUNA,
+25941,Cálculo diferencial,,3,1,NINGUNA,
+25942,Física newtoniana,,3,1,NINGUNA,
+25943,Seminario de introducción a ingeniería,,1,1,NINGUNA,
+26130,Matemáticas discretas,,2,1,NINGUNA,
+26131,Arquitectura de computadores,,3,1,NINGUNA,
+7,Cálculo Integral,,3,2,NINGUNA,
+8,Historia y Cultura Colombiana,,2,2,NINGUNA,
+9,Álgebra Lineal,,3,2,NINGUNA,
+10,Programación Orientada a Objetos,,3,2,NINGUNA,
+12,Cátedra Democracia y Ciudadanía,,1,2,NINGUNA,
+409,Teoría de Sistemas,,2,2,NINGUNA,
+25944,Electromagnetismo,,3,2,NINGUNA,
+26174,Ecología y Sociedad,,1,3,INTRINSECA,
+26175,Humanidades Digitales,,1,3,INTRINSECA,
+16,Cálculo Multivariado,,3,3,NINGUNA,
+410,Programación Avanzada,,3,3,NINGUNA,
+423,Ciencias de la Computación I,,3,3,NINGUNA,
+26132,Probabilidad y estadística,,3,3,NINGUNA,
+26133,Análisis y diseño de sistemas,,2,3,NINGUNA,
+26134,Grupo de trabajo,,1,3,NINGUNA,
+47,Economía,,2,4,NINGUNA,
+88,Ecuaciones Diferenciales,,3,4,NINGUNA,
+26135,Métodos numéricos,,2,4,NINGUNA,
+26136,Ciencias de la computación II,,3,4,NINGUNA,
+26137,Modelos de programación,,3,4,NINGUNA,
+26138,Investigación de operaciones I,,2,4,NINGUNA,
+415,Matemáticas Especiales,,3,5,NINGUNA,
+437,Fundamentos de Ingeniería de Software,,3,5,NINGUNA,
+26139,Fundamentos de redes de comunicaciones,,3,5,NINGUNA,
+26140,Bases de datos,,3,5,NINGUNA,
+26141,Fundamentos de ciencias de sistemas,,3,5,NINGUNA,
+26142,Investigación de operaciones II,,2,5,NINGUNA,
+26178,Auditoría de tecnologías de la información (RF 4),,4,6,INTRINSECA,
+26180,Bases de datos NoSQL (RF 2),,4,6,INTRINSECA,26140
+26187,Gestión de redes (RF 3),,4,6,INTRINSECA,26139
+26196,Machine learning (RF 5),,4,6,INTRINSECA,26141
+27008,Verificación de software (RF 1),,4,6,INTRINSECA,437
+26154,Ingeniería de requerimientos (RF 1),,3,6,NINGUNA,437
+26158,Estadística multidimensional (RF 2),,3,6,NINGUNA,26140
+26162,Redes de datos I (RF 3),,3,6,NINGUNA,26139
+26166,Planeación estratégica (RF 4),,3,6,NINGUNA,
+26170,Inteligencia Artificial I (RF 5),,3,6,NINGUNA,26141
+26155,Diseño de software (RF 1),,3,6,NINGUNA,437
+26159,Bases de datos avanzadas (RF 2),,3,6,NINGUNA,26140
+26163,Redes de datos II (RF 3),,3,6,NINGUNA,26139
+26167,Fundamentos de arquitectura empresarial (RF 4),,3,6,NINGUNA,
+26171,Cibernética I (RF 5),,3,6,NINGUNA,26141
+53,Ingeniería Económica,,2,6,NINGUNA,
+26143,Procesos estocásticos,,3,6,NINGUNA,
+26179,Bases de datos distribuidas (RF 2),,4,7,INTRINSECA,26140
+26183,Costos y presupuestos para proyectos de TI (RF 4),,4,7,INTRINSECA,53
+26188,Ingeniería de software dirigida por modelos (RF 1),,4,7,INTRINSECA,437
+26200,Redes de datos inteligentes (RF 3),,4,7,INTRINSECA,26139
+27005,Sistemas multiagente (RF 5),,4,7,INTRINSECA,26141
+26156,Construcción de software (RF 1),,3,7,NINGUNA,437
+26160,Minería de datos (RF 2),,3,7,NINGUNA,26140
+26164,Redes de datos III (RF 3),,3,7,NINGUNA,26139
+26168,Gestión de proyectos informáticos (RF 4),,3,7,NINGUNA,
+26172,Inteligencia Artificial II (RF 5),,3,7,NINGUNA,26141
+26157,Calidad de Software (RF 1),,3,7,NINGUNA,437
+26161,Programación para análisis de datos (RF 2),,3,7,NINGUNA,26140
+26165,Redes de datos IV (RF 3),,3,7,NINGUNA,26139
+26169,Gobierno y gestión de TI (RF 4),,3,7,NINGUNA,
+26173,Cibernética II (RF 5),,3,7,NINGUNA,26141
+26148,Sistemas operativos,,3,7,NINGUNA,
+26149,Teoría de la información,,2,7,NINGUNA,
+26150,Metodología de la investigación,,2,7,NINGUNA,
+26176,Arquitectura de servicios en la nube (RF 3),,4,8,INTRINSECA,26139
+26177,Arquitectura y almacenamiento de datos en la nube (RF 2),,4,8,INTRINSECA,26140
+26181,Cibernética organizacional (RF 4),,4,8,INTRINSECA,53
+26186,Gestión de la seguridad informática (RF 3),,4,8,INTRINSECA,26139
+26189,Ingeniería de software para la web BackEnd (RF 1),,4,8,INTRINSECA,437
+26190,Ingeniería de software para la web FrontEnd (RF 1),,4,8,INTRINSECA,437
+26193,Inteligencia de negocios y BigData (RF 2),,4,8,INTRINSECA,26140
+26195,Legislación de tecnologías de la información (RF 4),,4,8,INTRINSECA,
+26197,Mecanismos de seguridad informática (RF 3),,4,8,INTRINSECA,26139
+26198,Optimización en ingeniería (RF 5),,4,8,INTRINSECA,26141
+27004,Sistemas de control inteligente (RF 5),,4,8,INTRINSECA,26141
+27006,Sistemas no lineales (RF 5),,4,8,INTRINSECA,26141
+25956,Formulación y evaluación de proyectos,,2,8,NINGUNA,
+26151,Grupo de investigación,,1,8,NINGUNA,
+26152,Trabajo de grado I,,1,8,NINGUNA,
+26182,Computación en la nube (RF 1),,4,9,INTRINSECA,437
+26184,Emprendimiento e ideas de negocio en TI (RF 4),,4,9,INTRINSECA,
+26185,Gestión de información en cadenas de bloques (RF 2),,4,9,INTRINSECA,26140
+26191,Ingeniería de software para videojuegos (RF 1),,4,9,INTRINSECA,437
+26192,Inteligencia artificial y sistemas complejos (RF 5),,4,9,INTRINSECA,26141
+26194,Interventoría de tecnologías de la información (RF 4),,4,9,INTRINSECA,
+26199,Procesamiento de Lenguaje Natural (RF 5),,4,9,INTRINSECA,26141
+27001,Redes definidas por software SDN (RF 3),,4,9,INTRINSECA,26139
+27002,"Redes móviles, inalámbricas y tecnologías WAN_VF (RF 3)",,4,9,INTRINSECA,26139
+27003,Redes neuronales y sistemas bioinspirados (RF 5),,4,9,INTRINSECA,26141
+27007,Técnicas de Cifrado (RF 3),,4,9,INTRINSECA,26139
+27009,Visión artificial y modelos generativos (RF 5),,4,9,INTRINSECA,26141
+18,Ética y Bioética,,2,9,NINGUNA,
+26153,Trabajo de grado II,,3,9,NINGUNA,

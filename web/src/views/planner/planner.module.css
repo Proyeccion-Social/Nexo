@@ -1,40 +1,80 @@
-.layout { flex: 1; display: grid; grid-template-columns: 380px minmax(0, 1fr); }
-/* El panel se desplaza por su cuenta, para recorrer los resultados con el calendario a la vista. */
-.panel {
-  position: sticky; top: 0; align-self: start; display: flex; flex-direction: column; gap: 20px;
-  height: 100vh; padding: 24px; overflow-y: auto; overscroll-behavior: contain;
+/* Desde 1024 px: la columna y el calendario se reparten lo que queda de pantalla, y cada uno se desplaza por su cuenta. */
+.planner { flex: none; display: grid; grid-template-columns: 344px minmax(0, 1fr); height: var(--room); }
+/* El aviso va al pie de la columna, que se acorta mientras está (D189). Toast.tsx dice cuánto mide. */
+.column {
+  position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding-bottom: var(--toast-room, 0);
   border-right: 1px solid var(--line); background: var(--sunken);
 }
-.work { display: flex; flex-direction: column; gap: 20px; min-width: 0; padding: 24px 32px 40px; }
-/* Con una materia abierta, el calendario y sus grupos quedan más juntos. */
-.work:has([data-toggle][aria-expanded='true']) { gap: 12px; }
-.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
-.title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-width: 0; }
-.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.muted { color: var(--text-muted); font-size: 14px; line-height: 20px; }
-.notes { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
-.notes > div { width: 100%; }
+.tabs { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.tabList { flex: none; display: flex; padding: 0 20px; border-bottom: 1px solid var(--line); }
+.tab {
+  flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 0;
+  border: 0; border-block: 2px solid transparent; background: none; color: var(--text-muted); font-size: var(--size-text); font-weight: 500; white-space: nowrap;
+}
+.tab:hover { color: var(--text); }
+.tab:focus-visible { outline-offset: -4px; }
+.tab[data-state='active'] { border-bottom-color: var(--primary); color: var(--text); font-weight: 600; }
+.panels { position: relative; flex: 1; min-height: 0; }
+.panel, .form { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; overflow-anchor: none; }
+.panel:focus-visible { outline-offset: -3px; }
+/* La que no se ve sigue ocupando su lugar: así conserva su desplazamiento. */
+.panel[data-state='inactive'] { visibility: hidden; }
+.form { bottom: var(--toast-room, 0); z-index: 3; background: var(--sunken); }
+.zone { padding: 12px 16px 20px; }
+.cards { display: flex; flex-direction: column; gap: 10px; }
+.cards:focus { outline: none; }
+
+.work { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; padding: 12px 16px; }
+/* El nombre se acorta con «…» si no cabe junto a los botones. El lector de pantalla lo lee completo. */
+.head { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px 20px; }
+.title { display: flex; align-items: center; gap: 4px 12px; min-width: 0; }
+.guest { flex-direction: column; align-items: flex-start; gap: 0; }
+.title h1 { max-width: 100%; overflow: hidden; font-size: var(--size-section); line-height: 24px; text-overflow: ellipsis; white-space: nowrap; }
+.title > button { flex: none; }
+.where { color: var(--text-muted); font-size: var(--size-tiny); line-height: 16px; }
+.tools { grid-row: 1; grid-column: -2; display: flex; align-items: center; gap: 8px; }
+.build[aria-expanded='true'] { border-color: var(--primary); background: var(--tint); }
+.muted { color: var(--text-muted); font-size: var(--size-text); line-height: 20px; }
+.notes { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 8px; }
+.notes > :first-child { width: 100%; }
+.saved { display: flex; align-items: center; gap: 6px; min-height: 18px; color: var(--text-muted); font-size: var(--size-small); line-height: 18px; }
 .empty {
   display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding: 20px;
-  border: 1px dashed var(--border); border-radius: var(--radius); color: var(--text-soft); font-size: 14px; line-height: 20px;
+  border: 1px dashed var(--border); border-radius: var(--radius); color: var(--text-soft); font-size: var(--size-text); line-height: 20px;
 }
-.findBar { display: none; }
+.findTop, .findBar { display: none; }
 
-@media (min-width: 1024px) and (max-width: 1279px) {
-  .layout { grid-template-columns: 300px minmax(0, 1fr); }
-  .panel { padding: 24px 16px; }
-  .work { padding-inline: 24px; }
+@media (min-width: 1440px) {
+  .planner { grid-template-columns: 408px minmax(0, 1fr); }
+  .work { padding: 12px 24px; }
 }
-@media (max-width: 1023px) { .layout { display: block; } }
+/* Con este ancho cabe también, en la misma fila, el aviso de las materias sin créditos. */
+@media (min-width: 1800px) { .head { grid-template-columns: minmax(0, 1fr) auto auto auto; } }
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .planner { grid-template-columns: 320px minmax(0, 1fr); }
+  .work { gap: 8px; padding: 10px 12px; }
+  .head { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; }
+  .tabList { padding-inline: 16px; }
+  .zone { padding-inline: 12px; }
+}
+@media (max-width: 1023px) {
+  .planner { display: block; height: auto; }
+  .work { gap: 14px; padding: 24px 32px 0; }
+  .head, .tools { flex-wrap: wrap; }
+  .head { display: flex; justify-content: space-between; gap: 8px 24px; }
+  .title, .guest { flex-flow: row wrap; align-items: center; gap: 4px 12px; }
+  .title h1 { overflow: visible; font-size: var(--size-title); line-height: 34px; white-space: normal; }
+  .where { font-size: var(--size-text); line-height: 20px; }
+  /* Los créditos van debajo de los botones. */
+  .head > :nth-child(2) { order: 1; flex-basis: 100%; margin-top: 6px; }
+  .below { padding: 20px 32px 32px; }
+  .findTop { display: inline-flex; }
+}
 @media (max-width: 767px) {
-  .work { gap: 16px; padding: 16px 16px 88px; }
+  .work { padding: 16px 16px 0; }
+  .below { padding: 20px 16px; }
   .tools { width: 100%; }
   .tools > * { flex: 1; }
   .findTop { display: none; }
   .findBar { position: fixed; inset: auto 0 0; z-index: 10; display: block; padding: 10px 16px; border-top: 1px solid var(--line); background: var(--background); }
-}
-@media print {
-  .layout { display: block; }
-  .panel, .findBar, .tools, .switcher, .notes, .empty { display: none; }
-  .work { gap: 8px; padding: 0; }
 }

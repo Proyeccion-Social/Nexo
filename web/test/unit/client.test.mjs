@@ -9,10 +9,10 @@ beforeEach(() => { sessionStorage.clear(); handleUnauthorized(() => {}); });
 test('todas las rutas llevan /api/v1, y el prefijo está en un solo lugar', async () => {
   const calls = fakeApi(() => ({ body: { items: [{ id: 1 }] } }));
   await api.semesters();
-  assert.deepEqual(await api.searchSubjects({ q: ' cálculo ', campusId: 2, studyPlanId: null }), [{ id: 1 }]);
+  assert.deepEqual(await api.searchSubjects({ q: ' cálculo ', campusIds: [2, 5], studyPlanIds: [] }), { items: [{ id: 1 }] });
   await api.admin.missingCredits('');
   assert.deepEqual(calls.map(({ url }) => url),
-    ['/api/v1/catalog/semesters', '/api/v1/catalog/subjects?limit=30&q=c%C3%A1lculo&campusId=2', '/api/v1/admin/subjects/missing-credits?q=']);
+    ['/api/v1/catalog/semesters', '/api/v1/catalog/subjects?limit=30&q=c%C3%A1lculo&campusId=2%2C5', '/api/v1/admin/subjects/missing-credits?q=']);
   const src = new URL('../../src/', import.meta.url);
   const withPrefix = readdirSync(src, { recursive: true }).filter((path) => /\.tsx?$/.test(path))
     .filter((path) => /['"`]\/api\//.test(readFileSync(new URL(path.replaceAll('\\', '/'), src), 'utf8')));

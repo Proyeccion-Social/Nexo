@@ -1,0 +1,128 @@
+codigo,nombre,snies,creditos,semestre,tipo,prerrequisitos
+4,Cátedra Francisco José de Caldas,,1,1,NINGUNA,
+3002,Producción y Comprensión de Textos,,2,1,NINGUNA,
+8210,Danza Clásica Elongación y Alineación I,,2,1,NINGUNA,
+8212,Danza Tradicional Colombiana Generalidades I,,2,1,NINGUNA,
+8213,Sensibilización,,2,1,NINGUNA,
+23401,Seminario de Historia y Teoría de la Danza: Corporeidades,,2,1,NINGUNA,
+23402,"Música, Sonido y Cuerpo",,1,1,NINGUNA,
+23403,Principios de Danza Moderna I,,2,1,NINGUNA,
+23404,Principios del Entrenamiento Actoral,,2,1,NINGUNA,
+9901,Segunda Lengua I - Inglés,,2,2,NINGUNA,
+9904,Segunda Lengua I - Francés,,2,2,NINGUNA,
+9907,Segunda Lengua I - Alemán,,2,2,NINGUNA,
+9910,Segunda Lengua I - Italiano,,2,2,NINGUNA,
+9913,Segunda Lengua I - Portugués,,2,2,NINGUNA,
+9916,Segunda Lengua I - Mandarín,,2,2,NINGUNA,
+12,Cátedra Democracia y Ciudadanía,,1,2,NINGUNA,
+8211,Danza Clásica Elongación y Alineación II,,2,2,NINGUNA,8210
+8374,Danza Tradicional Colombiana Generalidades II,,2,2,NINGUNA,8212
+23405,Seminario de Historia y Teoría de la Danza: Trayectorias y Experiencias,,2,2,NINGUNA,23401
+23406,Discurso Argumentativo,,2,2,NINGUNA,3002
+23407,Principios de Danza Moderna II,,2,2,NINGUNA,23403
+23408,"Danza Teatro: Organicidad, Impulso y Acción Física",,3,2,NINGUNA,23404
+23409,"Improvisación, Experienciación",,2,2,NINGUNA,8213
+9902,Segunda Lengua II - Ingles,,2,3,NINGUNA,
+9905,Segunda Lengua II - Francés,,2,3,NINGUNA,
+9908,Segunda Lengua II - Alemán,,2,3,NINGUNA,
+9911,Segunda Lengua II - Italiano,,2,3,NINGUNA,
+9914,Segunda Lengua II - Portugués,,2,3,NINGUNA,
+9917,Segunda Lengua II - Mandarín,,2,3,NINGUNA,
+3009,Catedra de Contexto,,1,3,NINGUNA,
+23410,Seminario de Historia y Teoría de la Danza: Escenarios y Contextos,,2,3,NINGUNA,23405
+23411,Anatomía para el Movimiento,,2,3,NINGUNA,
+23412,Danza Tradicional Colombiana Región Caribe I,,3,3,NINGUNA,8374
+23413,Danza Clásica: Cuerpo y Espacio I,,3,3,NINGUNA,8211
+23414,Técnica de Danza Moderna I,,3,3,NINGUNA,23407
+23415,Improvisación Aplicada a la Danza,,2,3,NINGUNA,23409
+9903,Segunda Lengua III - Inglés,,2,4,NINGUNA,
+9906,Segunda Lengua III - Francés,,2,4,NINGUNA,
+9909,Segunda Lengua III - Alemán,,2,4,NINGUNA,
+9912,Segunda Lengua III - Italiano,,2,4,NINGUNA,
+9915,Segunda Lengua III - Portugués,,2,4,NINGUNA,
+9918,Segunda Lengua III - Mandarín,,2,4,NINGUNA,
+23416,Semiótica Aplicada,,2,4,NINGUNA,23406
+23417,Maquillaje y Caracterización,,2,4,NINGUNA,
+23418,Análisis Funcional del Movimiento,,2,4,NINGUNA,23411
+23419,Taller de Composición Coreográfica I,,3,4,NINGUNA,23415
+23420,Fundamentos de Diseño Escénico,,2,4,NINGUNA,
+23708,"Danza Teatro: Situación, Acción, Personaje",,3,4,NINGUNA,23408
+23422,Investigación en Arte,,2,5,NINGUNA,"8326;23416"
+23423,Danza Tradicional Colombiana Región Andina I,,3,5,NINGUNA,8374
+23424,"Movimiento, Canto e Instrumento",,1,5,NINGUNA,23402
+23425,Taller de Composición Coreográfica II,,3,5,NINGUNA,23419
+23701,Seminario de Historia y Teoría de la Danza - Teatro,,2,5,NINGUNA,23410
+23702,"Danza - Teatro: Cuerpo, Manipulación y Objeto",,3,5,NINGUNA,23708
+23703,Laboratorio de Composición Dramática I,,2,5,NINGUNA,"23430;23702"
+23421,Danza Tradicional Colombiana Región Caribe II,,3,6,NINGUNA,23412
+23432,Danza Tradicional Colombiana Región Andina II,,3,6,NINGUNA,
+23438,Danza Tradicional Colombiana Región Pacífica II,,3,6,NINGUNA,
+23441,Danza Tradicional Colombiana Región Orinoquía,,3,6,NINGUNA,
+23443,Danza Tradicional Colombiana Región Amazonía,,3,6,NINGUNA,
+23512,Danza Clásica: cuerpo y Espacio II,,3,6,NINGUNA,23413
+23605,Técnica de Danza Moderna II,,3,6,NINGUNA,23414
+3044,Gestión y Producción Artística y Cultural,,2,6,NINGUNA,
+23428,Fotografía y Video Digital,,2,6,NINGUNA,
+23429,Prácticas Danzarias Internacionales,,2,6,NINGUNA,
+23430,Dramaturgia Musical I,,2,6,NINGUNA,
+23431,Diseño Escénico: Vestuario,,2,6,NINGUNA,23420
+23704,Laboratorio de Composición Dramática II,,2,6,NINGUNA,23703
+8315,Composicion Coreográfica Aplicada I,,3,7,INTRINSECA,
+8337,Composición Coreográfica Aplicada II,,3,7,INTRINSECA,
+23444,Laboratorio de Investigación-Creación en Danza Tradicional Colombiana,,3,7,INTRINSECA,
+23504,Danza Clásica: Tempo y Movimiento II,,3,7,INTRINSECA,
+23506,Danza Clásica: Fluidez del Movimiento I,,3,7,INTRINSECA,
+23508,Danza Clásica: Fluidez del Movimiento II,,3,7,INTRINSECA,
+23510,Danza Clásica: Repertorio Clásico,,3,7,INTRINSECA,
+23511,Danza Clásica: Laboratorio de Creación Clásica,,3,7,INTRINSECA,
+23606,Danza Contemporánea Tránsitos Dinámicos,,3,7,INTRINSECA,
+23608,Danza Contemporánea. Cuerpo Relacional,,3,7,INTRINSECA,
+23610,Danza Contemporánea Escrituras del Movimiento,,3,7,INTRINSECA,
+23808,Nuevas Tecnologías,,3,7,INTRINSECA,
+23809,"Producción, Gestión y Difusión Danzaria",,3,7,INTRINSECA,
+8326,Artes Circenses I,,3,7,NINGUNA,"23408;23417"
+8345,Trabajo de Grado I,,2,7,NINGUNA,23422
+23434,Danza Tradicional Colombiana Región Pacífica I,,3,7,NINGUNA,8374
+8255,Metodologías de la Enseñanza de las Técnicas de la Danza Tradicional I,,2,8,INTRINSECA,
+23426,Seminario de Danza Tradicional Colombiana,,2,8,INTRINSECA,
+23427,Repertorio de Danza Tradicional Colombiana I,,2,8,INTRINSECA,
+23433,Metodologías de la Enseñanza de las Técnicas de Danza Tradicional II,,2,8,INTRINSECA,
+23435,Repertorio de Danza Tradicional Colombiana II,,2,8,INTRINSECA,
+23436,Investigación Aplicada a la Danza Tradicional Colombiana,,2,8,INTRINSECA,
+23501,Seminario de Danza Clásica,,2,8,INTRINSECA,
+23505,Metodologías de la Enseñanza de la Técnica de Danza Clásica,,2,8,INTRINSECA,
+23507,Pas de Deux,,2,8,INTRINSECA,
+23509,Metodologías de le Enseñanza de la Técnica de la Danza Clásica II,,2,8,INTRINSECA,
+23710,El rol en danza a partir del juego teatral,,2,8,INTRINSECA,
+23810,Cuerpo y voz para bailarines,,2,8,INTRINSECA,23408
+26048,Arte y Participación: Campos de Conocimiento,,2,8,INTRINSECA,
+26052,"Danza Contemporánea, cuerpo y movimiento",,2,8,INTRINSECA,
+23502,Danza Clásica: Tempo y Movimiento I,,3,8,NINGUNA,23512
+23603,Danza Contemporánea. Planteamientos Técnicos,,3,8,NINGUNA,23605
+3053,Ensamble de Facultad,,2,8,NINGUNA,
+8364,Trabajo de Grado II,,2,8,NINGUNA,8345
+23437,Prácticas Somáticas,,2,8,NINGUNA,23418
+23705,Teatro Físico: Planteamientos Técnicos,,3,8,NINGUNA,23702
+8279,Dramaturgia de la Imagen I,,2,9,INTRINSECA,
+8295,Dramaturgia de la Imagen II,,2,9,INTRINSECA,
+8327,Prácticas Profesionalizantes II,,2,9,INTRINSECA,
+23612,Práctica Interpretativa de Danza Moderna,,2,9,INTRINSECA,
+23613,Práctica Interpretativa de Danza Contemporánea,,2,9,INTRINSECA,
+23801,Seminario de Historia y Teoría de la Dirección Coreográfica,,2,9,INTRINSECA,
+23802,Taller de Dirección Coreográfica I,,2,9,INTRINSECA,
+23805,Taller de Dirección Coreográfica II,,2,9,INTRINSECA,
+23806,Dramaturgia Musical II,,2,9,INTRINSECA,
+8346,Artes Circenses II,,3,9,NINGUNA,8326
+23439,Diseño Escénico: Iluminación,,2,9,NINGUNA,
+23440,Ensamble,,3,9,NINGUNA,23425
+23707,Teatro Físico: Partitura de Movimiento,,3,9,NINGUNA,23705
+23601,Seminario de Danza Contemporánea,,2,10,INTRINSECA,
+23604,Metodologías de la Enseñanza de las Técnicas de Danza Moderna y Contemporánea I,,2,10,INTRINSECA,
+23607,Metodologías de la Enseñanza de las Técnicas de Danza Moderna Y Contemporánea II,,2,10,INTRINSECA,
+23609,Contacto I,,2,10,INTRINSECA,
+23611,Contacto II,,2,10,INTRINSECA,
+23615,"Cuerpo, creación y movimiento expandido",,2,10,INTRINSECA,
+26051,Alineación Corporal,,2,10,INTRINSECA,
+8304,Prácticas Profesionalizantes I,,2,10,NINGUNA,
+8339,Diseño Escénico : Sonido,,2,10,NINGUNA,23420
+23442,Producción de Espectáculos Escénicos,,2,10,NINGUNA,

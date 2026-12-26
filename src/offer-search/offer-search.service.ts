@@ -12,7 +12,7 @@ import { decodeCursor, encodeCursor, fingerprint } from './search-cursor.js';
 const DEFAULT_LIMIT = 30;
 // En la base, una obligatoria es NINGUNA; sin registrar es NULL y no cumple ningún tipo.
 const ELECTIVE_TYPE: Record<SearchType, ElectiveType> = {
-  OBLIGATORIA: 'NINGUNA', INTRINSECA: 'INTRINSECA', EXTRINSECA: 'EXTRINSECA',
+  OBLIGATORIA: 'NINGUNA', INTRINSECA: 'INTRINSECA', EXTRINSECA: 'EXTRINSECA', PROPEDEUTICA: 'PROPEDEUTICA',
 };
 const sorted = <T>(list: T[] | undefined): T[] | undefined => list === undefined ? undefined : [...list].sort();
 
@@ -41,9 +41,9 @@ export class OfferSearchService {
     const filters: OfferFilters = {
       semesterId: semester.id,
       terms: searchTerms(query.q),
-      studyPlanId: query.studyPlanId,
+      studyPlanIds: sorted(query.studyPlanId?.map(Number)),
       electiveType: query.type && ELECTIVE_TYPE[query.type],
-      campusId: query.campusId,
+      campusIds: sorted(query.campusId?.map(Number)),
       days: sorted(query.days?.map(Number)),
       ranges: query.bands && bandRanges(query.bands),
       teacherTerms: searchTerms(query.teacher),

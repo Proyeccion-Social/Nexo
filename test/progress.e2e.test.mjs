@@ -15,8 +15,8 @@ before(async () => {
   ctx = await startApp(sql);
   ctx.db = database.db;
   // Plan de prueba de 16 asignaturas x 10 créditos = 160.
-  [{ id: plan160 }] = await sql.query(`INSERT INTO study_plans (code, name, faculty, version)
-    VALUES ('999', 'Plan de prueba', 'Pruebas', 'NUEVO') RETURNING id`);
+  [{ id: plan160 }] = await sql.query(`INSERT INTO study_plans (code, name, faculty)
+    VALUES ('999', 'Plan de prueba', 'Pruebas') RETURNING id`);
   subjects = [];
   for (let i = 1; i <= 16; i++) {
     const [{ id }] = await sql.query(`INSERT INTO subjects (internal_code, name, credits)
@@ -24,7 +24,7 @@ before(async () => {
     await sql.query('INSERT INTO plan_subjects (study_plan_id, subject_id, level) VALUES ($1, $2, 1)', [plan160, id]);
     subjects.push(Number(id));
   }
-  [{ id: otherPlan }] = await sql.query(`SELECT id FROM study_plans WHERE code = '015' AND version = 'NUEVO'`);
+  [{ id: otherPlan }] = await sql.query(`SELECT id FROM study_plans WHERE code = '015' AND number IS NULL`);
   plan160 = Number(plan160);
   otherPlan = Number(otherPlan);
 });
@@ -77,7 +77,7 @@ test('cambiar de plan descarta las aprobadas ajenas al nuevo plan', async () => 
 
 test('el horario muestra el tipo de electiva según el plan del estudiante', async () => {
   const api = ctx.client(await tokenFor(await insertStudent(sql)));
-  const [{ id: sistemas }] = await sql.query(`SELECT id FROM study_plans WHERE code = '020' AND version = 'NUEVO'`);
+  const [{ id: sistemas }] = await sql.query(`SELECT id FROM study_plans WHERE code = '020' AND number = 335`);
   await api.put('/me/study-plan', { studyPlanId: Number(sistemas) });
   const schedule = (await api.post('/schedules', { name: 'Electivas' })).body.id;
   const [group] = await sql.query(`SELECT g.id FROM course_groups g JOIN subjects s ON s.id = g.subject_id

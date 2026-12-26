@@ -6,7 +6,8 @@ import { classes } from './classes.ts';
 import styles from './Combobox.module.css';
 import { inputClass } from './Field.tsx';
 import { useLayer } from './layer.ts';
-import panel from './Popover.module.css';
+import list from './Popover.module.css';
+import { usePanelExit } from './Popover.tsx';
 
 export interface ComboboxOption<T> {
   value: T;
@@ -28,26 +29,33 @@ export function Combobox<T>({ id, options, value, onChange }: ComboboxProps<T>) 
   const listId = useId();
   const layer = useLayer();
   const input = useRef<HTMLInputElement>(null);
-  // Texto escrito para filtrar, o null con la lista cerrada.
-  const [filter, setFilter] = useState<string | null>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  // Lo escrito para filtrar. Se conserva al cerrar, para que la lista no cambie mientras se desvanece.
+  const [filter, setFilter] = useState('');
   const [active, setActive] = useState(0);
-  const open = filter !== null;
   const selected = options.find((option) => option.value === value);
-  const shown = options.filter(({ text }) => fold(text).includes(fold(filter ?? '')));
+  const shown = options.filter(({ text }) => fold(text).includes(fold(filter)));
   const optionId = (index: number) => `${listId}-${index}`;
+  usePanelExit(open, panel);
 
   useEffect(() => {
     if (open) document.getElementById(optionId(active))?.scrollIntoView({ block: 'nearest' });
   });
 
   function show(): void {
-    if (open) return;
+    setOpen(true);
     setFilter('');
     setActive(Math.max(0, options.findIndex((option) => option.value === value)));
     input.current?.select();
   }
+  /** El mismo clic que abre la lista la cierra. */
+  function toggle(): void {
+    if (open) setOpen(false);
+    else show();
+  }
   function pick(index: number): void {
-    setFilter(null);
+    setOpen(false);
     if (shown[index]) onChange(shown[index].value);
   }
   function onKeyDown(event: KeyboardEvent): void {
@@ -62,23 +70,24 @@ export function Combobox<T>({ id, options, value, onChange }: ComboboxProps<T>) 
     } else if (event.key === 'Escape' && open) {
       event.preventDefault();
       event.stopPropagation();
-      setFilter(null);
+      setOpen(false);
     }
   }
 
   // La lista se cierra cuando el campo pierde el foco. Por eso pulsar una opción no debe quitárselo: si no, la
   // lista desaparecería antes del clic.
   return (
-    <Popover.Root open={open} onOpenChange={(next) => { if (!next) setFilter(null); }}>
+    <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Anchor asChild>
         <div className={styles.box}>
           <input ref={input} id={id} className={classes(inputClass, styles.input)} role="combobox" autoComplete="off" spellCheck={false}
             aria-expanded={open} aria-controls={open ? listId : undefined} aria-autocomplete="list"
             aria-activedescendant={open && shown.length ? optionId(active) : undefined}
             value={open && filter ? filter : selected?.text ?? ''}
-            onClick={show} onKeyDown={onKeyDown} onBlur={() => setFilter(null)}
+            onClick={toggle} onKeyDown={onKeyDown} onBlur={() => setOpen(false)}
             onChange={(event) => {
               // `show` deja el texto seleccionado, así que la primera tecla lo reemplaza y el filtro empieza de cero.
+              setOpen(true);
               setFilter(event.target.value);
               setActive(0);
             }} />
@@ -86,14 +95,14 @@ export function Combobox<T>({ id, options, value, onChange }: ComboboxProps<T>) 
         </div>
       </Popover.Anchor>
       <Popover.Portal container={layer}>
-        <Popover.Content id={listId} role="listbox" aria-label="Opciones" className={classes(panel.panel, styles.list)} align="start" sideOffset={4}
+        <Popover.Content ref={panel} id={listId} role="listbox" aria-label="Opciones" className={classes(list.panel, styles.list)} align="start" sideOffset={4}
           collisionPadding={8} onOpenAutoFocus={(event) => event.preventDefault()} onCloseAutoFocus={(event) => event.preventDefault()}
           onInteractOutside={(event) => { if (input.current?.contains(event.target as Node)) event.preventDefault(); }}>
-          {shown.length === 0 && <div className={panel.heading} role="option" aria-disabled="true" aria-selected="false">Sin coincidencias</div>}
+          {shown.length === 0 && <div className={list.heading} role="option" aria-disabled="true" aria-selected="false">Sin coincidencias</div>}
           {shown.map((option, index) => (
             <div key={option.text} role="presentation">
-              {option.group && option.group !== shown[index - 1]?.group && <div className={panel.heading} role="presentation">{option.group}</div>}
-              <div id={optionId(index)} role="option" aria-selected={index === active} className={panel.option}
+              {option.group && option.group !== shown[index - 1]?.group && <div className={list.heading} role="presentation">{option.group}</div>}
+              <div id={optionId(index)} role="option" aria-selected={index === active} className={list.option}
                 onPointerDown={(event) => event.preventDefault()} onClick={() => pick(index)}>
                 {option.text}
               </div>

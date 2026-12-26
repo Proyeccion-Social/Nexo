@@ -23,7 +23,7 @@ async function offer(credits, sessions, { semester = '2027-1', subjectCode, plan
   }
   if (planCode) {
     await sql.query(`INSERT INTO plan_subjects (study_plan_id, subject_id)
-      SELECT id, $2 FROM study_plans WHERE code = $1 AND version = 'NUEVO'`, [planCode, subject.id]);
+      SELECT id, $2 FROM study_plans WHERE code = $1 AND number IS NULL`, [planCode, subject.id]);
   }
   return { groupId: Number(group.id), subjectId: Number(subject.id), code };
 }

@@ -1,0 +1,84 @@
+codigo,nombre,snies,creditos,semestre,tipo,prerrequisitos
+4301,Gramática Visual en Educación Artística,,4,1,NINGUNA,
+4302,Gramática Musical en Educación Artística I,,3,1,NINGUNA,
+4303,Literatura e Infancia en la Educación Artística,,4,1,NINGUNA,
+4304,"Cuerpo, Sensibilidad y Pensamiento para la Educación Básica",,2,1,NINGUNA,
+4305,Educación Artística y Pedagogía,,3,1,NINGUNA,
+4306,Modernidad y Posmodernidad en Arte,,2,1,NINGUNA,
+9901,Segunda Lengua I - Inglés,,2,2,NINGUNA,
+9904,Segunda Lengua I - Francés,,2,2,NINGUNA,
+9907,Segunda Lengua I - Alemán,,2,2,NINGUNA,
+9910,Segunda Lengua I - Italiano,,2,2,NINGUNA,
+9913,Segunda Lengua I - Portugués,,2,2,NINGUNA,
+9916,Segunda Lengua I - Mandarín,,2,2,NINGUNA,
+4308,Dibujo,,2,2,NINGUNA,4301
+4309,Gramática Musical en Educación Artística II,,3,2,NINGUNA,4302
+4310,Textos Literarios y Rupturas de Limites,,4,2,NINGUNA,4303
+4311,Predanza y Juego Corporal para la Educación Básica,,2,2,NINGUNA,4304
+4345,Color,,2,2,NINGUNA,4301
+4360,Procesos conscientes e inconscientes en la producción del conocimiento artístico,,3,2,NINGUNA,
+9902,Segunda Lengua II - Ingles,,2,3,NINGUNA,9901
+9905,Segunda Lengua II - Francés,,2,3,NINGUNA,9904
+9908,Segunda Lengua II - Alemán,,2,3,NINGUNA,
+9911,Segunda Lengua II - Italiano,,2,3,NINGUNA,
+9914,Segunda Lengua II - Portugués,,2,3,NINGUNA,
+9917,Segunda Lengua II - Mandarín,,2,3,NINGUNA,
+4314,Seminario de Historia de las Artes Plásticas y Visuales,,2,3,NINGUNA,
+4315,La Fotografía en el Contexto Escolar,,4,3,NINGUNA,"4308;4345"
+4316,Gramática Musical en Educación Artística III,,3,3,NINGUNA,4309
+4317,Textos Literarios y Redes,,4,3,NINGUNA,4310
+4318,Pedagogías de la Construcción del Personaje Teatral,,3,3,NINGUNA,4311
+9903,Segunda Lengua III - Inglés,,2,4,NINGUNA,9902
+9906,Segunda Lengua III - Francés,,2,4,NINGUNA,9905
+9909,Segunda Lengua III - Alemán,,2,4,NINGUNA,
+9912,Segunda Lengua III - Italiano,,2,4,NINGUNA,
+9915,Segunda Lengua III - Portugués,,2,4,NINGUNA,
+9918,Segunda Lengua III - Mandarín,,2,4,NINGUNA,
+4321,Imagen y movimiento en el ámbito escolar,,2,4,NINGUNA,4315
+4322,Laboratorio: Teoría y Práctica en la Educación Musical I,,3,4,NINGUNA,4316
+4323,Literatura: Espacios Figurales y Lingüisticos,,4,4,NINGUNA,4317
+4324,Poéticas y Actuación Escénicas,,3,4,NINGUNA,4318
+4325,"Bioética, arte y educación artística",,4,4,NINGUNA,
+4330,Laboratorio: Teoría y Práctica en la Educación Musical II,,2,5,NINGUNA,4322
+4331,Contraperspectivas en Literatura,,4,5,NINGUNA,4323
+4333,Investigaciones en Educación Artística,,2,5,NINGUNA,
+4361,Pedagogía de la escenotecnia y el montaje teatral,,4,5,NINGUNA,4324
+4362,Formación de maestros para poblaciones con necesidades especiales (NEES),,2,5,NINGUNA,
+4363,Estéticas,,2,5,NINGUNA,"4314;4321"
+4335,Investigación en Didácticas de la Música,,4,6,NINGUNA,4330
+4336,Laboratorio: Teoría y Práctica en la Educación Musical III,,4,6,NINGUNA,4330
+4337,Didácticas de la Literatura en la Educación Artística,,2,6,NINGUNA,4331
+4364,Imagen y nuevas tecnologías,,4,6,NINGUNA,4363
+4365,Investigación en didácticas de las plásticas y visuales,,2,6,NINGUNA,4363
+4366,Medios y materiales pictóricos,,2,7,INTRINSECA,4365
+4367,"Ensambles vocal, instrumental en la escuela I",,2,7,INTRINSECA,"4335;4336"
+4368,Seminario: historia de las artes musicales,,2,7,INTRINSECA,"4335;4336"
+4369,Literatura: Seminario de Autor I,,2,7,INTRINSECA,4337
+4372,Didácticas de las Artes Escénicas,,2,7,INTRINSECA,4337
+4,Cátedra Francisco José de Caldas,,1,7,NINGUNA,
+4339,Contextos de la Educación Artística I. Ed Artística en contextos no formales,,3,7,NINGUNA,
+4370,Creación coreográfica contemporánea para la Educación Básica,,4,7,NINGUNA,4361
+4371,Tradición y contemporaneidad de la danza folclórica colombiana para la Ed. Básic,,4,7,NINGUNA,4361
+4380,Lenguajes de Impresión Planográfica,,2,8,INTRINSECA,
+4381,Nuevas herramientas en Tecnologías Aplicadas a la Música en el Ambito Escolar I,,2,8,INTRINSECA,
+4383,Escénicas y Literatura: Seminario de Autor II,,2,8,INTRINSECA,
+4341,Medios y Materiales Escultóricos y Objetuales,,2,8,INTRINSECA,
+4348,Lenguajes de Impresión en Relieve,,3,8,INTRINSECA,
+4382,"Ensambles vocal, instrumental en la Escuela II",,3,8,INTRINSECA,
+4385,Taller de Escritura de Textos Dramáticos,,3,8,INTRINSECA,
+4347,Competencias Comunicativas,,2,8,NINGUNA,
+4351,Cátedra Democracia y Ciudadanía,,1,8,NINGUNA,
+4353,Contextos de la Educación Artística II. Educación Artística e infancia,,3,8,NINGUNA,
+4379,Ciudad y Patrimonio Cultural en el Contexto de la Educación Artística,,4,8,NINGUNA,
+4349,Investigación en Artes Plásticas y Visuales y en su Enseñanza I,,3,9,INTRINSECA,
+4390,Literatura e Historia,,3,9,INTRINSECA,
+4391,Escritura y Montaje de Teatro en la Escuela,,3,9,INTRINSECA,
+4392,Investigación en Educación Musical,,3,9,INTRINSECA,
+4389,Seminario Estéticas y Eticas de la Imagen Visual,,5,9,INTRINSECA,
+4206,Cátedra de Contexto,,1,9,NINGUNA,
+4387,El Arte y su Relación Pedagógica con otras Disciplinas,,2,9,NINGUNA,
+4388,Contextos de la Educación Artística III. Educación Artística en la Educ. Secundaria,,3,9,NINGUNA,
+4354,Investigación en Artes Plásticas y Visuales y en su Enseñanza II,,3,10,INTRINSECA,
+4343,Producción y Montaje de Espacios Escenográficos y expositivos,,2,10,INTRINSECA,
+4357,Estudios Sobre el Entorno Natural y Social,,1,10,NINGUNA,
+4359,Trabajo de Grado,,4,10,NINGUNA,

@@ -1,0 +1,85 @@
+codigo,nombre,snies,creditos,semestre,tipo,prerrequisitos
+3110,Gestión y Circulación,,1,1,INTRINSECA,
+3111,Asesoría en Producción,,1,1,INTRINSECA,
+3143,Diseño de Vestuario,,1,1,INTRINSECA,
+14051,Semillero I,,1,1,INTRINSECA,
+14052,Prácticas Profesionalizante I,,1,1,INTRINSECA,
+14053,Prácticas Profesionalizante II,,1,1,INTRINSECA,
+14062,Lectura e Interpretación de Textos,,1,1,INTRINSECA,
+4,Cátedra Francisco José de Caldas,,1,1,NINGUNA,
+3002,Producción y Comprensión de Textos,,2,1,NINGUNA,
+3005,Educación Musical Básica (Anualizado),,4,1,NINGUNA,
+3006,Historia del Arte (Anualizado),,4,1,NINGUNA,
+3101,Acondicionamiento Vocal (Anualizado),,4,1,NINGUNA,
+3102,Expresión Corporal I (Anualizado),,4,1,NINGUNA,
+3103,Historia de la Literatura I (Anualizado),,2,1,NINGUNA,
+3104,Historia del Teatro (Anualizado),,4,1,NINGUNA,
+3105,Taller de Inducción (Anualizado),,8,1,NINGUNA,
+3166,Lenguajes Escénicos (Anualizado),,2,1,NINGUNA,
+9901,Segunda Lengua I - Inglés,,2,2,NINGUNA,
+9904,Segunda Lengua I - Francés,,2,2,NINGUNA,
+9907,Segunda Lengua I - Alemán,,2,2,NINGUNA,
+9910,Segunda Lengua I - Italiano,,2,2,NINGUNA,
+9913,Segunda Lengua I - Portugués,,2,2,NINGUNA,
+9916,Segunda Lengua I - Mandarín,,2,2,NINGUNA,
+12,Cátedra Democracia y Ciudadanía,,1,2,NINGUNA,
+3157,Educación Musical I (Anualizado),,2,2,NINGUNA,3005
+3160,Teoría del Teatro (Anualizado),,4,2,NINGUNA,
+3161,Expresión Corporal II (Anualizado),,4,2,NINGUNA,3102
+3162,Voz Hablada I (Anualizado),,4,2,NINGUNA,3101
+3163,Taller Integral I (Anualizado),,8,2,NINGUNA,
+3164,Voz Cantada I (Anualizado),,2,2,NINGUNA,3101
+3165,Taller de Actuación I (Anualizado),,8,2,NINGUNA,3105
+9902,Segunda Lengua II - Ingles,,2,3,NINGUNA,
+9905,Segunda Lengua II - Francés,,2,3,NINGUNA,
+9908,Segunda Lengua II - Alemán,,2,3,NINGUNA,
+9911,Segunda Lengua II - Italiano,,2,3,NINGUNA,
+9914,Segunda Lengua II - Portugués,,2,3,NINGUNA,
+9917,Segunda Lengua II - Mandarín,,2,3,NINGUNA,
+3167,Expresión Corporal III (Anualizado),,4,3,NINGUNA,3161
+3168,Voz Hablada II (Anualizado),,4,3,NINGUNA,3162
+3169,Taller Integral II (Anualizado),,8,3,NINGUNA,3163
+3171,Educación Musical II (Anualizado),,2,3,NINGUNA,3157
+3172,Voz Cantada II (Anualizado),,2,3,NINGUNA,3164
+3173,Taller de Actuación II (Anualizado),,8,3,NINGUNA,3165
+3174,Montaje en Verso (Anualizado),,6,3,NINGUNA,3162
+3182,Canto solista,,2,4,INTRINSECA,
+3183,Teatro Fisico,,2,4,INTRINSECA,
+3186,Nuevo Circo,,2,4,INTRINSECA,
+14054,Semillero II,,2,4,INTRINSECA,
+14055,Prácticas Profesionalizante III,,2,4,INTRINSECA,
+14056,Práctica Profesionalizante IV,,2,4,INTRINSECA,
+14060,Feldenkrais,,2,4,INTRINSECA,
+14063,Apreciación Musical para la Escena,,2,4,INTRINSECA,
+14064,Acciones Físicas,,2,4,INTRINSECA,
+14123,Máscara Neutra,,2,4,INTRINSECA,
+3156,Improvisación Teatral,,3,4,INTRINSECA,
+3170,Vectores de la acción vocal,,3,4,INTRINSECA,
+14057,Semillero III,,3,4,INTRINSECA,
+3205,Del Entrenamiento a la Construcción del Personaje,,3,4,INTRINSECA,
+3206,Teatro y Performance,,3,4,INTRINSECA,
+3207,Escritura de Escenario,,3,4,INTRINSECA,
+3142,Actuación para Medios Audiovisuales y Sonoros,,2,4,INTRINSECA,
+3198,Asistencia de gestión y producción para montajes escenicos,,2,4,INTRINSECA,
+3200,Análisis del Teatro,,2,4,INTRINSECA,
+14124,Caracterología y Personaje,,2,4,INTRINSECA,
+9903,Segunda Lengua III - Inglés,,2,4,NINGUNA,
+9906,Segunda Lengua III - Francés,,2,4,NINGUNA,
+9909,Segunda Lengua III - Alemán,,2,4,NINGUNA,
+9912,Segunda Lengua III - Italiano,,2,4,NINGUNA,
+9915,Segunda Lengua III - Portugués,,2,4,NINGUNA,
+9918,Segunda Lengua III - Mandarín,,2,4,NINGUNA,
+3035,Metodología de la Investigación en Arte (Anualizado),,2,4,NINGUNA,
+3053,Ensamble de Facultad,,2,4,NINGUNA,
+3175,Taller Integral III (Anualizado),,8,4,NINGUNA,3169
+3176,Taller de Monólogo (Anualizado),,6,4,NINGUNA,3173
+3177,Montaje (Anualizado),,6,4,NINGUNA,3173
+3208,Taller de Dramaturgia,,3,5,INTRINSECA,
+14058,Práctica Profesionalizante V,,3,5,INTRINSECA,
+14059,Práctica profesionalizante VI,,3,5,INTRINSECA,
+3009,Catedra de Contexto,,1,5,NINGUNA,
+3012,Trabajo de Grado II,,7,5,NINGUNA,3177
+3044,Gestión y Producción Artística y Cultural,,2,5,NINGUNA,
+3047,Trabajo Escrito de Grado (Anualizado),,2,5,NINGUNA,3035
+3048,Montaje de Grado I,,7,5,NINGUNA,3177
+3106,Seminario de las Artes Escénicas (Anualizado),,2,5,NINGUNA,

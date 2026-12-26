@@ -1,0 +1,103 @@
+codigo,nombre,snies,creditos,semestre,tipo,prerrequisitos
+3156,Improvisación Teatral,,3,1,INTRINSECA,
+3206,Teatro y Performance,,3,1,INTRINSECA,
+4,Cátedra Francisco José de Caldas,,1,1,NINGUNA,
+3002,Producción y Comprensión de Textos,,2,1,NINGUNA,
+14001,Taller de Inducción I,,4,1,NINGUNA,
+14002,Acondicionamiento Vocal I,,2,1,NINGUNA,
+14003,Expresión Corporal I,,2,1,NINGUNA,
+14004,Historia del Teatro I,,2,1,NINGUNA,
+14005,Educación Musical Básica I,,2,1,NINGUNA,
+14006,Taller de Inducción II,,4,2,NINGUNA,14001
+14007,Acondicionamiento Vocal II,,2,2,NINGUNA,14002
+14008,Expresión Corporal II,,2,2,NINGUNA,14003
+14009,Historia del Teatro II,,2,2,NINGUNA,14004
+14010,Historia de la Literatura I,,2,2,NINGUNA,
+14011,Lenguajes Escénicos,,2,2,NINGUNA,
+14012,Educación Musical Básica II,,2,2,NINGUNA,14005
+3142,Actuación para Medios Audiovisuales y Sonoros,,2,3,INTRINSECA,
+3182,Canto solista,,2,3,INTRINSECA,
+3183,Teatro Fisico,,2,3,INTRINSECA,
+14063,Apreciación Musical para la Escena,,2,3,INTRINSECA,
+14123,Máscara Neutra,,2,3,INTRINSECA,
+12,Cátedra Democracia y Ciudadanía,,1,3,NINGUNA,
+14013,Taller de Dirección I,,4,3,NINGUNA,14006
+14014,Taller Integral I,,4,3,NINGUNA,14006
+14015,Voz Hablada I,,2,3,NINGUNA,
+14016,Expresión Corporal III,,2,3,NINGUNA,14008
+14017,Apreciación Musical I,,1,3,NINGUNA,14012
+3110,Gestión y Circulación,,1,4,INTRINSECA,
+3111,Asesoría en Producción,,1,4,INTRINSECA,
+14051,Semillero I,,1,4,INTRINSECA,
+14052,Prácticas Profesionalizante I,,1,4,INTRINSECA,
+14053,Prácticas Profesionalizante II,,1,4,INTRINSECA,
+14062,Lectura e Interpretación de Textos,,1,4,INTRINSECA,
+14020,Voz Hablada II,,2,4,NINGUNA,14015
+14021,Expresión Corporal IV,,2,4,NINGUNA,14016
+14022,Historia de la Literatura II,,2,4,NINGUNA,14010
+14023,Teoría del Teatro I,,2,4,NINGUNA,
+14024,Apreciación Musical II,,1,4,NINGUNA,14017
+14067,Taller de Dirección II,,4,4,NINGUNA,
+14025,Teoría y Práctica del Verso,,2,5,NINGUNA,
+14026,Taller de Dirección III,,4,5,NINGUNA,14018
+14027,Taller Integral III,,4,5,NINGUNA,14019
+14028,Teoría de la Dirección I,,2,5,NINGUNA,
+14029,Teoría del Teatro II,,2,5,NINGUNA,
+14030,Iluminación,,2,5,NINGUNA,
+14031,Música para la Escena,,2,5,NINGUNA,14024
+14032,Taller de Dirección IV,,4,6,NINGUNA,14026
+14033,Taller Integral IV,,4,6,NINGUNA,14027
+14034,Asistencia de Dirección,,4,6,NINGUNA,14026
+14035,Teoría de la Dirección II,,2,6,NINGUNA,14028
+14036,Escenografía,,2,6,NINGUNA,
+9901,Segunda Lengua I - Inglés,,2,7,NINGUNA,
+9904,Segunda Lengua I - Francés,,2,7,NINGUNA,
+9907,Segunda Lengua I - Alemán,,2,7,NINGUNA,
+9910,Segunda Lengua I - Italiano,,2,7,NINGUNA,
+9913,Segunda Lengua I - Portugués,,2,7,NINGUNA,
+9916,Segunda Lengua I - Mandarín,,2,7,NINGUNA,
+3186,Nuevo Circo,,2,7,INTRINSECA,
+3200,Análisis del Teatro,,2,7,INTRINSECA,
+14054,Semillero II,,2,7,INTRINSECA,
+14055,Prácticas Profesionalizante III,,2,7,INTRINSECA,
+14060,Feldenkrais,,2,7,INTRINSECA,
+14037,Taller de Dirección V,,4,7,NINGUNA,14032
+14038,Taller Integral V,,6,7,NINGUNA,14033
+14039,Apreciación Cinematográfica,,2,7,NINGUNA,
+14040,Composición Dramática,,2,7,NINGUNA,
+3170,Vectores de la acción vocal,,3,8,INTRINSECA,
+3208,Taller de Dramaturgia,,3,8,INTRINSECA,
+14057,Semillero III,,3,8,INTRINSECA,
+3205,Del Entrenamiento a la Construcción del Personaje,,3,8,INTRINSECA,
+3207,Escritura de Escenario,,3,8,INTRINSECA,
+9902,Segunda Lengua II - Ingles,,2,8,NINGUNA,
+9905,Segunda Lengua II - Francés,,2,8,NINGUNA,
+9908,Segunda Lengua II - Alemán,,2,8,NINGUNA,
+9911,Segunda Lengua II - Italiano,,2,8,NINGUNA,
+9914,Segunda Lengua II - Portugués,,2,8,NINGUNA,
+9917,Segunda Lengua II - Mandarín,,2,8,NINGUNA,
+14041,Taller de Dirección VI,,2,8,NINGUNA,14037
+14042,Laboratorio de Creación,,4,8,NINGUNA,14038
+14043,Adaptación Dramática,,2,8,NINGUNA,14040
+14044,Historia del Arte I,,2,8,NINGUNA,
+3198,Asistencia de gestión y producción para montajes escenicos,,2,9,INTRINSECA,
+14056,Práctica Profesionalizante IV,,2,9,INTRINSECA,
+14064,Acciones Físicas,,2,9,INTRINSECA,
+14124,Caracterología y Personaje,,2,9,INTRINSECA,
+9903,Segunda Lengua III - Inglés,,2,9,NINGUNA,
+9906,Segunda Lengua III - Francés,,2,9,NINGUNA,
+9909,Segunda Lengua III - Alemán,,2,9,NINGUNA,
+9912,Segunda Lengua III - Italiano,,2,9,NINGUNA,
+9915,Segunda Lengua III - Portugués,,2,9,NINGUNA,
+9918,Segunda Lengua III - Mandarín,,2,9,NINGUNA,
+3009,Catedra de Contexto,,1,9,NINGUNA,
+3053,Ensamble de Facultad,,2,9,NINGUNA,
+14045,Historia del Arte II,,2,9,NINGUNA,14044
+14046,Metodología de la Investigación en Arte,,2,9,NINGUNA,
+14047,Práctica Profesional de Dirección,,7,9,NINGUNA,14038
+14058,Práctica Profesionalizante V,,3,10,INTRINSECA,
+14059,Práctica profesionalizante VI,,3,10,INTRINSECA,
+3044,Gestión y Producción Artística y Cultural,,2,10,NINGUNA,
+14048,Trabajo de Grado II,,7,10,NINGUNA,14038
+14049,Trabajo de Grado I,,2,10,NINGUNA,14046
+14050,Seminario de las Artes Escénicas Colombianas,,2,10,NINGUNA,

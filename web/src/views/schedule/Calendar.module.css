@@ -1,77 +1,105 @@
-.box { display: flex; flex-direction: column; gap: 16px; }
+/* Celular: el selector de día y, debajo, ese día. */
+.box { display: flex; flex-direction: column; gap: 12px; }
 
-/* El alto de la fila reparte la ventana entre las 11 horas de siempre (de 7 a 18) y deja 400 px para lo demás. */
+.frame { border-radius: var(--radius); }
 .grid {
-  --row: clamp(29px, calc((100vh - 400px) / 11), 52px);
-  position: relative; display: grid; overflow: hidden;
+  --head: 36px; --row: 44px;
+  position: relative; display: grid; overflow: clip;
   grid-template-columns: 52px repeat(var(--days), minmax(0, 1fr));
-  grid-template-rows: 36px repeat(var(--hours), minmax(var(--row), auto));
+  /* Con «1fr», todas las horas miden lo que necesita la clase más llena. */
+  grid-template-rows: var(--head) repeat(var(--hours), minmax(var(--row), 1fr));
   border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
 }
-.single { --row: 44px; grid-template-rows: repeat(var(--hours), minmax(var(--row), auto)); }
+.single { grid-template-rows: repeat(var(--hours), minmax(var(--row), auto)); }
 .sample { --row: 36px; }
 
+/* Los días siguen a la vista cuando el calendario se desplaza por dentro. */
 .day {
-  display: flex; align-items: center; justify-content: center; min-width: 0; border-left: 1px solid var(--line);
-  color: var(--text-soft); font-size: 14px; line-height: 20px; font-weight: 600;
+  position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: center; min-width: 0;
+  border-left: 1px solid var(--line); background: var(--surface);
+  color: var(--text-soft); font-size: var(--size-text); line-height: 20px; font-weight: 600;
 }
+.corner { border-left: 0; }
 .hour {
   grid-column: 1; padding: 4px 8px 0 0; border-top: 1px solid var(--line);
-  color: var(--text-muted); font-size: 12px; line-height: 16px; text-align: right; font-variant-numeric: tabular-nums;
+  color: var(--text-muted); font-size: var(--size-tiny); line-height: 16px; text-align: right; font-variant-numeric: tabular-nums;
 }
 .cell { border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
 
 .item {
-  z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
-  min-width: 0; min-height: 0; margin: 2px; padding: 5px 8px; overflow: hidden;
-  border: 0; border-left: 3px solid var(--light-edge); border-radius: var(--radius-small);
-  background: var(--light-background); color: var(--light-text);
-  font-size: 12px; line-height: 16px; text-align: left; overflow-wrap: anywhere; transition: opacity 150ms;
+  z-index: 1; display: flex; flex-direction: column; align-items: flex-start;
+  min-width: 0; min-height: 0; margin: 2px; padding: 3px 6px 4px; overflow: hidden;
+  border: 0; border-left: 3px solid var(--item-edge); border-radius: var(--radius-small);
+  background: var(--item-background); color: var(--item-text);
+  font-size: var(--size-small); line-height: 16px; font-stretch: 87.5%; text-align: left; overflow-wrap: anywhere;
 }
-.item strong { font-size: 13px; line-height: 16px; font-weight: 600; }
+.text { align-self: stretch; display: flex; flex-direction: column; align-items: flex-start; }
+.item strong { max-width: 100%; font-size: 13.5px; line-height: 16px; font-weight: 650; }
+.item .long { font-stretch: 62.5%; letter-spacing: -0.01em; }
 .word { display: inline-block; max-width: 100%; hyphens: auto; }
-.item:focus-visible { z-index: 3; outline-offset: -2px; }
-.block { border: 1px dashed var(--light-edge); border-left: 3px dashed var(--light-edge); }
+button.item:hover { box-shadow: inset 0 0 0 1px var(--item-edge); }
+.item:focus-visible { z-index: 3; outline-color: var(--text); outline-offset: -2px; }
+.block { border: 1px dashed var(--item-edge); border-left: 3px dashed var(--item-edge); }
 .movable { cursor: grab; touch-action: none; }
-.item[data-dragging] { z-index: 4; opacity: 0.85; box-shadow: var(--shadow); cursor: grabbing; }
-.dimmed { opacity: 0.35; }
-/* «contain: size» evita que la vista previa cambie el alto de las filas. */
-.ghost {
-  z-index: 2; contain: size; border: 2px dashed var(--light-edge); background: var(--surface); color: var(--text);
-  pointer-events: none; animation: ghost 150ms;
+.item[data-dragging] { z-index: 6; opacity: 0.85; box-shadow: var(--shadow); cursor: grabbing; }
+/* Las clases del grupo de ahora se aclaran con el fondo, no con el texto, que se sigue leyendo. */
+.dimmed {
+  background: color-mix(in srgb, var(--item-background) 30%, var(--surface)); color: var(--text-soft);
+  border-left-color: color-mix(in srgb, var(--item-edge) 45%, var(--surface));
 }
-.ghostBlocked, :global(:root[data-theme='dark']) .ghostBlocked { border-color: var(--danger); }
-.ghostBlocked span { color: var(--danger); font-weight: 600; }
+
+/* «contain: size» evita que la vista previa cambie el alto de las filas. */
+.ghost { z-index: 4; contain: size; border: 2px dashed var(--item-edge); pointer-events: none; animation: ghost var(--time-fade) var(--ease); }
+.ghost b { font-weight: 650; }
+.kept { display: contents; }
+.reserved { contain: none; visibility: hidden; animation: none; }
+.crossed {
+  position: relative; overflow: visible; border-color: var(--danger);
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--danger) 26%, transparent) 0 3px, transparent 3px 10px);
+}
+/* Va sobre el borde de abajo, para no tapar el salón de la clase que hay detrás. En la última hora no cabe afuera. */
+.crossed b { position: absolute; right: 4px; bottom: -9px; padding: 0 6px; border-radius: var(--radius-tiny); background: var(--danger); color: var(--surface); font-size: var(--size-tiny); line-height: 14px; font-weight: 600; }
+.crossed b[data-inside] { bottom: 1px; }
 @keyframes ghost { from { opacity: 0; } }
 
-@media screen {
-  :global(:root[data-theme='dark']) .item { border-color: var(--dark-edge); background: var(--dark-background); color: var(--dark-text); }
-  :global(:root[data-theme='dark']) .ghost { background: var(--surface); color: var(--text); }
-}
-.single .item { margin: 3px; padding: 8px 12px; font-size: 14px; line-height: 20px; }
-.single .item strong { font-size: 16px; line-height: 20px; }
+.single .item { margin: 3px; padding: 8px 12px; font-size: var(--size-text); line-height: 20px; font-stretch: 100%; }
+.single .item strong { font-size: var(--size-field); line-height: 20px; }
 
-@media screen and (min-width: 768px) and (max-width: 1279px) {
-  .grid:not(.sample) .item { padding: 5px; line-height: 15px; }
-  .grid:not(.sample) .item strong { font-size: 12px; line-height: 15px; }
+.seven .item { padding-inline: 5px 3px; font-stretch: 75%; }
+@media (min-width: 768px) and (max-width: 1023px) {
+  .grid:not(.sample, .sheet) .item { padding: 4px 5px; font-stretch: 75%; }
 }
-/* Con una materia abierta, las horas libres se encogen y las clases pierden margen, no texto: la materia, el grupo y
-   el salón se ven siempre. Quedan 560 px para la tabla y los grupos. */
-.compact { --row: clamp(28px, calc((100vh - 560px) / var(--hours)), 52px); --idle: 20px; --head: 26px; }
-@media screen {
-  .grid.compact .item { gap: 0; margin: 1px 2px; padding: 3px 5px; line-height: 14px; }
-  .grid.compact .item strong { font-size: 12px; line-height: 14px; }
-  .grid.compact .ghost { padding: 2px 5px; }
+@media (min-width: 1024px) {
+  .fill { flex: 1; min-height: 0; overflow-y: auto; }
+  /* Aquí el alto de cada hora lo calcula WeekFit, que ya cuenta lo que se podría mostrar. */
+  .fill .kept { display: none; }
+  .fill .grid { grid-template-columns: 42px repeat(var(--days), minmax(0, 1fr)); min-height: 100%; }
+  /* La hora no hace crecer su fila: las libres pueden ser más bajas que su letra. */
+  .fill .hour { contain: size; padding: var(--fit-hour-top) 5px 0 0; line-height: var(--fit-hour-line); }
 }
-@media screen and (max-width: 767px) {
-  .week { display: none; }
-  .sample .item { margin: 1px; padding: 4px; line-height: 14px; }
-  .sample .item strong { font-size: 12px; line-height: 14px; }
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .fill .grid { grid-template-columns: 38px repeat(var(--days), minmax(0, 1fr)); }
+  .fill .hour { padding-right: 4px; }
 }
-@media print {
-  .picker, .single, .ghost { display: none; }
-  .grid { --row: 25px; --idle: 25px; --head: 36px; }
-  .item { padding: 3px 5px; font-size: 10px; line-height: 12px; }
-  .item strong { font-size: 10px; line-height: 12px; }
-  .dimmed { opacity: 1; }
+/* Semana que cabe en la pantalla: WeekFit elige la letra y sus medidas, y las pone en la cuadrícula o en una vista previa. */
+:is([data-fit] .item, .item[data-fit]) {
+  margin: var(--fit-margin); padding: var(--fit-padding);
+  font-size: var(--fit-size); line-height: var(--fit-line); font-stretch: var(--fit-stretch);
+}
+:is([data-fit] .item, .item[data-fit]) strong { font-size: var(--fit-title); line-height: var(--fit-line); }
+:is([data-fit] .item, .item[data-fit]) .long { font-stretch: inherit; letter-spacing: normal; }
+:is([data-fit] .item, .item[data-fit]) .text { display: var(--fit-text); }
+/* En un párrafo seguido, el punto separa los salones de cada hora. measure.ts lo cuenta. */
+.change::before { content: var(--fit-dot); }
+.item .word[data-narrow] { font-stretch: 62.5%; }
+/* Hoja impresa: ocupa el alto que deja la tabla, y si hace falta crece para que quepa todo el texto. */
+.sheetFrame { flex: 1 0 auto; display: grid; break-inside: avoid; }
+.sheet { --head: 26px; --row: 20px; }
+.sheet .day { position: static; font-size: var(--size-tiny); line-height: 16px; }
+.sheet .hour { padding-top: 2px; font-size: 10px; line-height: 12px; }
+.sheet .item { margin: 1px; padding: 2px 5px; font-size: 10px; line-height: 12px; }
+.sheet .item strong { font-size: 10.5px; line-height: 12px; }
+@media (max-width: 767px) {
+  .sample .item { margin: 1px; padding: 4px; font-size: var(--size-tiny); line-height: 14px; }
+  .sample .item strong { font-size: var(--size-tiny); line-height: 14px; }
 }

@@ -12,7 +12,7 @@ Para verlo funcionando sin instalar nada más que Docker, ve a [Docker](#docker)
 - Node.js 24 LTS, versión 24.15.0 o posterior de la línea 24 (`engines`: `>=24.15.0 <25`).
 - pnpm 11.25.0, fijado en `packageManager`.
 - PostgreSQL. Si no tienes uno, [levanta solo la base con Docker](#solo-la-base).
-- Python 3, solo para [cargar la oferta](#cargar-la-oferta).
+- Python 3, para [cargar la oferta](#cargar-la-oferta), [armar los planes de estudio](data/study-plans/README.md) y correr `test:e2e`.
 
 ## Instalar y ejecutar
 
@@ -23,7 +23,8 @@ pnpm install --frozen-lockfile
 export DATABASE_URL=postgresql://nexo:nexo@localhost:5432/nexo
 export JWT_SECRET=una-clave-aleatoria-de-al-menos-32-bytes
 pnpm run db:migrate          # crea las tablas
-pnpm run db:seed             # sedes y planes de estudio
+pnpm run db:seed             # sedes y carreras
+pnpm run db:import-plans     # planes de estudio de todas las carreras
 pnpm run start:dev           # API, en http://localhost:3000
 pnpm run web:dev             # interfaz, en http://localhost:5173 (en otra terminal)
 ```
@@ -58,11 +59,11 @@ Para cambiar el puerto de la API, define `PORT`. `web:dev` reenvía `/api` a `ht
 | `/mis-reportes` | Reportes enviados, con su estado y la respuesta |
 | `/admin`, `/admin/planes`, `/admin/reportes` | Carga de oferta, semestres y créditos, planes de estudio y bandeja de reportes, solo para administradores |
 
-Los horarios se exportan a PDF, PNG o JPG, o se imprimen en carta horizontal. Sin iniciar sesión funciona un modo invitado: el horario se guarda en el navegador y se valida con el servidor. En desarrollo, `/_componentes` muestra los componentes base.
+Los horarios se exportan a PDF, PNG o JPG en el modo claro u oscuro que se esté usando, o se imprimen en carta horizontal. Sin iniciar sesión funciona un modo invitado: el horario se guarda en el navegador y se valida con el servidor. Al entrar a una cuenta con el correo confirmado, ese horario pasa a la cuenta. En desarrollo, `/_componentes` muestra los componentes base.
 
 ## Cargar la oferta
 
-Las materias, los grupos y los horarios salen de los PDF de horarios. `db:seed` solo carga las sedes y los planes ([reference.sql](migrations/seed/reference.sql)).
+Las materias, los grupos y los horarios salen de los PDF de horarios. `db:seed` solo carga las sedes y las carreras ([reference.sql](migrations/seed/reference.sql)).
 
 El extractor [scripts/pdf-extractor](scripts/pdf-extractor/extractor_horarios.py) (tomado de NEXO-UD) necesita Python 3 con `pdfplumber`:
 
@@ -76,29 +77,77 @@ El servidor usa `PYTHON_BIN` si está definida; si no, ese entorno virtual y, po
 - **Interfaz:** una cuenta con rol `ADMINISTRADOR` (ver `admin:promote`) tiene la vista **Administrar**: sube hasta 10 PDF, elige el semestre, lo activa y registra créditos.
 - **Consola:** `pnpm run db:import-offer 2026-1 --activate ruta/a/los/pdfs`.
 
-**Tras aplicar `0003`, vuelve a importar la oferta** con todos los PDF y sin `--prune`: las cargas anteriores guardaron las sedes de Macarena B como Macarena A. La nueva importación lo corrige sin cambiar los identificadores de los grupos ni sacarlos de los horarios guardados.
+Cada PDF tiene que traer sus columnas de sede, edificio, salón y docente. Si le faltan, la carga queda como fallida y la oferta no cambia: hay que descargar otra vez el horario oficial.
 
 Recargar es idempotente y conserva los créditos. Los grupos que desaparecieron solo se retiran con la opción correspondiente (`--prune`), y nunca si están en el horario de alguien. **Los PDF no traen créditos**: las asignaturas entran con 0 («sin registrar») y el límite de 21 no se verifica para ellas hasta que el administrador los registre.
 
 El estado de cada carga queda en la base. Si el servidor se detiene a mitad, la carga aparece como fallida a los 30 segundos, la oferta no cambia y se puede repetir. Solo hay una a la vez, aunque haya varios procesos de la API; la carga por consola no cuenta en ese límite, pero espera su turno para escribir.
 
-## Cargar un plan de estudios
+### Corregir una oferta ya cargada
 
-En **Administrar → Planes** se elige el proyecto, la versión y un CSV por plan. Primero se ve qué cambiaría y los errores por línea; nada se guarda hasta confirmar, y se aplica todo o nada. Un ejemplo ficticio está en [plan-ficticio.csv](test/fixtures/plan-ficticio.csv): **sus códigos y créditos son inventados, no lo cargues en la base real**.
+Lo que está en la base se queda como se leyó el día que se cargó. Si ese día la lectura tenía un error, **se vuelven a cargar todos los PDF de ese semestre, sin `--prune`**, por cualquiera de las dos formas. Hace falta una vez en estos casos:
+
+- **Cargada antes de la migración `0008`:** hay salones con palabras repetidas («CALLE 34 CALLE 34 AULA 402») y parte del salón puede estar en el nombre del docente. La base se pasa primero a la versión nueva: [En una base que ya existe](#en-una-base-que-ya-existe).
+- **Cargada antes de la `0003`:** las sedes de Macarena B quedaron como Macarena A.
+
+Cada grupo conserva su identificador, así que los horarios guardados, los reportes y los colores siguen igual. A los grupos que el PDF trae sin código se los reconoce por la materia y las horas. Si uno cambió de horas, entra como nuevo y el anterior se queda.
+
+Un horario de invitado guarda en el navegador el salón que vio al elegir el grupo: se corrige al volver a elegirlo.
+
+## Cargar planes de estudio
+
+Los planes de todas las carreras ya están en [data/study-plans](data/study-plans/README.md), donde también se explica de dónde salen y cómo actualizarlos. Da igual cargarlos antes o después de la oferta. Hay dos formas:
+
+- **Consola:** `pnpm run db:import-plans` carga todos, con las carreras, los electivos extrínsecos y cuáles planes son vigentes. Con nombres de archivo, solo esos planes. No pregunta nada: en cada caso dudoso aplica la opción que la interfaz sugiere, y el resumen dice cuál fue. Repetirlo no cambia nada.
+- **Interfaz:** para revisar cada caso antes de guardar. No marca un plan como vigente: eso sale siempre de la lista de planes.
+
+### En una base que ya existe
+
+La migración `0008` pasa los planes a tener número y une las dos versiones que podía tener una carrera. Las cuentas, los horarios, las materias, los grupos y los créditos se conservan. El orden es:
+
+1. **Guardar una copia de la base.** La `0008` no se puede deshacer. Además, una rama que no la traiga no arranca con la base ya migrada: para volver a ella hay que restaurar la copia.
+2. `pnpm run db:migrate`
+3. `pnpm run db:seed`, que corrige los nombres de las carreras.
+4. `pnpm run db:import-plans`
+5. Volver a cargar los PDF de cada semestre, para [corregir los salones](#corregir-una-oferta-ya-cargada).
+
+Con Docker, los pasos 2 y 3 los hace la API al arrancar, y los PDF se suben desde **Administrar**. Por eso **la copia va antes de reconstruir**. Trae correos y contraseñas cifradas: déjala fuera del repositorio.
+
+```sh
+docker compose exec db pg_dump -U nexo -Fc -f /tmp/nexo.dump nexo
+docker compose cp db:/tmp/nexo.dump ../nexo-antes-de-0008.dump
+docker compose up -d --build --wait
+docker compose exec api node scripts/import-plans.mjs
+```
+
+Para restaurarla, con la API detenida:
+
+```sh
+docker compose stop api web
+docker compose cp ../nexo-antes-de-0008.dump db:/tmp/nexo.dump
+docker compose exec db pg_restore -U nexo -d postgres --clean --create /tmp/nexo.dump
+```
+
+En Neon es la misma secuencia, pero la migración se aplica sola cuando el cambio llega a `develop` ([Migraciones](#migraciones)): la copia se saca antes de fusionar.
+
+### Desde la interfaz
+
+En **Administrar → Planes** se eligen uno o varios CSV, uno por plan. El nombre `plan-<carrera>-<número>.csv`, por ejemplo `plan-020-335.csv`, dice de qué plan es cada uno; si no lo dice, la vista pide la carrera y el número. Primero se ve qué cambiaría en cada plan, y nada se guarda hasta confirmar. Un archivo con errores no se carga, y no impide cargar los demás: esos se guardan todos o ninguno. Si el plan no existe, se crea. Un ejemplo ficticio está en [plan-ficticio.csv](test/fixtures/plan-ficticio.csv): **sus códigos y créditos son inventados, no lo cargues en la base real**.
 
 | Columna | Valores |
 | --- | --- |
 | `codigo` | El de la asignatura, con sus ceros a la izquierda. Es la única obligatoria en cada fila |
-| `nombre` | Solo se usa para crear asignaturas que no estén en Nexo |
+| `nombre` | Crea las asignaturas que no estén en Nexo y descubre códigos equivocados. No cambia el de las que ya están |
 | `snies` | Hasta 30 caracteres |
 | `creditos` | De 1 a 30 |
 | `semestre` | De 1 a 12 |
-| `tipo` | `NINGUNA` (obligatoria), `INTRINSECA` o `EXTRINSECA` |
+| `tipo` | `NINGUNA` (obligatoria), `INTRINSECA`, `EXTRINSECA` o `PROPEDEUTICA` (opcional para el título de tecnólogo y necesaria para seguir a la ingeniería) |
 | `prerrequisitos` | Códigos separados por punto y coma; entre comillas si son varios |
 
-- El archivo va en UTF-8, separado por coma o punto y coma, con las siete columnas en la primera línea y hasta 1000 asignaturas. En Excel: «CSV UTF-8». Excel quita los ceros a la izquierda si la columna de códigos no tiene formato de texto; si Nexo no tiene un código, o un prerrequisito, pero sí uno igual salvo por esos ceros, la línea es un error y el plan no se puede aplicar.
-- **Una celda vacía es «sin dato»: conserva lo que hubiera.** Por eso un CSV no puede borrar un dato, y las asignaturas del plan que no nombra tampoco se quitan.
-- Los créditos son de la asignatura, no del plan. Si el archivo trae otros, hay que elegir cuáles valen.
+- El archivo va en UTF-8, separado por coma o punto y coma, con las siete columnas en la primera línea y hasta 1000 asignaturas. En una carga caben 200 archivos, de hasta 1 MB cada uno y 4 MB entre todos. En Excel: «CSV UTF-8», y la columna de códigos con formato de texto para que no le quite los ceros a la izquierda.
+- **Una celda vacía es «sin dato»: conserva lo que hubiera.** Por eso un CSV no puede borrar un dato.
+- **Lo dudoso no es un error: es un caso con una sugerencia ya marcada**, que se puede cambiar. Son casos los créditos distintos a los de Nexo, un código que solo cambia en los ceros a la izquierda, un nombre que no se parece, una asignatura que sale dos veces, prerrequisitos en círculo y las asignaturas del plan que el archivo ya no trae.
+- Los créditos son de la asignatura, no del plan: cambiarlos en un archivo los cambia en todos los planes que la tengan.
 - Los prerrequisitos solo informan: nunca impiden agregar una materia. Salen en `GET /api/v1/catalog/study-plans/:id/subjects`, en `prerequisites` (una lista vacía es «sin datos»). Mostrarlos en el planificador es parte de la feature 12.
 
 Para dar el rol `ADMINISTRADOR`, define `ADMIN_EMAIL` con el correo institucional de una cuenta activa existente y ejecuta `pnpm run admin:promote` en un entorno de mantenimiento con acceso a `DATABASE_URL`. La operación actualiza solamente esa cuenta. El registro público nunca permite elegir el rol; las rutas protegidas consultan el rol vigente en la base incluso para tokens ya emitidos.
@@ -132,9 +181,9 @@ La especificación completa está en Swagger, en `http://localhost:3000/api`.
 | --- | --- |
 | `q` | Palabras sobre nombre, código interno o SNIES |
 | `semesterId` | Por defecto, el semestre activo |
-| `studyPlanId` | Solo el plan; ordena por semestre del plan |
-| `type` | `OBLIGATORIA`, `INTRINSECA` o `EXTRINSECA`; exige `studyPlanId` |
-| `campusId` | Grupos con alguna sesión en la sede |
+| `studyPlanId` | Uno o varios planes o carreras completas, hasta 300: `12,15`. Los `id` salen de `/catalog/study-plans`, donde la carrera completa es la que trae `number: null`. Agrega el tipo y el semestre. Con un solo plan ordena por su semestre, y con varios, por nombre |
+| `type` | `OBLIGATORIA`, `INTRINSECA`, `EXTRINSECA` o `PROPEDEUTICA`, en al menos uno de los planes pedidos; exige `studyPlanId` |
+| `campusId` | Grupos con alguna sesión en una de estas sedes, hasta 100: `1,3` |
 | `faculty` | Facultad del proyecto que ofrece el grupo, tal como la da `/catalog/study-plans` |
 | `days` | Todas las sesiones en esos días, 1 = lunes: `2,4` |
 | `bands` | `MANANA` (6-12), `TARDE` (12-18), `NOCHE` (18-22): `MANANA,TARDE` |
@@ -154,7 +203,7 @@ curl -H "Authorization: Bearer $TOKEN" "http://localhost:3000/api/v1/catalog/sub
 
 Cada grupo trae `openReport`: `true` si tiene un reporte de horario sin cerrar (R054). No dice cuántos ni de quién.
 
-Los PDF no traen tipo, semestre del plan ni SNIES: mientras no se [cargue el plan](#cargar-un-plan-de-estudios), `type` no devuelve resultados y el orden con plan es por nombre.
+Los PDF no traen tipo, semestre del plan ni SNIES: mientras no se [carguen los planes](#cargar-planes-de-estudio), `type` no devuelve resultados y el orden con plan es por nombre.
 
 **Medición (R061).** Con la API en marcha y `DATABASE_URL` apuntando a su misma base (solo se lee):
 
@@ -238,7 +287,9 @@ El formulario resuelve solo la falta de sesión y el correo sin verificar. Lo re
 | --- | --- |
 | `src/planner` | Horarios. `domain/` tiene las reglas; el servicio carga, pide el cambio y guarda; el repositorio tiene el SQL |
 | `src/catalog` | Consulta de semestres, sedes, planes y oferta |
-| `src/offer` | Lectura de los PDF y carga de la oferta |
+| `src/offer` | Lectura de los PDF y de los CSV de planes, y su carga |
+| `src/study-plans` | Arma los CSV de planes con las páginas guardadas del SGA. No usa la base |
+| `src/offer-search` | Búsqueda en la oferta por páginas, con sus filtros |
 | `src/auth` | Registro, ingreso y los guards que protegen las rutas |
 | `src/feedback` | Reportes: enviarlos, seguirlos y atenderlos |
 | `src/progress` | Plan de estudios y avance de cada estudiante |
@@ -247,15 +298,18 @@ El formulario resuelve solo la falta de sesión y el correo sin verificar. Lo re
 | `web/src/state` | Estado compartido: sesión, oferta, búsqueda y horario abierto |
 | `web/src/guest` | Horario de invitado, guardado en el navegador |
 | `web/src/format` | Funciones puras que preparan lo que se muestra |
-| `web/src/ui` | Colores y componentes base |
+| `web/src/ui` | Colores y componentes base. Los describe la [guía visual](web/GUIA-VISUAL.md) |
 | `web/src/views` | Una carpeta por vista |
 | `migrations` | Esquema de la base, en archivos numerados |
+| `data/study-plans` | Los CSV de los planes y la lista de carreras, de la que sale `migrations/seed/reference.sql`. Los escribe `plans:build` |
+| `scripts` | Comandos de `package.json`. `pdf-extractor/` lee los horarios y `plan-extractor/` las páginas del SGA; `sga/` se usa en el navegador para guardarlas |
 
 Lo que siempre se cumple:
 
 - `src/planner/domain` no conoce Nest, HTTP ni SQL.
-- Las reglas del horario las decide el servidor. La interfaz muestra lo que él responde; los dos topes que conoce por su cuenta están en `web/src/guest/limits.ts`.
+- Las reglas del horario las decide el servidor. La interfaz muestra lo que él responde; los tres topes que conoce por su cuenta (créditos, horarios y bloques personales) están en `web/src/guest/limits.ts`.
 - `web/` no importa código de `src/`. Tampoco puede cada carpeta de `web/src` importar cualquier otra: lo comprueba `web/test/unit/imports.test.mjs`.
+- Antes de crear o cambiar una vista se lee la [guía visual](web/GUIA-VISUAL.md): qué componente usar, con qué colores, medidas y textos, y qué revisar al final. `web/test/unit/guide.test.mjs` la compara con el código.
 - El esquema cambia solo con migraciones, nunca desde TypeORM (`synchronize: false`).
 
 **Comentarios.** Explican lo que el código no dice por sí solo: por qué se hizo así, qué significa un valor vacío, qué se incluye en un rango, qué errores lanza. Si solo repiten el nombre, sobran. `/** */` es para quien usa la función; `//`, para quien la modifica. Se corrigen en el mismo cambio que el código.
@@ -306,7 +360,7 @@ Antes de marcar comprueba que existan las tablas representativas (`users` para `
 
 ### Todo Nexo
 
-Solo hace falta Docker. [docker-compose.yml](docker-compose.yml) levanta PostgreSQL 16, la API y la interfaz, con las migraciones, las sedes y los planes ya cargados:
+Solo hace falta Docker. [docker-compose.yml](docker-compose.yml) levanta PostgreSQL 16, la API y la interfaz, con las migraciones, las sedes y las carreras ya cargadas:
 
 ```sh
 docker compose up -d --build --wait
@@ -316,6 +370,12 @@ La interfaz queda en `http://localhost:5173`, y la API con Swagger en `http://lo
 
 ```sh
 docker compose exec -e ADMIN_EMAIL=correo@udistrital.edu.co api node scripts/promote-admin.mjs
+```
+
+Los planes de estudio se cargan una vez, con un comando:
+
+```sh
+docker compose exec api node scripts/import-plans.mjs
 ```
 
 ```sh
@@ -352,9 +412,9 @@ pnpm --filter nexo-web exec playwright install      # una vez: descarga los nave
 pnpm run web:test:browser                           # compila todo y prueba en Chromium, Firefox y WebKit
 ```
 
-Ninguna necesita `DATABASE_URL` ni un servidor activo: las que tocan la base usan PGlite (PostgreSQL en memoria), con las migraciones reales y un catálogo de demostración. Las de navegador corren con la política de seguridad de contenido (CSP) que tendrá producción.
+`test:e2e` necesita además Python 3, sin paquetes. Ninguna necesita `DATABASE_URL` ni un servidor activo: las que tocan la base usan PGlite (PostgreSQL en memoria), con las migraciones reales y un catálogo de demostración. Las de navegador corren con la política de seguridad de contenido (CSP) que tendrá producción.
 
-`pnpm run test:db` usa una base aislada llamada `nexo_integration_test` indicada en `DATABASE_URL`, con todas las migraciones aplicadas y el catálogo de prueba ([demo_catalog.sql](test/fixtures/demo_catalog.sql)) cargado. Además lanza dos `db:migrate` simultáneos contra una base temporal para comprobar que cada migración se aplica una sola vez. Registra un usuario, comprueba el hash y el rol en PostgreSQL, inicia sesión y consulta la ruta protegida. También ejecuta peticiones concurrentes contra el planeador para comprobar en PostgreSQL real el límite de 5 horarios, el tope de 21 créditos y el rechazo de cruces. Elimina sus datos de prueba al terminar.
+`pnpm run test:db` usa una base aislada llamada `nexo_integration_test` indicada en `DATABASE_URL`, con todas las migraciones aplicadas y el catálogo de prueba ([demo_catalog.sql](test/fixtures/demo_catalog.sql)) cargado. Además lanza dos `db:migrate` simultáneos contra una base temporal para comprobar que cada migración se aplica una sola vez, y carga los planes del repositorio en otra. Por eso el usuario debe poder crear bases. Registra un usuario, comprueba el hash y el rol en PostgreSQL, inicia sesión y consulta la ruta protegida. También ejecuta peticiones concurrentes contra el planeador para comprobar en PostgreSQL real el límite de 5 horarios, el tope de 21 créditos y el rechazo de cruces. Elimina sus datos de prueba al terminar.
 
 Lo que corre en cada pull request está en [ci.yml](.github/workflows/ci.yml) y [sdd-gate.yml](.github/workflows/sdd-gate.yml).
 

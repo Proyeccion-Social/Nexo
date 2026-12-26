@@ -1,9 +1,15 @@
 /** Cursor de la búsqueda (D059): la huella de los filtros y la última materia entregada. */
 import { createHash } from 'node:crypto';
+import { LAST_POSITION } from '../catalog/plan-members.js';
 
+/** En caracteres. Alcanza de sobra para los nombres de la oferta: uno más largo no es de Nexo y se rechaza sin abrirlo. */
 export const CURSOR_MAX_LENGTH = 1024;
+/** Sube cuando cambia el orden de los resultados: un cursor de antes seguiría en un lugar equivocado. */
+const CURSOR_VERSION = 2;
 
+/** Una materia en el orden de los resultados: por plan, y en cada lugar por nombre y código. */
 export interface SearchPosition {
+  /** `position` de `planMembers`. */
   rank: number;
   name: string;
   code: string;
@@ -17,8 +23,9 @@ export function fingerprint(filters: Record<string, unknown>): string {
   return createHash('sha256').update(JSON.stringify(sorted)).digest('base64url');
 }
 
+/** @param filters la huella que da `fingerprint`. */
 export function encodeCursor(filters: string, { rank, name, code }: SearchPosition): string {
-  return Buffer.from(JSON.stringify([1, filters, rank, name, code])).toString('base64url');
+  return Buffer.from(JSON.stringify([CURSOR_VERSION, filters, rank, name, code])).toString('base64url');
 }
 
 /** Posición guardada en el cursor; null si está mal formado o se obtuvo con otros filtros. */
@@ -28,7 +35,7 @@ export function decodeCursor(cursor: string, filters: string): SearchPosition | 
   try { data = JSON.parse(Buffer.from(cursor, 'base64url').toString('utf8')); } catch { return null; }
   if (!Array.isArray(data) || data.length !== 5) return null;
   const [version, of, rank, name, code] = data as unknown[];
-  if (version !== 1 || of !== filters || !Number.isInteger(rank) || (rank as number) < 0 || (rank as number) > 200
+  if (version !== CURSOR_VERSION || of !== filters || !Number.isInteger(rank) || (rank as number) < 0 || (rank as number) > LAST_POSITION
     || typeof name !== 'string' || typeof code !== 'string' || name.includes('\0') || code.includes('\0')) return null;
   return { rank: rank as number, name, code };
 }

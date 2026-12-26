@@ -22,11 +22,11 @@ Comprobación pública de liveness mediante GET /ping, con respuesta HTTP 200 y 
 
 ### academic-catalog
 
-Catálogo público de semestres, sedes, planes de estudio, asignaturas, grupos y sesiones, con búsqueda por palabras sin tildes, paginada con cursor y totales, y filtros combinables por sede, plan, días, franja, docente, grupo, facultad, tipo y compatibilidad con un horario. Cada grupo indica su proyecto curricular, las sesiones en otra sede y si tiene un reporte de horario abierto. La aplicación no trae datos inventados: los datos de referencia solo cargan sedes y planes, y la oferta sale de las cargas. Los prerrequisitos de un plan solo informan.
+Catálogo público de semestres, sedes, carreras con sus planes de estudio por número, asignaturas, grupos y sesiones, con búsqueda por palabras sin tildes, paginada con cursor y totales, y filtros combinables por una o varias sedes, uno o varios planes o carreras completas, días, franja, docente, grupo, facultad, tipo y compatibilidad con un horario. Cada carrera dice en qué sedes tiene clases. Cada grupo indica su proyecto curricular, las sesiones en otra sede y si tiene un reporte de horario abierto. La aplicación no trae datos inventados: los datos de referencia solo cargan sedes y planes, y la oferta sale de las cargas. Los prerrequisitos de un plan solo informan.
 
-- Requisitos: R011 — catálogo de referencia; R012 — búsqueda por palabras; R013 — filtros de oferta; R014 — códigos y tipo de electiva; R015 — sesiones de grupo; R029 — búsqueda paginada; R030 — filtros combinados; R031 — búsqueda descrita por su URL; R033 — orden y proyecto curricular; R034 — sesiones en otra sede; R054 — grupos con reportes abiertos; R061 — tiempo de respuesta; R073 — catálogo sin datos inventados; R134 — prerrequisitos informativos.
+- Requisitos: R011 — catálogo de referencia; R012 — búsqueda por palabras; R013 — filtros de oferta; R014 — códigos y tipo de electiva; R015 — sesiones de grupo; R029 — búsqueda paginada; R030 — filtros combinados; R031 — búsqueda descrita por su URL; R033 — orden y proyecto curricular; R034 — sesiones en otra sede; R054 — grupos con reportes abiertos; R061 — tiempo de respuesta; R073 — catálogo sin datos inventados; R134 — prerrequisitos informativos; R165 — varias sedes y varios planes en la búsqueda; R166 — sedes de cada plan de estudios.
 - Especificación: [academic-catalog](../../../openspec/specs/academic-catalog/spec.md).
-- Features de origen: [5-academic-schedule-planner](../../features/5-academic-schedule-planner/functional/functional.md) (R011–R015), [6-official-offer-import](../../features/6-official-offer-import/functional/functional.md) (R073), [8-offer-search-pagination](../../features/8-offer-search-pagination/functional/functional.md) (R029–R031, R033, R034 y R061; R014 modificado), [10-feedback-reports](../../features/10-feedback-reports/functional/functional.md) (R054) y [14-study-plan-and-offer-import](../../features/14-study-plan-and-offer-import/functional/functional.md) (R134).
+- Features de origen: [5-academic-schedule-planner](../../features/5-academic-schedule-planner/functional/functional.md) (R011–R015), [6-official-offer-import](../../features/6-official-offer-import/functional/functional.md) (R073), [8-offer-search-pagination](../../features/8-offer-search-pagination/functional/functional.md) (R029–R031, R033, R034 y R061; R014 modificado), [10-feedback-reports](../../features/10-feedback-reports/functional/functional.md) (R054), [14-study-plan-and-offer-import](../../features/14-study-plan-and-offer-import/functional/functional.md) (R134) y [16-calendar-visible-days](../../features/16-calendar-visible-days/functional/functional.md) (R165 y R166; R011 y R014 modificados).
 
 ### schedule-planner
 
@@ -46,11 +46,11 @@ Plan de estudios del estudiante, asignaturas aprobadas y avance en créditos cal
 
 ### planner-web
 
-Aplicación web propia, separada del servidor de la API, para buscar, planear, elegir grupos con vista previa, mover bloques, consultar el historial y exportar a PNG, JPG, PDF carta horizontal o impresión. Abre en una página de inicio, se usa sin cuenta, funciona de 360 a 1920 píxeles y cumple WCAG 2.2 AA. Progreso queda oculto.
+Aplicación web propia, separada del servidor de la API, para buscar, planear, elegir grupos con vista previa, mover bloques, consultar el historial y exportar a PNG, JPG, PDF carta horizontal o impresión. Abre en una página de inicio, se usa sin cuenta, funciona de 360 a 1920 píxeles y cumple WCAG 2.2 AA. En el computador, la semana se ve completa junto a la columna de materias. El calendario muestra del primer al último día ocupado, y el horario de invitado se guarda en la cuenta al entrar. Progreso queda oculto.
 
-- Requisitos: R027 — interfaz navegable; R028 — exportación e impresión; R036 — elegir un grupo con vista previa; R042 — días y horas del calendario; R057 — accesibilidad; R059 — avisos legales y términos; R060 — carga de las páginas; R081 — adaptación a la pantalla; R082 — navegadores compatibles; R083 — página de inicio; R087 — la cuenta en la interfaz; R120 — mi cuenta; R121 — eliminar la cuenta desde la interfaz; R122 — formulario de reporte; R123 — mis reportes en la interfaz; R124 — bandeja de reportes en la interfaz.
+- Requisitos: R027 — interfaz navegable; R028 — exportación e impresión; R036 — elegir un grupo con vista previa; R042 — días y horas del calendario; R057 — accesibilidad; R059 — avisos legales y términos; R060 — carga de las páginas; R081 — adaptación a la pantalla; R082 — navegadores compatibles; R083 — página de inicio; R087 — la cuenta en la interfaz; R120 — mi cuenta; R121 — eliminar la cuenta desde la interfaz; R122 — formulario de reporte; R123 — mis reportes en la interfaz; R124 — bandeja de reportes en la interfaz; R044 — conservar el horario de invitado; R160 — color con vista previa; R161 — esperas, errores y notas; R162 — bloques personales en varios días; R163 — buscar y filtrar desde un solo campo.
 - Especificación: [planner-web](../../../openspec/specs/planner-web/spec.md).
-- Features de origen: [5-academic-schedule-planner](../../features/5-academic-schedule-planner/functional/functional.md) (R027 y R028), [11-web-app-and-design-system](../../features/11-web-app-and-design-system/functional/functional.md) (R027 y R028 modificados; R036, R042, R057, R059, R060 y R081–R083), [9-accounts-session-verification](../../features/9-accounts-session-verification/functional/functional.md) (R087) y [13-account-and-feedback-ui](../../features/13-account-and-feedback-ui/functional/functional.md) (R120–R124).
+- Features de origen: [5-academic-schedule-planner](../../features/5-academic-schedule-planner/functional/functional.md) (R027 y R028), [11-web-app-and-design-system](../../features/11-web-app-and-design-system/functional/functional.md) (R027 y R028 modificados; R036, R042, R057, R059, R060 y R081–R083), [9-accounts-session-verification](../../features/9-accounts-session-verification/functional/functional.md) (R087), [13-account-and-feedback-ui](../../features/13-account-and-feedback-ui/functional/functional.md) (R120–R124) y [16-calendar-visible-days](../../features/16-calendar-visible-days/functional/functional.md) (R044 y R160–R163; R028, R036, R042 y R081 modificados).
 
 ### user-accounts
 
@@ -70,19 +70,19 @@ Reportes de estudiantes con el correo verificado sobre la oferta o la aplicació
 
 ### design-system
 
-Identidad visual propia de Nexo, con modos claro y oscuro y componentes base que todas las vistas reutilizan. De Atlas conserva solo la paleta.
+Identidad visual propia de Nexo, con modos claro y oscuro, componentes base que todas las vistas reutilizan, movimiento que se puede interrumpir y una guía visual comprobada contra el código. De Atlas conserva solo la paleta.
 
-- Requisitos: R056 — sistema de diseño propio.
+- Requisitos: R056 — sistema de diseño propio; R058 — movimiento; R164 — guía visual.
 - Especificación: [design-system](../../../openspec/specs/design-system/spec.md).
-- Feature de origen: [11-web-app-and-design-system](../../features/11-web-app-and-design-system/functional/functional.md).
+- Features de origen: [11-web-app-and-design-system](../../features/11-web-app-and-design-system/functional/functional.md) (R056) y [16-calendar-visible-days](../../features/16-calendar-visible-days/functional/functional.md) (R058 y R164; R056 modificado).
 
 ### offer-administration
 
-Carga de la oferta oficial del semestre desde los PDF de horarios, gestión del semestre activo, registro de créditos por asignatura y carga de planes de estudio desde CSV con vista previa, reservada a cuentas con rol ADMINISTRADOR (ADMIN-01, ADMIN-04 y ADMIN-05). La carga es atómica y repetible, y el retiro de grupos es opcional y nunca toca grupos que estén en un horario.
+Carga de la oferta oficial del semestre desde los PDF de horarios, gestión del semestre activo, registro de créditos por asignatura y carga de uno o varios planes de estudio desde CSV, con vista previa y una sugerencia para cada caso, reservada a cuentas con rol ADMINISTRADOR (ADMIN-01, ADMIN-04 y ADMIN-05). Los CSV de todas las carreras se arman con un módulo desde el reporte oficial y se cargan con un comando. La carga es atómica y repetible, y el retiro de grupos es opcional y nunca toca grupos que estén en un horario.
 
-- Requisitos: R065 — acceso de administración; R066 — carga de PDF de horarios; R067 — carga atómica y repetible; R068 — retiro opcional de grupos ausentes; R069 — semestre activo; R070 — registro de créditos; R071 — carga por consola; R041 — plan de estudios desde un CSV; R130 — vista previa y confirmación; R131 — créditos que se contradicen; R132 — avisos y ciclos; R133 — cargas que sobreviven a un reinicio; R135 — formato del archivo.
+- Requisitos: R065 — acceso de administración; R066 — carga de PDF de horarios; R067 — carga atómica y repetible; R068 — retiro opcional de grupos ausentes; R069 — semestre activo; R070 — registro de créditos; R071 — carga por consola; R041 — plan de estudios desde un CSV; R130 — vista previa y confirmación; R131 — créditos que se contradicen; R132 — avisos y ciclos; R133 — cargas que sobreviven a un reinicio; R135 — formato del archivo; R167 — armar los CSV desde el reporte oficial; R168 — cargar todos los planes con un comando; R169 — sede, salón y docente de cada clase.
 - Especificación: [offer-administration](../../../openspec/specs/offer-administration/spec.md).
-- Features de origen: [6-official-offer-import](../../features/6-official-offer-import/functional/functional.md) (R065–R071) y [14-study-plan-and-offer-import](../../features/14-study-plan-and-offer-import/functional/functional.md) (R041, R130–R133 y R135).
+- Features de origen: [6-official-offer-import](../../features/6-official-offer-import/functional/functional.md) (R065–R071), [14-study-plan-and-offer-import](../../features/14-study-plan-and-offer-import/functional/functional.md) (R041, R130–R133 y R135) y [16-calendar-visible-days](../../features/16-calendar-visible-days/functional/functional.md) (R167–R169; R041, R130–R132 y R135 modificados).
 
 ### deployment-platform
 

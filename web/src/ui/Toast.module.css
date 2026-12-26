@@ -5,7 +5,7 @@
 .toast {
   display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 6px 6px 16px;
   border-radius: var(--radius); background: var(--inverse); color: var(--on-inverse); box-shadow: var(--shadow);
-  font-size: 14px; line-height: 20px; animation: rise 200ms ease-out;
+  font-size: var(--size-text); line-height: 20px; animation: rise var(--time-move) var(--ease);
 }
 .close {
   display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0;
@@ -14,6 +14,6 @@
 .close:hover { background: rgb(127 127 127 / 30%); }
 .close:focus-visible { outline-color: currentcolor; outline-offset: -2px; }
 @media (max-width: 767px) { .viewport { bottom: 84px; } }
-@media (min-width: 1024px) { .viewport { left: 24px; transform: none; max-width: 340px; } }
+@media (min-width: 1024px) { .viewport { bottom: 16px; left: 16px; transform: none; max-width: 312px; } }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 @media print { .viewport { display: none; } }

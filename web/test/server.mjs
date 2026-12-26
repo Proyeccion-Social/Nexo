@@ -20,12 +20,16 @@ const extractor = {
     await new Promise((resolve) => { setTimeout(resolve, 500); });
     if (files.some(({ content }) => content.toString('utf8').includes('dañado'))) throw new Error('No se encontraron horarios en el PDF.');
     return [{ codigo: '900001', nombre: 'MATERIA IMPORTADA', facultad: 'Ingenieria', carrera: 'INGENIERIA DE SISTEMAS', carrera_codigo: '020',
-      grupos: [{ grupo: '020-81', docente: 'DOCENTE UNO', horarios: [{ dia: 'LUNES', horaInicio: 6, horaFin: 7, ubicacion: 'CALLE 40 SABIO CALDAS AULA 301' }] }] }];
+      grupos: [{ grupo: '020-81', docente: 'DOCENTE UNO', horarios: [{ dia: 'LUNES', horaInicio: 6, horaFin: 7, sede: 'CALLE 40', edificio: 'SABIO CALDAS', salon: 'AULA 301' }] }] }];
   },
 };
 
 const database = await createTestDatabase();
 const sql = database.executor;
+/** Salones escritos como en el PDF oficial, que son mucho más largos que los de la oferta de prueba (R081). */
+const ROOMS = ['SABIO CALDAS SALA DE INFORMATICA 503', 'ADMINISTRATIVO LABORATORIO DE FOTOGRAMETRIA', 'SABIO CALDAS AULA 804',
+  'SABIO CALDAS LABORATORIO DE MAQUINAS ELECTRICAS A', 'AULA DE CLASE 906', 'SABIO CALDAS LABORATORIO DE FOTOGRAMETRIA DIGITAL'];
+await sql.query('UPDATE course_sessions SET room = ($1::text[])[1 + group_id % $2]', [ROOMS, ROOMS.length]);
 const { baseUrl, mailer } = await startApp(sql, { extractor });
 // El correo no sale: las pruebas leen aquí el enlace que habría llegado.
 

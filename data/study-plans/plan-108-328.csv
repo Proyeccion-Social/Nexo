@@ -1,0 +1,87 @@
+codigo,nombre,snies,creditos,semestre,tipo,prerrequisitos
+25205,Electiva I,,2,1,INTRINSECA,
+4,Cátedra Francisco José de Caldas,,1,1,NINGUNA,
+6002,Física I,,2,1,NINGUNA,
+25202,Química General I,,3,1,NINGUNA,
+25203,Matemáticas,,3,1,NINGUNA,
+25204,Biología,,4,1,NINGUNA,
+25211,Electiva II,,2,2,INTRINSECA,
+25247,Introducción a la contaminación ambiental,,2,2,INTRINSECA,
+25255,Fundamentos de la ciencia de materiales,,2,2,INTRINSECA,
+12,Cátedra Democracia y Ciudadanía,,1,2,NINGUNA,
+25206,Química General II,,3,2,NINGUNA,25202
+25207,Cálculo Diferencial,,3,2,NINGUNA,25203
+25208,Física II,,2,2,NINGUNA,6002
+25209,Microbiología,,3,2,NINGUNA,25204
+25210,Estadística,,2,2,NINGUNA,
+25216,Electiva III,,3,3,INTRINSECA,
+25248,Introducción a la Ciencia de Materiales,,3,3,INTRINSECA,
+2140,Diseño Experimental,,2,3,NINGUNA,25210
+6014,Calculo Integral,,2,3,NINGUNA,25207
+25212,Química Inorgánica I,,3,3,NINGUNA,25206
+25217,Informática y Programación Básica I,,2,3,NINGUNA,25203
+25218,Metodología de la Investigación,,1,3,NINGUNA,
+25246,Cátedra de Contexto,,1,3,NINGUNA,
+9901,Segunda Lengua I - Inglés,,2,4,NINGUNA,
+9904,Segunda Lengua I - Francés,,2,4,NINGUNA,
+9907,Segunda Lengua I - Alemán,,2,4,NINGUNA,
+9910,Segunda Lengua I - Italiano,,2,4,NINGUNA,
+9913,Segunda Lengua I - Portugués,,2,4,NINGUNA,
+25244,Nanoquímica,,1,4,INTRINSECA,
+6079,Química Verde,,2,4,NINGUNA,25233
+25220,Química Inorgánica II,,3,4,NINGUNA,25212
+25221,Química Orgánica I,,3,4,NINGUNA,25206
+25223,Fisicoquímica I,,2,4,NINGUNA,6014
+25226,Análisis Químico Instrumental I,,3,4,NINGUNA,25224
+25245,La Química en la Historia de la Humanidad,,2,5,INTRINSECA,
+25249,Nomenclatura Orgánica e Inorgánica,,2,5,INTRINSECA,
+25256,Electroquímica y corrosión,,2,5,INTRINSECA,
+25257,Farmacia química,,2,5,INTRINSECA,
+25266,Gestión de la Calidad,,2,5,INTRINSECA,
+25267,Química Forense,,2,5,INTRINSECA,"25226;25231"
+25268,Química y ciencia de datos,,2,5,INTRINSECA,
+25269,Química de Compuestos Heterocíclicos,,2,5,INTRINSECA,
+25270,Perspectivas del Carbón,,2,5,INTRINSECA,
+25271,Análisis Retrosintético,,2,5,INTRINSECA,
+25222,Espectroscopia Básica,,2,5,NINGUNA,25226
+25224,Química Analítica,,4,5,NINGUNA,25206
+25225,Química Orgánica II,,4,5,NINGUNA,25221
+25228,Procesos Químicos Industriales,,2,5,NINGUNA,25212
+25227,Fisicoquímica II,,2,6,NINGUNA,25223
+25229,Química de los Compuestos de Coordinación,,2,6,NINGUNA,25220
+25230,Análisis Químico Orgánico,,4,6,NINGUNA,25225
+25231,Análisis Químico Instrumental II,,3,6,NINGUNA,25224
+25232,Química Cuántica,,3,6,NINGUNA,25227
+25233,Química Ambiental,,3,6,NINGUNA,25224
+25234,Profundización I (Industria o Salud o Medio Ambiente),,3,6,NINGUNA,25231
+9902,Segunda Lengua II - Ingles,,2,7,NINGUNA,
+9905,Segunda Lengua II - Francés,,2,7,NINGUNA,
+9908,Segunda Lengua II - Alemán,,2,7,NINGUNA,
+9911,Segunda Lengua II - Italiano,,2,7,NINGUNA,
+9914,Segunda Lengua II - Portugués,,2,7,NINGUNA,
+25250,Procesos de transferencia de masa,,3,7,NINGUNA,25234
+25251,Análisis y tratamiento de aguas residuales,,3,7,NINGUNA,25234
+25252,Biotecnología en salud,,3,7,NINGUNA,25234
+25253,Bioensayos,,3,7,NINGUNA,25234
+25259,Inmunología básica,,3,7,NINGUNA,25234
+25260,Carbones,,3,7,NINGUNA,25234
+25261,Cinética química,,3,7,NINGUNA,25234
+25235,Síntesis Química Orgánica,,3,7,NINGUNA,25230
+25236,Espectroscopia Avanzada,,2,7,NINGUNA,25222
+25237,Biología Molecular,,3,7,NINGUNA,25238
+25238,Bioquímica I,,4,7,NINGUNA,25225
+25254,Aplicaciones de Biociencias,,6,8,NINGUNA,
+25262,Catálisis Ambiental y Agroecología,,6,8,NINGUNA,
+25263,Biociencias,,6,8,NINGUNA,
+25264,Reactores químicos,,6,8,NINGUNA,
+6000,Química Computacional,,2,8,NINGUNA,25238
+6049,Radioquimica,,2,8,NINGUNA,25225
+25149,Trabajo de Grado I,,4,8,NINGUNA,25234
+25240,Productos Naturales,,3,8,NINGUNA,25225
+9903,Segunda Lengua III - Inglés,,2,9,NINGUNA,
+9906,Segunda Lengua III - Francés,,2,9,NINGUNA,
+9909,Segunda Lengua III - Alemán,,2,9,NINGUNA,
+9912,Segunda Lengua III - Italiano,,2,9,NINGUNA,
+9915,Segunda Lengua III - Portugués,,2,9,NINGUNA,
+25265,Gestión Empresarial y Bioética,,6,9,NINGUNA,
+25242,Trabajo de Grado II,,4,9,NINGUNA,25234

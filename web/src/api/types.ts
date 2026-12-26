@@ -3,7 +3,7 @@
 // allá, hay que cambiarla aquí.
 
 /** Tipo de electiva según el plan de estudios. NINGUNA es una asignatura obligatoria; sin registrar llega null. */
-export type ElectiveType = 'INTRINSECA' | 'EXTRINSECA' | 'NINGUNA';
+export type ElectiveType = 'NINGUNA' | 'INTRINSECA' | 'EXTRINSECA' | 'PROPEDEUTICA';
 /** CHOSEN: es el grupo actual. AVAILABLE: se puede elegir. BLOCKED: una regla lo impide. */
 export type OptionStatus = 'CHOSEN' | 'AVAILABLE' | 'BLOCKED';
 
@@ -35,14 +35,23 @@ export interface Campus {
   address: string | null;
 }
 
-/** Plan de estudios. El mismo código puede existir en versión antigua y nueva (R032). */
+/** Una carrera completa o uno de sus planes de estudio. */
 export interface StudyPlan {
   id: number;
+  /** De la carrera. Sus planes tienen el mismo. */
   code: string;
   name: string;
   faculty: string;
-  version: 'ANTIGUO' | 'NUEVO';
+  /** null es la carrera completa. */
+  number: number | null;
+  current: boolean;
+  /** Último semestre que trae un plan incompleto; null si está completo o no se sabe. */
+  incompleteTo: number | null;
+  /** Sedes donde la carrera tiene clases en el semestre activo. Vacía si no se conoce ninguna. */
+  campusIds: number[];
 }
+/** Lo que hace falta para nombrar un plan. */
+export type PlanRef = Pick<StudyPlan, 'code' | 'name' | 'number'>;
 
 /** Asignatura, sin sus grupos. */
 export interface Subject {
@@ -85,7 +94,7 @@ export interface GroupOption extends Group {
   reason: string | null;
 }
 
-/** Resultado de la búsqueda. Si se filtra por sede, trae solo los grupos con clase en ella. */
+/** Resultado de la búsqueda. Si se filtra por sedes, trae solo los grupos con clase en alguna de ellas. */
 export interface OfferedSubject extends Subject {
   groups: Group[];
 }
@@ -143,6 +152,8 @@ export interface Conflict {
 /** Validación de un horario de invitado. La API responde más datos; aquí están los que se usan. */
 export interface Validation {
   valid: boolean;
+  /** Uno por cada par de clases o bloques que se cruzan. */
+  conflicts: Conflict[];
   violations: { code: string; message: string }[];
 }
 
@@ -183,16 +194,22 @@ export interface PlanSubjectChange {
   changes: { field: PlanField; before: string | number | string[] | null; after: string | number | string[] }[];
 }
 
-/** El archivo y Nexo tienen créditos distintos: el administrador elige (R131). */
-export interface CreditConflict {
-  line: number;
+/** Lo que se puede resolver de más de una forma en un archivo. */
+export type PlanCaseKind = 'CREDITS' | 'ZEROS' | 'PREREQUISITE_ZEROS' | 'DUPLICATE' | 'NAME' | 'SELF' | 'CYCLE' | 'LEAVING';
+
+/** La API sugiere una opción y ya la trae elegida; aquí solo se puede elegir otra (R130). */
+export interface PlanCase {
+  id: string;
+  kind: PlanCaseKind;
+  /** null si no sale de una línea del archivo. */
+  line: number | null;
   code: string;
   name: string;
-  current: number;
-  proposed: number;
-  plans: Pick<StudyPlan, 'code' | 'name' | 'version'>[];
+  message: string;
+  options: { value: string; text: string }[];
+  suggested: string;
+  chosen: string;
 }
-export type CreditDecision = 'ARCHIVO' | 'NEXO';
 
 export interface PlanWarning {
   line: number;
@@ -200,23 +217,47 @@ export interface PlanWarning {
   message: string;
 }
 
-/** Qué cambiaría un CSV en un plan. */
-export interface PlanChanges {
-  added: PlanSubjectChange[];
-  changed: PlanSubjectChange[];
-  creditConflicts: CreditConflict[];
+/** Cuántas asignaturas entran al plan, cambian, salen o ya estaban igual. */
+export interface PlanTotals {
+  added: number;
+  changed: number;
+  removed: number;
   unchanged: number;
-  /** Las del plan que el archivo no nombra. */
-  untouched: number;
-  warnings: PlanWarning[];
-  errors: { line: number; message: string }[];
+  warnings: number;
 }
 
-export interface PlanPreview extends PlanChanges {
-  /** `isNew`: esa versión se crea al aplicar. */
-  plan: Pick<StudyPlan, 'code' | 'name' | 'version'> & { isNew: boolean };
+export interface PlanDetail {
+  added: PlanSubjectChange[];
+  changed: PlanSubjectChange[];
+  warnings: PlanWarning[];
+}
+
+/** Qué cambiaría un archivo. Con errores no se carga, y los demás sí. */
+export interface PlanPreview {
+  /** Posición en la que se envió. */
+  file: number;
+  /** null si no se sabe a qué plan va. `isNew`: se crea al aplicar. */
+  plan: PlanRef & { isNew: boolean } | null;
+  totals: PlanTotals;
+  cases: PlanCase[];
+  /** `line` null: el problema es de todo el archivo. */
+  errors: { line: number | null; message: string }[];
+  /** Solo viene el del archivo que se pide, o el único que haya. */
+  detail: PlanDetail | null;
+}
+
+export interface PlansPreview {
+  plans: PlanPreview[];
+  /** Cuántos planes cambiarían al aplicar. */
+  ready: number;
   /** Se devuelve al aplicar: la API comprueba que nada cambió desde la vista previa. */
   token: string;
+}
+
+export interface PlansImported {
+  plans: (PlanTotals & { plan: PlanRef })[];
+  /** Archivos que no se cargaron por tener errores. */
+  skipped: number;
 }
 
 export type ReportType = 'ERROR_HORARIO' | 'CAMBIO_SALON' | 'INFORMACION_INCORRECTA' | 'FALLO_APP' | 'SUGERENCIA';

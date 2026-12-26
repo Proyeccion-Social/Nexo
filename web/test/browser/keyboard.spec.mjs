@@ -1,4 +1,4 @@
-import { calendarItem, expect, newPerson, notice, planCsv, row, test, emailedToken } from './support.mjs';
+import { calendarItem, card, cutTexts, emailedToken, expect, group, newPerson, notice, planCsv, test } from './support.mjs';
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
@@ -6,9 +6,10 @@ test.use({ contextOptions: { reducedMotion: 'reduce' } });
 async function tabTo(page, target, limit = 60) {
   for (let index = 0; index < limit; index++) {
     if (await target.evaluateAll((elements) => elements.includes(document.activeElement))) {
-      // El foco se ve: tiene contorno y está dentro de la ventana.
+      // El foco se ve: está dentro de la ventana y tiene contorno, propio o de la pieza que lo contiene, como el del buscador.
       await expect(target).toBeInViewport();
-      expect(await target.evaluate((element) => getComputedStyle(element).outlineStyle)).not.toBe('none');
+      expect(await target.evaluate((element) => [[element], [element, '::after'], [element.parentElement], [element.parentElement.parentElement]]
+        .some(([own, part]) => getComputedStyle(own, part).outlineStyle !== 'none'))).toBe(true);
       return;
     }
     await page.keyboard.press('Tab');
@@ -23,32 +24,42 @@ test('R057: el recorrido principal completo, solo con teclado y con movimiento r
   await press(main.getByRole('link', { name: 'Armar mi horario' }));
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
 
-  await tabTo(page, page.getByRole('searchbox', { name: 'Buscar' }));
+  await tabTo(page, page.getByRole('searchbox', { name: 'Buscar materias' }));
   await page.keyboard.type('Cálculo Diferencial');
   await expect(page.getByRole('article')).toHaveCount(1);
-  await press(page.getByRole('article').getByRole('button', { expanded: false }));
-  await press(page.getByRole('button', { name: 'Agregar Cálculo Diferencial, grupo 020-81' }));
+  await press(page.getByRole('button', { name: 'Cálculo Diferencial', exact: true }));
+  await press(group(page.getByRole('article'), '020-81'));
   await expect(notice(page, 'Cálculo Diferencial agregada.')).toBeVisible();
 
   await press(page.getByRole('button', { name: 'Bloque personal', exact: true }));
   await expect(page.getByLabel('Nombre')).toBeFocused();
   await page.keyboard.type('Trabajo');
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('form')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Bloque personal', exact: true })).toBeFocused();
   await press(calendarItem(page, /^Trabajo/), 'ArrowDown');
-  await expect(row(page, 'Trabajo')).toContainText('Lun 15:00 a 17:00');
+  await expect(notice(page, 'Trabajo: Lunes de 15:00 a 17:00.')).toBeVisible();
 
-  await press(page.getByRole('button', { name: 'Cambiar grupo de Cálculo Diferencial' }));
+  // Las pestañas se recorren con las flechas.
+  await press(page.getByRole('tab', { selected: true }), 'ArrowRight');
+  await expect(page.getByRole('tab', { name: 'Mis materias (1)' })).toBeFocused();
+  await expect(card(page, 'Trabajo')).toContainText('Lun 15:00 a 17:00');
+  await press(page.getByRole('button', { name: 'Cálculo Diferencial', exact: true }));
   const options = page.getByRole('group', { name: 'Grupos de Cálculo Diferencial' });
-  await tabTo(page, options.getByRole('button', { name: 'Grupo 020-83' }));
+  await tabTo(page, group(options, '020-83'));
   await expect(page.locator('[data-preview]')).toHaveCount(2);
+  // Completa: nombre, grupo, sede y salón.
+  for (const preview of await page.locator('[data-preview]').all()) await expect(preview).toHaveText(/^Cálculo Diferencial Grupo\s020-83 · .+(AULA|SALA|LABORATORIO)/);
+  expect(await cutTexts(page)).toEqual([]);
   await page.keyboard.press('Enter');
-  await expect(row(page, 'Cálculo Diferencial')).toContainText('020-83');
-  await expect(options.getByRole('button', { name: 'Grupo 020-83' })).toBeFocused();
+  await expect(notice(page, 'Cálculo Diferencial: ahora con el grupo 020-83.')).toBeVisible();
+  await expect(group(options, '020-83')).toHaveAttribute('aria-pressed', 'true');
+  await expect(group(options, '020-83')).toBeFocused();
 
   await press(page.getByRole('button', { name: 'Quitar Cálculo Diferencial' }));
-  await expect(page.getByRole('table').getByRole('rowheader')).toHaveText(['Trabajo']);
+  await expect(page.getByRole('tab', { name: 'Mis materias (0)' })).toBeVisible();
+  await expect(card(page, 'Trabajo')).toBeVisible();
+  await expect(card(page, 'Cálculo Diferencial')).toHaveCount(0);
 });
 
 test('R120, R121, R122: reportar y eliminar la cuenta, solo con teclado', async ({ page, account }) => {
@@ -58,7 +69,8 @@ test('R120, R121, R122: reportar y eliminar la cuenta, solo con teclado', async 
     await tabTo(page, menu);
     await page.keyboard.press('Enter');
     await expect(page.getByRole('menuitem').first()).toBeFocused();
-    await page.keyboard.type(name);
+    // A ritmo de persona: el menú mueve el foco un instante después de cada letra, y sin pausa ese salto llega tarde.
+    await page.keyboard.type(name, { delay: 60 });
     await expect(page.getByRole('menuitem', { name })).toBeFocused();
     await page.keyboard.press('Enter');
   };
@@ -124,23 +136,36 @@ test('R057: crear la cuenta, solo con teclado', async ({ page, request, allowed 
 test('R041, R057: revisar un plan de estudios, solo con teclado', async ({ page, account }) => {
   await account.setup('promote');
   await page.goto('/admin/planes');
-  await tabTo(page, page.getByRole('combobox', { name: 'Proyecto curricular' }));
+  // Elegir los archivos abre una ventana del sistema: aquí se ponen directamente.
+  await page.getByLabel('Archivos CSV').setInputFiles([planCsv('plan-134-1.csv', '1001,Cálculo Diferencial,,2,1,NINGUNA,'),
+    planCsv('nuevo.csv', '1001,Cálculo Diferencial,,4,1,NINGUNA,'), planCsv('plan-134-3.csv', '1001,Cálculo Diferencial,,4,1,NINGUNA,')]);
+  await tabTo(page, page.getByRole('combobox', { name: 'Carrera' }));
   await page.keyboard.press('ArrowDown');
   await page.keyboard.type('134');
   await page.keyboard.press('Enter');
-  // Elegir el archivo abre una ventana del sistema: aquí se pone directamente.
-  await page.getByLabel('Archivo CSV').setInputFiles(planCsv('1001,Cálculo Diferencial,,2,1,NINGUNA,'));
-  await tabTo(page, page.getByRole('button', { name: 'Revisar archivo' }));
-  await page.keyboard.press('Enter');
-  await expect(page.getByRole('heading', { name: /^Vista previa/ })).toBeFocused();
   await page.keyboard.press('Tab');
-  const keep = page.getByRole('radio', { name: /^Conservar 4/ });
-  await expect(keep).toBeFocused();
-  await page.keyboard.press('Space');
+  await page.keyboard.type('2');
+  await tabTo(page, page.getByRole('button', { name: 'Quitar plan-134-3.csv' }));
+  await page.keyboard.press('Enter');
+  await expect(page.getByLabel('Archivos CSV')).toBeFocused();
+  await tabTo(page, page.getByRole('button', { name: 'Revisar' }));
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Vista previa' })).toBeFocused();
+  // La sugerida ya viene marcada, y el foco no se mueve al cambiarla.
+  const keep = page.getByRole('radio', { name: 'Conservar 4 créditos Sugerido' });
+  await tabTo(page, keep);
   await expect(keep).toBeChecked();
   await page.keyboard.press('ArrowDown');
-  await expect(page.getByRole('radio', { name: /^Cambiar a 2/ })).toBeChecked();
+  const change = page.getByRole('radio', { name: 'Cambiar a 2 créditos' });
+  await expect(change).toBeChecked();
+  // El otro archivo ahora contradice al primero.
+  await expect(page.getByRole('form', { name: 'Vista previa' })).toContainText('2 casos con sugerencia');
+  await expect(change).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await expect(keep).toBeFocused();
+  await expect(page.getByRole('form', { name: 'Vista previa' })).toContainText('1 caso con sugerencia');
+  await expect(keep).toBeChecked();
   await tabTo(page, page.getByRole('button', { name: 'Descartar' }));
   await page.keyboard.press('Enter');
-  await expect(page.getByLabel('Archivo CSV')).toBeFocused();
+  await expect(page.getByLabel('Archivos CSV')).toBeFocused();
 });

@@ -1,267 +1,292 @@
 [
   {
-    "codigo": "26227",
-    "nombre": "ANATOMIA Y MORFOLOGIA",
-    "facultad": "Ciencias De La Salud",
-    "carrera": "ENFERMERIA",
-    "carrera_codigo": "042",
-    "grupos": [
-      {
-        "grupo": "042-1",
-        "inscritos": 19,
-        "docente": "DOCENTE 1",
-        "horarios": [
-          {
-            "dia": "MARTES",
-            "horaInicio": 9,
-            "horaFin": 10,
-            "ubicacion": "PORVENIR BLOQUE 2 PARA CIENCIAS AULA DE TRABAJO GRUPAL"
-          },
-          {
-            "dia": "MARTES",
-            "horaInicio": 10,
-            "horaFin": 11,
-            "ubicacion": "PORVENIR BLOQUE 2 PARA CIENCIAS AULA DE TRABAJO GRUPAL"
-          },
-          {
-            "dia": "MIERCOLES",
-            "horaInicio": 15,
-            "horaFin": 16,
-            "ubicacion": "PORVENIR BLOQUE 2 PARA CIENCIAS AULA DE TRABAJO GRUPAL"
-          },
-          {
-            "dia": "MIERCOLES",
-            "horaInicio": 16,
-            "horaFin": 17,
-            "ubicacion": "PORVENIR BLOQUE 2 PARA CIENCIAS AULA DE TRABAJO GRUPAL"
-          },
-          {
-            "dia": "VIERNES",
-            "horaInicio": 9,
-            "horaFin": 10,
-            "ubicacion": "PORVENIR _BLOQUE 2 AULA DE TRABAJO GRUPAL"
-          },
-          {
-            "dia": "VIERNES",
-            "horaInicio": 10,
-            "horaFin": 11,
-            "ubicacion": "PORVENIR _BLOQUE 2 AULA DE TRABAJO GRUPAL"
-          }
-        ]
-      },
-      {
-        "grupo": "042-2",
-        "inscritos": 15,
-        "docente": "DOCENTE 1",
-        "horarios": [
-          {
-            "dia": "MIERCOLES",
-            "horaInicio": 13,
-            "horaFin": 14,
-            "ubicacion": "PORVENIR BLOQUE 2 PARA CIENCIAS AULA DE TRABAJO GRUPAL"
-          },
-          {
-            "dia": "MIERCOLES",
-            "horaInicio": 14,
-            "horaFin": 15,
-            "ubicacion": "PORVENIR BLOQUE 2 PARA CIENCIAS AULA DE TRABAJO GRUPAL"
-          },
-          {
-            "dia": "JUEVES",
-            "horaInicio": 10,
-            "horaFin": 11,
-            "ubicacion": "PORVENIR _BLOQUE 2 AULA DE TRABAJO GRUPAL"
-          },
-          {
-            "dia": "JUEVES",
-            "horaInicio": 11,
-            "horaFin": 12,
-            "ubicacion": "PORVENIR _BLOQUE 2 AULA DE TRABAJO GRUPAL"
-          },
-          {
-            "dia": "VIERNES",
-            "horaInicio": 7,
-            "horaFin": 8,
-            "ubicacion": "PORVENIR _BLOQUE 2 AULA DE TRABAJO GRUPAL"
-          },
-          {
-            "dia": "VIERNES",
-            "horaInicio": 8,
-            "horaFin": 9,
-            "ubicacion": "PORVENIR _BLOQUE 2 AULA DE TRABAJO GRUPAL"
-          }
-        ]
-      },
-      {
-        "grupo": "042-3",
-        "inscritos": 19,
-        "docente": "DOCENTE 2",
-        "horarios": [
-          {
-            "dia": "LUNES",
-            "horaInicio": 9,
-            "horaFin": 10,
-            "ubicacion": "PORVENIR _BLOQUE 1 LABORATORIO"
-          },
-          {
-            "dia": "LUNES",
-            "horaInicio": 10,
-            "horaFin": 11,
-            "ubicacion": "PORVENIR _BLOQUE 1 LABORATORIO"
-          },
-          {
-            "dia": "JUEVES",
-            "horaInicio": 14,
-            "horaFin": 15,
-            "ubicacion": "PORVENIR BLOQUE 2 PARA CIENCIAS AULA DE TRABAJO GRUPAL"
-          },
-          {
-            "dia": "JUEVES",
-            "horaInicio": 15,
-            "horaFin": 16,
-            "ubicacion": "PORVENIR BLOQUE 2 PARA CIENCIAS AULA DE TRABAJO GRUPAL"
-          },
-          {
-            "dia": "VIERNES",
-            "horaInicio": 13,
-            "horaFin": 14,
-            "ubicacion": "PORVENIR _BLOQUE 2 AULA DE TRABAJO GRUPAL"
-          },
-          {
-            "dia": "VIERNES",
-            "horaInicio": 14,
-            "horaFin": 15,
-            "ubicacion": "PORVENIR _BLOQUE 2 AULA DE TRABAJO GRUPAL"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "codigo": "26226",
-    "nombre": "MICROBIOLOGIA",
-    "facultad": "Ciencias De La Salud",
-    "carrera": "ENFERMERIA",
-    "carrera_codigo": "042",
+    "codigo": "335",
+    "nombre": "ECONOMIA II",
+    "facultad": "Ingenieria",
+    "carrera": "INGENIERIA CATASTRAL Y GEODESIA",
+    "carrera_codigo": "025",
     "grupos": [
       {
         "grupo": "IMPL-1",
         "inscritos": 0,
-        "docente": "DOCENTE 3",
-        "horarios": [
-          {
-            "dia": "JUEVES",
-            "horaInicio": 9,
-            "horaFin": 10,
-            "ubicacion": "PORVENIR _BLOQUE 2 AULA CONVENCIONAL 306"
-          },
-          {
-            "dia": "JUEVES",
-            "horaInicio": 10,
-            "horaFin": 11,
-            "ubicacion": "PORVENIR _BLOQUE 2 AULA CONVENCIONAL 306"
-          },
-          {
-            "dia": "VIERNES",
-            "horaInicio": 11,
-            "horaFin": 12,
-            "ubicacion": "PORVENIR _BLOQUE 1 LABORATORIO"
-          },
-          {
-            "dia": "VIERNES",
-            "horaInicio": 12,
-            "horaFin": 13,
-            "ubicacion": "PORVENIR _BLOQUE 1 LABORATORIO"
-          }
-        ]
-      },
-      {
-        "grupo": "042-2",
-        "inscritos": 18,
-        "docente": "DOCENTE 3",
-        "horarios": [
-          {
-            "dia": "MIERCOLES",
-            "horaInicio": 9,
-            "horaFin": 10,
-            "ubicacion": "PORVENIR BLOQUE 2 PARA CIENCIAS AULA DE TRABAJO GRUPAL"
-          },
-          {
-            "dia": "MIERCOLES",
-            "horaInicio": 10,
-            "horaFin": 11,
-            "ubicacion": "PORVENIR BLOQUE 2 PARA CIENCIAS AULA DE TRABAJO GRUPAL"
-          },
-          {
-            "dia": "VIERNES",
-            "horaInicio": 13,
-            "horaFin": 14,
-            "ubicacion": "PORVENIR _BLOQUE 1 LABORATORIO"
-          },
-          {
-            "dia": "VIERNES",
-            "horaInicio": 14,
-            "horaFin": 15,
-            "ubicacion": "PORVENIR _BLOQUE 1 LABORATORIO"
-          }
-        ]
-      },
-      {
-        "grupo": "042-3",
-        "inscritos": 14,
-        "docente": "DOCENTE 3",
+        "docente": "DOCENTE 1",
         "horarios": [
           {
             "dia": "LUNES",
-            "horaInicio": 7,
-            "horaFin": 8,
-            "ubicacion": "PORVENIR _BLOQUE 2 AULA DE TRABAJO GRUPAL"
-          },
-          {
-            "dia": "LUNES",
-            "horaInicio": 8,
-            "horaFin": 9,
-            "ubicacion": "PORVENIR _BLOQUE 2 AULA DE TRABAJO GRUPAL"
-          },
-          {
-            "dia": "VIERNES",
-            "horaInicio": 15,
-            "horaFin": 16,
-            "ubicacion": "PORVENIR _BLOQUE 1 LABORATORIO"
-          },
-          {
-            "dia": "VIERNES",
             "horaInicio": 16,
             "horaFin": 17,
-            "ubicacion": "PORVENIR _BLOQUE 1 LABORATORIO"
+            "sede": "CALLE 40",
+            "edificio": "ADMINISTRATIVO",
+            "salon": "SALA ESPECIALIZADA 401"
+          },
+          {
+            "dia": "LUNES",
+            "horaInicio": 17,
+            "horaFin": 18,
+            "sede": "CALLE 40",
+            "edificio": "ADMINISTRATIVO",
+            "salon": "SALA ESPECIALIZADA 401"
+          },
+          {
+            "dia": "JUEVES",
+            "horaInicio": 10,
+            "horaFin": 11,
+            "sede": "EDIFICIO CRISANTO LUQUE",
+            "edificio": "EDIFICIO CRISANTO LUQUE",
+            "salon": "AULA DE CLASE 905"
+          },
+          {
+            "dia": "JUEVES",
+            "horaInicio": 11,
+            "horaFin": 12,
+            "sede": "EDIFICIO CRISANTO LUQUE",
+            "edificio": "EDIFICIO CRISANTO LUQUE",
+            "salon": "AULA DE CLASE 905"
+          }
+        ]
+      },
+      {
+        "grupo": "025-63",
+        "inscritos": 25,
+        "docente": "DOCENTE 1",
+        "horarios": [
+          {
+            "dia": "LUNES",
+            "horaInicio": 14,
+            "horaFin": 15,
+            "sede": "CALLE 40",
+            "edificio": "SABIO CALDAS",
+            "salon": "AULA 305"
+          },
+          {
+            "dia": "LUNES",
+            "horaInicio": 15,
+            "horaFin": 16,
+            "sede": "CALLE 40",
+            "edificio": "SABIO CALDAS",
+            "salon": "AULA 305"
+          },
+          {
+            "dia": "JUEVES",
+            "horaInicio": 14,
+            "horaFin": 15,
+            "sede": "EDIFICIO CRISANTO LUQUE",
+            "edificio": "EDIFICIO CRISANTO LUQUE",
+            "salon": "AULA DE CLASE 904"
+          },
+          {
+            "dia": "JUEVES",
+            "horaInicio": 15,
+            "horaFin": 16,
+            "sede": "EDIFICIO CRISANTO LUQUE",
+            "edificio": "EDIFICIO CRISANTO LUQUE",
+            "salon": "AULA DE CLASE 904"
           }
         ]
       }
     ]
   },
   {
-    "codigo": "26225",
-    "nombre": "CATEDRA FRANCISCO JOSE DE CALDAS",
-    "facultad": "Ciencias De La Salud",
-    "carrera": "ENFERMERIA",
-    "carrera_codigo": "042",
+    "codigo": "136",
+    "nombre": "ERGONOMIA",
+    "facultad": "Ingenieria",
+    "carrera": "INGENIERIA INDUSTRIAL",
+    "carrera_codigo": "015",
     "grupos": [
       {
-        "grupo": "042-1",
-        "inscritos": 0,
-        "docente": "DOCENTE 4",
+        "grupo": "015-21",
+        "inscritos": 28,
+        "docente": "DOCENTE 2",
         "horarios": [
           {
-            "dia": "MIERCOLES",
-            "horaInicio": 12,
-            "horaFin": 13,
-            "ubicacion": "POR ASIGNAR POR ASIGNAR POR ASIGNAR"
+            "dia": "JUEVES",
+            "horaInicio": 6,
+            "horaFin": 7,
+            "sede": "CALLE 40",
+            "edificio": "SABIO CALDAS",
+            "salon": "AULA 804"
+          },
+          {
+            "dia": "JUEVES",
+            "horaInicio": 7,
+            "horaFin": 8,
+            "sede": "CALLE 40",
+            "edificio": "SABIO CALDAS",
+            "salon": "AULA 804"
+          },
+          {
+            "dia": "VIERNES",
+            "horaInicio": 6,
+            "horaFin": 7,
+            "sede": "CALLE 42",
+            "edificio": "CALLE 42",
+            "salon": "AULA 101"
+          },
+          {
+            "dia": "VIERNES",
+            "horaInicio": 7,
+            "horaFin": 8,
+            "sede": "CALLE 42",
+            "edificio": "CALLE 42",
+            "salon": "AULA 101"
+          }
+        ]
+      },
+      {
+        "grupo": "015-23",
+        "inscritos": 28,
+        "docente": "DOCENTE 2",
+        "horarios": [
+          {
+            "dia": "JUEVES",
+            "horaInicio": 14,
+            "horaFin": 15,
+            "sede": "CALLE 40",
+            "edificio": "SABIO CALDAS",
+            "salon": "AULA 305"
+          },
+          {
+            "dia": "JUEVES",
+            "horaInicio": 15,
+            "horaFin": 16,
+            "sede": "CALLE 40",
+            "edificio": "SABIO CALDAS",
+            "salon": "AULA 305"
+          },
+          {
+            "dia": "VIERNES",
+            "horaInicio": 16,
+            "horaFin": 17,
+            "sede": "CALLE 40",
+            "edificio": "SABIO CALDAS",
+            "salon": "AULA 802"
+          },
+          {
+            "dia": "VIERNES",
+            "horaInicio": 17,
+            "horaFin": 18,
+            "sede": "CALLE 40",
+            "edificio": "SABIO CALDAS",
+            "salon": "AULA 802"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "codigo": "236",
+    "nombre": "ELECTRONICA DE POTENCIA",
+    "facultad": "Ingenieria",
+    "carrera": "INGENIERIA ELECTRICA",
+    "carrera_codigo": "007",
+    "grupos": [
+      {
+        "grupo": "007-741",
+        "inscritos": 20,
+        "docente": "DOCENTE 3",
+        "horarios": [
+          {
+            "dia": "MARTES",
+            "horaInicio": 14,
+            "horaFin": 15,
+            "sede": "CALLE 40",
+            "edificio": "SABIO CALDAS",
+            "salon": "AULA 303"
+          },
+          {
+            "dia": "MARTES",
+            "horaInicio": 15,
+            "horaFin": 16,
+            "sede": "POR ASIGNAR",
+            "edificio": "POR ASIGNAR",
+            "salon": "POR ASIGNAR"
           },
           {
             "dia": "MIERCOLES",
-            "horaInicio": 13,
-            "horaFin": 14,
-            "ubicacion": "POR ASIGNAR POR ASIGNAR POR ASIGNAR"
+            "horaInicio": 14,
+            "horaFin": 15,
+            "sede": "CALLE 34",
+            "edificio": "CALLE 34",
+            "salon": "AULA 302"
+          },
+          {
+            "dia": "MIERCOLES",
+            "horaInicio": 15,
+            "horaFin": 16,
+            "sede": "POR ASIGNAR",
+            "edificio": "POR ASIGNAR",
+            "salon": "POR ASIGNAR"
+          },
+          {
+            "dia": "JUEVES",
+            "horaInicio": 6,
+            "horaFin": 7,
+            "sede": "CALLE 40",
+            "edificio": "SABIO CALDAS",
+            "salon": "LABORATORIO DE MAQUINAS ELECTRICAS A"
+          },
+          {
+            "dia": "JUEVES",
+            "horaInicio": 7,
+            "horaFin": 8,
+            "sede": "CALLE 40",
+            "edificio": "SABIO CALDAS",
+            "salon": "LABORATORIO DE MAQUINAS ELECTRICAS A"
+          }
+        ]
+      },
+      {
+        "grupo": "007-742",
+        "inscritos": 20,
+        "docente": "DOCENTE 3",
+        "horarios": [
+          {
+            "dia": "MARTES",
+            "horaInicio": 14,
+            "horaFin": 15,
+            "sede": "POR ASIGNAR",
+            "edificio": "POR ASIGNAR",
+            "salon": "POR ASIGNAR"
+          },
+          {
+            "dia": "MARTES",
+            "horaInicio": 15,
+            "horaFin": 16,
+            "sede": "CALLE 40",
+            "edificio": "SABIO CALDAS",
+            "salon": "AULA 303"
+          },
+          {
+            "dia": "MIERCOLES",
+            "horaInicio": 14,
+            "horaFin": 15,
+            "sede": "POR ASIGNAR",
+            "edificio": "POR ASIGNAR",
+            "salon": "POR ASIGNAR"
+          },
+          {
+            "dia": "MIERCOLES",
+            "horaInicio": 15,
+            "horaFin": 16,
+            "sede": "CALLE 34",
+            "edificio": "CALLE 34",
+            "salon": "AULA 302"
+          },
+          {
+            "dia": "JUEVES",
+            "horaInicio": 8,
+            "horaFin": 9,
+            "sede": "CALLE 40",
+            "edificio": "SABIO CALDAS",
+            "salon": "LABORATORIO DE MAQUINAS ELECTRICAS A"
+          },
+          {
+            "dia": "JUEVES",
+            "horaInicio": 9,
+            "horaFin": 10,
+            "sede": "CALLE 40",
+            "edificio": "SABIO CALDAS",
+            "salon": "LABORATORIO DE MAQUINAS ELECTRICAS A"
           }
         ]
       }

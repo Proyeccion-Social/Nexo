@@ -1,17 +1,18 @@
 .panel {
   z-index: 20; min-width: 200px; max-width: calc(100vw - 16px); max-height: var(--radix-popper-available-height); padding: 6px; overflow-y: auto;
   border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--text);
-  box-shadow: var(--shadow); animation: open 150ms ease-out;
+  box-shadow: var(--shadow); animation: open var(--time-fade) var(--ease);
 }
 .option {
   display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 8px 12px;
   border: 0; border-radius: var(--radius-small); background: none; color: var(--text);
-  font-size: 14px; line-height: 18px; text-align: left; text-decoration: none; cursor: pointer;
+  font-size: var(--size-text); line-height: 18px; text-align: left; text-decoration: none; cursor: pointer;
 }
+.separator { margin: 6px 0; border-top: 1px solid var(--line); }
 .option:hover, .option[data-highlighted], .option[aria-selected='true'] { background: var(--tint); color: var(--text); outline: none; }
 .option[data-highlighted] { outline: 2px solid var(--primary); outline-offset: -2px; }
 .optionText { display: flex; flex-direction: column; font-weight: 600; }
-.note { color: var(--text-muted); font-size: 12px; font-weight: 400; }
+.note { color: var(--text-muted); font-size: var(--size-tiny); font-weight: 400; }
 .gap { flex: none; width: 18px; }
-.heading { padding: 8px 12px 4px; color: var(--text-muted); font-size: 12px; line-height: 16px; font-weight: 600; }
+.heading { padding: 8px 12px 4px; color: var(--text-muted); font-size: var(--size-tiny); line-height: 16px; font-weight: 600; }
 @keyframes open { from { opacity: 0; } }

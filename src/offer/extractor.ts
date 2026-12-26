@@ -1,11 +1,8 @@
-import { execFile } from 'node:child_process';
-import { existsSync } from 'node:fs';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { promisify } from 'node:util';
 import type { RawSubject } from './offer-normalize.js';
+import { runPython } from './python-process.js';
 
 export const OFFER_EXTRACTOR = Symbol('OFFER_EXTRACTOR');
 
@@ -18,22 +15,23 @@ export interface OfferPdf { name: string; content: Buffer }
  * feature 15 lo cambiará por una llamada HTTP a la función Python, sin tocar normalize ni import.
  */
 export interface OfferExtractor {
+  /** @throws Error con un mensaje para quien sube los archivos, si alguno no se puede leer. */
   extract(files: OfferPdf[]): Promise<RawSubject[]>;
 }
 
-const EXTRACTOR_DIR = fileURLToPath(new URL('../../scripts/pdf-extractor/', import.meta.url));
+/** Código con el que extractor_horarios.py avisa que un PDF no trae los títulos de la tabla (MISSING_COLUMNS_EXIT). */
+const MISSING_COLUMNS_EXIT = 3;
 
-/** PYTHON_BIN, o el entorno virtual del extractor, o el Python del sistema. */
-function pythonBinary(): string {
-  if (process.env.PYTHON_BIN) return process.env.PYTHON_BIN;
-  const venv = join(EXTRACTOR_DIR, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
-  if (existsSync(venv)) return venv;
-  return process.platform === 'win32' ? 'python' : 'python3';
+/** Explica a quien sube los PDF por qué falló la lectura. Recibe el error de `runPython`. */
+export function extractionFailure(error: unknown): Error {
+  return new Error((error as { code?: unknown } | null)?.code === MISSING_COLUMNS_EXIT
+    ? 'El PDF no trae las columnas de sede, edificio, salón y docente. Descarga otra vez el horario oficial.'
+    : 'No se pudo procesar el PDF. Verifica que sea un horario válido y que Python y pdfplumber estén instalados.');
 }
 
 /**
- * PROVISIONAL (D018), solo para correr en local: ejecuta extractor_horarios.py como subproceso,
- * sin shell y sin heredar secretos del servidor. Los temporales viven y mueren aquí.
+ * PROVISIONAL (D018), solo para correr en local: ejecuta extractor_horarios.py como subproceso.
+ * Los temporales viven y mueren aquí.
  */
 export class PythonProcessExtractor implements OfferExtractor {
   async extract(files: OfferPdf[]): Promise<RawSubject[]> {
@@ -46,14 +44,11 @@ export class PythonProcessExtractor implements OfferExtractor {
         return path;
       }));
       const output = join(directory, 'data.json');
-      const env: NodeJS.ProcessEnv = { PYTHONIOENCODING: 'utf-8' };
-      for (const name of ['PATH', 'Path', 'SystemRoot', 'TEMP', 'TMP', 'HOME']) if (process.env[name]) env[name] = process.env[name];
       try {
-        await promisify(execFile)(pythonBinary(), [join(EXTRACTOR_DIR, 'extractor_horarios.py'), ...paths, '--out', output],
-          { env, timeout: 15 * 60_000, maxBuffer: 20 * 1024 * 1024 });
+        await runPython('pdf-extractor/extractor_horarios.py', [...paths, '--out', output]);
       } catch (error) {
         console.error('Extractor de horarios:', error instanceof Error ? error.message : error);
-        throw new Error('No se pudo procesar el PDF. Verifica que sea un horario válido y que Python y pdfplumber estén instalados.');
+        throw extractionFailure(error);
       }
       return JSON.parse(await readFile(output, 'utf8')) as RawSubject[];
     } finally {

@@ -1,7 +1,8 @@
 // Feature 13: mi cuenta, el formulario de reporte y mis reportes. La bandeja está en admin.spec.mjs.
 import { createAccount, emailedToken, expect, notice, REJECTED, test, watchRequests } from './support.mjs';
 
-test.use({ allowed: [REJECTED] });
+// Una lista nueva por prueba: aquí algunas le agregan elementos, y una fija la compartirían todas.
+test.use({ allowed: async ({}, use) => { await use([REJECTED]); } });
 
 const main = (page) => page.getByRole('main');
 const dialog = (page) => page.getByRole('dialog');

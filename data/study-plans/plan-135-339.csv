@@ -1,0 +1,100 @@
+codigo,nombre,snies,creditos,semestre,tipo,prerrequisitos
+9901,Segunda Lengua I - Inglés,,2,1,NINGUNA,
+9904,Segunda Lengua I - Francés,,2,1,NINGUNA,
+9907,Segunda Lengua I - Alemán,,2,1,NINGUNA,
+9910,Segunda Lengua I - Italiano,,2,1,NINGUNA,
+9913,Segunda Lengua I - Portugués,,2,1,NINGUNA,
+9916,Segunda Lengua I - Mandarín,,2,1,NINGUNA,
+4,Cátedra Francisco José de Caldas,,1,1,NINGUNA,
+24301,Introducción a la Física,,3,1,NINGUNA,
+24302,Matemáticas Básicas,,3,1,NINGUNA,
+24303,Introducción a la Didáctica,,3,1,NINGUNA,
+24304,TIC para la Enseñanza de la Física I,,2,1,NINGUNA,
+12,Cátedra Democracia y Ciudadanía,,1,2,NINGUNA,
+4706,Álgebra Lineal,,2,2,NINGUNA,24302
+24305,Mecánica Clásica I,,3,2,NINGUNA,"24301;24302"
+24306,Cálculo Diferencial,,3,2,NINGUNA,24302
+24307,Didáctica de la Física I,,3,2,NINGUNA,"24301;24303"
+24308,TIC para la Enseñanza de la Física II,,1,2,NINGUNA,24304
+24309,Contextos Educativos I,,3,2,NINGUNA,24303
+9902,Segunda Lengua II - Ingles,,2,3,NINGUNA,9901
+9905,Segunda Lengua II - Francés,,2,3,NINGUNA,9904
+9908,Segunda Lengua II - Alemán,,2,3,NINGUNA,9907
+9911,Segunda Lengua II - Italiano,,2,3,NINGUNA,9910
+9914,Segunda Lengua II - Portugués,,2,3,NINGUNA,9913
+9917,Segunda Lengua II - Mandarín,,2,3,NINGUNA,9916
+7,Cálculo Integral,,3,3,NINGUNA,24306
+24310,Mecánica Clásica II,,3,3,NINGUNA,24305
+24311,Didáctica de la Física II,,3,3,NINGUNA,24307
+24312,Comunicación Oral y Escrita,,2,3,NINGUNA,
+24313,Contextos Educativos II,,3,3,NINGUNA,"24307;24309"
+4715,Filosofía,,2,4,NINGUNA,24312
+4718,Mecánica de Fluidos,,3,4,NINGUNA,24310
+4719,Ecuaciones Diferenciales,,3,4,NINGUNA,"7;4706"
+24314,Algoritmos en C/C,,3,4,NINGUNA,"4706;24307;24308"
+24315,PEI - Resolución de Conflictos,,2,4,NINGUNA,24313
+24319,Cálculo Vectorial,,3,4,NINGUNA,"7;4706"
+9903,Segunda Lengua III - Inglés,,2,5,NINGUNA,9902
+9906,Segunda Lengua III - Francés,,2,5,NINGUNA,9905
+9909,Segunda Lengua III - Alemán,,2,5,NINGUNA,9908
+9912,Segunda Lengua III - Italiano,,2,5,NINGUNA,9911
+9915,Segunda Lengua III - Portugués,,2,5,NINGUNA,9914
+9918,Segunda Lengua III - Mandarín,,2,5,NINGUNA,9917
+4235,Necesidades Educativas Especiales (NEES),,2,5,NINGUNA,
+4725,Vibraciones y Ondas,,3,5,NINGUNA,"4719;24310"
+24316,Electricidad y Magnetismo,,3,5,NINGUNA,"4718;24319"
+24317,Métodos Matemáticos de la Física,,3,5,NINGUNA,"4719;24319"
+24318,Didáctica de la Física III,,3,5,NINGUNA,"24311;24313"
+4734,Instrumentación,,2,6,NINGUNA,24316
+24320,Termodinámica,,3,6,NINGUNA,24316
+24321,Teoría de las Probabilidades,,2,6,NINGUNA,7
+24322,Programación C/C,,3,6,NINGUNA,24314
+24323,Diversidad Cultural y Didáctica de la Física,,3,6,NINGUNA,24315
+24329,Óptica,,3,6,NINGUNA,"4725;24316"
+24330,Electiva D1,,3,7,INTRINSECA,
+24342,La Acción Didáctica en Astronomía,,3,7,INTRINSECA,
+24344,Ciencia y Tecnología de los Futuros Empleos,,3,7,INTRINSECA,
+24348,Simulación Monte Carlo para la interacción radiación-materia,,3,7,INTRINSECA,24324
+24352,Principios de elipsometría espectral,,3,7,INTRINSECA,"24316;24329"
+24357,Ciencia y arte,,3,7,INTRINSECA,
+24359,Métodos ópticos y radar,,3,7,INTRINSECA,
+24361,Introducción a la Física Nuclear,,3,7,INTRINSECA,
+24363,Métodos Geofísicos,,3,7,INTRINSECA,
+24367,Leer para escuchar en ambientes de alfabetización con enfoque bilingüe,,3,7,INTRINSECA,
+24368,Fundamentos y aplicaciones de energía solar,,3,7,INTRINSECA,
+4206,Cátedra de Contexto,,1,7,NINGUNA,
+4728,Epistemología de la Física I,,2,7,NINGUNA,"4715;24316"
+24324,Física Moderna,,4,7,NINGUNA,"4734;24320;24329"
+24325,Mecánica Teórica,,3,7,NINGUNA,"4718;24317"
+24326,Investigación en Enseñanza de la Física,,3,7,NINGUNA,"24316;24318"
+24331,Electiva G1,,2,8,INTRINSECA,
+24332,Electiva D2,,3,8,INTRINSECA,
+24345,Física Experimental,,3,8,INTRINSECA,
+24346,Física de Radiaciones: Fundamentos y Simulación,,3,8,INTRINSECA,24316
+24349,Introducción a la física de altas energías y sus herramientas computacionales,,3,8,INTRINSECA,"24314;24321;24322;24324;24325"
+24351,Explorando la Física a través del juego,,3,8,INTRINSECA,
+24353,Tópicos de óptica física de materiales,,3,8,INTRINSECA,"24316;24329"
+24354,Introducción a La Física del Estado Sólido,,3,8,INTRINSECA,24320
+24355,Métodos geofísicos,,3,8,INTRINSECA,
+24358,La acción didáctica en astronomía,,3,8,INTRINSECA,
+24364,Simulación Monte Carlo para la interacción radiación-materia,,3,8,INTRINSECA,
+24366,Mecánica celeste computacional,,3,8,INTRINSECA,
+4748,Práctica Docente I,,4,8,NINGUNA,"24318;24320;24323;24326"
+4749,Epistemología de la Física II,,2,8,NINGUNA,"4728;24324"
+24327,Principios de Electrodinámica Clásica,,3,8,NINGUNA,"24317;24324"
+24328,Mecánica Cuántica I,,3,8,NINGUNA,"24321;24324;24325"
+24337,Electiva D3,,3,9,INTRINSECA,
+24343,Excel para la investigación y la enseñanza de las ciencias físicas,,3,9,INTRINSECA,
+24347,Machine Learning Aplicado en Ciencias,,3,9,INTRINSECA,
+24360,Métodos matemáticos de variable compleja con aplicaciones a la física,,3,9,INTRINSECA,
+24362,Principios de Elipsometria Espectroscopica,,3,9,INTRINSECA,
+24365,Simulación Computacional de Biosistemas,,3,9,INTRINSECA,
+4756,Práctica Docente II,,4,9,NINGUNA,4748
+24333,Física Estadística,,3,9,NINGUNA,24328
+24334,Mecánica Cuántica II,,3,9,NINGUNA,24328
+24335,Trabajo de Grado I,,2,9,NINGUNA,
+24336,Métodos de Investigación en Enseñanza de la Física,,3,9,NINGUNA,"4728;24326"
+24340,Electiva G2,,2,10,INTRINSECA,
+24341,Electiva D4,,3,10,INTRINSECA,
+24338,Trabajo de Grado II,,2,10,NINGUNA,
+24339,Práctica Docente III,,8,10,NINGUNA,"4756;24336"

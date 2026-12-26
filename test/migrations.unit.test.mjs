@@ -21,11 +21,11 @@ const tables = async (db) => (await db.query(
   "SELECT table_name FROM information_schema.tables WHERE table_schema='public' ORDER BY 1")).rows.map((r) => r.table_name);
 const count = async (db) => (await db.query('SELECT count(*)::int AS n FROM schema_migrations')).rows[0].n;
 
-test('base vacía: aplica de la 0001 a la 0007 y las registra', async () => {
+test('base vacía: aplica de la 0001 a la 0008 y las registra', async () => {
   const db = new PGlite();
   const result = await migrate(db, await loadMigrations(REAL_DIR));
-  assert.deepEqual(result.applied, ['0001_create_users.sql', '0002_academic_planner.sql', '0003_offer_search.sql', '0004_accounts.sql', '0006_reports.sql', '0007_study_plan_and_offer_import.sql']);
-  assert.equal(await count(db), 6);
+  assert.deepEqual(result.applied, ['0001_create_users.sql', '0002_academic_planner.sql', '0003_offer_search.sql', '0004_accounts.sql', '0006_reports.sql', '0007_study_plan_and_offer_import.sql', '0008_study_plan_numbers.sql']);
+  assert.equal(await count(db), 7);
   assert.ok((await tables(db)).includes('schedules'));
 });
 
@@ -34,8 +34,8 @@ test('segunda ejecución: no aplica nada y no cambia la base', async () => {
   const migrations = await loadMigrations(REAL_DIR);
   await migrate(db, migrations);
   const second = await migrate(db, migrations);
-  assert.deepEqual(second, { applied: [], unchanged: 6 });
-  assert.equal(await count(db), 6);
+  assert.deepEqual(second, { applied: [], unchanged: 7 });
+  assert.equal(await count(db), 7);
 });
 
 test('una migración que falla se revierte por completo y no ejecuta las siguientes', async () => {
@@ -65,7 +65,7 @@ test('--mark-applied registra sin ejecutar y luego migrate no repite nada', asyn
   for (const migration of migrations.slice(0, 2)) await db.exec(migration.body); // base creada a mano, antes de 0003
   assert.deepEqual(await markApplied(db, migrations, '0002'), ['0001_create_users.sql', '0002_academic_planner.sql']);
   assert.equal(await count(db), 2);
-  assert.deepEqual((await migrate(db, migrations)).applied, ['0003_offer_search.sql', '0004_accounts.sql', '0006_reports.sql', '0007_study_plan_and_offer_import.sql']);
+  assert.deepEqual((await migrate(db, migrations)).applied, ['0003_offer_search.sql', '0004_accounts.sql', '0006_reports.sql', '0007_study_plan_and_offer_import.sql', '0008_study_plan_numbers.sql']);
   assert.deepEqual((await migrate(db, migrations)).applied, []);
 });
 
@@ -74,7 +74,7 @@ test('--mark-applied 0001 marca solo la primera y luego migrate aplica la 0002',
   const migrations = await loadMigrations(REAL_DIR);
   await db.exec(migrations[0].body);
   assert.deepEqual(await markApplied(db, migrations, '0001'), ['0001_create_users.sql']);
-  assert.deepEqual((await migrate(db, migrations)).applied, ['0002_academic_planner.sql', '0003_offer_search.sql', '0004_accounts.sql', '0006_reports.sql', '0007_study_plan_and_offer_import.sql']);
+  assert.deepEqual((await migrate(db, migrations)).applied, ['0002_academic_planner.sql', '0003_offer_search.sql', '0004_accounts.sql', '0006_reports.sql', '0007_study_plan_and_offer_import.sql', '0008_study_plan_numbers.sql']);
 });
 
 test('--mark-applied con una tabla ausente no marca nada', async () => {
@@ -89,8 +89,8 @@ test('--mark-applied se rechaza si la tabla de control ya tiene registros', asyn
   const db = new PGlite();
   const migrations = await loadMigrations(REAL_DIR);
   await migrate(db, migrations);
-  await assert.rejects(markApplied(db, migrations, '0002'), /ya tiene 6 registro/);
-  assert.equal(await count(db), 6);
+  await assert.rejects(markApplied(db, migrations, '0002'), /ya tiene 7 registro/);
+  assert.equal(await count(db), 7);
 });
 
 test('--mark-applied exige un número válido y existente', async () => {
@@ -140,6 +140,33 @@ test('R046: 0004 deja las cuentas anteriores sin verificar, sin plazo y con sus 
   const { rows } = await db.query(`SELECT u.email_verified_at, u.verify_by, count(h.id)::int AS schedules
     FROM users u LEFT JOIN schedules h ON h.user_id = u.id GROUP BY u.id`);
   assert.deepEqual(rows, [{ email_verified_at: null, verify_by: null, schedules: 1 }]);
+});
+
+test('R041: 0008 pasa las dos versiones a la carrera, con sus cuentas, materias y prerrequisitos', async () => {
+  const db = new PGlite();
+  const migrations = await loadMigrations(REAL_DIR);
+  const last = migrations.findIndex(({ number }) => number === '0008');
+  for (const migration of migrations.slice(0, last)) await db.exec(migration.body);
+  // La carrera 1 tiene las dos versiones; la 2, solo la antigua, y la 3, solo la nueva.
+  await db.exec(`
+    INSERT INTO study_plans (id, code, name, faculty, version) VALUES (1, '1', 'Uno', 'F', 'NUEVO'), (2, '1', 'Uno', 'F', 'ANTIGUO'),
+      (3, '2', 'Dos', 'F', 'ANTIGUO'), (4, '3', 'Tres', 'F', 'NUEVO');
+    INSERT INTO subjects (id, internal_code, name, credits) SELECT i, 'M' || i, 'Materia ' || i, i FROM generate_series(1, 4) AS i;
+    INSERT INTO plan_subjects (study_plan_id, subject_id, elective_type, level) VALUES (1, 1, 'NINGUNA', 1), (1, 2, NULL, NULL),
+      (2, 2, 'INTRINSECA', 5), (2, 3, 'EXTRINSECA', NULL), (2, 1, 'NINGUNA', 9), (3, 3, 'NINGUNA', 2), (4, 4, NULL, NULL);
+    INSERT INTO plan_prerequisites VALUES (1, 1, 4), (2, 1, 3), (2, 3, 1), (3, 3, 4);
+    INSERT INTO users (id, email, nickname, password_hash, student_code, entry_semester, active) SELECT i, i || '@udistrital.edu.co', 'Cuenta_' || i, 'x',
+      '2023151500' || i, '2023-1', TRUE FROM generate_series(1, 3) AS i;
+    INSERT INTO user_study_plans (user_id, study_plan_id) VALUES (1, 1), (2, 2), (3, 3);`);
+  const rows = async (sql) => (await db.query(sql, [], { rowMode: 'array' })).rows.map((row) => row.map((value) => typeof value === 'bigint' ? Number(value) : value));
+  await db.exec(migrations[last].body);
+  assert.deepEqual(await rows('SELECT id, code, number, is_current FROM study_plans ORDER BY id'), [[1, '1', null, false], [3, '2', null, false], [4, '3', null, false]]);
+  // Lo que estaba en las dos queda como en la nueva; lo que solo tenía la antigua, como estaba.
+  assert.deepEqual(await rows('SELECT study_plan_id, subject_id, elective_type, level FROM plan_subjects ORDER BY 1, 2'),
+    [[1, 1, 'NINGUNA', 1], [1, 2, null, null], [1, 3, 'EXTRINSECA', null], [3, 3, 'NINGUNA', 2], [4, 4, null, null]]);
+  assert.deepEqual(await rows('SELECT * FROM plan_prerequisites ORDER BY 1, 2, 3'), [[1, 1, 4], [1, 3, 1], [3, 3, 4]]);
+  assert.deepEqual(await rows('SELECT user_id, study_plan_id FROM user_study_plans ORDER BY 1'), [[1, 1], [2, 1], [3, 3]]);
+  assert.deepEqual(await rows('SELECT internal_code, credits FROM subjects ORDER BY id'), [['M1', 1], ['M2', 2], ['M3', 3], ['M4', 4]]);
 });
 
 test('una migración que llega tarde, con un número menor, también se aplica', async () => {

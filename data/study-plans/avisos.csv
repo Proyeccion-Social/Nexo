@@ -1,0 +1,751 @@
+carrera,numero,codigo,aviso,detalle
+007,203,232,REQUISITO_SIN_APROBAR,"Administración de Empresas exige haber cursado 55, no haberla aprobado."
+007,323,232,REQUISITO_SIN_APROBAR,"Administración de Empresas exige haber cursado 55, no haberla aprobado."
+007,323,16002,REQUISITO_SIN_APROBAR,"Trabajo de Grado II exige haber cursado 16001, no haberla aprobado."
+007,333,25989,TIPO_DEDUCIDO,Energías renovables: el SGA dice «Electivo» y quedó como INTRINSECA.
+007,333,25992,TIPO_DEDUCIDO,Iluminación y seguridad eléctrica: el SGA dice «Electivo» y quedó como INTRINSECA.
+007,333,25996,TIPO_DEDUCIDO,Sistemas eléctricos de distribución: el SGA dice «Electivo» y quedó como INTRINSECA.
+007,333,25974,TIPO_DEDUCIDO,Instrumentación y medidas: el SGA dice «Electivo» y quedó como INTRINSECA.
+007,333,25975,TIPO_DEDUCIDO,Dispositivos digitales programables: el SGA dice «Electivo» y quedó como INTRINSECA.
+007,333,25977,TIPO_DEDUCIDO,Protocolos de enrutamiento y swtching aplicados a redes industriales y de comuni: el SGA dice «Electivo» y quedó como INTRINSECA.
+007,333,25983,TIPO_DEDUCIDO,Pequeñas centrales hidroeléctricas: el SGA dice «Electivo» y quedó como INTRINSECA.
+007,333,25978,TIPO_DEDUCIDO,Sistemas de puesta a tierra: el SGA dice «Electivo» y quedó como INTRINSECA.
+007,333,25979,TIPO_DEDUCIDO,Regulación de energía: el SGA dice «Electivo» y quedó como INTRINSECA.
+007,333,25982,TIPO_DEDUCIDO,Mercados de energía competitivos: el SGA dice «Electivo» y quedó como INTRINSECA.
+007,333,25984,TIPO_DEDUCIDO,Confiabilidad en sistemas de potencia: el SGA dice «Electivo» y quedó como INTRINSECA.
+007,333,25985,TIPO_DEDUCIDO,Planeamiento moderno de redes eléctricas de distribución: el SGA dice «Electivo» y quedó como INTRINSECA.
+007,333,25986,TIPO_DEDUCIDO,Análisis de sistemas de distribución: el SGA dice «Electivo» y quedó como INTRINSECA.
+007,333,25990,TIPO_DEDUCIDO,Estrategias de innovación empresarial para la transición energética en el sector: el SGA dice «Electivo» y quedó como INTRINSECA.
+007,333,25991,TIPO_DEDUCIDO,Aplicación de herramientas computacionales avanzadas utilizadas para ingeniería: el SGA dice «Electivo» y quedó como INTRINSECA.
+007,333,25993,TIPO_DEDUCIDO,Mantenimiento y gestión de activos para equipos y sistemas eléctricos: el SGA dice «Electivo» y quedó como INTRINSECA.
+007,333,25994,TIPO_DEDUCIDO,Inteligencia artificial y aprendizaje de máquina enfocado aplicaciones en ingeni: el SGA dice «Electivo» y quedó como INTRINSECA.
+007,333,25995,TIPO_DEDUCIDO,Estabilidad en sistemas de potencia: el SGA dice «Electivo» y quedó como INTRINSECA.
+007,333,25997,TIPO_DEDUCIDO,"Modelado, simulación y control de máquinas eléctricas: el SGA dice «Electivo» y quedó como INTRINSECA."
+007,333,25998,TIPO_DEDUCIDO,Sistemas energéticos basados en hidrógeno: el SGA dice «Electivo» y quedó como INTRINSECA.
+007,333,25976,TIPO_DEDUCIDO,Laboratorio de aislamiento: el SGA dice «Electivo» y quedó como INTRINSECA.
+007,333,25980,TIPO_DEDUCIDO,Cátedra Siemens: el SGA dice «Electivo» y quedó como INTRINSECA.
+007,333,25981,TIPO_DEDUCIDO,Coordinación de aislamiento y protección contra rayos: el SGA dice «Electivo» y quedó como INTRINSECA.
+007,333,26432,TIPO_DEDUCIDO,Análisis de sistemas dinámicos no lineales: el SGA dice «Electivo» y quedó como INTRINSECA.
+007,333,26433,TIPO_DEDUCIDO,Subestaciones digitales y diseño secundario basados en IEC 61850: el SGA dice «Electivo» y quedó como INTRINSECA.
+007,333,25987,TIPO_DEDUCIDO,Práctica empresarial: el SGA dice «Electivo» y quedó como INTRINSECA.
+007,333,25988,TIPO_DEDUCIDO,Planeamiento en sistemas energéticos: el SGA dice «Electivo» y quedó como INTRINSECA.
+007,333,25964,REQUISITO_SIN_MATERIA,"Exige 53, pero no está en el plan."
+007,333,25967,REQUISITO_SIN_MATERIA,"Exige 53, pero no está en el plan."
+007,333,25967,REQUISITO_SIN_MATERIA,"Exige 25956, pero no está en el plan."
+007,333,25968,REQUISITO_SIN_MATERIA,"Exige 16, pero no está en el plan."
+007,333,25968,REQUISITO_SIN_MATERIA,"Exige 88, pero no está en el plan."
+007,333,25969,REQUISITO_SIN_MATERIA,"Exige 25951, pero no está en el plan."
+007,333,25970,REQUISITO_SIN_MATERIA,"Exige 47, pero no está en el plan."
+007,333,25970,REQUISITO_SIN_MATERIA,"Exige 25941, pero no está en el plan."
+007,333,25970,REQUISITO_SIN_MATERIA,"Exige 25956, pero no está en el plan."
+007,333,25971,REQUISITO_SIN_MATERIA,"Exige 217, pero no está en el plan."
+007,333,25971,REQUISITO_SIN_MATERIA,"Exige 223, pero no está en el plan."
+007,333,25971,REQUISITO_SIN_MATERIA,"Exige 25946, pero no está en el plan."
+007,333,25991,REQUISITO_SIN_APROBAR,"Aplicación de herramientas computacionales avanzadas utilizadas para ingeniería exige haber cursado 25955, no haberla aprobado."
+007,333,25996,REQUISITO_SIN_APROBAR,"Sistemas eléctricos de distribución exige haber cursado 25948, no haberla aprobado."
+015,340,115,TIPO_DEDUCIDO,Teoría General de Sistemas: el SGA dice «Electivo» y quedó como INTRINSECA.
+015,340,178,TIPO_DEDUCIDO,Comercio Electrónico: el SGA dice «Electivo» y quedó como INTRINSECA.
+015,340,179,TIPO_DEDUCIDO,Emprendimiento Empresarial e Ideas de Negocios: el SGA dice «Electivo» y quedó como INTRINSECA.
+015,340,26351,TIPO_DEDUCIDO,Automatización industrial: el SGA dice «Electivo» y quedó como INTRINSECA.
+015,340,26354,TIPO_DEDUCIDO,Machine learning para la ingeniería: el SGA dice «Electivo» y quedó como INTRINSECA.
+015,340,138,TIPO_DEDUCIDO,Teoría de Grafos: el SGA dice «Electivo» y quedó como INTRINSECA.
+015,340,167,TIPO_DEDUCIDO,Gestión del Conocimiento: el SGA dice «Electivo» y quedó como INTRINSECA.
+015,340,168,TIPO_DEDUCIDO,Higiene Industrial: el SGA dice «Electivo» y quedó como INTRINSECA.
+015,340,180,TIPO_DEDUCIDO,Innovación Empresarial: el SGA dice «Electivo» y quedó como INTRINSECA.
+015,340,16705,TIPO_DEDUCIDO,Evaluación Social y Económica de Proyectos: el SGA dice «Electivo» y quedó como INTRINSECA.
+015,340,16708,TIPO_DEDUCIDO,Digital Transformation: el SGA dice «Electivo» y quedó como INTRINSECA.
+015,340,26350,TIPO_DEDUCIDO,Gestión integral de riesgos en la industria 5.0: el SGA dice «Electivo» y quedó como INTRINSECA.
+015,340,26353,TIPO_DEDUCIDO,Corrosión y procesos de recubrimientos de superficies: el SGA dice «Electivo» y quedó como INTRINSECA.
+015,340,26349,TIPO_DEDUCIDO,Metaheurísticas para la gestión y control de operaciones: el SGA dice «Electivo» y quedó como INTRINSECA.
+015,340,26352,TIPO_DEDUCIDO,Ciencia de datos: fundamentos y aplicaciones: el SGA dice «Electivo» y quedó como INTRINSECA.
+015,340,182,TIPO_DEDUCIDO,Programación no Lineal: el SGA dice «Electivo» y quedó como INTRINSECA.
+015,340,26355,TIPO_DEDUCIDO,Práctica empresarial: el SGA dice «Electivo» y quedó como INTRINSECA.
+016,264,3361,REQUISITO_SIN_APROBAR,"Proyecto de Grado I exige haber cursado 3359, no haberla aprobado."
+016,264,3362,REQUISITO_SIN_APROBAR,"Proyecto de Grado II exige haber cursado 3361, no haberla aprobado."
+016,264,3379,REQUISITO_SIN_MATERIA,"Exige 3316, pero no está en el plan."
+016,280,3376,REQUISITO_SIN_MATERIA,"Exige 25546, pero no está en el plan."
+016,280,3392,REQUISITO_SIN_MATERIA,"Exige 25546, pero no está en el plan."
+016,280,25852,REQUISITO_SIN_APROBAR,"Torno exige haber cursado 25541, no haberla aprobado."
+016,280,25852,REQUISITO_SIN_APROBAR,"Torno exige haber cursado 25542, no haberla aprobado."
+016,280,25852,REQUISITO_SIN_APROBAR,"Torno exige haber cursado 25543, no haberla aprobado."
+016,280,25855,REQUISITO_SIN_APROBAR,"Cuerpos sonoros exige haber cursado 25541, no haberla aprobado."
+016,280,25855,REQUISITO_SIN_APROBAR,"Cuerpos sonoros exige haber cursado 25542, no haberla aprobado."
+016,280,25855,REQUISITO_SIN_APROBAR,"Cuerpos sonoros exige haber cursado 25543, no haberla aprobado."
+020,335,26174,TIPO_DEDUCIDO,Ecología y Sociedad: el SGA dice «Electivo» y quedó como INTRINSECA.
+020,335,26175,TIPO_DEDUCIDO,Humanidades Digitales: el SGA dice «Electivo» y quedó como INTRINSECA.
+020,335,26178,TIPO_DEDUCIDO,Auditoría de tecnologías de la información (RF 4): el SGA dice «Electivo» y quedó como INTRINSECA.
+020,335,26180,TIPO_DEDUCIDO,Bases de datos NoSQL (RF 2): el SGA dice «Electivo» y quedó como INTRINSECA.
+020,335,26187,TIPO_DEDUCIDO,Gestión de redes (RF 3): el SGA dice «Electivo» y quedó como INTRINSECA.
+020,335,26196,TIPO_DEDUCIDO,Machine learning (RF 5): el SGA dice «Electivo» y quedó como INTRINSECA.
+020,335,27008,TIPO_DEDUCIDO,Verificación de software (RF 1): el SGA dice «Electivo» y quedó como INTRINSECA.
+020,335,26179,TIPO_DEDUCIDO,Bases de datos distribuidas (RF 2): el SGA dice «Electivo» y quedó como INTRINSECA.
+020,335,26183,TIPO_DEDUCIDO,Costos y presupuestos para proyectos de TI (RF 4): el SGA dice «Electivo» y quedó como INTRINSECA.
+020,335,26188,TIPO_DEDUCIDO,Ingeniería de software dirigida por modelos (RF 1): el SGA dice «Electivo» y quedó como INTRINSECA.
+020,335,26200,TIPO_DEDUCIDO,Redes de datos inteligentes (RF 3): el SGA dice «Electivo» y quedó como INTRINSECA.
+020,335,27005,TIPO_DEDUCIDO,Sistemas multiagente (RF 5): el SGA dice «Electivo» y quedó como INTRINSECA.
+020,335,26176,TIPO_DEDUCIDO,Arquitectura de servicios en la nube (RF 3): el SGA dice «Electivo» y quedó como INTRINSECA.
+020,335,26177,TIPO_DEDUCIDO,Arquitectura y almacenamiento de datos en la nube (RF 2): el SGA dice «Electivo» y quedó como INTRINSECA.
+020,335,26181,TIPO_DEDUCIDO,Cibernética organizacional (RF 4): el SGA dice «Electivo» y quedó como INTRINSECA.
+020,335,26186,TIPO_DEDUCIDO,Gestión de la seguridad informática (RF 3): el SGA dice «Electivo» y quedó como INTRINSECA.
+020,335,26189,TIPO_DEDUCIDO,Ingeniería de software para la web BackEnd (RF 1): el SGA dice «Electivo» y quedó como INTRINSECA.
+020,335,26190,TIPO_DEDUCIDO,Ingeniería de software para la web FrontEnd (RF 1): el SGA dice «Electivo» y quedó como INTRINSECA.
+020,335,26193,TIPO_DEDUCIDO,Inteligencia de negocios y BigData (RF 2): el SGA dice «Electivo» y quedó como INTRINSECA.
+020,335,26195,TIPO_DEDUCIDO,Legislación de tecnologías de la información (RF 4): el SGA dice «Electivo» y quedó como INTRINSECA.
+020,335,26197,TIPO_DEDUCIDO,Mecanismos de seguridad informática (RF 3): el SGA dice «Electivo» y quedó como INTRINSECA.
+020,335,26198,TIPO_DEDUCIDO,Optimización en ingeniería (RF 5): el SGA dice «Electivo» y quedó como INTRINSECA.
+020,335,27004,TIPO_DEDUCIDO,Sistemas de control inteligente (RF 5): el SGA dice «Electivo» y quedó como INTRINSECA.
+020,335,27006,TIPO_DEDUCIDO,Sistemas no lineales (RF 5): el SGA dice «Electivo» y quedó como INTRINSECA.
+020,335,26182,TIPO_DEDUCIDO,Computación en la nube (RF 1): el SGA dice «Electivo» y quedó como INTRINSECA.
+020,335,26184,TIPO_DEDUCIDO,Emprendimiento e ideas de negocio en TI (RF 4): el SGA dice «Electivo» y quedó como INTRINSECA.
+020,335,26185,TIPO_DEDUCIDO,Gestión de información en cadenas de bloques (RF 2): el SGA dice «Electivo» y quedó como INTRINSECA.
+020,335,26191,TIPO_DEDUCIDO,Ingeniería de software para videojuegos (RF 1): el SGA dice «Electivo» y quedó como INTRINSECA.
+020,335,26192,TIPO_DEDUCIDO,Inteligencia artificial y sistemas complejos (RF 5): el SGA dice «Electivo» y quedó como INTRINSECA.
+020,335,26194,TIPO_DEDUCIDO,Interventoría de tecnologías de la información (RF 4): el SGA dice «Electivo» y quedó como INTRINSECA.
+020,335,26199,TIPO_DEDUCIDO,Procesamiento de Lenguaje Natural (RF 5): el SGA dice «Electivo» y quedó como INTRINSECA.
+020,335,27001,TIPO_DEDUCIDO,Redes definidas por software SDN (RF 3): el SGA dice «Electivo» y quedó como INTRINSECA.
+020,335,27002,TIPO_DEDUCIDO,"Redes móviles, inalámbricas y tecnologías WAN_VF (RF 3): el SGA dice «Electivo» y quedó como INTRINSECA."
+020,335,27003,TIPO_DEDUCIDO,Redes neuronales y sistemas bioinspirados (RF 5): el SGA dice «Electivo» y quedó como INTRINSECA.
+020,335,27007,TIPO_DEDUCIDO,Técnicas de Cifrado (RF 3): el SGA dice «Electivo» y quedó como INTRINSECA.
+020,335,27009,TIPO_DEDUCIDO,Visión artificial y modelos generativos (RF 5): el SGA dice «Electivo» y quedó como INTRINSECA.
+025,204,303,REQUISITO_SIN_MATERIA,"Exige 331, pero no está en el plan."
+025,204,331,REQUISITO_SIN_MATERIA,"Exige 22, pero no está en el plan."
+025,204,355,REQUISITO_SIN_MATERIA,"Exige 319, pero no está en el plan."
+025,204,355,REQUISITO_SIN_MATERIA,"Exige 324, pero no está en el plan."
+025,324,355,REQUISITO_SIN_MATERIA,"Exige 319, pero no está en el plan."
+025,324,355,REQUISITO_SIN_MATERIA,"Exige 324, pero no está en el plan."
+032,241,2011,REQUISITO_SIN_MATERIA,"Exige 2009, pero no está en el plan."
+032,241,2011,REQUISITO_SIN_MATERIA,"Exige 2015, pero no está en el plan."
+032,241,2011,REQUISITO_SIN_MATERIA,"Exige 2034, pero no está en el plan."
+032,241,2061,REQUISITO_SIN_MATERIA,"Exige 2016, pero no está en el plan."
+032,241,2061,REQUISITO_SIN_MATERIA,"Exige 2046, pero no está en el plan."
+032,241,2062,REQUISITO_SIN_MATERIA,"Exige 2009, pero no está en el plan."
+032,241,2062,REQUISITO_SIN_MATERIA,"Exige 2041, pero no está en el plan."
+032,341,2011,REQUISITO_SIN_MATERIA,"Exige 2009, pero no está en el plan."
+032,341,2011,REQUISITO_SIN_MATERIA,"Exige 2034, pero no está en el plan."
+032,341,2061,REQUISITO_SIN_MATERIA,"Exige 2016, pero no está en el plan."
+032,341,2061,REQUISITO_SIN_MATERIA,"Exige 2046, pero no está en el plan."
+032,341,2062,REQUISITO_SIN_MATERIA,"Exige 2009, pero no está en el plan."
+032,341,2062,REQUISITO_SIN_MATERIA,"Exige 2041, pero no está en el plan."
+052,360,23914,TIPO_DEDUCIDO,Electiva I: el SGA dice «Electivo» y quedó como INTRINSECA.
+052,360,23933,TIPO_DEDUCIDO,Sala de Redacción: el SGA dice «Electivo» y quedó como INTRINSECA.
+052,360,23934,TIPO_DEDUCIDO,Apreciación Cinematográfica: el SGA dice «Electivo» y quedó como INTRINSECA.
+052,360,23935,TIPO_DEDUCIDO,Periodismo Deportivo: el SGA dice «Electivo» y quedó como INTRINSECA.
+052,360,23954,TIPO_DEDUCIDO,Comunicación digital: el SGA dice «Electivo» y quedó como INTRINSECA.
+052,360,23955,TIPO_DEDUCIDO,Gabo: Oficio de periodismo: el SGA dice «Electivo» y quedó como INTRINSECA.
+052,360,23956,TIPO_DEDUCIDO,Periodismo Digital y Archivo Histórico: el SGA dice «Electivo» y quedó como INTRINSECA.
+052,360,23957,TIPO_DEDUCIDO,Márquetin y Publicidad: el SGA dice «Electivo» y quedó como INTRINSECA.
+052,360,23958,TIPO_DEDUCIDO,"Comunicación, Periodismo y Ciencia: el SGA dice «Electivo» y quedó como INTRINSECA."
+052,360,23959,TIPO_DEDUCIDO,Periodismo de Datos: el SGA dice «Electivo» y quedó como INTRINSECA.
+052,360,23960,TIPO_DEDUCIDO,"Comunicación, Periodismo y Conflicto Social: el SGA dice «Electivo» y quedó como INTRINSECA."
+052,360,23968,TIPO_DEDUCIDO,Gestión de marca corporativa: el SGA dice «Electivo» y quedó como INTRINSECA.
+052,360,23961,TIPO_DEDUCIDO,Periodismo Cultural: el SGA dice «Electivo» y quedó como INTRINSECA.
+052,360,23962,TIPO_DEDUCIDO,Periodismo Ambiental: el SGA dice «Electivo» y quedó como INTRINSECA.
+052,360,23963,TIPO_DEDUCIDO,Edición de Medios: el SGA dice «Electivo» y quedó como INTRINSECA.
+052,360,23966,TIPO_DEDUCIDO,Animación: el SGA dice «Electivo» y quedó como INTRINSECA.
+052,360,23967,TIPO_DEDUCIDO,Artivismo y narrativas disidentes: el SGA dice «Electivo» y quedó como INTRINSECA.
+052,360,23964,TIPO_DEDUCIDO,Producción Técnico Radial: el SGA dice «Electivo» y quedó como INTRINSECA.
+052,360,23965,TIPO_DEDUCIDO,Producción Técnico Audiovisual: el SGA dice «Electivo» y quedó como INTRINSECA.
+053,361,24006,TIPO_DEDUCIDO,Electiva I: el SGA dice «Electivo» y quedó como INTRINSECA.
+053,361,24026,TIPO_DEDUCIDO,Lenguajes Documentales y Bibliotecología: el SGA dice «Electivo» y quedó como INTRINSECA.
+053,361,24050,TIPO_DEDUCIDO,Museología: el SGA dice «Electivo» y quedó como INTRINSECA.
+053,361,24024,TIPO_DEDUCIDO,Gestión del Conocimiento: el SGA dice «Electivo» y quedó como INTRINSECA.
+053,361,24027,TIPO_DEDUCIDO,Información Científica: el SGA dice «Electivo» y quedó como INTRINSECA.
+053,361,24055,TIPO_DEDUCIDO,Informática: el SGA dice «Electivo» y quedó como INTRINSECA.
+053,361,24069,TIPO_DEDUCIDO,Ciencia abierta: el SGA dice «Electivo» y quedó como INTRINSECA.
+053,361,24074,TIPO_DEDUCIDO,"Bibliotecas, Información y Sociedad: el SGA dice «Electivo» y quedó como INTRINSECA."
+053,361,24025,TIPO_DEDUCIDO,Historia de Bogotá: el SGA dice «Electivo» y quedó como INTRINSECA.
+053,361,24049,TIPO_DEDUCIDO,Lenguajes Documentales: el SGA dice «Electivo» y quedó como INTRINSECA.
+053,361,24056,TIPO_DEDUCIDO,Historia Oral. Enfoques y Métodos: el SGA dice «Electivo» y quedó como INTRINSECA.
+053,361,24059,TIPO_DEDUCIDO,Archivos de Derechos Humanos: el SGA dice «Electivo» y quedó como INTRINSECA.
+053,361,24070,TIPO_DEDUCIDO,Inteligencia artificial: el SGA dice «Electivo» y quedó como INTRINSECA.
+053,361,24028,TIPO_DEDUCIDO,Museología y Patrimonio Cultural: el SGA dice «Electivo» y quedó como INTRINSECA.
+053,361,24029,TIPO_DEDUCIDO,Informática Aplicada a Archivo Digital: el SGA dice «Electivo» y quedó como INTRINSECA.
+053,361,24030,TIPO_DEDUCIDO,Administración de archivos: el SGA dice «Electivo» y quedó como INTRINSECA.
+053,361,24054,TIPO_DEDUCIDO,Administración de Archivos: el SGA dice «Electivo» y quedó como INTRINSECA.
+053,361,24057,TIPO_DEDUCIDO,Organización Documental. Taller Práctico: el SGA dice «Electivo» y quedó como INTRINSECA.
+053,361,24051,TIPO_DEDUCIDO,Emprendimiento: el SGA dice «Electivo» y quedó como INTRINSECA.
+053,361,24058,TIPO_DEDUCIDO,Métodos y Técnicas de Investigación: el SGA dice «Electivo» y quedó como INTRINSECA.
+053,361,24060,TIPO_DEDUCIDO,Nueva Humanidades Digitales: el SGA dice «Electivo» y quedó como INTRINSECA.
+053,361,24062,TIPO_DEDUCIDO,Big Data: el SGA dice «Electivo» y quedó como INTRINSECA.
+053,361,24066,TIPO_DEDUCIDO,Bibliotecas y gestión cultural: el SGA dice «Electivo» y quedó como INTRINSECA.
+053,361,24052,TIPO_DEDUCIDO,Instrumentos Archivísticos: el SGA dice «Electivo» y quedó como INTRINSECA.
+053,361,24061,TIPO_DEDUCIDO,Visualización de datos: el SGA dice «Electivo» y quedó como INTRINSECA.
+053,361,24072,TIPO_DEDUCIDO,Transformación Digital: el SGA dice «Electivo» y quedó como INTRINSECA.
+053,361,24075,TIPO_DEDUCIDO,Prácticas de Ciencia Abierta para Investigadores: el SGA dice «Electivo» y quedó como INTRINSECA.
+053,361,24068,TIPO_DEDUCIDO,Etnografía y archivos: el SGA dice «Electivo» y quedó como INTRINSECA.
+053,361,24073,TIPO_DEDUCIDO,Auditoría de archivos: el SGA dice «Electivo» y quedó como INTRINSECA.
+053,361,24076,TIPO_DEDUCIDO,Sociología del Archivo: el SGA dice «Electivo» y quedó como INTRINSECA.
+053,361,24077,TIPO_DEDUCIDO,Música y archivo: el SGA dice «Electivo» y quedó como INTRINSECA.
+053,362,24050,TIPO_DEDUCIDO,Museología: el SGA dice «Electivo» y quedó como INTRINSECA.
+077,301,16,REQUISITOS_EN_CIRCULO,"Se exigen entre sí: 16, 11304."
+081,244,2343,REQUISITO_SIN_MATERIA,"Exige 22, pero no está en el plan."
+081,244,2348,REQUISITO_SIN_MATERIA,"Exige 2343, pero no está en el plan."
+085,246,2052,REQUISITO_SIN_APROBAR,"Metodología de la Investigación exige haber cursado 2016, no haberla aprobado."
+085,246,2052,REQUISITO_SIN_APROBAR,"Metodología de la Investigación exige haber cursado 2509, no haberla aprobado."
+085,246,2525,REQUISITO_SIN_APROBAR,"Tratamiento de Agua para Consumo exige haber cursado 2519, no haberla aprobado."
+085,246,2539,REQUISITO_SIN_APROBAR,"Saneamiento Urbano y Rural exige haber cursado 2532, no haberla aprobado."
+085,246,2539,REQUISITO_SIN_APROBAR,"Saneamiento Urbano y Rural exige haber cursado 2538, no haberla aprobado."
+085,246,2543,REQUISITO_SIN_APROBAR,"Salida Integral de Saneamiento exige haber cursado 2528, no haberla aprobado."
+098,313,9917,REQUISITO_SIN_MATERIA,"Exige 9916, pero no está en el plan."
+098,313,9918,REQUISITO_SIN_MATERIA,"Exige 9917, pero no está en el plan."
+098,314,9917,REQUISITO_SIN_MATERIA,"Exige 9916, pero no está en el plan."
+098,314,9918,REQUISITO_SIN_MATERIA,"Exige 9917, pero no está en el plan."
+098,315,9917,REQUISITO_SIN_MATERIA,"Exige 9916, pero no está en el plan."
+098,315,9918,REQUISITO_SIN_MATERIA,"Exige 9917, pero no está en el plan."
+102,270,8257,REQUISITO_SIN_MATERIA,"Exige 8249, pero no está en el plan."
+102,270,8257,REQUISITO_SIN_MATERIA,"Exige 8272, pero no está en el plan."
+102,270,8288,REQUISITO_PROPIO,Danza Clásica: Tempo Movimiento II se exige a sí misma. Se quitó ese requisito.
+102,275,9902,REQUISITO_SIN_MATERIA,"Exige 9901, pero no está en el plan."
+102,275,9905,REQUISITO_SIN_MATERIA,"Exige 9904, pero no está en el plan."
+102,275,9908,REQUISITO_SIN_MATERIA,"Exige 9907, pero no está en el plan."
+102,275,9911,REQUISITO_SIN_MATERIA,"Exige 9910, pero no está en el plan."
+102,275,9914,REQUISITO_SIN_MATERIA,"Exige 9913, pero no está en el plan."
+102,275,9917,REQUISITO_SIN_MATERIA,"Exige 9916, pero no está en el plan."
+102,277,9309,REQUISITO_SIN_MATERIA,"Exige 9308, pero no está en el plan."
+102,380,8346,REQUISITO_SIN_MATERIA,"Exige 8326, pero no está en el plan."
+102,380,23438,REQUISITOS_EN_CIRCULO,"Se exigen entre sí: 23438, 23427, 23435."
+104,311,14018,REQUISITO_SIN_MATERIA,"Exige 14013, pero no está en el plan."
+104,311,14019,REQUISITO_SIN_MATERIA,"Exige 14014, pero no está en el plan."
+105,292,9920,REQUISITO_SIN_MATERIA,"Exige 9919, pero no está en el plan."
+105,292,9921,REQUISITO_SIN_MATERIA,"Exige 9920, pero no está en el plan."
+105,292,9922,REQUISITO_SIN_MATERIA,"Exige 9921, pero no está en el plan."
+105,292,9923,REQUISITO_SIN_MATERIA,"Exige 9922, pero no está en el plan."
+105,292,9924,REQUISITO_SIN_MATERIA,"Exige 9923, pero no está en el plan."
+107,327,25155,TIPO_DEDUCIDO,Minería de datos: el SGA dice «Electivo» y quedó como INTRINSECA.
+107,327,25156,TIPO_DEDUCIDO,Instrumentación en astronomía: el SGA dice «Electivo» y quedó como INTRINSECA.
+107,327,25163,TIPO_DEDUCIDO,Procesamiento de imágenes: el SGA dice «Electivo» y quedó como INTRINSECA.
+107,327,25166,TIPO_DEDUCIDO,Microcontroladores: el SGA dice «Electivo» y quedó como INTRINSECA.
+107,327,25169,TIPO_DEDUCIDO,"Energía solar, térmica y fotovoltaica: el SGA dice «Electivo» y quedó como INTRINSECA."
+107,327,25175,TIPO_DEDUCIDO,Mecánica analítica: el SGA dice «Electivo» y quedó como INTRINSECA.
+107,327,25176,TIPO_DEDUCIDO,Simulación computacional de biosistemas: el SGA dice «Electivo» y quedó como INTRINSECA.
+107,327,25177,TIPO_DEDUCIDO,Introducción a la física médica: el SGA dice «Electivo» y quedó como INTRINSECA.
+107,327,25157,TIPO_DEDUCIDO,Modelamiento físico computacional: el SGA dice «Electivo» y quedó como INTRINSECA.
+107,327,25158,TIPO_DEDUCIDO,Astronomía observacional: el SGA dice «Electivo» y quedó como INTRINSECA.
+107,327,25164,TIPO_DEDUCIDO,Física de las radiaciones: el SGA dice «Electivo» y quedó como INTRINSECA.
+107,327,25167,TIPO_DEDUCIDO,Electrónica digital: el SGA dice «Electivo» y quedó como INTRINSECA.
+107,327,25170,TIPO_DEDUCIDO,Energía eólica y aerogeneradores: el SGA dice «Electivo» y quedó como INTRINSECA.
+107,327,25159,TIPO_DEDUCIDO,Desarrollo de software: el SGA dice «Electivo» y quedó como INTRINSECA.
+107,327,25160,TIPO_DEDUCIDO,Astrofísica: el SGA dice «Electivo» y quedó como INTRINSECA.
+107,327,25172,TIPO_DEDUCIDO,Dosimetría de radiaciones: el SGA dice «Electivo» y quedó como INTRINSECA.
+107,327,25173,TIPO_DEDUCIDO,Instrumentación biomédica: el SGA dice «Electivo» y quedó como INTRINSECA.
+107,327,25174,TIPO_DEDUCIDO,Bioenergía: el SGA dice «Electivo» y quedó como INTRINSECA.
+107,327,25161,TIPO_DEDUCIDO,Sistemas distribuidos: el SGA dice «Electivo» y quedó como INTRINSECA.
+107,327,25162,TIPO_DEDUCIDO,Cosmología: el SGA dice «Electivo» y quedó como INTRINSECA.
+107,327,25165,TIPO_DEDUCIDO,Protección radiológica: el SGA dice «Electivo» y quedó como INTRINSECA.
+107,327,25168,TIPO_DEDUCIDO,Comunicaciones y redes industriales: el SGA dice «Electivo» y quedó como INTRINSECA.
+107,327,25171,TIPO_DEDUCIDO,Hidrógeno y celdas de combustible: el SGA dice «Electivo» y quedó como INTRINSECA.
+107,327,25139,REQUISITO_SIN_MATERIA,"Exige 25132, pero no está en el plan."
+107,327,25176,REQUISITO_SIN_APROBAR,"Simulación computacional de biosistemas exige haber cursado 25145, no haberla aprobado."
+108,328,25205,TIPO_DEDUCIDO,Electiva I: el SGA dice «Electivo» y quedó como INTRINSECA.
+108,328,25211,TIPO_DEDUCIDO,Electiva II: el SGA dice «Electivo» y quedó como INTRINSECA.
+108,328,25247,TIPO_DEDUCIDO,Introducción a la contaminación ambiental: el SGA dice «Electivo» y quedó como INTRINSECA.
+108,328,25255,TIPO_DEDUCIDO,Fundamentos de la ciencia de materiales: el SGA dice «Electivo» y quedó como INTRINSECA.
+108,328,25216,TIPO_DEDUCIDO,Electiva III: el SGA dice «Electivo» y quedó como INTRINSECA.
+108,328,25248,TIPO_DEDUCIDO,Introducción a la Ciencia de Materiales: el SGA dice «Electivo» y quedó como INTRINSECA.
+108,328,25244,TIPO_DEDUCIDO,Nanoquímica: el SGA dice «Electivo» y quedó como INTRINSECA.
+108,328,25245,TIPO_DEDUCIDO,La Química en la Historia de la Humanidad: el SGA dice «Electivo» y quedó como INTRINSECA.
+108,328,25249,TIPO_DEDUCIDO,Nomenclatura Orgánica e Inorgánica: el SGA dice «Electivo» y quedó como INTRINSECA.
+108,328,25256,TIPO_DEDUCIDO,Electroquímica y corrosión: el SGA dice «Electivo» y quedó como INTRINSECA.
+108,328,25257,TIPO_DEDUCIDO,Farmacia química: el SGA dice «Electivo» y quedó como INTRINSECA.
+108,328,25266,TIPO_DEDUCIDO,Gestión de la Calidad: el SGA dice «Electivo» y quedó como INTRINSECA.
+108,328,25267,TIPO_DEDUCIDO,Química Forense: el SGA dice «Electivo» y quedó como INTRINSECA.
+108,328,25268,TIPO_DEDUCIDO,Química y ciencia de datos: el SGA dice «Electivo» y quedó como INTRINSECA.
+108,328,25269,TIPO_DEDUCIDO,Química de Compuestos Heterocíclicos: el SGA dice «Electivo» y quedó como INTRINSECA.
+108,328,25270,TIPO_DEDUCIDO,Perspectivas del Carbón: el SGA dice «Electivo» y quedó como INTRINSECA.
+108,328,25271,TIPO_DEDUCIDO,Análisis Retrosintético: el SGA dice «Electivo» y quedó como INTRINSECA.
+109,329,25320,TIPO_DEDUCIDO,Virología: el SGA dice «Electivo» y quedó como INTRINSECA.
+109,329,25323,TIPO_DEDUCIDO,Astrobiología: el SGA dice «Electivo» y quedó como INTRINSECA.
+109,329,25358,TIPO_DEDUCIDO,Manejo Colecciones Botánicas (Herbario: el SGA dice «Electivo» y quedó como INTRINSECA.
+109,329,25360,TIPO_DEDUCIDO,Diversidad de Hexapoda: el SGA dice «Electivo» y quedó como INTRINSECA.
+109,329,25355,TIPO_DEDUCIDO,Moleculas Bioactivas: el SGA dice «Electivo» y quedó como INTRINSECA.
+109,329,25353,TIPO_DEDUCIDO,Diversidad y Ecología Microbiana: el SGA dice «Electivo» y quedó como INTRINSECA.
+109,329,25354,TIPO_DEDUCIDO,Geobiología: el SGA dice «Electivo» y quedó como INTRINSECA.
+109,329,25356,TIPO_DEDUCIDO,Briofitos: el SGA dice «Electivo» y quedó como INTRINSECA.
+109,329,25359,TIPO_DEDUCIDO,Biogeoquímica: el SGA dice «Electivo» y quedó como INTRINSECA.
+109,329,25377,TIPO_DEDUCIDO,Antropología molecular y genética forense: el SGA dice «Electivo» y quedó como INTRINSECA.
+109,329,25378,TIPO_DEDUCIDO,Bioensayos: el SGA dice «Electivo» y quedó como INTRINSECA.
+109,329,25380,TIPO_DEDUCIDO,Inmunología Comparativa para Sistemas Biológicos: el SGA dice «Electivo» y quedó como INTRINSECA.
+109,329,25381,TIPO_DEDUCIDO,Modelos de especiación: el SGA dice «Electivo» y quedó como INTRINSECA.
+109,329,25382,TIPO_DEDUCIDO,Macroinvertebrados Acuáticos: el SGA dice «Electivo» y quedó como INTRINSECA.
+109,329,25383,TIPO_DEDUCIDO,Manejo de colecciones científicas - Aves: el SGA dice «Electivo» y quedó como INTRINSECA.
+109,329,25385,TIPO_DEDUCIDO,Interacciones biológicas botánicas: el SGA dice «Electivo» y quedó como INTRINSECA.
+109,329,25386,TIPO_DEDUCIDO,Introducción a la neurociencia: el SGA dice «Electivo» y quedó como INTRINSECA.
+109,329,25351,TIPO_DEDUCIDO,Ornitología: el SGA dice «Electivo» y quedó como INTRINSECA.
+109,329,25357,TIPO_DEDUCIDO,Fundamentos de microscopía e histotecnología: el SGA dice «Electivo» y quedó como INTRINSECA.
+109,329,25361,TIPO_DEDUCIDO,Biología de los Hongos: el SGA dice «Electivo» y quedó como INTRINSECA.
+109,329,25362,TIPO_DEDUCIDO,Herpetología: el SGA dice «Electivo» y quedó como INTRINSECA.
+109,329,25363,TIPO_DEDUCIDO,Botánica Sistemática: el SGA dice «Electivo» y quedó como INTRINSECA.
+109,329,25379,TIPO_DEDUCIDO,Mastozoología: el SGA dice «Electivo» y quedó como INTRINSECA.
+133,376,25759,DATO_SIN_RESOLVER,Ambientes virtuales Pedagogía Hospitalaria Domiciliaria: tipo «Electivo».
+133,376,25760,DATO_SIN_RESOLVER,Mediaciones sensibles y multisensoriales desde la discapacidad visual: tipo «Electivo».
+133,376,25761,DATO_SIN_RESOLVER,Construcción de experiencias de aprendizaje desde el dua y el piar: tipo «Electivo».
+133,376,25762,DATO_SIN_RESOLVER,: El ajedrez y el diseño universal para el aprendizaje una metáfora necesaria: tipo «Electivo».
+133,376,25763,DATO_SIN_RESOLVER,Lengua de señas colombiana nivel I: tipo «Electivo».
+133,376,25764,DATO_SIN_RESOLVER,Lengua de señas colombiana nivel II: tipo «Electivo».
+133,376,25765,DATO_SIN_RESOLVER,Formación en accesibilidad y ambientes de aprendizaje afectivos: tipo «Electivo».
+133,376,25766,DATO_SIN_RESOLVER,Diversidad e interseccionalidad: tipo «Electivo».
+133,376,25767,DATO_SIN_RESOLVER,Neurodivergencia en el aula: El caso de los Trastornos del espectro autista (NAT: tipo «Electivo».
+133,376,25768,DATO_SIN_RESOLVER,Convergencia digital y subjetividad. Reflexiones para educar en la diversidad: tipo «Electivo».
+134,291,9059,DATO_SIN_RESOLVER,EDUCACIÓN AMBIENTAL: TRANSICIONES Y ALTERNATIVAS: tipo «Electivo».
+135,286,39,REQUISITO_SIN_MATERIA,"Exige 22, pero no está en el plan."
+135,286,46,REQUISITO_SIN_MATERIA,"Exige 39, pero no está en el plan."
+135,286,4717,REQUISITO_SIN_MATERIA,"Exige 22, pero no está en el plan."
+135,339,24330,TIPO_DEDUCIDO,Electiva D1: el SGA dice «Electivo» y quedó como INTRINSECA.
+135,339,24342,TIPO_DEDUCIDO,La Acción Didáctica en Astronomía: el SGA dice «Electivo» y quedó como INTRINSECA.
+135,339,24344,TIPO_DEDUCIDO,Ciencia y Tecnología de los Futuros Empleos: el SGA dice «Electivo» y quedó como INTRINSECA.
+135,339,24348,TIPO_DEDUCIDO,Simulación Monte Carlo para la interacción radiación-materia: el SGA dice «Electivo» y quedó como INTRINSECA.
+135,339,24352,TIPO_DEDUCIDO,Principios de elipsometría espectral: el SGA dice «Electivo» y quedó como INTRINSECA.
+135,339,24357,TIPO_DEDUCIDO,Ciencia y arte: el SGA dice «Electivo» y quedó como INTRINSECA.
+135,339,24359,TIPO_DEDUCIDO,Métodos ópticos y radar: el SGA dice «Electivo» y quedó como INTRINSECA.
+135,339,24361,TIPO_DEDUCIDO,Introducción a la Física Nuclear: el SGA dice «Electivo» y quedó como INTRINSECA.
+135,339,24363,TIPO_DEDUCIDO,Métodos Geofísicos: el SGA dice «Electivo» y quedó como INTRINSECA.
+135,339,24367,TIPO_DEDUCIDO,Leer para escuchar en ambientes de alfabetización con enfoque bilingüe: el SGA dice «Electivo» y quedó como INTRINSECA.
+135,339,24368,TIPO_DEDUCIDO,Fundamentos y aplicaciones de energía solar: el SGA dice «Electivo» y quedó como INTRINSECA.
+135,339,24331,TIPO_DEDUCIDO,Electiva G1: el SGA dice «Electivo» y quedó como INTRINSECA.
+135,339,24332,TIPO_DEDUCIDO,Electiva D2: el SGA dice «Electivo» y quedó como INTRINSECA.
+135,339,24345,TIPO_DEDUCIDO,Física Experimental: el SGA dice «Electivo» y quedó como INTRINSECA.
+135,339,24346,TIPO_DEDUCIDO,Física de Radiaciones: Fundamentos y Simulación: el SGA dice «Electivo» y quedó como INTRINSECA.
+135,339,24349,TIPO_DEDUCIDO,Introducción a la física de altas energías y sus herramientas computacionales: el SGA dice «Electivo» y quedó como INTRINSECA.
+135,339,24351,TIPO_DEDUCIDO,Explorando la Física a través del juego: el SGA dice «Electivo» y quedó como INTRINSECA.
+135,339,24353,TIPO_DEDUCIDO,Tópicos de óptica física de materiales: el SGA dice «Electivo» y quedó como INTRINSECA.
+135,339,24354,TIPO_DEDUCIDO,Introducción a La Física del Estado Sólido: el SGA dice «Electivo» y quedó como INTRINSECA.
+135,339,24355,TIPO_DEDUCIDO,Métodos geofísicos: el SGA dice «Electivo» y quedó como INTRINSECA.
+135,339,24358,TIPO_DEDUCIDO,La acción didáctica en astronomía: el SGA dice «Electivo» y quedó como INTRINSECA.
+135,339,24364,TIPO_DEDUCIDO,Simulación Monte Carlo para la interacción radiación-materia: el SGA dice «Electivo» y quedó como INTRINSECA.
+135,339,24366,TIPO_DEDUCIDO,Mecánica celeste computacional: el SGA dice «Electivo» y quedó como INTRINSECA.
+135,339,24337,TIPO_DEDUCIDO,Electiva D3: el SGA dice «Electivo» y quedó como INTRINSECA.
+135,339,24343,TIPO_DEDUCIDO,Excel para la investigación y la enseñanza de las ciencias físicas: el SGA dice «Electivo» y quedó como INTRINSECA.
+135,339,24347,TIPO_DEDUCIDO,Machine Learning Aplicado en Ciencias: el SGA dice «Electivo» y quedó como INTRINSECA.
+135,339,24360,TIPO_DEDUCIDO,Métodos matemáticos de variable compleja con aplicaciones a la física: el SGA dice «Electivo» y quedó como INTRINSECA.
+135,339,24362,TIPO_DEDUCIDO,Principios de Elipsometria Espectroscopica: el SGA dice «Electivo» y quedó como INTRINSECA.
+135,339,24365,TIPO_DEDUCIDO,Simulación Computacional de Biosistemas: el SGA dice «Electivo» y quedó como INTRINSECA.
+135,339,24340,TIPO_DEDUCIDO,Electiva G2: el SGA dice «Electivo» y quedó como INTRINSECA.
+135,339,24341,TIPO_DEDUCIDO,Electiva D4: el SGA dice «Electivo» y quedó como INTRINSECA.
+140,359,22525,TIPO_DEDUCIDO,Electiva en Práctica Pedagógica I: el SGA dice «Electivo» y quedó como INTRINSECA.
+140,359,22546,TIPO_DEDUCIDO,Citogenética: el SGA dice «Electivo» y quedó como INTRINSECA.
+140,359,22548,TIPO_DEDUCIDO,Pteridofitos: el SGA dice «Electivo» y quedó como INTRINSECA.
+140,359,22551,TIPO_DEDUCIDO,Biología de Artrópodos: el SGA dice «Electivo» y quedó como INTRINSECA.
+140,359,22554,TIPO_DEDUCIDO,Embriología Animal: el SGA dice «Electivo» y quedó como INTRINSECA.
+140,359,22555,TIPO_DEDUCIDO,Educación en Biología y Construcción de Ciudadanías: el SGA dice «Electivo» y quedó como INTRINSECA.
+140,359,22557,TIPO_DEDUCIDO,"Laboratorio,.Ciencias recreativas y enseñanza de la ciencias: el SGA dice «Electivo» y quedó como INTRINSECA."
+140,359,22558,TIPO_DEDUCIDO,Conceptos básicos de probabilidad utilizados en bioestadística: el SGA dice «Electivo» y quedó como INTRINSECA.
+140,359,22559,TIPO_DEDUCIDO,Biogeografía de Islas: el SGA dice «Electivo» y quedó como INTRINSECA.
+140,359,22561,TIPO_DEDUCIDO,Métodos de Análisis Ecológicos: el SGA dice «Electivo» y quedó como INTRINSECA.
+140,359,22562,TIPO_DEDUCIDO,Optimización aplicada a las ciencias naturales: el SGA dice «Electivo» y quedó como INTRINSECA.
+140,359,22565,TIPO_DEDUCIDO,Justicia restaurativa y pensamiento critico: el SGA dice «Electivo» y quedó como INTRINSECA.
+140,359,22566,TIPO_DEDUCIDO,Interacciones planta animal: el SGA dice «Electivo» y quedó como INTRINSECA.
+140,359,22572,TIPO_DEDUCIDO,Ecología Sensorial: el SGA dice «Electivo» y quedó como INTRINSECA.
+140,359,22573,TIPO_DEDUCIDO,"Etnobotánica aplicada: Fundamentos, métodos y perspectiva: el SGA dice «Electivo» y quedó como INTRINSECA."
+140,359,22575,TIPO_DEDUCIDO,"Práctica pedagógica II – educación en ciencias, ciudadanía y territorio: el SGA dice «Electivo» y quedó como INTRINSECA."
+140,359,22576,TIPO_DEDUCIDO,Biogeografía de plantas y polinización: el SGA dice «Electivo» y quedó como INTRINSECA.
+140,359,5066,TIPO_DEDUCIDO,Paleontología: el SGA dice «Electivo» y quedó como INTRINSECA.
+140,359,6615,TIPO_DEDUCIDO,Genética Evolutiva: el SGA dice «Electivo» y quedó como INTRINSECA.
+140,359,6616,TIPO_DEDUCIDO,El ecoturismo una empresa rentable: el SGA dice «Electivo» y quedó como INTRINSECA.
+140,359,6617,TIPO_DEDUCIDO,Paleontología de vertebrados: el SGA dice «Electivo» y quedó como INTRINSECA.
+140,359,22552,TIPO_DEDUCIDO,Biogeografía: el SGA dice «Electivo» y quedó como INTRINSECA.
+140,359,22560,TIPO_DEDUCIDO,Etnobiología y Etnoecología: el SGA dice «Electivo» y quedó como INTRINSECA.
+140,359,5091,TIPO_DEDUCIDO,Herpetología: el SGA dice «Electivo» y quedó como INTRINSECA.
+140,359,22553,TIPO_DEDUCIDO,Python para Bioinformática: el SGA dice «Electivo» y quedó como INTRINSECA.
+140,359,22574,TIPO_DEDUCIDO,Diseño y gestión de empresas agro-sostenibles: el SGA dice «Electivo» y quedó como INTRINSECA.
+140,359,5090,TIPO_DEDUCIDO,Restauración Ecológica: el SGA dice «Electivo» y quedó como INTRINSECA.
+140,359,5093,TIPO_DEDUCIDO,Ciencia Agroecológica: el SGA dice «Electivo» y quedó como INTRINSECA.
+140,359,5095,TIPO_DEDUCIDO,Líquenes: el SGA dice «Electivo» y quedó como INTRINSECA.
+140,359,5099,TIPO_DEDUCIDO,Histología Vegetal: el SGA dice «Electivo» y quedó como INTRINSECA.
+140,359,6606,TIPO_DEDUCIDO,Desarrollo Sostenible: el SGA dice «Electivo» y quedó como INTRINSECA.
+140,359,6607,TIPO_DEDUCIDO,Ecosistemas Acuáticos Epicontinentales: el SGA dice «Electivo» y quedó como INTRINSECA.
+140,359,6618,TIPO_DEDUCIDO,Anatomía: el SGA dice «Electivo» y quedó como INTRINSECA.
+140,359,22544,TIPO_DEDUCIDO,Electiva en Práctica Pedagógica II: el SGA dice «Electivo» y quedó como INTRINSECA.
+140,359,22547,TIPO_DEDUCIDO,Introducción al Estudio de las Aves: el SGA dice «Electivo» y quedó como INTRINSECA.
+140,359,22549,TIPO_DEDUCIDO,Morfometría y Colorimetría: el SGA dice «Electivo» y quedó como INTRINSECA.
+140,359,22550,TIPO_DEDUCIDO,Biología de Líquenes y Briofitas: el SGA dice «Electivo» y quedó como INTRINSECA.
+140,359,22556,TIPO_DEDUCIDO,Sistemas de información geográfica aplicados a ambiente: el SGA dice «Electivo» y quedó como INTRINSECA.
+140,359,22563,TIPO_DEDUCIDO,"Educación en ciencias,aporte en la construcción de una ciudadanía transformadora: el SGA dice «Electivo» y quedó como INTRINSECA."
+140,359,22564,TIPO_DEDUCIDO,Ecología de las invasiones biológicas: el SGA dice «Electivo» y quedó como INTRINSECA.
+140,359,22567,TIPO_DEDUCIDO,"Ciudadanías, TICs y Naturaleza de las Ciencias: el SGA dice «Electivo» y quedó como INTRINSECA."
+140,359,22568,TIPO_DEDUCIDO,Biología Floral y Ecología de la Polinización: el SGA dice «Electivo» y quedó como INTRINSECA.
+140,359,22570,TIPO_DEDUCIDO,Taxonomía de Angiospermas: el SGA dice «Electivo» y quedó como INTRINSECA.
+140,359,22577,TIPO_DEDUCIDO,Ecología y conservación de interacciones: el SGA dice «Electivo» y quedó como INTRINSECA.
+140,359,22578,TIPO_DEDUCIDO,"Sustentabilidad, territorio y perspectiva socioambiental: el SGA dice «Electivo» y quedó como INTRINSECA."
+150,290,6032,REQUISITO_SIN_MATERIA,"Exige 6012, pero no está en el plan."
+150,290,6040,REQUISITO_SIN_MATERIA,"Exige 6001, pero no está en el plan."
+150,300,6005,TIPO_DEDUCIDO,Nomenclatura Química: el SGA dice «Electivo» y quedó como INTRINSECA.
+150,300,21019,TIPO_DEDUCIDO,Electiva I: el SGA dice «Electivo» y quedó como INTRINSECA.
+150,300,21051,TIPO_DEDUCIDO,Compuestos Heterocíclicos: el SGA dice «Electivo» y quedó como INTRINSECA.
+150,300,21056,TIPO_DEDUCIDO,Técnicas Avanzadas de Análisis: el SGA dice «Electivo» y quedó como INTRINSECA.
+150,300,21058,TIPO_DEDUCIDO,Productos naturales: el SGA dice «Electivo» y quedó como INTRINSECA.
+150,300,21066,TIPO_DEDUCIDO,Fundamentación Química: el SGA dice «Electivo» y quedó como INTRINSECA.
+150,300,21070,TIPO_DEDUCIDO,Fundamentación teórica: el SGA dice «Electivo» y quedó como INTRINSECA.
+150,300,21024,TIPO_DEDUCIDO,Electiva II: el SGA dice «Electivo» y quedó como INTRINSECA.
+150,300,21048,TIPO_DEDUCIDO,Fundamentos de Biojuridica y Biopolitica: el SGA dice «Electivo» y quedó como INTRINSECA.
+150,300,21052,TIPO_DEDUCIDO,Química Industrial: el SGA dice «Electivo» y quedó como INTRINSECA.
+150,300,21053,TIPO_DEDUCIDO,Fisicoquímica de la Atmósfera: el SGA dice «Electivo» y quedó como INTRINSECA.
+150,300,21055,TIPO_DEDUCIDO,Espectrocopía: el SGA dice «Electivo» y quedó como INTRINSECA.
+150,300,21060,TIPO_DEDUCIDO,Radioquímica: el SGA dice «Electivo» y quedó como INTRINSECA.
+150,300,21064,TIPO_DEDUCIDO,Excell avanzado: el SGA dice «Electivo» y quedó como INTRINSECA.
+150,300,21065,TIPO_DEDUCIDO,Analisis físicoquímico de aguas ysuelos: el SGA dice «Electivo» y quedó como INTRINSECA.
+150,300,21071,TIPO_DEDUCIDO,Procesamiento de Alimentos: el SGA dice «Electivo» y quedó como INTRINSECA.
+150,300,21074,TIPO_DEDUCIDO,Excel Avanzado e IA para Ciencias: el SGA dice «Electivo» y quedó como INTRINSECA.
+150,300,6034,TIPO_DEDUCIDO,Diseño de Experimentos: el SGA dice «Electivo» y quedó como INTRINSECA.
+150,300,6080,TIPO_DEDUCIDO,Instrumentación Básica: el SGA dice «Electivo» y quedó como INTRINSECA.
+150,300,21032,TIPO_DEDUCIDO,Electiva III: el SGA dice «Electivo» y quedó como INTRINSECA.
+150,300,21049,TIPO_DEDUCIDO,"Flexibilización Curricular en el Área de Química, para personas Sordas: el SGA dice «Electivo» y quedó como INTRINSECA."
+150,300,21059,TIPO_DEDUCIDO,Biología molecular: el SGA dice «Electivo» y quedó como INTRINSECA.
+150,300,21062,TIPO_DEDUCIDO,Análisis químico: el SGA dice «Electivo» y quedó como INTRINSECA.
+150,300,21069,TIPO_DEDUCIDO,Principios de electroquímica: el SGA dice «Electivo» y quedó como INTRINSECA.
+150,300,21042,TIPO_DEDUCIDO,Electiva IV: el SGA dice «Electivo» y quedó como INTRINSECA.
+150,300,21050,TIPO_DEDUCIDO,Química Coloidal: el SGA dice «Electivo» y quedó como INTRINSECA.
+150,300,21054,TIPO_DEDUCIDO,Biotecnología Agrigenómica: el SGA dice «Electivo» y quedó como INTRINSECA.
+150,300,21057,TIPO_DEDUCIDO,Carbones: el SGA dice «Electivo» y quedó como INTRINSECA.
+150,300,21061,TIPO_DEDUCIDO,Análisis Fisicoquímico de aguas y suelos.: el SGA dice «Electivo» y quedó como INTRINSECA.
+150,300,21063,TIPO_DEDUCIDO,Técnicas microbiológicas y de biología celular: el SGA dice «Electivo» y quedó como INTRINSECA.
+150,300,21067,TIPO_DEDUCIDO,Neuroeducación para educadores: el SGA dice «Electivo» y quedó como INTRINSECA.
+150,300,21072,TIPO_DEDUCIDO,Seminario Investigativo de Nanotecnología y Nanociencia: el SGA dice «Electivo» y quedó como INTRINSECA.
+150,300,21073,TIPO_DEDUCIDO,Gestión de residuos: el SGA dice «Electivo» y quedó como INTRINSECA.
+150,300,21045,TIPO_DEDUCIDO,Electiva V: el SGA dice «Electivo» y quedó como INTRINSECA.
+150,300,21046,TIPO_DEDUCIDO,Electiva VI: el SGA dice «Electivo» y quedó como INTRINSECA.
+160,284,6265,REQUISITO_SIN_MATERIA,"Exige 6264, pero no está en el plan."
+165,283,4474,REQUISITO_SIN_MATERIA,"Exige 4472, pero no está en el plan."
+165,283,4476,REQUISITO_SIN_MATERIA,"Exige 4474, pero no está en el plan."
+167,298,4963,TIPO_DEDUCIDO,Vectores y Geometría Analítica: el SGA dice «Electivo» y quedó como INTRINSECA.
+167,298,19935,TIPO_DEDUCIDO,Álgebra Homológica: el SGA dice «Electivo» y quedó como INTRINSECA.
+167,298,4953,TIPO_DEDUCIDO,Introducción al Latex: el SGA dice «Electivo» y quedó como INTRINSECA.
+167,298,19936,TIPO_DEDUCIDO,Machine Learning con R: el SGA dice «Electivo» y quedó como INTRINSECA.
+167,298,4961,TIPO_DEDUCIDO,Conceptos de la Topología: el SGA dice «Electivo» y quedó como INTRINSECA.
+167,298,4962,TIPO_DEDUCIDO,Álgebra de Matrices: el SGA dice «Electivo» y quedó como INTRINSECA.
+167,298,4949,TIPO_DEDUCIDO,Sucesiones y Series Numéricas: el SGA dice «Electivo» y quedó como INTRINSECA.
+167,298,19934,TIPO_DEDUCIDO,Introducción a la Estadística con R: el SGA dice «Electivo» y quedó como INTRINSECA.
+167,298,4965,TIPO_DEDUCIDO,Isometría y Grupos: el SGA dice «Electivo» y quedó como INTRINSECA.
+167,298,22248,TIPO_DEDUCIDO,Métodos de Investigación Cualitativa aplicados a la Educación Matemática: el SGA dice «Electivo» y quedó como INTRINSECA.
+167,298,4966,TIPO_DEDUCIDO,Geometría de Números Complejos: el SGA dice «Electivo» y quedó como INTRINSECA.
+167,298,4967,TIPO_DEDUCIDO,Computación Matemática: el SGA dice «Electivo» y quedó como INTRINSECA.
+167,298,19932,TIPO_DEDUCIDO,Analítica de Datos: el SGA dice «Electivo» y quedó como INTRINSECA.
+180,247,39,REQUISITO_SIN_MATERIA,"Exige 22, pero no está en el plan."
+180,247,46,REQUISITO_SIN_MATERIA,"Exige 39, pero no está en el plan."
+245,355,6705,TIPO_DEDUCIDO,Uso de Recursos Didácticos en el aula de Matemáticas en Preescolar y Primaria: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,6709,TIPO_DEDUCIDO,Geometría 3D con Cabri 3D y DGpad: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,22237,TIPO_DEDUCIDO,Electiva I: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,22255,TIPO_DEDUCIDO,La Educación Matemática en la Educación Colombiana: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,22274,TIPO_DEDUCIDO,Metacognición para estudiar conscientemente: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,22238,TIPO_DEDUCIDO,Electiva II: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,22256,TIPO_DEDUCIDO,Escrituras y Técnicas Matemáticas.: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,22257,TIPO_DEDUCIDO,Estudio Didáctico de Procesos Matemáticos Recursivos: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,22266,TIPO_DEDUCIDO,Las diferentes aulas de matemáticas: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,22272,TIPO_DEDUCIDO,Etnomatemática: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,22239,TIPO_DEDUCIDO,Electiva III: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,22243,TIPO_DEDUCIDO,Teoría de las Configuraciones Didácticas en Educación Matemática: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,22248,TIPO_DEDUCIDO,Métodos de Investigación Cualitativa aplicados a la Educación Matemática: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,22253,TIPO_DEDUCIDO,La Introducción a los Procesos de Representación en el Aprendizaje de las Matemáticas: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,22259,TIPO_DEDUCIDO,Uso de instrumentos conceptuales y artefactos en el razonamiento: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,22270,TIPO_DEDUCIDO,Inteligencia Artificial y Aprendizaje Basado en Proyectos para la formación de: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,22276,TIPO_DEDUCIDO,"Matemáticas en contexto: cuestionar el saber, interpelar el poder: el SGA dice «Electivo» y quedó como INTRINSECA."
+245,355,22240,TIPO_DEDUCIDO,Electiva IV: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,22249,TIPO_DEDUCIDO,La perspectiva. Elementos geométricos y realidad: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,22251,TIPO_DEDUCIDO,Análisis estadístico utilizando R-studio: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,22258,TIPO_DEDUCIDO,Lectura y Escritura de Textos Matemáticos Fundamentados en Datos de Investigació: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,22261,TIPO_DEDUCIDO,Resolución de conflictos en el contexto escolar: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,22269,TIPO_DEDUCIDO,Modelización matemática en la escuela: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,22273,TIPO_DEDUCIDO,La intuición matemática en los procesos de formación de los profesores de Matemá: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,4699,TIPO_DEDUCIDO,Modelos Algorítmicos en el Cálculo: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,6707,TIPO_DEDUCIDO,Modelación Matemática de Fenómenos Astronómicos: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,6711,TIPO_DEDUCIDO,La Postura Curricular y Didáctica en la Formación del Profesor de Matemáticas: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,6716,TIPO_DEDUCIDO,Religión-Educación: Un Vinculo Perdurable y Estratégico: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,22236,TIPO_DEDUCIDO,Formas y Trenzas: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,22242,TIPO_DEDUCIDO,La Formación LEMA y el Profesor de Matemáticas: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,22244,TIPO_DEDUCIDO,La Formación del Profesor de Matemáticas en el Contexto Actual: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,22247,TIPO_DEDUCIDO,Configuraciones Didácticas en la Enseñanza de las Matemáticas: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,22250,TIPO_DEDUCIDO,Seminario: Concepciones de Pensamiento Matemático Avanzado: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,22254,TIPO_DEDUCIDO,Expresión y Escritura: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,22260,TIPO_DEDUCIDO,Geometrías: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,22262,TIPO_DEDUCIDO,Didáctica de la Trigonometría: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,22263,TIPO_DEDUCIDO,Educación matemáticas y diversidad: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,22264,TIPO_DEDUCIDO,Diseño de situaciones para promover aprendizaje en Aulas virtuales: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,22267,TIPO_DEDUCIDO,Uso de software GeoGebra para el aprendizaje de las matemáticas: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,22275,TIPO_DEDUCIDO,Robótica y Educación Matemática: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,4684,TIPO_DEDUCIDO,Curvas y Superficies: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,6706,TIPO_DEDUCIDO,Educaciones Matemáticas en Encuentros con Foucaut y Deleuze: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,6708,TIPO_DEDUCIDO,Las Artes Plásticas y el Profesor de Matemáticas: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,6713,TIPO_DEDUCIDO,Métodos Multivariados en Análisis Didáctico: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,6715,TIPO_DEDUCIDO,La introducción a los procesos de representación en el aprendizaje de las mat.: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,22241,TIPO_DEDUCIDO,Electiva VI: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,22245,TIPO_DEDUCIDO,Laboratorios en Didáctica de las Matemáticas: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,22246,TIPO_DEDUCIDO,La Variación y Uso del Software en la Toma de Decisiones: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,22252,TIPO_DEDUCIDO,Haciendo Matemáticas con Latex: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,22265,TIPO_DEDUCIDO,Matemáticas de destrucción masiva: el SGA dice «Electivo» y quedó como INTRINSECA.
+245,355,22271,TIPO_DEDUCIDO,Elementos estructurales para una fenomenología didáctica de la trigonometría: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,16925,TIPO_DEDUCIDO,Etica y Estetica: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,22144,TIPO_DEDUCIDO,"Cuerpo, Violencias de Género y Derechos Humanos: el SGA dice «Electivo» y quedó como INTRINSECA."
+255,351,22145,TIPO_DEDUCIDO,Derechos Humanos y Pedagogías de la Memoria y la Reconciliación: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,22147,TIPO_DEDUCIDO,Ruralidad y Educación: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,22149,TIPO_DEDUCIDO,Un Acercamiento al Conocimiento Histórico sobre Col. Siglo XX hasta el Presente: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,22150,TIPO_DEDUCIDO,"Educación Emocional: ""El Otro en la Diferencia"": el SGA dice «Electivo» y quedó como INTRINSECA."
+255,351,22198,TIPO_DEDUCIDO,Que relata el cine colombiano: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,22703,TIPO_DEDUCIDO,"Aceleracionismo, automatización y postcapitalismo: el SGA dice «Electivo» y quedó como INTRINSECA."
+255,351,22707,TIPO_DEDUCIDO,Estética y políticas de los traumas sociales: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,6320,TIPO_DEDUCIDO,Significaciones Imaginarias. Ruta de Exploración Cognitiva: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,16927,TIPO_DEDUCIDO,Historia de la Ilegalidad en Colombia Siglo XX: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,16933,TIPO_DEDUCIDO,Tecnologías para la Investigación Social: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,16934,TIPO_DEDUCIDO,Las Fuentes Orales en la Educación: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,16935,TIPO_DEDUCIDO,Comunicación Digital para una Pedagogía de Democracia y Paz: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,22153,TIPO_DEDUCIDO,His. de la Ilegalidad en Col. del Bandolerismo Social al Bandidismo Económico: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,22193,TIPO_DEDUCIDO,"Capitalismo digital: Una interpretación social, económicas y geopolítica: el SGA dice «Electivo» y quedó como INTRINSECA."
+255,351,22200,TIPO_DEDUCIDO,"Subjetividad, género y cuerpo. Nuevas apuestas educativas: el SGA dice «Electivo» y quedó como INTRINSECA."
+255,351,22701,TIPO_DEDUCIDO,Fuentes orales en educación: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,22704,TIPO_DEDUCIDO,Educación popular y pedagogias socialistas: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,22710,TIPO_DEDUCIDO,Universidad pública y violencia política en Colombia y América latina: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,16926,TIPO_DEDUCIDO,Dinámicas de Vida: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,16932,TIPO_DEDUCIDO,Cultura Social y Representaciones Sociales: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,22151,TIPO_DEDUCIDO,"Nación, Ciudadanía y Estado en Colombia: el SGA dice «Electivo» y quedó como INTRINSECA."
+255,351,22154,TIPO_DEDUCIDO,"Territorios, Educación y Derecho a la Ciudad: el SGA dice «Electivo» y quedó como INTRINSECA."
+255,351,22186,TIPO_DEDUCIDO,"Políticas públicas educativas, implementación y clientelismo: el SGA dice «Electivo» y quedó como INTRINSECA."
+255,351,22187,TIPO_DEDUCIDO,La historia con cine entra: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,22195,TIPO_DEDUCIDO,Relatos del cine Colombiano: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,22197,TIPO_DEDUCIDO,Introducción a los estudios de género y de las diversidades sexuales: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,22705,TIPO_DEDUCIDO,Gramática y narrativa cinematográfica: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,16928,TIPO_DEDUCIDO,"Pedagogías Críticas, Contexto, Campo y Discursos: el SGA dice «Electivo» y quedó como INTRINSECA."
+255,351,22155,TIPO_DEDUCIDO,Permanencia y Resistencias Culturales actuales en la Historia de Bogotá: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,22156,TIPO_DEDUCIDO,Ruralidad y Educación: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,22163,TIPO_DEDUCIDO,Historia de las Violencias y Cultura Política en Colombia Siglo XX: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,22178,TIPO_DEDUCIDO,Políticas Públicas Educativas y su impacto en la educación rural en Colombia: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,16929,TIPO_DEDUCIDO,Modernidad y Teoría Crítica: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,22157,TIPO_DEDUCIDO,Problemas de la Historia de Colombia en la Educación: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,22158,TIPO_DEDUCIDO,Historia de vida y autobiografía: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,22159,TIPO_DEDUCIDO,"Subjetividad, género y cuerpo, nuevas apuestas contemporáneas: el SGA dice «Electivo» y quedó como INTRINSECA."
+255,351,22162,TIPO_DEDUCIDO,La Construcción Social de la Juventud: Condición Juvenil y Condición Escolar: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,22166,TIPO_DEDUCIDO,Movimientos Juveniles y Avatares en la Cultura Política: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,22173,TIPO_DEDUCIDO,La escritura en Investigación:Análisis y escritura etnográfica: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,22176,TIPO_DEDUCIDO,Representaciones: Experiencia escolar y sentidos.de la escuela..: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,22706,TIPO_DEDUCIDO,"Innovaciones, Imágenes y Territorios: el SGA dice «Electivo» y quedó como INTRINSECA."
+255,351,22709,TIPO_DEDUCIDO,Las revoluciones sociales entre los siglos XVIII y XXI: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,16930,TIPO_DEDUCIDO,"Maestro, Formación Docente y Pedagogía en Colombia: el SGA dice «Electivo» y quedó como INTRINSECA."
+255,351,22160,TIPO_DEDUCIDO,Pedagogía ambiental en el marco de la complejidad: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,22161,TIPO_DEDUCIDO,Cultura escolar y representaciones sociales: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,22165,TIPO_DEDUCIDO,La Escritura en Investigación: Análisis y Escritura Etnográfica: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,22172,TIPO_DEDUCIDO,El cine como objeto y fuente de las ciencias sociales: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,22174,TIPO_DEDUCIDO,"Innovaciones en Educación, miradas desde la Imagen: el SGA dice «Electivo» y quedó como INTRINSECA."
+255,351,22175,TIPO_DEDUCIDO,La cultura política de la globalización económica: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,22177,TIPO_DEDUCIDO,Ciencias sociales y literatura: miradas desde la educación y la investigación: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,22183,TIPO_DEDUCIDO,Pedagogía de la memoria y cine colombiano: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,22184,TIPO_DEDUCIDO,Políticas publicas educativas y su impacto en la educación rural en Colombia: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,22191,TIPO_DEDUCIDO,El sentido de la escuela: Representaciones sociales y sociología de la experienc: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,22702,TIPO_DEDUCIDO,Las artesanías y la escuela: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,22146,TIPO_DEDUCIDO,Pedagogía Urbana y el Derecho a la Ciudad: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,22164,TIPO_DEDUCIDO,La Colombia del Cine Nacional: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,22169,TIPO_DEDUCIDO,"Género, Futbol y Barrismo Social: el SGA dice «Electivo» y quedó como INTRINSECA."
+255,351,22179,TIPO_DEDUCIDO,Latinoamérica relato en la pantalla: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,22181,TIPO_DEDUCIDO,La Cultura política de la globalización económica: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,22185,TIPO_DEDUCIDO,Sociedad Ciencias y Artes digitales: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,22711,TIPO_DEDUCIDO,Tecnofeudalismo y capitalismo digital: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,22152,TIPO_DEDUCIDO,"Arte, Estética y Política en América Latina: el SGA dice «Electivo» y quedó como INTRINSECA."
+255,351,22167,TIPO_DEDUCIDO,Cultura política y ciudadanía en el mundo urbano contemporáneo: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,22168,TIPO_DEDUCIDO,Herencias Narrativas Indio-Campesinas de la Altillanura Andina: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,22170,TIPO_DEDUCIDO,"Educación y ciudad. Cultura política, ciudadanía y participación: el SGA dice «Electivo» y quedó como INTRINSECA."
+255,351,22171,TIPO_DEDUCIDO,Educación popular: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,22180,TIPO_DEDUCIDO,"Mujer, futbol y barrismo social l: el SGA dice «Electivo» y quedó como INTRINSECA."
+255,351,22182,TIPO_DEDUCIDO,Sentidos y experiencias sobre la enseñanza de las ciencias sociales.: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,22199,TIPO_DEDUCIDO,La contrucción social de la juventud: jóvenes condición juvenil y condición esco: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,22708,TIPO_DEDUCIDO,Experiencia escolar y representaciones sociales de la escuela en jóvenes escolar: el SGA dice «Electivo» y quedó como INTRINSECA.
+255,351,22712,TIPO_DEDUCIDO,"Emociones políticas, pedagogía y cine: una perspectiva para la enseñanza de las: el SGA dice «Electivo» y quedó como INTRINSECA."
+260,354,6210,TIPO_DEDUCIDO,Lectura y Escritura Científica: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,6256,TIPO_DEDUCIDO,Lectura Semiótica de las Ciudades: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22040,TIPO_DEDUCIDO,Estéticas y Literaturas Latinoamericanas: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22041,TIPO_DEDUCIDO,Educación Rural y Comunidades de Aprendizaje: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22042,TIPO_DEDUCIDO,Saberes Ancestrales y Cosmovisiones Andinas: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22052,TIPO_DEDUCIDO,Taller de Lectura y Escritura en la Academia: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22074,TIPO_DEDUCIDO,Literacidades académicas: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22093,TIPO_DEDUCIDO,"Lenguaje, pensamiento y vida universitaria: el SGA dice «Electivo» y quedó como INTRINSECA."
+260,354,6252,TIPO_DEDUCIDO,Relatos Míticos: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,6274,TIPO_DEDUCIDO,Pedagogías Solidarias y Urdimbres Etnográficas: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,6275,TIPO_DEDUCIDO,Mito y Simbología Prehispánicas: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,6276,TIPO_DEDUCIDO,Diseño de Ambientes de Aprendizaje para el Desarrollo de la Competencia Lectora: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22044,TIPO_DEDUCIDO,Seminario de Autor I: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22059,TIPO_DEDUCIDO,Perspectivas profesionales: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22075,TIPO_DEDUCIDO,Clásicos de la Literatura Infantil: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22082,TIPO_DEDUCIDO,Algunas formas del ensayo: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,6254,TIPO_DEDUCIDO,Seminario de Autor: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22045,TIPO_DEDUCIDO,Seminario de Autor II: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22053,TIPO_DEDUCIDO,Cantos y Voces de Tradición: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22060,TIPO_DEDUCIDO,Luria y las Perspectivas para el Desarrollo de la Neurolingüística en el siglo: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22069,TIPO_DEDUCIDO,Temas y problemas de la educación rural en Colombia: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22078,TIPO_DEDUCIDO,"Afectividad, conocimiento y educación: el SGA dice «Electivo» y quedó como INTRINSECA."
+260,354,22080,TIPO_DEDUCIDO,Sueños de la imagen: travesías cinematográficas: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22084,TIPO_DEDUCIDO,"CIUDAD, FOTOGRAFÍA Y SEMIÓTICA: el SGA dice «Electivo» y quedó como INTRINSECA."
+260,354,22087,TIPO_DEDUCIDO,"Lenguaje, Poder y Ciudadanía: el SGA dice «Electivo» y quedó como INTRINSECA."
+260,354,6253,TIPO_DEDUCIDO,Perspectivas Metodológicas para la Investigación Educativa: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22046,TIPO_DEDUCIDO,Seminario de Autor III: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22061,TIPO_DEDUCIDO,Amor y Sujeto Mujer en Industrias Culturales: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22073,TIPO_DEDUCIDO,"Lenguas, Mitos y Memorias: el SGA dice «Electivo» y quedó como INTRINSECA."
+260,354,22081,TIPO_DEDUCIDO,Nuevos escenarios de la escuela rural: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22083,TIPO_DEDUCIDO,Trauma social y prácticas estéticas en Colombia: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22085,TIPO_DEDUCIDO,Comprensión y producción de la argumentación en el texto académico: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22088,TIPO_DEDUCIDO,"Mundos otros, Cine y Resistencia: el SGA dice «Electivo» y quedó como INTRINSECA."
+260,354,22090,TIPO_DEDUCIDO,Humanidades ambientales y ciudad: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,6243,TIPO_DEDUCIDO,Novelistas del Boom: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,6258,TIPO_DEDUCIDO,Educación Rural y Comunidades de Aprendizaje: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,6269,TIPO_DEDUCIDO,Seminario De Autor - Latinoamericano: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22056,TIPO_DEDUCIDO,Geo-política y comunicación: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22064,TIPO_DEDUCIDO,Producción de textos y mundo académico: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22065,TIPO_DEDUCIDO,Universidad y Democracia: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22091,TIPO_DEDUCIDO,Universidad en conflicto: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,6246,TIPO_DEDUCIDO,"Arte, Cultura y Globalización: el SGA dice «Electivo» y quedó como INTRINSECA."
+260,354,22049,TIPO_DEDUCIDO,Análisis Critico del Discurso - Multimodal y las Neurociencias en la Educación: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22062,TIPO_DEDUCIDO,Pablo Neruda: Poeta de América: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22063,TIPO_DEDUCIDO,"Globalización, Cuerpos y Culturas: el SGA dice «Electivo» y quedó como INTRINSECA."
+260,354,22076,TIPO_DEDUCIDO,Didácticas para la finitud: vida y muerte: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22077,TIPO_DEDUCIDO,Gestión emocional y otras formas de comunicación: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22092,TIPO_DEDUCIDO,"Escrituras de mujeres en américa latina: cuerpos, violencia y feminicidio: el SGA dice «Electivo» y quedó como INTRINSECA."
+260,354,22043,TIPO_DEDUCIDO,Leer y Escribir en la Academia: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22047,TIPO_DEDUCIDO,Análisis Discursivo del Texto Cinematográfico: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22050,TIPO_DEDUCIDO,Roberto Marafioti en la Argumentación: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22054,TIPO_DEDUCIDO,Procesos y Claves de la Argumentación: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22055,TIPO_DEDUCIDO,Mitología latinoamericana: hombres y símbolos: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22066,TIPO_DEDUCIDO,Escritura de tesis: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22068,TIPO_DEDUCIDO,BYUNGCHUL-HAN. Una mirada desde la Comunicación: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22070,TIPO_DEDUCIDO,Simbologías y míticas en la tradición oral en Colombia: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22071,TIPO_DEDUCIDO,Identidad social y cine colombiano reciente: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22029,TIPO_DEDUCIDO,Electiva VII: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22048,TIPO_DEDUCIDO,Sitios Ancestrales y Cotidianidades Urbanas: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22051,TIPO_DEDUCIDO,Perspectiva de Género: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22057,TIPO_DEDUCIDO,Narradores latinoamericanos: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22058,TIPO_DEDUCIDO,Pedagogía de la muerte: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22067,TIPO_DEDUCIDO,Geografía del cuento fantástico en América Latina: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22072,TIPO_DEDUCIDO,Pedagogía Humanista a partir de la Comisión de la Verdad: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22079,TIPO_DEDUCIDO,Tardocapitalismo woke y simulacro político: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22086,TIPO_DEDUCIDO,La pedagogía humanista frente a la coyuntura nacional: el SGA dice «Electivo» y quedó como INTRINSECA.
+260,354,22089,TIPO_DEDUCIDO,Alfabetización digital y lectura critica en redes sociales: el SGA dice «Electivo» y quedó como INTRINSECA.
+265,353,6121,TIPO_DEDUCIDO,Creación de Vídeo como Recurso Educativo: el SGA dice «Electivo» y quedó como INTRINSECA.
+265,353,22305,TIPO_DEDUCIDO,Electiva I: el SGA dice «Electivo» y quedó como INTRINSECA.
+265,353,22343,TIPO_DEDUCIDO,Diversidad Lingüística y Cultural de Colombia: el SGA dice «Electivo» y quedó como INTRINSECA.
+265,353,22344,TIPO_DEDUCIDO,Métodos de Enseñanza/Aprendizaje de Lenguas Memorizadas: el SGA dice «Electivo» y quedó como INTRINSECA.
+265,353,22347,TIPO_DEDUCIDO,Enegrecer la formación docente: Cuerpos y subjetividades negras en la danza: el SGA dice «Electivo» y quedó como INTRINSECA.
+265,353,22351,TIPO_DEDUCIDO,"Approaching Identity, Race and Gender Perspectives inand through Life Hi-stories: el SGA dice «Electivo» y quedó como INTRINSECA."
+265,353,6116,TIPO_DEDUCIDO,Narrativas Transmedia. Una propuesta Pedagógica desde la Creación: el SGA dice «Electivo» y quedó como INTRINSECA.
+265,353,6122,TIPO_DEDUCIDO,Inclusive Education Strategies for EFL Teaching Context: el SGA dice «Electivo» y quedó como INTRINSECA.
+265,353,22308,TIPO_DEDUCIDO,Electiva II: el SGA dice «Electivo» y quedó como INTRINSECA.
+265,353,22345,TIPO_DEDUCIDO,Narratives of the self as Decolonial possibilities in ELT: el SGA dice «Electivo» y quedó como INTRINSECA.
+265,353,22346,TIPO_DEDUCIDO,Poéticas Bilingües: análisis sobre la literatura chicana: el SGA dice «Electivo» y quedó como INTRINSECA.
+265,353,22348,TIPO_DEDUCIDO,Variedad de análisis narrativos: el SGA dice «Electivo» y quedó como INTRINSECA.
+265,353,6114,TIPO_DEDUCIDO,Public Speaking Negotiation and Debate: el SGA dice «Electivo» y quedó como INTRINSECA.
+265,353,22317,TIPO_DEDUCIDO,Electiva III: el SGA dice «Electivo» y quedó como INTRINSECA.
+265,353,22349,TIPO_DEDUCIDO,Revitalización de lenguas indígenas: el SGA dice «Electivo» y quedó como INTRINSECA.
+265,353,22350,TIPO_DEDUCIDO,Public Speaking: el SGA dice «Electivo» y quedó como INTRINSECA.
+265,353,6105,TIPO_DEDUCIDO,Traducción (Inglés - Español): el SGA dice «Electivo» y quedó como INTRINSECA.
+265,353,22321,TIPO_DEDUCIDO,Electiva IV: el SGA dice «Electivo» y quedó como INTRINSECA.
+265,353,22352,TIPO_DEDUCIDO,Inclusión en el campo de LLEEI: el SGA dice «Electivo» y quedó como INTRINSECA.
+265,353,6111,TIPO_DEDUCIDO,Fundamentos de Gramática y Escritura en Lengua Materna: el SGA dice «Electivo» y quedó como INTRINSECA.
+265,353,22330,TIPO_DEDUCIDO,Electiva V: el SGA dice «Electivo» y quedó como INTRINSECA.
+265,353,22353,TIPO_DEDUCIDO,Visual Narrative and Basics of Cinema: el SGA dice «Electivo» y quedó como INTRINSECA.
+265,353,6120,TIPO_DEDUCIDO,Relaciones de Poder desde la Perspectiva de Manuel Castell: el SGA dice «Electivo» y quedó como INTRINSECA.
+265,353,22335,TIPO_DEDUCIDO,Electiva VI: el SGA dice «Electivo» y quedó como INTRINSECA.
+265,353,22354,TIPO_DEDUCIDO,IA para la generación de contenidos: el SGA dice «Electivo» y quedó como INTRINSECA.
+265,353,22338,TIPO_DEDUCIDO,Electiva VII: el SGA dice «Electivo» y quedó como INTRINSECA.
+265,353,22341,TIPO_DEDUCIDO,Ser y lenguaje en el contexto de las TIC: el SGA dice «Electivo» y quedó como INTRINSECA.
+265,353,22355,TIPO_DEDUCIDO,"Género(s), educación y cinema/documental: pedagogías decoloniales desde el Sur: el SGA dice «Electivo» y quedó como INTRINSECA."
+265,353,22340,TIPO_DEDUCIDO,Electiva VIII: el SGA dice «Electivo» y quedó como INTRINSECA.
+265,353,22342,TIPO_DEDUCIDO,Race and English Language Teaching and Learning: el SGA dice «Electivo» y quedó como INTRINSECA.
+287,357,24641,TIPO_DEDUCIDO,Educación Infantil: Infancia Maestros y Contextos: el SGA dice «Electivo» y quedó como INTRINSECA.
+287,357,24644,TIPO_DEDUCIDO,Procesos de Creación Art para la Educ Inic: Teatro de Títeres y Objetos Animados: el SGA dice «Electivo» y quedó como INTRINSECA.
+287,357,24658,TIPO_DEDUCIDO,"Lenguajes estéticos, procesos de subjetivación y género: una perspectiva desde l: el SGA dice «Electivo» y quedó como INTRINSECA."
+287,357,24643,TIPO_DEDUCIDO,Artes de la Madre Tierra para Educadores de Niños y Niñas: el SGA dice «Electivo» y quedó como INTRINSECA.
+287,357,24646,TIPO_DEDUCIDO,La construcción social de la juventud y la adolescencia: el SGA dice «Electivo» y quedó como INTRINSECA.
+287,357,24648,TIPO_DEDUCIDO,"Infancias, Cibercultura y Educación: el SGA dice «Electivo» y quedó como INTRINSECA."
+287,357,24650,TIPO_DEDUCIDO,Dibujo infantil: símbolo y significado: el SGA dice «Electivo» y quedó como INTRINSECA.
+287,357,24651,TIPO_DEDUCIDO,La Música en y para la Infancia: el SGA dice «Electivo» y quedó como INTRINSECA.
+287,357,24652,TIPO_DEDUCIDO,Infancias y Conflicto armado: Pedagogía de Emociones para la Pa: el SGA dice «Electivo» y quedó como INTRINSECA.
+287,357,24653,TIPO_DEDUCIDO,"Infancias, una mirada histórica desde el cine y la Literatura: el SGA dice «Electivo» y quedó como INTRINSECA."
+287,357,24654,TIPO_DEDUCIDO,Educación Literaria y Literatura Infantil en Contextos Multiculturales: el SGA dice «Electivo» y quedó como INTRINSECA.
+287,357,24655,TIPO_DEDUCIDO,Claves feministas para el poderío y la autonomía de las maestras XX: el SGA dice «Electivo» y quedó como INTRINSECA.
+287,357,24656,TIPO_DEDUCIDO,Filosofía para Niñas y Niños: el SGA dice «Electivo» y quedó como INTRINSECA.
+287,357,24657,TIPO_DEDUCIDO,Maestros y Maestras en la ruralidad. Más allá de la práctica pedagógica: el SGA dice «Electivo» y quedó como INTRINSECA.
+287,357,24659,TIPO_DEDUCIDO,"Educación crítica, psicología e imaginación: el SGA dice «Electivo» y quedó como INTRINSECA."
+287,357,24660,TIPO_DEDUCIDO,Prácticas Docentes y Aprendizaje Reflexivo: el SGA dice «Electivo» y quedó como INTRINSECA.
+287,357,24661,TIPO_DEDUCIDO,Gamificación y Aprendizaje Basado en Juego: el SGA dice «Electivo» y quedó como INTRINSECA.
+287,357,24647,TIPO_DEDUCIDO,Artefactos Pedagógicos: el SGA dice «Electivo» y quedó como INTRINSECA.
+287,357,24649,TIPO_DEDUCIDO,Pedagogías del Cuidado y el Buen Vivir: el SGA dice «Electivo» y quedó como INTRINSECA.
+287,357,24662,TIPO_DEDUCIDO,Las artesanías como agente mediador en el aprendizaje: el SGA dice «Electivo» y quedó como INTRINSECA.
+287,357,24663,TIPO_DEDUCIDO,Creación de Libro Álbum: el SGA dice «Electivo» y quedó como INTRINSECA.
+287,357,24664,TIPO_DEDUCIDO,EL DIBUJO INFANTIL Y CONSTITUCIÓN DEL YO EN LA INFANCIA: el SGA dice «Electivo» y quedó como INTRINSECA.
+287,357,24665,TIPO_DEDUCIDO,EL CINE EN LA HISTORIA DE LA EDUCACIÓN: el SGA dice «Electivo» y quedó como INTRINSECA.
+287,357,24666,TIPO_DEDUCIDO,Canto para la infancia: el SGA dice «Electivo» y quedó como INTRINSECA.
+288,352,4344,TIPO_DEDUCIDO,Estéticas y Apreciación Visual: el SGA dice «Electivo» y quedó como INTRINSECA.
+288,352,4355,TIPO_DEDUCIDO,Gestión Cultural: el SGA dice «Electivo» y quedó como INTRINSECA.
+288,352,4376,TIPO_DEDUCIDO,"Taller de Arte, Materiales y Máquinas: el SGA dice «Electivo» y quedó como INTRINSECA."
+288,352,6431,TIPO_DEDUCIDO,Creación Literaria: el SGA dice «Electivo» y quedó como INTRINSECA.
+288,352,22408,TIPO_DEDUCIDO,Electiva I: el SGA dice «Electivo» y quedó como INTRINSECA.
+288,352,22455,TIPO_DEDUCIDO,Videodanza y escuela: el SGA dice «Electivo» y quedó como INTRINSECA.
+288,352,4377,TIPO_DEDUCIDO,Rondas y Canciones Infantiles: el SGA dice «Electivo» y quedó como INTRINSECA.
+288,352,6429,TIPO_DEDUCIDO,Guitarra Popular y Clásica: el SGA dice «Electivo» y quedó como INTRINSECA.
+288,352,22429,TIPO_DEDUCIDO,Electiva II: el SGA dice «Electivo» y quedó como INTRINSECA.
+288,352,22454,TIPO_DEDUCIDO,Ilustración editorial como lenguaje visual para la pedagogía y la comunicación: el SGA dice «Electivo» y quedó como INTRINSECA.
+288,352,22430,TIPO_DEDUCIDO,Electiva III: el SGA dice «Electivo» y quedó como INTRINSECA.
+288,352,22441,TIPO_DEDUCIDO,Electiva IV: el SGA dice «Electivo» y quedó como INTRINSECA.
+288,352,22442,TIPO_DEDUCIDO,Electiva V: el SGA dice «Electivo» y quedó como INTRINSECA.
+288,352,22447,TIPO_DEDUCIDO,Electiva VI: el SGA dice «Electivo» y quedó como INTRINSECA.
+288,352,22452,TIPO_DEDUCIDO,Electiva VII: el SGA dice «Electivo» y quedó como INTRINSECA.
+372,227,1617,REQUISITO_SIN_APROBAR,"Sistemas de Potencia exige haber cursado 1640, no haberla aprobado."
+372,227,1617,REQUISITO_SIN_APROBAR,"Sistemas de Potencia exige haber cursado 1641, no haberla aprobado."
+372,227,1674,REQUISITO_SIN_MATERIA,"Exige 16, pero no está en el plan."
+372,227,1674,REQUISITO_SIN_MATERIA,"Exige 1614, pero no está en el plan."
+372,227,1674,REQUISITO_SIN_MATERIA,"Exige 1616, pero no está en el plan."
+372,227,1674,REQUISITO_SIN_MATERIA,"Exige 1617, pero no está en el plan."
+372,227,1675,REQUISITO_SIN_MATERIA,"Exige 16, pero no está en el plan."
+372,227,1675,REQUISITO_SIN_MATERIA,"Exige 1614, pero no está en el plan."
+372,227,1675,REQUISITO_SIN_MATERIA,"Exige 1616, pero no está en el plan."
+372,227,1675,REQUISITO_SIN_MATERIA,"Exige 1617, pero no está en el plan."
+372,227,1688,REQUISITO_SIN_MATERIA,"Exige 16, pero no está en el plan."
+372,227,1688,REQUISITO_SIN_MATERIA,"Exige 1614, pero no está en el plan."
+372,227,1688,REQUISITO_SIN_MATERIA,"Exige 1616, pero no está en el plan."
+372,227,1688,REQUISITO_SIN_MATERIA,"Exige 1617, pero no está en el plan."
+372,304,1621,REQUISITO_SIN_MATERIA,"Exige 1, pero no está en el plan."
+372,304,1621,REQUISITO_SIN_MATERIA,"Exige 3, pero no está en el plan."
+372,304,1621,REQUISITO_SIN_MATERIA,"Exige 13, pero no está en el plan."
+372,304,1621,REQUISITO_SIN_MATERIA,"Exige 16, pero no está en el plan."
+372,304,1621,REQUISITO_SIN_MATERIA,"Exige 1617, pero no está en el plan."
+372,304,1621,REQUISITO_SIN_MATERIA,"Exige 11117, pero no está en el plan."
+373,233,1511,REQUISITO_SIN_MATERIA,"Exige 1808, pero no está en el plan."
+373,233,1511,REQUISITO_SIN_MATERIA,"Exige 11203, pero no está en el plan."
+373,233,1511,REQUISITO_SIN_MATERIA,"Exige 11204, pero no está en el plan."
+373,233,7418,REQUISITO_SIN_MATERIA,"Exige 1808, pero no está en el plan."
+373,233,7418,REQUISITO_SIN_MATERIA,"Exige 11203, pero no está en el plan."
+373,233,7418,REQUISITO_SIN_MATERIA,"Exige 11204, pero no está en el plan."
+373,233,7419,REQUISITO_SIN_MATERIA,"Exige 1808, pero no está en el plan."
+373,233,7419,REQUISITO_SIN_MATERIA,"Exige 11203, pero no está en el plan."
+373,233,7419,REQUISITO_SIN_MATERIA,"Exige 11204, pero no está en el plan."
+373,233,7420,REQUISITO_SIN_MATERIA,"Exige 1808, pero no está en el plan."
+373,233,7420,REQUISITO_SIN_MATERIA,"Exige 11203, pero no está en el plan."
+373,233,7420,REQUISITO_SIN_MATERIA,"Exige 11204, pero no está en el plan."
+375,229,1428,REQUISITO_SIN_MATERIA,"Exige 13, pero no está en el plan."
+379,221,1081,REQUISITO_SIN_MATERIA,"Exige 22, pero no está en el plan."
+379,221,1087,REQUISITO_SIN_MATERIA,"Exige 1081, pero no está en el plan."
+383,232,1511,REQUISITO_SIN_MATERIA,"Exige 11204, pero no está en el plan."
+383,232,1511,REQUISITO_SIN_MATERIA,"Exige 11205, pero no está en el plan."
+383,232,1511,REQUISITO_SIN_MATERIA,"Exige 11206, pero no está en el plan."
+383,232,1677,REQUISITO_SIN_MATERIA,"Exige 11204, pero no está en el plan."
+383,232,1677,REQUISITO_SIN_MATERIA,"Exige 11205, pero no está en el plan."
+383,232,1677,REQUISITO_SIN_MATERIA,"Exige 11206, pero no está en el plan."
+383,232,1678,REQUISITO_SIN_MATERIA,"Exige 11204, pero no está en el plan."
+383,232,1678,REQUISITO_SIN_MATERIA,"Exige 11205, pero no está en el plan."
+383,232,1678,REQUISITO_SIN_MATERIA,"Exige 11206, pero no está en el plan."
+383,232,7418,REQUISITO_SIN_MATERIA,"Exige 11204, pero no está en el plan."
+383,232,7418,REQUISITO_SIN_MATERIA,"Exige 11205, pero no está en el plan."
+383,232,7418,REQUISITO_SIN_MATERIA,"Exige 11206, pero no está en el plan."
+383,232,7419,REQUISITO_SIN_MATERIA,"Exige 11204, pero no está en el plan."
+383,232,7419,REQUISITO_SIN_MATERIA,"Exige 11205, pero no está en el plan."
+383,232,7419,REQUISITO_SIN_MATERIA,"Exige 11206, pero no está en el plan."
+572,235,1136,REQUISITO_SIN_APROBAR,"Software Aplicado exige haber cursado 11106, no haberla aprobado."
+578,239,9905,REQUISITO_SIN_APROBAR,"Segunda Lengua II - Francés exige haber cursado 9904, no haberla aprobado."
+578,239,9906,REQUISITO_SIN_APROBAR,"Segunda Lengua III - Francés exige haber cursado 9905, no haberla aprobado."
+579,330,7102,REQUISITO_SIN_MATERIA,"Exige 13, pero no está en el plan."
+579,330,7102,REQUISITO_SIN_MATERIA,"Exige 88, pero no está en el plan."
+579,330,7102,REQUISITO_SIN_MATERIA,"Exige 1880, pero no está en el plan."
+579,330,7116,REQUISITO_SIN_MATERIA,"Exige 13, pero no está en el plan."
+579,330,7116,REQUISITO_SIN_MATERIA,"Exige 88, pero no está en el plan."
+579,330,7116,REQUISITO_SIN_MATERIA,"Exige 1880, pero no está en el plan."
+678,231,1138,REQUISITO_SIN_MATERIA,"Exige 88, pero no está en el plan."
+678,231,1138,REQUISITO_SIN_MATERIA,"Exige 1525, pero no está en el plan."
+678,231,1138,REQUISITO_SIN_MATERIA,"Exige 1538, pero no está en el plan."
+678,231,7218,REQUISITO_SIN_MATERIA,"Exige 88, pero no está en el plan."
+678,231,7218,REQUISITO_SIN_MATERIA,"Exige 1525, pero no está en el plan."
+678,231,7218,REQUISITO_SIN_MATERIA,"Exige 1538, pero no está en el plan."
+678,231,7227,REQUISITO_SIN_MATERIA,"Exige 88, pero no está en el plan."
+678,231,7227,REQUISITO_SIN_MATERIA,"Exige 1525, pero no está en el plan."
+678,231,7227,REQUISITO_SIN_MATERIA,"Exige 1538, pero no está en el plan."

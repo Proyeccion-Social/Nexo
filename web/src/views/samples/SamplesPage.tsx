@@ -4,13 +4,16 @@ import { api } from '../../api/client.ts';
 import { BLOCK_COLOR } from '../../format/swatch.ts';
 import { Button, ButtonLink, IconButton, TextButton } from '../../ui/Button.tsx';
 import { Chip } from '../../ui/Chip.tsx';
-import { ColorButton } from '../../ui/ColorPicker.tsx';
+import { ColorButton, ColorPicker } from '../../ui/ColorPicker.tsx';
 import { Combobox } from '../../ui/Combobox.tsx';
 import { DayPicker } from '../../ui/DayPicker.tsx';
 import { Dialog } from '../../ui/Dialog.tsx';
-import { Checkbox, Field, FormError, Input, Select, Textarea } from '../../ui/Field.tsx';
+import { EmailText } from '../../ui/EmailText.tsx';
+import { Checkbox, Field, FormError, Input, Radio, Select, Textarea } from '../../ui/Field.tsx';
 import { Logo } from '../../ui/Logo.tsx';
 import { Menu } from '../../ui/Menu.tsx';
+import { Moving } from '../../ui/Moving.tsx';
+import { MultiSelect } from '../../ui/MultiSelect.tsx';
 import { Popover } from '../../ui/Popover.tsx';
 import { toast } from '../../ui/Toast.tsx';
 import { useAccount } from '../account/AccountDialogs.tsx';
@@ -71,9 +74,16 @@ export default function SamplesPage() {
         <div className={styles.field}><Field label="Notas">{(control) => <Textarea {...control} />}</Field></div>
         <div className={styles.field}><Field label="Hora">{(control) => <Select {...control}><option>7:00</option><option>8:00</option></Select>}</Field></div>
         <Checkbox>Casilla</Checkbox>
+        <Radio name="muestra">Una de varias</Radio>
         <FormError message="Así se ve un error." />
       </section>
       <section className={styles.section}><h2>Combobox</h2><div className={styles.field}>{picker}</div></section>
+      <SeveralSample />
+      <section className={styles.section}>
+        <h2>Colores</h2>
+        <div className={styles.field}><ColorPicker color={color} used={new Map([[BLOCK_COLOR, ['Trabajo']]])} onPick={setColor} /></div>
+      </section>
+      <MovingSample />
       <section className={styles.section}>
         <h2>Popover, menú y toast</h2>
         <div className={styles.row}>{popover}{menu}{toasts}<ColorButton name="la muestra" color={color} onPick={setColor} /></div>
@@ -84,10 +94,40 @@ export default function SamplesPage() {
       </section>
       <ReportSample />
       <section className={styles.section}><h2>Días</h2><div className={styles.field}><DayPicker days={[1, 2, 3, 4, 5, 6]} day={day} onChange={setDay} /></div></section>
-      <section className={styles.section}><h2>Logotipo</h2><div className={styles.row}><Logo /><Logo size={56} /></div></section>
+      <section className={styles.section}><h2>Logotipo</h2><div className={styles.row}><Logo /><Logo size={56} /><EmailText email="nombre.apellido@udistrital.edu.co" /></div></section>
       {open === 'dialog' && <Dialog title="Diálogo" onClose={close}>{picker}<div className={styles.row}>{menu}{toasts}</div></Dialog>}
       {open === 'sheet' && <Dialog sheet title="Hoja" onClose={close} footer={<Button size="wide" variant="primary" onClick={close}>Listo</Button>}>{picker}</Dialog>}
     </div>
+  );
+}
+
+/** Varias opciones a la vez, como los filtros de la búsqueda. */
+function SeveralSample() {
+  const [value, setValue] = useState<number[]>([]);
+  const [open, setOpen] = useState(false);
+  return (
+    <section className={styles.section}>
+      <h2>Varias opciones</h2>
+      <div className={styles.field}>
+        <MultiSelect label="Sedes" options={OPTIONS} value={value} onChange={setValue} open={open} onOpenChange={setOpen}
+          words={{ any: 'Todas', hint: 'Escribe el nombre de la sede', none: 'Ninguna sede coincide.', chosen: 'Elegidas', rest: 'Las demás' }} />
+      </div>
+    </section>
+  );
+}
+
+/** Lista que cambia de orden y a la que se le agregan y se le quitan elementos. */
+function MovingSample() {
+  const [items, setItems] = useState(['Cálculo', 'Física', 'Química']);
+  return (
+    <section className={styles.section}>
+      <h2>Movimiento</h2>
+      <div className={styles.row}>
+        <Button onClick={() => setItems(([first, ...rest]) => [...rest, first])}>Cambiar el orden</Button>
+        <Button onClick={() => setItems(items.length > 2 ? items.slice(1) : ['Cálculo', 'Física', 'Química'])}>Quitar o recuperar</Button>
+      </div>
+      <Moving className={styles.row}>{items.map((name) => <div key={name} data-motion="card"><Chip>{name}</Chip></div>)}</Moving>
+    </section>
   );
 }
 
@@ -95,7 +135,7 @@ export default function SamplesPage() {
 function ReportSample() {
   const { report } = useAccount();
   async function open(part: 'subject' | 'group' | 'session'): Promise<void> {
-    const [{ groups: [group], ...subject }] = await api.searchSubjects({ q: 'Cálculo Diferencial', campusId: null, studyPlanId: null });
+    const { items: [{ groups: [group], ...subject }] } = await api.searchSubjects({ q: 'Cálculo Diferencial', campusIds: [], studyPlanIds: [] });
     if (part === 'subject') report({ subject });
     else report({ subject, group, session: part === 'session' ? group.sessions[0] : undefined });
   }

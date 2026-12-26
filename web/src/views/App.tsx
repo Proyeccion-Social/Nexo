@@ -1,8 +1,10 @@
-import { lazy, Suspense, useLayoutEffect } from 'react';
+import { lazy, Suspense, useDeferredValue, useLayoutEffect } from 'react';
 import { Route, Routes, useLocation, useNavigationType } from 'react-router';
 import { ToastRegion } from '../ui/Toast.tsx';
+import { useLate } from '../ui/useLate.ts';
 import { AccountDialogs } from './account/AccountDialogs.tsx';
 import { Footer } from './frame/Footer.tsx';
+import { GuestNotice } from './frame/GuestNotice.tsx';
 import { Header } from './frame/Header.tsx';
 import { Notice } from './frame/Notice.tsx';
 import { SkipLink } from './frame/SkipLink.tsx';
@@ -27,24 +29,35 @@ const RecoverPage = lazy(() => import('./account/RecoverPage.tsx'));
 const ResetPage = lazy(() => import('./account/ResetPage.tsx'));
 const SamplesPage = import.meta.env.DEV ? lazy(() => import('./samples/SamplesPage.tsx')) : null;
 
+/** Mientras se descarga una vista. En una conexión normal no alcanza a verse. Con `late` ya se esperó y lo dice de una vez. */
+function Loading({ late }: { late: boolean }) {
+  const waited = useLate(true);
+  return <div className={styles.page}><p className={styles.muted} role="status">{(late || waited) && 'Cargando…'}</p></div>;
+}
+
 /** Direcciones de la aplicación y lo que rodea a todas las vistas. */
 export function App() {
-  const { pathname } = useLocation();
+  const location = useLocation();
+  // La vista anterior se queda mientras se descarga la nueva. Si tarda, se quita y se dice que está cargando (R161).
+  const ready = useDeferredValue(location);
+  const late = useLate(location !== ready);
+  const shown = late ? location : ready;
   const navigation = useNavigationType();
   useLayoutEffect(() => {
     // Con Atrás y Adelante, el navegador recupera la posición por su cuenta.
     if (navigation !== 'POP') window.scrollTo(0, 0);
-  }, [pathname, navigation]);
+  }, [shown.pathname, navigation]);
 
   return (
     <AccountDialogs>
       <SkipLink />
       <Notice />
       <VerifyNotice />
+      <GuestNotice />
       <Header />
       <main id="contenido" className={styles.main} tabIndex={-1}>
-        <Suspense>
-          <Routes>
+        <Suspense fallback={<Loading late={late} />}>
+          <Routes location={shown}>
             <Route path="/" element={<HomePage />} />
             <Route path="/planificador" element={<PlannerPage />} />
             <Route path="/horarios" element={<SchedulesPage />} />

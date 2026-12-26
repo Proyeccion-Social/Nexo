@@ -6,25 +6,30 @@ import {
 import type { TimeBand } from './offer-search-rules.js';
 import { CURSOR_MAX_LENGTH } from './search-cursor.js';
 
-export type SearchType = 'OBLIGATORIA' | 'INTRINSECA' | 'EXTRINSECA';
+const SEARCH_TYPES = ['OBLIGATORIA', 'INTRINSECA', 'EXTRINSECA', 'PROPEDEUTICA'] as const;
+/** Tipos por los que se filtra. OBLIGATORIA es la que en los planes se guarda como NINGUNA. */
+export type SearchType = typeof SEARCH_TYPES[number];
 
 /** Las listas viajan separadas por comas. Un parámetro repetido llega como lista y no pasa la validación. */
 const CommaList = () => Transform(({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.split(',') : value === undefined ? undefined : false);
 const NOT_BLANK = /\S/;
+/** Identificador positivo, todavía como texto. */
+const ID = /^[1-9]\d{0,14}$/;
 
 export class OfferSearchQuery {
   @ApiPropertyOptional({ description: 'Palabras clave sobre nombre, código interno o SNIES.', maxLength: 100 })
   @IsOptional() @IsString() @MaxLength(100)
   q?: string;
 
-  @ApiPropertyOptional({ description: 'Grupos con al menos una sesión en esta sede.' })
-  @IsOptional() @Type(() => Number) @IsInt() @Min(1)
-  campusId?: number;
+  @ApiPropertyOptional({ type: String, example: '1,3', description: 'Grupos con al menos una sesión en alguna de estas sedes (hasta 100).' })
+  @IsOptional() @CommaList() @IsArray() @ArrayMaxSize(100) @ArrayUnique() @Matches(ID, { each: true })
+  campusId?: string[];
 
-  @ApiPropertyOptional({ description: 'Solo asignaturas del plan; agrega su tipo y su semestre.' })
-  @IsOptional() @Type(() => Number) @IsInt() @Min(1)
-  studyPlanId?: number;
+  @ApiPropertyOptional({ type: String, example: '12,15',
+    description: 'Asignaturas de alguno de estos planes o carreras completas (hasta 300); agrega su tipo y su semestre.' })
+  @IsOptional() @CommaList() @IsArray() @ArrayMaxSize(300) @ArrayUnique() @Matches(ID, { each: true })
+  studyPlanId?: string[];
 
   @ApiPropertyOptional({ description: 'Semestre de la oferta; por defecto el activo.' })
   @IsOptional() @Type(() => Number) @IsInt() @Min(1)
@@ -51,12 +56,12 @@ export class OfferSearchQuery {
   @IsOptional() @IsString() @MaxLength(120) @Matches(NOT_BLANK)
   faculty?: string;
 
-  @ApiPropertyOptional({ enum: ['OBLIGATORIA', 'INTRINSECA', 'EXTRINSECA'], description: 'Exige studyPlanId.' })
-  @IsOptional() @IsIn(['OBLIGATORIA', 'INTRINSECA', 'EXTRINSECA'])
+  @ApiPropertyOptional({ enum: SEARCH_TYPES, description: 'El tipo que tenga en al menos uno de los planes pedidos. Exige studyPlanId.' })
+  @IsOptional() @IsIn(SEARCH_TYPES)
   type?: SearchType;
 
   @ApiPropertyOptional({ type: String, example: '12,40', description: 'Grupos del horario de un invitado (hasta 30).' })
-  @IsOptional() @CommaList() @IsArray() @ArrayMaxSize(30) @ArrayUnique() @Matches(/^[1-9]\d{0,14}$/, { each: true })
+  @IsOptional() @CommaList() @IsArray() @ArrayMaxSize(30) @ArrayUnique() @Matches(ID, { each: true })
   groupIds?: string[];
 
   @ApiPropertyOptional({ type: String, example: '1-6-8,3-14-16',

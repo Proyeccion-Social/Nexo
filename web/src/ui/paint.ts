@@ -1,11 +1,15 @@
 import type { CSSProperties } from 'react';
 import { swatch } from '../format/swatch.ts';
 
-/** Variables con los colores de cada modo; el CSS elige, y la impresión usa siempre los claros. */
+/**
+ * Colores de una materia o un bloque, como variables para el CSS. Cada una lleva los dos modos, y vale la del modo de
+ * la zona donde se use, igual que los roles de `tokens.css`.
+ */
 export function paint(color: string): CSSProperties {
   const { light, dark } = swatch(color);
   return {
-    '--light-background': light.background, '--light-edge': light.edge, '--light-text': light.text,
-    '--dark-background': dark.background, '--dark-edge': dark.edge, '--dark-text': dark.text,
+    '--item-background': `light-dark(${light.background}, ${dark.background})`,
+    '--item-edge': `light-dark(${light.edge}, ${dark.edge})`,
+    '--item-text': `light-dark(${light.text}, ${dark.text})`,
   } as CSSProperties;
 }
