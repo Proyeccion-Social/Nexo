@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { usePlanner } from '../../state/context.ts';
 import { editable, openSchedule } from '../../state/planner.ts';
+import { stamp } from '../../state/visit.ts';
 import { crossfade } from '../../ui/crossfade.ts';
 import { toast } from '../../ui/Toast.tsx';
 
@@ -30,7 +31,7 @@ export function useAddress(opened: boolean): (id: number) => void {
 
   // La búsqueda se conserva. Se lee en el momento: pudo cambiar desde el último dibujo.
   const go = (to: number | null, replace: boolean): void => {
-    void navigate({ pathname: to === null ? '/planificador' : `/planificador/${to}`, search: window.location.search }, { replace });
+    void navigate({ pathname: to === null ? '/planificador' : `/planificador/${to}`, search: window.location.search }, { replace, state: { visit: stamp() } });
   };
 
   useEffect(() => {

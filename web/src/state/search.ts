@@ -5,6 +5,7 @@ import { offer } from './offer.ts';
 import { comparedPlan, planner } from './planner.ts';
 import { session } from './session.ts';
 import { createStore } from './store.ts';
+import { visit } from './visit.ts';
 
 /** Una búsqueda sin texto ni filtros. */
 export const NO_FILTERS: Search = { q: '', campusIds: [], studyPlanIds: [], fits: false, days: [], bands: [], types: [], teacher: '', group: '', faculties: [] };
@@ -239,6 +240,13 @@ export function applySearch(filters: Search): void {
 
 /** Cuentas a las que ya se les puso su carrera. Si la quitan, no se vuelve a poner hasta que recarguen. */
 const placed = new Set<string>();
+
+// Termina la visita: no queda nada para la siguiente persona, y lo que venga en camino se descarta.
+visit.subscribe(() => {
+  asked++;
+  placed.clear();
+  search.set({ ...NO_FILTERS, ...SAID, status: 'loading', results: [], searched: '', total: 0, groups: 0, next: null, more: 'idle', asking: false });
+});
 
 /**
  * Filtra por la carrera que se conoce, la de la cuenta o la que recuerda el navegador, salvo que ya haya otra elegida. Si no se

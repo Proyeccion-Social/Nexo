@@ -1,7 +1,9 @@
 import { api, renew, sessionExpired, token } from '../api/client.ts';
 import type { User } from '../api/types.ts';
+import { forgetCareer } from './career.ts';
 import { forgetAccountHistory } from './history.ts';
 import { createStore } from './store.ts';
+import { endVisit, forgetHere, movedOn, type Ending } from './visit.ts';
 
 /** `ready` es falso mientras se comprueba una sesión guardada. */
 export const session = createStore<{ ready: boolean; user: User | null }>({ ready: false, user: null });
@@ -57,19 +59,40 @@ export async function refreshUser(): Promise<void> {
 export async function deleteAccount(password: string): Promise<void> {
   await api.deleteAccount(password);
   token.clear();
-  endSession();
+  endSession('closed');
 }
 
-/** La sesión dejó de valer: se actualiza la vista y se olvida lo que se podía deshacer en la cuenta. */
-export function endSession(): void {
+/** Horario que se abrirá la próxima vez en este navegador. */
+export const CURRENT_KEY = 'nexo.currentSchedule';
+
+/**
+ * La sesión terminó: no queda nada de ella en la pantalla, en el navegador ni en la dirección (R186). Si en otra pestaña ya había
+ * terminado, lo guardado puede ser de quien ingresó después, y solo se limpia esta.
+ */
+export function endSession(ending: Ending): void {
+  if (!movedOn()) {
+    forgetCareer();
+    // Al vencer se conserva, para volver al mismo horario (R044).
+    if (ending === 'closed') localStorage.removeItem(CURRENT_KEY);
+    endVisit(ending);
+  }
+  leaveSession();
+}
+
+/** Deja la sesión solo en esta pestaña, sin tocar la que otra haya iniciado ni lo que guardó. */
+export function leaveSession(): void {
+  token.drop();
   session.set({ user: null });
   forgetAccountHistory();
+  forgetHere();
 }
 
 /** Cierra la sesión aquí y en el servidor. */
 export function logout(): void {
+  // La cookie ya sería de la sesión nueva: cerrarla dejaría afuera a quien ingresó en la otra pestaña.
+  if (movedOn()) return leaveSession();
   token.clear();
-  endSession();
+  endSession('closed');
   // Si no hay conexión, sin la marca este navegador no vuelve a usar la cookie.
   void api.logout().catch(() => {});
 }

@@ -22,10 +22,28 @@ export const moreCount = ({ days, bands, types, teacher, group, faculties }: Sea
 export const filterCount = (search: Search): number =>
   search.campusIds.length + search.studyPlanIds.length + (search.fits ? 1 : 0) + moreCount(search);
 
-/** «Semestre 3». Lo que no tiene semestre va al final de la lista, con su propio título. */
-export function sectionTitle(section: Section): string {
+export const PREVIOUS_PLANS = 'De planes anteriores';
+
+/**
+ * Título de la parte de la lista donde va una materia: «Semestre 3». Lo que no tiene semestre va al final, y de último lo que ya no está
+ * en el plan vigente (R177). null si la lista no se separa por semestres.
+ */
+export function sectionTitle({ section, outsidePlan }: { section: Section | null; outsidePlan?: boolean }): string | null {
+  if (section === null) return null;
+  if (outsidePlan) return PREVIOUS_PLANS;
   if (section === 'ELECTIVES') return 'Electivas';
   return section === 'UNPLACED' ? 'Sin semestre registrado' : `Semestre ${section}`;
+}
+
+/**
+ * Planes vigentes entre los que hay que elegir para ver los semestres (R177). Vacía si no se filtra por una sola carrera, o si esa
+ * carrera no tiene varios.
+ */
+export function plansToChoose(plans: StudyPlan[], studyPlanIds: number[]): StudyPlan[] {
+  const career = studyPlanIds.length === 1 && plans.find(({ id }) => id === studyPlanIds[0]);
+  if (!career || career.number !== null) return [];
+  const current = plans.filter(({ code, number, current }) => code === career.code && number !== null && current);
+  return current.length > 1 ? current.sort((a, b) => a.number! - b.number!) : [];
 }
 
 /**

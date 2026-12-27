@@ -4,10 +4,8 @@ import { changeGuest, guestOptions, guestSchedule, planOf } from '../guest/guest
 import { changedBlocks, type ActivityChange, type Content, type Operation } from '../guest/operations.ts';
 import { forgetHistory, history, record, stepsOf } from './history.ts';
 import { offer } from './offer.ts';
-import { session } from './session.ts';
+import { CURRENT_KEY, session } from './session.ts';
 import { createStore } from './store.ts';
-
-const CURRENT_KEY = 'nexo.currentSchedule';
 
 interface Planner {
   status: 'loading' | 'ready' | 'failed';

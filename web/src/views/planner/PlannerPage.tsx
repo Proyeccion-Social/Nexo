@@ -9,6 +9,7 @@ import { guestImport, openPlanner } from '../../state/guest-import.ts';
 import { addSubject } from '../../state/planner.ts';
 import { countingKey, followSchedule, runSearch } from '../../state/search.ts';
 import { useStore } from '../../state/store.ts';
+import { visit } from '../../state/visit.ts';
 import { Button } from '../../ui/Button.tsx';
 import { Dialog } from '../../ui/Dialog.tsx';
 import { Moving } from '../../ui/Moving.tsx';
@@ -43,6 +44,7 @@ export function PlannerPage() {
   const { status: loaded, error, schedule } = usePlanner();
   const wanted = useWantedSchedule();
   const [opened, setOpened] = useState(false);
+  const { turn } = useStore(visit);
   const saving = useStore(guestImport).status === 'saving';
   // Al llegar con otro horario en la dirección, no se muestra antes el que estaba abierto.
   const other = !opened && wanted !== undefined && schedule?.id !== wanted;
@@ -87,7 +89,8 @@ export function PlannerPage() {
       </div>
     );
   }
-  return <Planner onSchedule={openSchedule} />;
+  // Las materias abiertas y lo que se estaba escribiendo son de quien terminó su visita.
+  return <Planner key={turn} onSchedule={openSchedule} />;
 }
 
 /** Abre o cierra una materia. `shown` son las que se ven abiertas, que en pantallas angostas es solo una. La última queda al final. */

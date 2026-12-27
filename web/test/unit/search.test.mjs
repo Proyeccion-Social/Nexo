@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { fakeApi } from './browser-globals.mjs';
 import { api } from '../../src/api/client.ts';
 import { orderGroups } from '../../src/format/groupOrder.ts';
-import { cleanGroup, countText, filterCount, readSearch, sectionTitle, writeSearch } from '../../src/format/search.ts';
+import { cleanGroup, countText, filterCount, plansToChoose, readSearch, sectionTitle, writeSearch } from '../../src/format/search.ts';
 import { readCareer, rememberCareer } from '../../src/state/career.ts';
 import { offer } from '../../src/state/offer.ts';
 import { planner } from '../../src/state/planner.ts';
@@ -54,7 +54,8 @@ test('R163: cuántos filtros hay puestos y cuáles descartan grupos', () => {
 });
 
 test('R177 y R178: títulos y cuántos grupos sirven', () => {
-  assert.deepEqual([3, 'ELECTIVES', 'UNPLACED'].map(sectionTitle), ['Semestre 3', 'Electivas', 'Sin semestre registrado']);
+  assert.deepEqual([3, 'ELECTIVES', 'UNPLACED', null].map((section) => sectionTitle({ section })), ['Semestre 3', 'Electivas', 'Sin semestre registrado', null]);
+  assert.equal(sectionTitle({ section: 'UNPLACED', outsidePlan: true }), 'De planes anteriores');
   const text = (total, selectable, blockedBy = null, empty = false) => countText({ total, selectable, blockedBy }, empty);
   assert.equal(text(12, 3), '3 de 12 grupos te sirven');
   assert.equal(text(2, 1), '1 de 2 grupos te sirve');
@@ -224,4 +225,11 @@ test('R176: la carrera recordada se pone, pero manda la dirección', async () =>
   assert.deepEqual(await arrive('b', '?plan=015'), [12]);
   assert.deepEqual(await arrive('c', '?q=redes'), []);
   assert.equal(search.get().asking, false);
+});
+
+test('R177: hay que elegir plan solo con una carrera completa que tiene varios vigentes', () => {
+  const plan = (id, code, number, current = false) => ({ id, code, number, current });
+  const plans = [plan(1, '098', null), plan(2, '098', 315, true), plan(3, '098', 313, true), plan(4, '098', 200), plan(5, '020', null), plan(6, '020', 335, true), plan(7, '020', 205), plan(8, '105', null)];
+  assert.deepEqual(plansToChoose(plans, [1]).map(({ number }) => number), [313, 315]);
+  for (const ids of [[], [2], [5], [8], [1, 5], [99]]) assert.deepEqual(plansToChoose(plans, ids), [], String(ids));
 });

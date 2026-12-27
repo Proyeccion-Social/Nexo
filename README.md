@@ -181,7 +181,7 @@ La especificación completa está en Swagger, en `http://localhost:3000/api`.
 { "semester": { "code": "2026-1" }, "totals": { "subjects": 77, "groups": 623 }, "nextCursor": "…", "items": [] }
 ```
 
-`items` son las asignaturas con solo los grupos que cumplen; `totals` cuenta toda la búsqueda, no la página. Para seguir, se repite la URL añadiendo `cursor=<nextCursor>`; en la última página llega `null`. Un cursor de otros filtros o de otro semestre responde `400`. Con un solo plan, `section` dice en qué parte va cada una: su semestre, `ELECTIVES` o `UNPLACED`.
+`items` son las asignaturas con solo los grupos que cumplen; `totals` cuenta toda la búsqueda, no la página. Para seguir, se repite la URL añadiendo `cursor=<nextCursor>`; en la última página llega `null`. Un cursor de otros filtros o de otro semestre responde `400`. Con un solo plan, `section` dice en qué parte va cada una: su semestre, `ELECTIVES` o `UNPLACED`. `outsidePlan` es `true` si solo está en otros planes de la carrera y no en el vigente; esas van de últimas.
 
 | Parámetro | Valor |
 | --- | --- |

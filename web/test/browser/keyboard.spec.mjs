@@ -106,6 +106,8 @@ test('R057: crear la cuenta, solo con teclado', async ({ page, request, allowed 
   await page.goto('/planificador');
   await tabTo(page, page.getByRole('banner').getByRole('button', { name: 'Crear cuenta' }));
   await page.keyboard.press('Enter');
+  // «Fin» recorre el texto solo cuando ya tiene el foco, que llega al abrirse la ventana.
+  await expect(page.getByRole('region', { name: 'Términos y condiciones de uso' })).toBeFocused();
   await page.keyboard.press('End');
   const accept = page.getByRole('checkbox');
   await expect(accept).toBeEnabled();

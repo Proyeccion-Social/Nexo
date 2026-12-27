@@ -11,7 +11,8 @@
  * - `elective_type` y `level`: null si no se conocen o los planes no coinciden.
  * - `types`: todos los tipos que tiene en los planes pedidos.
  * - `sources`: los planes de los que salen esos datos.
- * - `position`: el orden por plan guía. El semestre; 100, electivas; 200, sin semestre; 300, fuera del guía. 0 sin guía.
+ * - `position`: el orden por plan guía. El semestre; 100, electivas; 200, sin semestre; 250, en ningún plan con número; 300, solo en
+ *   otros planes con número. 0 sin guía.
  *
  * @param ids expresión SQL de tipo `bigint[]` con los planes o carreras. Los que no existen no traen nada.
  * @param subjects condición opcional sobre `ps.subject_id`, para no leer el plan completo.
@@ -42,11 +43,11 @@ export function planMembers(ids: string, subjects = 'TRUE'): string {
           THEN min(level) FILTER (WHERE counts) END AS level,
         array_agg(elective_type) FILTER (WHERE votes) AS types,
         array_agg(study_plan_id) FILTER (WHERE counts) AS sources,
-        CASE WHEN (SELECT id FROM guide) IS NULL THEN 0 WHEN NOT bool_or(guides) THEN 300
+        CASE WHEN (SELECT id FROM guide) IS NULL THEN 0 WHEN NOT bool_or(guides) THEN CASE WHEN bool_or(numbered) THEN 300 ELSE 250 END
           ELSE min(CASE WHEN own_type IN ('INTRINSECA', 'EXTRINSECA') THEN 100 ELSE coalesce(level, 200) END) FILTER (WHERE guides)
         END::int AS position
       FROM heard GROUP BY subject_id)`;
 }
 
-/** Mayor `position` que devuelve `planMembers`. */
+/** Mayor `position` que devuelve `planMembers`: la de lo que solo está en otros planes de la carrera. */
 export const LAST_POSITION = 300;

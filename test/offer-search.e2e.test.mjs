@@ -209,6 +209,31 @@ test('R177: cada materia dice su semestre, si es electiva o si no tiene semestre
   }
 });
 
+test('R033: lo que solo está en otros planes de la carrera va al final y se distingue de lo que no tiene semestre', async () => {
+  const add = (number, current) => id("INSERT INTO study_plans (code, name, faculty, number, is_current) VALUES ('020', 'Sistemas', 'Ingeniería', $1, $2) RETURNING id", [number, current]);
+  const [now, before] = [await add(335, true), await add(205, false)];
+  const put = (planId, code, type, level) => sql.query('INSERT INTO plan_subjects (study_plan_id, subject_id, elective_type, level) SELECT $1, id, $3, $4 FROM subjects WHERE internal_code = $2', [planId, code, type, level]);
+  await put(now, 'S01', 'NINGUNA', 1);
+  await put(now, 'S02', 'INTRINSECA', 5);
+  await put(now, 'S03', null, null);
+  await put(before, 'S01', 'NINGUNA', 2);
+  await put(before, 'S06', 'NINGUNA', 2);
+  const rows = async (query) => (await walk(`studyPlanId=${query}`, 2)).flatMap((page) => page.items).map((i) => [i.internalCode, i.section, i.outsidePlan]);
+  try {
+    // La S04 la ofrece la carrera y no está en ningún plan: no es de planes anteriores.
+    assert.deepEqual(await rows(plan['020']), [['S01', 1, false], ['S02', 'ELECTIVES', false], ['S03', 'UNPLACED', false], ['S04', 'UNPLACED', false], ['S06', 'UNPLACED', true]]);
+    assert.deepEqual(await rows(`${plan['020']}&q=bases`), [['S06', 'UNPLACED', true]], 'se encuentra al buscarla');
+    for (const query of [now, before, `${plan['020']},${plan['015']}`]) assert.ok((await rows(query)).every(([, , outside]) => outside === false), String(query));
+    for (const current of [true, false]) {
+      await sql.query('UPDATE study_plans SET is_current = $2 WHERE id = ANY($1)', [[now, before], current]);
+      const all = await rows(plan['020']);
+      assert.ok(all.length === 5 && all.every(([, section, outside]) => section === null && outside === false), current ? 'varios vigentes' : 'ninguno vigente');
+    }
+  } finally {
+    await sql.query('DELETE FROM study_plans WHERE id = ANY($1)', [[now, before]]);
+  }
+});
+
 test('R177: un plan sin semestres registrados sale por nombre, también con electivas, y sus páginas no repiten nada', async () => {
   const planId = await id("INSERT INTO study_plans (code, name, faculty, number) VALUES ('020', 'Sistemas', 'Ingeniería', 500) RETURNING id");
   await sql.query(`INSERT INTO plan_subjects (study_plan_id, subject_id, elective_type) SELECT $1, id, CASE internal_code WHEN 'S01' THEN 'NINGUNA' ELSE 'INTRINSECA' END

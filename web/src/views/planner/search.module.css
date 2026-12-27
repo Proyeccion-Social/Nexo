@@ -62,11 +62,14 @@
 .tag:hover { background: var(--tint); color: var(--link); }
 .dropped:empty { display: none; }
 .section { margin-top: 10px; font-size: var(--size-text); line-height: 20px; }
+.section small { display: block; color: var(--text-muted); font-size: var(--size-small); line-height: 18px; font-weight: 400; }
 .end { display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--text-muted); font-size: var(--size-small); line-height: 18px; }
 .end:empty { display: none; }
 
 /* «¿Qué estudias?» va antes del buscador, por fuera de lo que lo acompaña al desplazar. */
-.question { display: flex; flex-direction: column; gap: 6px; margin: 12px 16px 0; padding: 12px; border-radius: var(--radius); background: var(--tint-strong); font-size: var(--size-small); line-height: 18px; }
+.question, .several { display: flex; flex-flow: column; gap: 6px; margin: 12px 16px 0; padding: 12px; border-radius: var(--radius); background: var(--tint-strong); font-size: var(--size-small); line-height: 18px; }
+.several { flex-flow: wrap; gap: 8px; margin: 0; }
+.several p { flex: 1 0 100%; }
 .question > div:first-child { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .question label { font-size: var(--size-name); line-height: 20px; font-weight: 600; }
 .muted { color: var(--text-muted); font-size: var(--size-text); line-height: 20px; }

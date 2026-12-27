@@ -88,6 +88,55 @@ test.describe('R177: la lista', () => {
     await expect(page.getByRole('heading', { name: /^(Semestre \d|Electivas|Sin semestre)/ })).toHaveCount(0);
   });
 
+  test('lo que solo está en planes anteriores va aparte, al final, también si llega en otra página', async ({ page }) => {
+    // La oferta de prueba no trae ninguna: se marcan las cinco últimas de la carrera. Con las de verdad lo prueba demo.e2e.test.mjs.
+    const old = new Set();
+    await page.route('**/catalog/subjects?*', async (route) => {
+      const answer = await (await route.fetch()).json();
+      if (!answer.nextCursor) for (const { id } of answer.items.slice(-5)) old.add(id);
+      await route.fulfill({ json: { ...answer, items: answer.items.map((item) => (old.has(item.id) ? { ...item, section: 'UNPLACED', outsidePlan: true } : item)) } });
+    });
+    await page.goto('/planificador?plan=020');
+    await expect(results(page).first()).toBeVisible();
+    await wheel(page, 6000);
+    await expect(page.getByText(/^Eso es todo/)).toBeAttached();
+    const title = page.getByRole('heading', { level: 3, name: /^De planes anteriores/ });
+    await expect(title).toHaveText('De planes anterioresNo están en el plan vigente');
+    const after = await title.evaluate((heading) => [...document.querySelectorAll('[role=tabpanel] article')].filter((card) => heading.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).length);
+    expect(after).toBe(old.size);
+    expect(after).toBeGreaterThan(0);
+    await expectAccessible(page);
+  });
+
+  for (const [width, height] of [[360, 740], [1366, 768]]) {
+    test(`a ${width} px, una carrera con varios planes vigentes sale por nombre y ofrece elegir uno`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      let career;
+      await page.route('**/catalog/study-plans', async (route) => {
+        const plans = await (await route.fetch()).json();
+        career = plans.find(({ code, number }) => code === '020' && number === null).id;
+        await route.fulfill({ json: plans.map((plan) => ({ ...plan, current: plan.code === '020' && plan.number !== null })) });
+      });
+      // Con varios vigentes el servidor no separa por semestres: lo prueba offer-search.e2e.test.mjs.
+      await page.route('**/catalog/subjects?*', async (route) => {
+        const answer = await (await route.fetch()).json();
+        const whole = new URL(route.request().url()).searchParams.get('studyPlanId') === String(career);
+        await route.fulfill({ json: whole ? { ...answer, items: answer.items.map((item) => ({ ...item, section: null })) } : answer });
+      });
+      await page.goto('/planificador?plan=020');
+      const notice = page.getByRole('group', { name: 'Planes vigentes' });
+      await openSearch(page);
+      await expect(notice).toContainText('Esta carrera tiene 2 planes vigentes. Elige el tuyo');
+      await expect(notice.getByRole('button')).toHaveText(['Plan 205', 'Plan 335']);
+      await expect(page.getByRole('heading', { name: /^Semestre \d/ })).toHaveCount(0);
+      await expectAccessible(page);
+      await notice.getByRole('button', { name: 'Plan 335' }).click();
+      await expect(notice).toHaveCount(0);
+      await expect(page.getByRole('heading', { name: 'Semestre 1', exact: true })).toBeVisible();
+      await expect(page.getByRole('searchbox', { name: 'Buscar materias' })).toBeFocused();
+    });
+  }
+
   test('acercarse al final carga una página, no varias; con seiscientas cargadas, abrir una responde en 200 ms o menos', async ({ page, request }) => {
     // La primera página del servidor, repetida veinte veces con otros ids. Las cantidades de cada materia no cambian.
     let first;

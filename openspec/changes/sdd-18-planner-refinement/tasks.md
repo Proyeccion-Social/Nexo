@@ -4,13 +4,13 @@ Proyección de `sdd/wip/18-planner-refinement/tasks/tasks.json`; el JSON es la f
 
 ## 1. Errores
 
-- [ ] 1.1 T001, Medir el punto de partida (D269, D270): Medir la base sin cambios y sin nada más corriendo: tres corridas de la prueba de R058, el peso de la carga inicial y la semana de R081 en sus tamaños. Dejar anotados los números con los que se compara cada bloque. Requisitos: R058.
-- [ ] 1.2 T002, La flecha responde (D248): La flecha de la ficha deja pasar el clic. Revisar una por una las de carrera, sede, plan, facultad, «Más filtros», menú de horarios y grupos que no cumplen los filtros. Requisitos: R036, R163, R182.
-- [ ] 1.3 T003, Avisos de 6 segundos (D249): Reloj propio en ui/Toast.tsx con entero, desvaneciéndose y detenido. Quitar LONG_MS. Actualizar la tabla de esperas de la guía visual. Requisitos: R161.
-- [ ] 1.4 T004, Terminar una sesión no deja rastro (D250): state/visit.ts y un solo camino para salir, vencer y eliminar la cuenta. Marca en cada paso del historial, aviso a las otras pestañas y contenido del planificador nuevo por visita. Requisitos: R186, R176, R182.
-- [ ] 1.5 T005, El servidor separa lo que está en otros planes (D251): planMembers distingue 250 y 300, y la búsqueda suma outsidePlan sin cambiar section. Documentarlo en el README y en la descripción de la API. Requisitos: R033.
-- [ ] 1.6 T006, Semestres solo del plan vigente (D251): Sección «De planes anteriores» con su explicación, y aviso con un botón por plan cuando la carrera tiene varios vigentes. Requisitos: R177.
-- [ ] 1.7 T007, La demo con los planes reales de Sistemas (D252): scripts/lib/demo-catalog.mjs con los planes 205, 325 y 335 de los CSV y oferta ficticia. demo.mjs arma el horario por código. La base de las demás pruebas no cambia. Requisitos: R143.
+- [x] 1.1 T001, Medir el punto de partida (D269, D270): Medir la base sin cambios y sin nada más corriendo: tres corridas de la prueba de R058, el peso de la carga inicial y la semana de R081 en sus tamaños. Dejar anotados los números con los que se compara cada bloque. Requisitos: R058.
+- [x] 1.2 T002, La flecha responde (D248): La flecha de la ficha deja pasar el clic. Revisar una por una las de carrera, sede, plan, facultad, «Más filtros», menú de horarios y grupos que no cumplen los filtros. Requisitos: R036, R163, R182.
+- [x] 1.3 T003, Avisos de 6 segundos (D249): Reloj propio en ui/Toast.tsx con entero, desvaneciéndose y detenido. Quitar LONG_MS. Actualizar la tabla de esperas de la guía visual. Requisitos: R161.
+- [x] 1.4 T004, Terminar una sesión no deja rastro (D250): state/visit.ts y un solo camino para salir, vencer y eliminar la cuenta. Marca en cada paso del historial, aviso a las otras pestañas y contenido del planificador nuevo por visita. Requisitos: R186, R176, R182.
+- [x] 1.5 T005, El servidor separa lo que está en otros planes (D251): planMembers distingue 250 y 300, y la búsqueda suma outsidePlan sin cambiar section. Documentarlo en el README y en la descripción de la API. Requisitos: R033.
+- [x] 1.6 T006, Semestres solo del plan vigente (D251): Sección «De planes anteriores» con su explicación, y aviso con un botón por plan cuando la carrera tiene varios vigentes. Requisitos: R177.
+- [x] 1.7 T007, La demo con los planes reales de Sistemas (D252): scripts/lib/demo-catalog.mjs con los planes 205, 325 y 335 de los CSV y oferta ficticia. demo.mjs arma el horario por código. La base de las demás pruebas no cambia. Requisitos: R143.
 
 ## 2. Tarjetas y textos
 

@@ -1,12 +1,12 @@
 import { Fragment, memo, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { PAGE_SIZE } from '../../api/client.ts';
 import type { Schedule, SlotTime } from '../../api/types.ts';
-import { filterCount, sectionTitle } from '../../format/search.ts';
+import { filterCount, plansToChoose, PREVIOUS_PLANS, sectionTitle } from '../../format/search.ts';
 import { scheduleSubjects, type ScheduleSubject } from '../../format/subjects.ts';
 import { plural } from '../../format/text.ts';
 import { scheduleSlots } from '../../format/week.ts';
 import { useOffer, useSearch } from '../../state/context.ts';
-import { clearFilters, filtersGroups, runSearch } from '../../state/search.ts';
+import { clearFilters, filterByPlan, filtersGroups, runSearch } from '../../state/search.ts';
 import { Button, TextButton } from '../../ui/Button.tsx';
 import { classes } from '../../ui/classes.ts';
 import { Moving } from '../../ui/Moving.tsx';
@@ -36,9 +36,9 @@ interface SearchPaneProps {
  * de vista. Quien la usa le pone alrededor lo que se desplaza, con `data-scroller`.
  */
 export const SearchPane = memo(function SearchPane({ schedule, open, options, called }: SearchPaneProps) {
-  const { semester } = useOffer();
+  const { semester, plans } = useOffer();
   const search = useSearch();
-  const { status, results, round, searched, total, groups, droppedTypes } = search;
+  const { status, results, round, searched, total, groups, droppedTypes, studyPlanIds } = search;
   const input = useRef<HTMLInputElement>(null);
   useLayoutEffect(() => { if (called) input.current!.focus({ preventScroll: true }); }, [called]);
   const [filters, setFilters] = useState(false);
@@ -51,6 +51,7 @@ export const SearchPane = memo(function SearchPane({ schedule, open, options, ca
   // Lo que ocupa el horario sin cada materia abierta, para señalar qué clases de sus grupos se cruzan.
   const taken = useMemo(() => new Map(open.map((id) => [id, schedule
     ? scheduleSlots({ entries: schedule.entries.filter(({ subject }) => subject.id !== id), blocks: schedule.blocks }) : NOTHING])), [open, schedule]);
+  const several = useMemo(() => plansToChoose(plans, studyPlanIds), [plans, studyPlanIds]);
   const none = status === 'ready' && results.length === 0;
   // Al cargar más, lo que cambia aquí es lo que anuncia un lector de pantalla.
   const seen = total > results.length ? ` Se muestran ${results.length}.` : total > PAGE_SIZE ? ' Se muestran todas.' : '';
@@ -78,13 +79,22 @@ export const SearchPane = memo(function SearchPane({ schedule, open, options, ca
           {filtered && <Button onClick={() => { clearFilters(); input.current!.focus({ preventScroll: true }); }}>Quitar los filtros</Button>}
         </div>
       )}
+      {several.length > 0 && (
+        <div className={styles.several} role="group" aria-label="Planes vigentes" data-motion="card">
+          <p>Esta carrera tiene {several.length} planes vigentes. Elige el tuyo para ver las materias por semestre.</p>
+          {several.map(({ id, number }) => (
+            <Button key={id} onClick={() => { filterByPlan([id]); input.current!.focus({ preventScroll: true }); }}>Plan {number}</Button>
+          ))}
+        </div>
+      )}
       {!schedule && <p className={styles.muted} data-motion="box">Crea un horario para poder agregar materias.</p>}
       {results.map((subject, index) => {
         const opened = open.includes(subject.id);
-        const { section } = subject;
+        const title = sectionTitle(subject);
+        const starts = title !== null && (index === 0 || title !== sectionTitle(results[index - 1]));
         return (
           <Fragment key={subject.id}>
-            {section !== null && section !== results[index - 1]?.section && <h3 className={styles.section} data-motion="box">{sectionTitle(section)}</h3>}
+            {starts && <h3 className={styles.section} data-motion="box">{title}{title === PREVIOUS_PLANS && <small>No están en el plan vigente</small>}</h3>}
             <FoundCard subject={subject} mine={mine.get(subject.id) ?? null} query={searched} open={opened} idle={!schedule} empty={empty}
               round={round} folding={folding} options={(opened && options.get(subject.id)) || WAITING} taken={taken.get(subject.id) ?? NOTHING} />
           </Fragment>

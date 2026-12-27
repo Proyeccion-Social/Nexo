@@ -228,8 +228,9 @@ El movimiento explica qué cambió. No adorna.
 | --- | --- | --- |
 | `PATIENCE_MS` | `300ms` | Lo que tarda en salir «Cargando…» o «Buscando…», para que lo rápido no parpadee |
 | `PAUSE_MS` | `800ms` | Pausa al escribir una nota antes de guardarla |
-| `NOTICE_MS` | `4000ms` | Lo que dura un aviso |
-| `LONG_MS` | `9000ms` | Lo que dura el aviso de un problema, o el que ofrece deshacer |
+| `NOTICE_MS` | `6000ms` | Lo que dura entero un aviso, sea cual sea |
+| `FADE_MS` | `600ms` | Lo que tarda en desvanecerse después. Con movimiento reducido se quita de una vez |
+| `LEAST_MS` | `2000ms` | Lo mínimo que le queda al retirar el cursor o el foco. Mientras están encima no avanza |
 
 ## Redacción
 

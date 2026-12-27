@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 1,
+  "revision": 8,
   "plan_revision": 1,
   "tasks": [
     {
@@ -15,9 +15,17 @@
         "Quedan anotadas las medianas de las cuatro acciones, la tarea más larga, el peso y la letra de cada tamaño de R081.",
         "Todas las pruebas pasan sobre la base, o queda anotado cuáles no y por qué. R058 falla hoy en este equipo."
       ],
-      "status": "pending",
-      "evidence": [],
-      "history": [],
+      "status": "done",
+      "evidence": [
+        "Base f44fc93: 490 pruebas de navegador en verde y 2 omitidas. R058 en este equipo, tres corridas más una de calentamiento: agregar 285 a 352 ms, abrir 236 a 280, cambiar 271 a 289, cerrar 172 a 187; tarea más larga 137 ms. Peso 188,6 KB. Semana: 0 oculta y 0 cortada en los seis tamaños, con letra de 12 a 13 px (real) y 9 a 13 (cargada)."
+      ],
+      "history": [
+        {
+          "at": "2026-12-27T18:44:01Z",
+          "event": "done",
+          "detail": "Base f44fc93: 490 pruebas de navegador en verde y 2 omitidas. R058 en este equipo, tres corridas más una de calentamiento: agregar 285 a 352 ms, abrir 236 a 280, cambiar 271 a 289, cerrar 172 a 187; tarea más larga 137 ms. Peso 188,6 KB. Semana: 0 oculta y 0 cortada en los seis tamaños, con letra de 12 a 13 px (real) y 9 a 13 (cargada)."
+        }
+      ],
       "block": 1
     },
     {
@@ -36,9 +44,17 @@
         "La prueba hace clic con el ratón en el centro de cada flecha: abre y cierra lo mismo que su nombre. La de la ficha falla con el código de hoy.",
         "Los botones de adentro de la ficha siguen haciendo solo lo suyo."
       ],
-      "status": "pending",
-      "evidence": [],
-      "history": [],
+      "status": "done",
+      "evidence": [
+        "cards.module.css: el svg deja pasar el clic. arrows.spec.mjs: ficha (390 y 1366 px), carrera, plan, sede, más filtros, facultad, grupos plegados y menú de horarios."
+      ],
+      "history": [
+        {
+          "at": "2026-12-27T19:05:31Z",
+          "event": "done",
+          "detail": "cards.module.css: el svg deja pasar el clic. arrows.spec.mjs: ficha (390 y 1366 px), carrera, plan, sede, más filtros, facultad, grupos plegados y menú de horarios."
+        }
+      ],
       "block": 1
     },
     {
@@ -56,9 +72,17 @@
         "Con el cursor o el foco se detiene 10 s o más. Si ya se desvanecía, vuelve entero y su botón funciona. Al retirarse le quedan 2 s o más.",
         "Con movimiento reducido dura lo mismo y se quita de una vez. axe sin faltas."
       ],
-      "status": "pending",
-      "evidence": [],
-      "history": [],
+      "status": "done",
+      "evidence": [
+        "Toast.tsx: reloj propio de 6 s, 0,6 s de desvanecido y 2 s mínimos al retirarse. toasts.spec.mjs: 7 casos con el reloj controlado, y guía visual al día."
+      ],
+      "history": [
+        {
+          "at": "2026-12-27T19:05:31Z",
+          "event": "done",
+          "detail": "Toast.tsx: reloj propio de 6 s, 0,6 s de desvanecido y 2 s mínimos al retirarse. toasts.spec.mjs: 7 casos con el reloj controlado, y guía visual al día."
+        }
+      ],
       "block": 1
     },
     {
@@ -82,9 +106,17 @@
         "Una respuesta de la búsqueda que llega después de salir se descarta.",
         "Una pestaña vieja descubre que su sesión venció cuando en otra ya se ingresó de nuevo, con otra persona y con la misma: la sesión nueva sigue, y su búsqueda, su carrera y su horario recordado no cambian."
       ],
-      "status": "pending",
-      "evidence": [],
-      "history": [],
+      "status": "done",
+      "evidence": [
+        "state/visit.ts y un solo camino para salir, vencer y eliminar. visit.spec.mjs (9) y visit.test.mjs (9), con la pestaña vieja: otra persona, la misma, cerrar y eliminar la cuenta desde ella."
+      ],
+      "history": [
+        {
+          "at": "2026-12-27T19:05:31Z",
+          "event": "done",
+          "detail": "state/visit.ts y un solo camino para salir, vencer y eliminar. visit.spec.mjs (9) y visit.test.mjs (9), con la pestaña vieja: otra persona, la misma, cerrar y eliminar la cuenta desde ella."
+        }
+      ],
       "block": 1
     },
     {
@@ -103,9 +135,17 @@
         "offer-search-compat y plan-members pasan sin cambiar lo que esperan de section.",
         "La consulta sigue en menos de 300 ms con la oferta del tamaño real."
       ],
-      "status": "pending",
-      "evidence": [],
-      "history": [],
+      "status": "done",
+      "evidence": [
+        "planMembers separa 250 y 300; la búsqueda suma outsidePlan. Casos nuevos en offer-search.e2e. plan-members.e2e: cambia solo el orden de lo que está en otros planes, por R033."
+      ],
+      "history": [
+        {
+          "at": "2026-12-27T19:05:31Z",
+          "event": "done",
+          "detail": "planMembers separa 250 y 300; la búsqueda suma outsidePlan. Casos nuevos en offer-search.e2e. plan-members.e2e: cambia solo el orden de lo que está en otros planes, por R033."
+        }
+      ],
       "block": 1
     },
     {
@@ -123,9 +163,17 @@
         "Con tres planes vigentes sale por nombre y con el aviso; al elegir uno, sale por semestre. Sin plan vigente sale por nombre y sin aviso.",
         "Los títulos se mantienen al cargar más páginas."
       ],
-      "status": "pending",
-      "evidence": [],
-      "history": [],
+      "status": "done",
+      "evidence": [
+        "SearchPane: «De planes anteriores» y aviso con un botón por plan. results.spec.mjs y search.test.mjs."
+      ],
+      "history": [
+        {
+          "at": "2026-12-27T19:05:31Z",
+          "event": "done",
+          "detail": "SearchPane: «De planes anteriores» y aviso con un botón por plan. results.spec.mjs y search.test.mjs."
+        }
+      ],
       "block": 1
     },
     {
@@ -146,9 +194,17 @@
         "La demo no se conecta a ninguna base configurada, como hoy.",
         "Medida del bloque 1: ninguna de las cuatro acciones de R058 tiene una mediana más de 10 ms peor que la base, medida en la misma sesión; la carga inicial no pasa de 189,6 KB. Si algo no cumple, se corrige antes del bloque siguiente."
       ],
-      "status": "pending",
-      "evidence": [],
-      "history": [],
+      "status": "done",
+      "evidence": [
+        "scripts/lib/demo-catalog.mjs con los planes 205, 325 y 335. demo.e2e compara cada semestre con plan-020-335.csv."
+      ],
+      "history": [
+        {
+          "at": "2026-12-27T19:05:32Z",
+          "event": "done",
+          "detail": "scripts/lib/demo-catalog.mjs con los planes 205, 325 y 335. demo.e2e compara cada semestre con plan-020-335.csv."
+        }
+      ],
       "block": 1
     },
     {
