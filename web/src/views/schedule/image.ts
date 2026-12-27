@@ -1,4 +1,5 @@
 import type { Schedule } from '../../api/types.ts';
+import { SGA } from '../../format/sga.ts';
 import { calendarItems, type CalendarItem } from '../../format/items.ts';
 import { swatch } from '../../format/swatch.ts';
 import { DAYS, hour, hourRange } from '../../format/text.ts';
@@ -139,7 +140,7 @@ export function drawSchedule(schedule: Schedule, mode: Theme): HTMLCanvasElement
     }
     context.restore();
   }
-  write('Nexo no es un sistema oficial. Confirma la información en el SGA.', 20, end + 38, TEXT, roles['text-muted']);
+  write(`Nexo no es un sistema oficial. Confirma la información en el ${SGA}.`, 20, end + 38, TEXT, roles['text-muted']);
   return canvas;
 }
 

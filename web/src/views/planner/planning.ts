@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
-import type { Group, Subject } from '../../api/types.ts';
+import type { Conflict, Group, Subject } from '../../api/types.ts';
 import type { Activity } from '../../format/activity.ts';
 
 /** Grupo que se quiere ver en el horario antes de elegirlo. `reason` dice por qué no se puede elegir; null si se puede. */
@@ -7,6 +7,8 @@ export interface Tryout {
   subject: Subject;
   group: Group;
   reason: string | null;
+  /** Con qué se cruza, si es por eso. */
+  conflicts: Conflict[];
 }
 
 /**

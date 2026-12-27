@@ -28,7 +28,13 @@
 .inside { color: var(--link); font-weight: 600; }
 /* Va con la materia abierta, en lugar del resumen de su grupo. */
 .release { color: var(--text-muted); }
-.foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; align-self: stretch; margin: 0 -10px -5px 0; }
+/* Lo que se compara de un vistazo: los números van grandes, y lo que cuentan, en la letra de la ficha. */
+.facts { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; min-width: 0; color: var(--text-soft); line-height: 24px; }
+.facts b { color: var(--text); font-size: var(--size-section); font-weight: 700; }
+.unknown { visibility: hidden; }
+.fit { min-height: 18px; color: var(--text-muted); }
+.fit b, .fit.without { color: var(--text); font-weight: 600; }
+.foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; align-self: stretch; margin: 0 -10px 0 0; }
 .foot button { flex: none; gap: 4px; min-height: 28px; padding: 0 10px; font-size: var(--size-small); }
 
 /* Grupos: una tarjeta por cada uno, en las columnas que quepan. */
@@ -72,11 +78,17 @@
 .report { display: flex; align-items: flex-start; gap: 6px; font-weight: 600; }
 @media (hover: hover) {
   .option:hover { border-color: var(--primary); background: var(--tint); }
-  .blocked:hover { border-color: var(--danger); background: var(--surface); }
+  .blocked:hover { border-color: var(--border); background: var(--surface); }
 }
 .optionHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; }
 .optionHead b { font-size: var(--size-name); line-height: 22px; font-weight: 600; }
-.reason { color: var(--danger); font-weight: 500; }
+.reason { font-weight: 500; }
+/* Con qué se cruza: un renglón por materia. El color acompaña al nombre; el de error es solo de la marca «Se cruza». */
+.crossings { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: var(--size-small); line-height: 18px; }
+.crossings li { display: grid; grid-template-columns: 12px minmax(0, 1fr); gap: 0 8px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.crossings li > span:first-child { width: 12px; height: 12px; margin-top: 3px; border-radius: 50%; }
+.crossings b { font-weight: 600; }
+.option .crossings { padding: 6px 12px 2px; }
 .action { display: flex; align-items: center; gap: 6px; color: var(--link); font-size: var(--size-text); line-height: 20px; font-weight: 600; }
 
 /* En la columna los grupos van más juntos, para que el primero se vea completo al lado del calendario. */
@@ -87,7 +99,7 @@
 }
 /* En pantallas angostas se toca con el dedo: todo mide 44 px. */
 @media (max-width: 1023px) {
-  .foot:has(button) { margin-bottom: -9px; }
+  .foot:has(button) { margin-block: -6px; }
   .foot button, .rest, .quickToggle { min-height: 44px; }
   .wrong { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; padding-bottom: 0; }
   .wrong button, .release button, .problem button { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; }

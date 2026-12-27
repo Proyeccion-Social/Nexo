@@ -127,7 +127,7 @@ test('R179: los prerrequisitos salen con un plan elegido, dicen de cuál son, y 
   await page.keyboard.press('Escape');
   await openDetails(page, NAME);
   await expect(details(page).getByRole('heading', { name: 'Prerrequisitos' })).toBeVisible();
-  await expect(details(page)).toContainText('1002 · Programación Básica');
+  await expect(details(page)).toContainText('Programación Básica');
   await expect(details(page)).toContainText('020 · Carrera de prueba, plan 300');
   await expect(details(page)).toContainText('Nexo no comprueba si ya los aprobaste.');
 });

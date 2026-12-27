@@ -3,9 +3,8 @@ import { memo, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import type { OfferedSubject, SlotTime } from '../../api/types.ts';
 import type { Activity } from '../../format/activity.ts';
 import { hoursSummary, teachersOf } from '../../format/groupCard.ts';
-import { countText } from '../../format/search.ts';
+import { fitText } from '../../format/search.ts';
 import type { ScheduleSubject } from '../../format/subjects.ts';
-import { creditsText } from '../../format/text.ts';
 import { useSearch } from '../../state/context.ts';
 import { prerequisitesOf } from '../../state/prerequisites.ts';
 import { Button, TextButton } from '../../ui/Button.tsx';
@@ -61,8 +60,41 @@ function Card({ name, open, onToggle, waiting, called, color, children, groups, 
   );
 }
 
+/** Un número grande y lo que cuenta. */
+const Fact = ({ count, one }: { count?: number; one: string }) => <span className={count === undefined ? styles.unknown : ''}><b>{count ?? 0}</b> {count === 1 ? one : `${one}s`}</span>;
+
+interface FactsProps {
+  /** Cómo distinguirla de otra que se llama igual. */
+  told?: string;
+  credits: number;
+  /** Sin definir si todavía no se sabe: entonces guarda el lugar. */
+  groups?: number;
+  children: ReactNode;
+}
+
+/** Lo que se ve de una materia sin abrirla, igual en la búsqueda y en «Mis materias»: créditos y grupos. `children` es su botón. */
+function Facts({ told, credits, groups, children }: FactsProps) {
+  return (
+    <>
+      {told && <p className={styles.muted}>{told}</p>}
+      <div className={styles.foot}>
+        <p className={styles.facts}>
+          {credits > 0 ? <Fact count={credits} one="crédito" /> : <span>Créditos sin registrar</span>}
+          <span aria-hidden="true">·</span>
+          <Fact count={groups} one="grupo" />
+        </p>
+        {children}
+      </div>
+    </>
+  );
+}
+
 interface MineProps {
   item: ScheduleSubject;
+  /** Cuántos grupos tiene y cuántos sirven. Sin definir mientras se cuentan. */
+  groups?: number;
+  fit?: string | null;
+  told?: string;
   open: boolean;
   options: Options;
   taken: SlotTime[];
@@ -71,25 +103,23 @@ interface MineProps {
 }
 
 /** Materia del horario, con grupo o sin él. */
-export const MineCard = memo(function MineCard({ item, open, options, taken, used, called }: MineProps) {
+export const MineCard = memo(function MineCard({ item, groups, fit, told, open, options, taken, used, called }: MineProps) {
   const { toggleMine, removeSubject, recolorSubject, releaseGroup } = usePlanning();
   const { subject, color, group } = item;
-  const codes = [subject.internalCode, subject.sniesCode].filter(Boolean).join(' / ');
   return (
     <Card name={subject.name} open={open} onToggle={() => toggleMine(subject.id)} waiting={options.status === 'loading'} called={called}
       color={<ColorButton name={subject.name} color={color} used={used} onTry={tryColor(subjectKey(subject.id))} onPick={(next) => recolorSubject(subject, next)} />}
       groups={() => <GroupCards subject={subject} options={options} chosenId={group?.id ?? null} taken={taken} />}>
+      <Facts told={told} credits={subject.credits} groups={groups}>
+        <Button variant="quiet" aria-label={`Quitar ${subject.name}`} onClick={() => removeSubject(subject)}>Quitar</Button>
+      </Facts>
       {group ? (
         <div className={styles.now}>
           <p>Grupo {group.code} · {teachersOf(group)}</p>
           {hoursSummary(group.sessions).map((line) => <p key={line}>{line}</p>)}
         </div>
-      ) : <p className={styles.without}>Sin grupo</p>}
+      ) : <p className={styles.fit}><b>Sin grupo</b>{fit && ` · ${fit}`}</p>}
       <ElectiveTag type={subject.electiveType} />
-      <div className={styles.foot}>
-        <p className={styles.muted}>{creditsText(subject.credits)} · {codes}</p>
-        <Button variant="quiet" aria-label={`Quitar ${subject.name}`} onClick={() => removeSubject(subject)}>Quitar</Button>
-      </div>
       {open && group && (
         <p className={styles.release}><TextButton onClick={() => releaseGroup(subject)}>Sacar del calendario</TextButton> y dejarla aquí, sin grupo.</p>
       )}
@@ -99,6 +129,7 @@ export const MineCard = memo(function MineCard({ item, open, options, taken, use
 
 interface FoundProps {
   subject: OfferedSubject;
+  told?: string;
   /** La misma materia en el horario, si ya está. */
   mine: ScheduleSubject | null;
   query: string;
@@ -115,12 +146,11 @@ interface FoundProps {
 }
 
 /** Materia encontrada en la oferta. */
-export const FoundCard = memo(function FoundCard({ subject, mine, query, open, options, taken, idle, empty, round, folding }: FoundProps) {
+export const FoundCard = memo(function FoundCard({ subject, told, mine, query, open, options, taken, idle, empty, round, folding }: FoundProps) {
   const { toggleFound, addSubject } = usePlanning();
   const { studyPlanIds } = useSearch();
   // Se piden al abrir, a la vez que los grupos, para que lleguen juntos y la ficha no cambie de alto después.
   useEffect(() => { if (open) prerequisitesOf(subject.id, studyPlanIds).catch(() => {}); }, [open, subject.id, studyPlanIds]);
-  const codes = [`Cód. ${subject.internalCode}`, subject.sniesCode && `SNIES ${subject.sniesCode}`, creditsText(subject.credits)];
   return (
     <Card name={<Highlighted text={subject.name} query={query} />} open={open} onToggle={() => toggleFound(subject.id)}
       waiting={options.status === 'loading'} light
@@ -128,12 +158,12 @@ export const FoundCard = memo(function FoundCard({ subject, mine, query, open, o
         <GroupCards subject={subject} known={subject.groups} idle={idle} found={{ round, ids: folding ? subject.groups.map(({ id }) => id) : null }} options={options} chosenId={mine?.group?.id ?? null} taken={taken} query={query}
           action={mine?.group ? 'Cambiar a este grupo' : mine ? 'Elegir este grupo' : 'Agregar'} />
       )}>
-      {subject.counts && <p className={classes(!subject.counts.selectable && styles.without)}>{countText(subject.counts, empty)}</p>}
-      <ElectiveTag type={subject.electiveType} />
-      <div className={styles.foot}>
-        <p className={styles.muted}>{codes.filter(Boolean).join(' · ')}</p>
+      <Facts told={told} credits={subject.credits} groups={subject.counts?.total}>
         {!mine && <Button variant="quiet" aria-label={`Agregar ${subject.name}`} onClick={() => addSubject(subject)}><Plus size={16} aria-hidden="true" />Agregar</Button>}
-      </div>
+      </Facts>
+      {/* La línea está aunque no diga nada: si apareciera al agregar la primera materia, la lista se correría. */}
+      {!idle && <p className={classes(styles.fit, subject.counts?.selectable === 0 && styles.without)}>{subject.counts && fitText(subject.counts, empty)}</p>}
+      <ElectiveTag type={subject.electiveType} />
       {mine && <p className={styles.inside}>En el horario, {mine.group ? `grupo ${mine.group.code}` : 'sin grupo'}</p>}
     </Card>
   );

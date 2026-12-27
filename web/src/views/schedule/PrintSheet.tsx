@@ -2,6 +2,7 @@ import { useLayoutEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import type { Schedule } from '../../api/types.ts';
 import { calendarItems } from '../../format/items.ts';
+import { SGA } from '../../format/sga.ts';
 import { plural } from '../../format/text.ts';
 import { scheduleSlots, visibleWeek } from '../../format/week.ts';
 import type { Theme } from '../../state/theme.ts';
@@ -34,7 +35,7 @@ export function PrintSheet({ schedule, mode }: { schedule: Schedule; mode: Theme
     <section className={styles.sheet} data-print data-mode={mode} aria-label="Hoja para imprimir">
       <header className={styles.head}>
         <h1>{name}</h1>
-        <p>Semestre {semester.code} · {plural(totalCredits, 'crédito')} · Nexo no es un sistema oficial. Confirma en el SGA.</p>
+        <p>Semestre {semester.code} · {plural(totalCredits, 'crédito')} · Nexo no es un sistema oficial. Confirma en el {SGA}.</p>
       </header>
       <CalendarGrid sheet week={week} days={week.days} items={calendarItems(schedule)} label={`Calendario de ${name}`} />
       {entries.length + blocks.length > 0 && <ScheduleTable compact schedule={schedule} />}

@@ -7,7 +7,7 @@ import { useOffer, usePlanner, useSearch, useSession } from '../../state/context
 import { loadOffer } from '../../state/offer.ts';
 import { guestImport, openPlanner } from '../../state/guest-import.ts';
 import { addSubject } from '../../state/planner.ts';
-import { countingKey, followSchedule, runSearch } from '../../state/search.ts';
+import { countingKey, countOwn, followSchedule, runSearch } from '../../state/search.ts';
 import { useStore } from '../../state/store.ts';
 import { visit } from '../../state/visit.ts';
 import { Button } from '../../ui/Button.tsx';
@@ -329,9 +329,11 @@ function useSearchOnChange(): void {
   const first = useRef(true);
   const counting = useMemo(() => countingKey(schedule), [schedule]);
   useEffect(() => {
-    // Al llegar, la búsqueda ya se hace con este horario.
-    if (first.current) first.current = false;
-    else void followSchedule();
+    // Al llegar, la búsqueda ya se hace con este horario: solo faltan sus materias.
+    if (first.current) {
+      first.current = false;
+      void countOwn();
+    } else void followSchedule();
   }, [counting]);
 }
 

@@ -15,7 +15,7 @@
 .what:focus { outline: none; }
 .held h2 { font-size: var(--size-field); line-height: 22px; font-weight: 600; font-stretch: 100%; letter-spacing: normal; }
 .held p { color: var(--text-soft); font-size: var(--size-text); line-height: 20px; }
-.held .reason { display: flex; align-items: flex-start; gap: 6px; color: var(--danger); font-weight: 500; }
-.reason svg { margin-top: 2px; }
+.held .reason { display: flex; align-items: flex-start; gap: 6px; font-weight: 500; }
+.reason svg { margin-top: 2px; color: var(--danger); }
 .buttons { display: flex; gap: 8px; }
 .buttons button { flex: 1; min-height: 48px; }

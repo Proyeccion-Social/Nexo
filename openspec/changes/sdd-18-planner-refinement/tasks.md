@@ -14,12 +14,12 @@ Proyección de `sdd/wip/18-planner-refinement/tasks/tasks.json`; el JSON es la f
 
 ## 2. Tarjetas y textos
 
-- [ ] 2.1 T008, La ficha: nombre, créditos y grupos (D253): Una pieza común para «Buscar» y «Mis materias». Las propias van de primeras en la petición de cantidades que ya existe. Requisitos: R036.
-- [ ] 2.2 T009, Los códigos, solo donde sirven (D254): Quitarlos de fichas, prerrequisitos y lista en pantalla. Conservarlos en la ventana de la clase, la hoja impresa y Administrar. format/homonyms.ts para las que se llaman igual. Requisitos: R036, R037, R028.
-- [ ] 2.3 T010, Cruces en un renglón (D255): format/crossings.ts agrupa los cruces por materia o bloque. El grupo los muestra en renglones, sin párrafo rojo ni tarjeta roja. Requisitos: R036.
-- [ ] 2.4 T011, Cursor de la carrera y botones de la clase (D256): Mano en «Escribe tu carrera» con la lista cerrada. La explicación de «Sacar del calendario» dentro del botón. Requisitos: R182, R037.
-- [ ] 2.5 T012, Guía de inscripción y SGA (D257): Cambiar el menú y los textos. Constante con el nombre completo, y una frase en la guía que dice qué es. Requisitos: R027, R176, R187.
-- [ ] 2.6 T013, Créditos por asignatura solo si faltan (D258): El total sin búsqueda decide si la sección existe. Texto que explica que son materias nuevas que no están en los planes. Requisitos: R189.
+- [x] 2.1 T008, La ficha: nombre, créditos y grupos (D253): Una pieza común para «Buscar» y «Mis materias». Las propias van de primeras en la petición de cantidades que ya existe. Requisitos: R036.
+- [x] 2.2 T009, Los códigos, solo donde sirven (D254): Quitarlos de fichas, prerrequisitos y lista en pantalla. Conservarlos en la ventana de la clase, la hoja impresa y Administrar. format/homonyms.ts para las que se llaman igual. Requisitos: R036, R037, R028.
+- [x] 2.3 T010, Cruces en un renglón (D255): format/crossings.ts agrupa los cruces por materia o bloque. El grupo los muestra en renglones, sin párrafo rojo ni tarjeta roja. Requisitos: R036.
+- [x] 2.4 T011, Cursor de la carrera y botones de la clase (D256): Mano en «Escribe tu carrera» con la lista cerrada. La explicación de «Sacar del calendario» dentro del botón. Requisitos: R182, R037.
+- [x] 2.5 T012, Guía de inscripción y SGA (D257): Cambiar el menú y los textos. Constante con el nombre completo, y una frase en la guía que dice qué es. Requisitos: R027, R176, R187.
+- [x] 2.6 T013, Créditos por asignatura solo si faltan (D258): El total sin búsqueda decide si la sección existe. Texto que explica que son materias nuevas que no están en los planes. Requisitos: R189.
 
 ## 3. Planificador
 

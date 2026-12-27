@@ -41,6 +41,8 @@ test('R041: un horario de un semestre anterior se ve y se exporta, pero no se ca
   await expect(main).toContainText('Semestre 2026-3, solo lectura · 4 créditos');
   await expect(main).toContainText('Lo que cursé');
   await expect(page.getByRole('table')).toContainText('020-81');
+  // Los códigos van solo en la hoja que se imprime (R028).
+  await expect(page.getByRole('columnheader')).toHaveText(['Color', 'Asignatura', 'Grupo', 'Horario', 'Créditos']);
   await expect(main.getByRole('button')).toHaveCount(4); // Exportar y las tres casillas del calendario.
   await calendarItem(page, /^Cálculo/).first().click();
   const dialog = page.getByRole('dialog');

@@ -3,11 +3,11 @@ import { test } from 'node:test';
 import { fakeApi } from './browser-globals.mjs';
 import { api } from '../../src/api/client.ts';
 import { orderGroups } from '../../src/format/groupOrder.ts';
-import { cleanGroup, countText, filterCount, plansToChoose, readSearch, sectionTitle, writeSearch } from '../../src/format/search.ts';
+import { cleanGroup, fitText, filterCount, plansToChoose, readSearch, sectionTitle, writeSearch } from '../../src/format/search.ts';
 import { readCareer, rememberCareer } from '../../src/state/career.ts';
 import { offer } from '../../src/state/offer.ts';
 import { planner } from '../../src/state/planner.ts';
-import { answerCareer, applySearch, countingKey, filterBy, filterByPlan, filtersGroups, followSchedule, loadMore, NO_FILTERS, placeCareer, runSearch, search, skipCareer } from '../../src/state/search.ts';
+import { answerCareer, applySearch, countingKey, filterBy, filterByPlan, filtersGroups, followSchedule, loadMore, ownCounts, NO_FILTERS, placeCareer, runSearch, search, skipCareer } from '../../src/state/search.ts';
 import { session } from '../../src/state/session.ts';
 
 const plan = (id, code, number, faculty = 'Facultad de Ingeniería', campusIds = []) => ({ id, code, number, name: `Carrera ${code}`, faculty, campusIds, current: false, incompleteTo: null });
@@ -56,13 +56,16 @@ test('R163: cuántos filtros hay puestos y cuáles descartan grupos', () => {
 test('R177 y R178: títulos y cuántos grupos sirven', () => {
   assert.deepEqual([3, 'ELECTIVES', 'UNPLACED', null].map((section) => sectionTitle({ section })), ['Semestre 3', 'Electivas', 'Sin semestre registrado', null]);
   assert.equal(sectionTitle({ section: 'UNPLACED', outsidePlan: true }), 'De planes anteriores');
-  const text = (total, selectable, blockedBy = null, empty = false) => countText({ total, selectable, blockedBy }, empty);
-  assert.equal(text(12, 3), '3 de 12 grupos te sirven');
-  assert.equal(text(2, 1), '1 de 2 grupos te sirve');
-  assert.equal(text(12, 12, null, true), '12 grupos');
-  assert.equal(text(5, 0, 'SCHEDULE_CONFLICT'), 'Ninguno de 5 grupos te sirve: se cruzan con tu horario');
-  assert.equal(text(5, 0, 'CREDIT_LIMIT_EXCEEDED'), 'Ninguno de 5 grupos te sirve: pasarías de 21 créditos');
-  assert.equal(text(5, 0, 'OTRA'), 'Ninguno de 5 grupos te sirve');
+  const text = (total, selectable, blockedBy = null, empty = false) => fitText({ total, selectable, blockedBy }, empty);
+  assert.equal(text(12, 3), '3 te sirven');
+  assert.equal(text(2, 1), '1 te sirve');
+  assert.equal(text(12, 12), 'Todos te sirven');
+  assert.equal(text(1, 1), '1 te sirve');
+  assert.equal(text(12, 12, null, true), null);
+  assert.equal(text(1, 0, 'SCHEDULE_CONFLICT'), 'No te sirve: se cruza con tu horario');
+  assert.equal(text(5, 0, 'SCHEDULE_CONFLICT'), 'Ninguno te sirve: se cruzan con tu horario');
+  assert.equal(text(5, 0, 'CREDIT_LIMIT_EXCEEDED'), 'Ninguno te sirve: pasarías de 21 créditos');
+  assert.equal(text(5, 0, 'OTRA'), 'Ninguno te sirve');
 });
 
 test('R181 y R036: el elegido, los que se pueden y los que no; el elegido nunca se pliega', () => {
@@ -137,7 +140,8 @@ test('R178: al cambiar el horario se piden solo las cantidades, y la lista sigue
   const { round, results: [first] } = search.get();
   planner.set({ schedule: schedule(2) });
   await followSchedule();
-  assert.deepEqual([calls.length, calls[1].url, calls[1].body], [2, '/api/v1/schedules/7/selectable', { candidateIds: [1, 2] }]);
+  assert.deepEqual([calls.length, calls[1].url, calls[1].body], [2, '/api/v1/schedules/7/selectable', { candidateIds: [50, 1, 2] }]);
+  assert.equal(ownCounts.get().counts.get(50).total, 1, 'la del horario va en la misma petición');
   assert.equal(search.get().round, round);
   assert.equal(search.get().results[0], first, 'la que no cambió es el mismo objeto');
   assert.deepEqual(search.get().results[1].counts, { total: 1, selectable: 0, blockedBy: 'SCHEDULE_CONFLICT' });
@@ -171,6 +175,7 @@ test('R163: con «que quepan», un cambio del horario vuelve a pedir lo cargado 
   await loadMore();
   const { round } = search.get();
   planner.set({ schedule: schedule(2) });
+  ownCounts.set({ counts: new Map([[50, { total: 1, selectable: 1, blockedBy: null }]]) });
   await followSchedule();
   assert.deepEqual([ids(), search.get().round, search.get().status], [[1, 3, 4], round, 'ready']);
   assert.ok(calls.slice(2).every(({ url }) => url.includes('limit=50') && url.includes('onlyCompatible=true')));

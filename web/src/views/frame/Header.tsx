@@ -10,7 +10,7 @@ import { toast } from '../../ui/Toast.tsx';
 import { useAccount } from '../account/AccountDialogs.tsx';
 import styles from './frame.module.css';
 
-const LINKS = [['/planificador', 'Planificador'], ['/horarios', 'Mis horarios'], ['/guia', 'Guía SGA']];
+const LINKS = [['/planificador', 'Planificador'], ['/horarios', 'Mis horarios'], ['/guia', 'Guía de inscripción']];
 
 /**
  * Cabecera de todas las vistas. En pantallas angostas, los enlaces y la cuenta pasan a un menú: están los dos

@@ -34,7 +34,7 @@ Los estilos usan siempre un rol, con `var(--rol)`, y nunca un color suelto. Cada
 | `--inverse` | `#1a1a1a` | `#f4f4f4` | Fondo de los avisos que aparecen y se van |
 | `--on-inverse` | `#ffffff` | `#1a1a1a` | Texto sobre `--inverse` |
 
-- Un color nunca es la única señal: lo acompaña un texto o un icono. Un grupo que no se puede elegir dice «No se puede» y por qué.
+- Un color nunca es la única señal: lo acompaña un texto o un icono. Un grupo que no se puede elegir dice «Se cruza» y con qué, o «No se puede» y por qué. De rojo va solo la marca, no la tarjeta.
 - El morado principal va una sola vez por zona. Si dos botones compiten, uno es normal.
 - Para fijar el modo de una parte de la página se le pone `data-mode="light"` o `data-mode="dark"`.
 - Los colores de las materias y los bloques salen de `src/format/swatch.ts`, que calcula fondo, borde y texto para cada modo con contraste suficiente.
@@ -176,9 +176,9 @@ Se arman con los componentes de arriba. Si otra vista muestra una materia, un gr
 
 | Pieza | Dónde está | Estados |
 | --- | --- | --- |
-| Ficha de una materia | `src/views/planner/SubjectCard.tsx` | Cerrada, con el cursor y abierta, con sus grupos debajo. En la búsqueda dice además si ya está en el horario |
+| Ficha de una materia | `src/views/planner/SubjectCard.tsx` | Cerrada, con el cursor y abierta, con sus grupos debajo. Lleva el nombre, los créditos y los grupos, con los números en grande, y debajo cuántos sirven o el elegido. No lleva códigos, salvo que dos se llamen igual y sean de la misma carrera. En la búsqueda dice además si ya está en el horario |
 | Ficha de una actividad personal | `src/views/planner/SubjectCard.tsx` | Normal y con el cursor. Pulsarla la edita |
-| Tarjeta de grupo | `src/views/planner/GroupCards.tsx` | «Compatible», «Elegido» y «No se puede», con la razón y las clases que se cruzan en rojo. Señala la clase que es en otra sede y si hay un reporte en revisión. Toda la tarjeta elige, menos «¿Algo está mal?». Las que no cumplen los filtros van plegadas con su cantidad. Mientras carga, «Cargando grupos…»; si falla, «Reintentar» |
+| Tarjeta de grupo | `src/views/planner/GroupCards.tsx` | «Compatible», «Elegido», «Se cruza», con un renglón por materia (color, nombre, días y horas), y «No se puede», con la razón. Señala la clase que es en otra sede y si hay un reporte en revisión. Toda la tarjeta elige, menos «¿Algo está mal?». Las que no cumplen los filtros van plegadas con su cantidad. Mientras carga, «Cargando grupos…»; si falla, «Reintentar» |
 | Filtro rápido de grupos | `src/views/planner/QuickFilter.tsx` | Solo con más de ocho grupos. Cerrado, abierto, con cuántos quedan, sin ninguno y si falla |
 | Buscador | `src/views/planner/SearchBar.tsx` | Vacío, con texto y su botón para borrarlo, y con el foco. El botón de los filtros dice cuántos hay puestos. Se esconde al bajar por la lista y vuelve al subir |
 | Filtros | `src/views/planner/Filters.tsx` | Los tres primeros, y los demás en «Más filtros», que se abre solo si uno de ellos está puesto. Si no caben se desplazan por dentro, con los botones de abajo siempre a la vista. Cada filtro puesto es una etiqueta bajo el campo; con tres opciones o más del mismo, una sola |

@@ -40,7 +40,7 @@ for (const [width, height] of SIZES) {
     test('R043: se ve una parte a la vez, y cada una queda como estaba', async ({ page, request }) => {
       await openPlanner(page, request, 'invitado', GROUPS);
       await search(page, 'a');
-      const cards = page.getByRole('article').filter({ hasText: 'Cód.' });
+      const cards = page.getByRole('article').filter({ hasText: /\d créditos?/ });
       await cards.nth(6).getByRole('button').first().tap();
       await expect(page.getByRole('group', { name: /^Grupos de/ })).toBeVisible();
       await settled(page);
@@ -169,10 +169,10 @@ for (const [width, height] of SIZES) {
     test('R043: un grupo que se cruza dice con qué, y no se puede elegir', async ({ page, request }) => {
       await openPlanner(page, request, 'invitado', GROUPS);
       const found = await openResult(page, 'Arquitectura de Computadores');
-      await expect(found.getByText(/se cruza con/).first()).toBeVisible();
+      await expect(found.getByText('Se cruza', { exact: true }).first()).toBeVisible();
       await see(found, '020-81').tap();
       const held = panel(page, 'Arquitectura de Computadores, grupo 020-81');
-      await expect(held).toContainText(/Cálculo Diferencial.*se cruza con Arquitectura/);
+      await expect(held).toContainText(/Se cruza con:Cálculo Diferencial · Lun/);
       await expect(page.locator('[data-preview=crossed]').first()).toBeVisible();
       await expect(held.getByRole('button')).toHaveText(['Volver']);
       await page.keyboard.press('Escape');
@@ -284,7 +284,7 @@ for (const [width, height] of SIZES) {
       await name.tap();
       const found = page.getByRole('article').filter({ has: name });
       await check('buscar');
-      await expect(found.getByText(/se cruza con/).first()).toBeVisible();
+      await expect(found.getByText('Se cruza', { exact: true }).first()).toBeVisible();
       for (const code of ['020-83', '020-81']) {
         await see(found, code).tap();
         await expect(page.locator('[data-preview]').first()).toBeVisible();

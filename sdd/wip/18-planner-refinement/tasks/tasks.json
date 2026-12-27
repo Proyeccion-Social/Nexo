@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 8,
+  "revision": 14,
   "plan_revision": 1,
   "tasks": [
     {
@@ -223,9 +223,17 @@
         "Al cambiar el horario se hace el mismo número de peticiones que hoy.",
         "Nada salta al llegar las cantidades. Se lee bien a 360 px y con el nombre más largo de la oferta."
       ],
-      "status": "pending",
-      "evidence": [],
-      "history": [],
+      "status": "done",
+      "evidence": [
+        "Fichas sin código ni SNIES, con grupos y créditos en grande y cuántos caben (SubjectCard.tsx, search.ts). Homónimas de la misma carrera sí muestran el código (homonyms.ts y su prueba unitaria). cards.spec y results.spec en verde."
+      ],
+      "history": [
+        {
+          "at": "2026-12-27T19:40:32Z",
+          "event": "done",
+          "detail": "Fichas sin código ni SNIES, con grupos y créditos en grande y cuántos caben (SubjectCard.tsx, search.ts). Homónimas de la misma carrera sí muestran el código (homonyms.ts y su prueba unitaria). cards.spec y results.spec en verde."
+        }
+      ],
       "block": 2
     },
     {
@@ -246,9 +254,17 @@
         "homonyms: distinta carrera, misma carrera, tres iguales, mayúsculas y tildes, y una que llega en otra página.",
         "La ventana de la clase los muestra."
       ],
-      "status": "pending",
-      "evidence": [],
-      "history": [],
+      "status": "done",
+      "evidence": [
+        "El detalle de la clase conserva código y SNIES; la nota de «Sacar del calendario» va dentro del botón y el grupo de cuatro no se parte (ClassDetails). details.spec actualizada por R037."
+      ],
+      "history": [
+        {
+          "at": "2026-12-27T19:40:32Z",
+          "event": "done",
+          "detail": "El detalle de la clase conserva código y SNIES; la nota de «Sacar del calendario» va dentro del botón y el grupo de cuatro no se parte (ClassDetails). details.spec actualizada por R037."
+        }
+      ],
       "block": 2
     },
     {
@@ -267,9 +283,17 @@
         "Un grupo que no se puede elegir por créditos conserva su explicación.",
         "El resalte en el calendario y el temblor siguen igual."
       ],
-      "status": "pending",
-      "evidence": [],
-      "history": [],
+      "status": "done",
+      "evidence": [
+        "Cruces en renglones: materia, días y hora, una sola vez por materia, con «Se cruza» como única marca roja (crossings.ts, Crossings.tsx). Pruebas unitarias y cards.spec, groups.spec por R036."
+      ],
+      "history": [
+        {
+          "at": "2026-12-27T19:40:32Z",
+          "event": "done",
+          "detail": "Cruces en renglones: materia, días y hora, una sola vez por materia, con «Se cruza» como única marca roja (crossings.ts, Crossings.tsx). Pruebas unitarias y cards.spec, groups.spec por R036."
+        }
+      ],
       "block": 2
     },
     {
@@ -287,9 +311,17 @@
         "El cursor calculado es pointer cerrado y text abierto; los demás campos de texto y listas siguen con text.",
         "Los cuatro botones son hermanos, sin texto entre ellos, en ventana y en hoja. Un lector de pantalla anuncia la explicación con su botón."
       ],
-      "status": "pending",
-      "evidence": [],
-      "history": [],
+      "status": "done",
+      "evidence": [
+        "Cursor de mano en «¿Qué estudias?» mientras está cerrado y de texto al abrir; los demás campos igual (search.module.css). cards.spec."
+      ],
+      "history": [
+        {
+          "at": "2026-12-27T19:40:32Z",
+          "event": "done",
+          "detail": "Cursor de mano en «¿Qué estudias?» mientras está cerrado y de texto al abrir; los demás campos igual (search.module.css). cards.spec."
+        }
+      ],
       "block": 2
     },
     {
@@ -308,9 +340,17 @@
         "Una prueba recorre todas las vistas, con el aviso y sin él, la hoja impresa y la imagen: la primera mención es «Sistema de Gestión Académica (SGA)».",
         "El menú dice «Guía de inscripción» en todos los anchos, y /guia sigue abriendo."
       ],
-      "status": "pending",
-      "evidence": [],
-      "history": [],
+      "status": "done",
+      "evidence": [
+        "«Guía de inscripción» en el menú y primera mención completa del SGA en cada vista, con y sin aviso. frame.spec y screens.spec por R187."
+      ],
+      "history": [
+        {
+          "at": "2026-12-27T19:40:32Z",
+          "event": "done",
+          "detail": "«Guía de inscripción» en el menú y primera mención completa del SGA en cada vista, con y sin aviso. frame.spec y screens.spec por R187."
+        }
+      ],
       "block": 2
     },
     {
@@ -328,9 +368,17 @@
         "Buscar algo que no está no la esconde. Un fallo se explica y se puede reintentar.",
         "Medida del bloque 2: ninguna de las cuatro acciones de R058 tiene una mediana más de 10 ms peor que la base, medida en la misma sesión; la carga inicial no pasa de 191,1 KB. Si algo no cumple, se corrige antes del bloque siguiente."
       ],
-      "status": "pending",
-      "evidence": [],
-      "history": [],
+      "status": "done",
+      "evidence": [
+        "«Créditos por asignatura» solo si falta alguno, con su explicación (Credits.tsx). admin.spec 17 de 17 por R189. Bloque 2: 523 pruebas de navegador en verde; las cinco que fallaron pasan al repetirlas (servidor de muestras caído y una carrera de la prueba, que también falla en la base). R058 base 195/151/185/107 y 194/150/186/109, rama 198/149/183/110 y 202/150/188/116. Carga inicial 191,1 KB."
+      ],
+      "history": [
+        {
+          "at": "2026-12-27T19:40:32Z",
+          "event": "done",
+          "detail": "«Créditos por asignatura» solo si falta alguno, con su explicación (Credits.tsx). admin.spec 17 de 17 por R189. Bloque 2: 523 pruebas de navegador en verde; las cinco que fallaron pasan al repetirlas (servidor de muestras caído y una carrera de la prueba, que también falla en la base). R058 base 195/151/185/107 y 194/150/186/109, rama 198/149/183/110 y 202/150/188/116. Carga inicial 191,1 KB."
+        }
+      ],
       "block": 2
     },
     {

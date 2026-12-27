@@ -46,7 +46,7 @@ test.describe('con cuenta de administrador', () => {
     await expect(page.getByText('No se encontraron horarios en el PDF.')).toHaveCount(0);
     // Mientras se procesa se puede seguir en otra vista.
     await expect(page.getByText('Procesando los PDF.')).toBeVisible();
-    await page.getByRole('link', { name: 'Guía SGA' }).click();
+    await page.getByRole('link', { name: 'Guía de inscripción' }).click();
     await page.getByRole('link', { name: 'Administrar' }).click();
     await expect(page.getByText('Semestre 2028-1: 1 asignaturas, 1 grupos y 1 sesiones.')).toBeVisible();
     await expect(page.getByRole('article').filter({ hasText: '2028-1' })).toContainText('1 asignaturas · 1 grupos');
@@ -94,24 +94,49 @@ test.describe('con cuenta de administrador', () => {
     await expect(card('2027-1')).toContainText('Activo');
   });
 
-  test('R072: créditos por asignatura y en bloque', async ({ page }) => {
+  test('R072, R189: créditos por asignatura y en bloque; con la última, la sección se va y el foco pasa al título', async ({ page }) => {
+    const section = page.getByRole('heading', { name: 'Créditos por asignatura' });
     const input = page.getByRole('spinbutton', { name: 'Créditos de MATERIA IMPORTADA' });
     const save = page.getByRole('button', { name: 'Guardar créditos de MATERIA IMPORTADA' });
+    await expect(page.getByText('1 asignatura sin créditos.')).toBeVisible();
+    await expect(page.getByText(/Son asignaturas nuevas: llegaron en los horarios y no están en ningún plan/)).toBeVisible();
+    // Buscar algo que no está no la esconde.
+    await page.getByRole('searchbox', { name: 'Buscar sin créditos' }).fill('zzzz');
+    await expect(page.getByText('1 asignatura sin créditos. Se muestran 0.')).toBeVisible();
+    await expect(section).toBeVisible();
+    await page.getByRole('searchbox', { name: 'Buscar sin créditos' }).fill('');
     await input.fill('40');
     await save.click();
     await expect(notice(page, 'Escribe un número de 1 a 30.')).toBeVisible();
-    await input.fill('3');
-    await save.click();
-    await expect(notice(page, '1 asignatura actualizada.')).toBeVisible();
-    await expect(input).toHaveCount(0);
     const bulk = page.getByLabel('En bloque');
     await bulk.fill('1001 4');
     await page.getByRole('button', { name: 'Guardar en bloque' }).click();
     await expect(page.getByRole('alert').filter({ hasText: 'código,créditos' })).toBeVisible();
-    await bulk.fill('1001,4\n900001,2\n777777,3');
+    await bulk.fill('1001,4\n777777,3');
     await page.getByRole('button', { name: 'Guardar en bloque' }).click();
-    await expect(notice(page, '2 asignaturas actualizadas. No encontradas: 777777.')).toBeVisible();
+    await expect(notice(page, '1 asignatura actualizada. No encontradas: 777777.')).toBeVisible();
     await expect(bulk).toHaveValue('');
+    await input.fill('3');
+    await save.click();
+    await expect(notice(page, '1 asignatura actualizada. Ya no falta ninguna.')).toBeVisible();
+    await expect(section).toHaveCount(0);
+    await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Semestres' })).toBeVisible();
+    await expect(section).toHaveCount(0);
+  });
+
+  test('R189: con dos faltantes se ven las dos y por qué; un fallo se explica y se puede reintentar', async ({ page, allowed }) => {
+    allowed.push(/status of 500/);
+    let answer = { status: 500, json: { message: 'No se pudo consultar.' } };
+    await page.route('**/admin/subjects/missing-credits*', (route) => route.fulfill(answer));
+    await page.reload();
+    const section = page.getByRole('region', { name: 'Créditos por asignatura' });
+    await expect(section.getByRole('alert')).toHaveText(/No se pudo consultar\./);
+    answer = { json: { total: 2, items: [{ internalCode: '91', name: 'Ficticia Uno' }, { internalCode: '92', name: 'Ficticia Dos' }] } };
+    await section.getByRole('button', { name: 'Reintentar' }).click();
+    await expect(section.getByText('No se pudo consultar.')).toHaveCount(0);
+    for (const text of ['2 asignaturas sin créditos.', 'Cód. 91', 'Cód. 92', 'no están en ningún plan de estudios']) await expect(section).toContainText(text);
   });
 
   const preview = (page) => page.getByRole('form', { name: 'Vista previa' });

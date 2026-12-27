@@ -36,7 +36,7 @@ async function accessible(page) {
 }
 
 for (const [path, heading] of [['/', 'Arma tu horario antes de inscribirlo'], ['/horarios', 'Mis horarios'], ['/cuenta', 'Mi cuenta'],
-  ['/mis-reportes', 'Mis reportes'], ['/guia', 'Guía de inscripción en el SGA'],
+  ['/mis-reportes', 'Mis reportes'], ['/guia', 'Guía de inscripción'],
   ['/terminos', 'Términos y condiciones'], ['/no-existe', 'Esta página no existe'], ['/planificador', 'Horario de invitado']]) {
   test(`R057, R081: ${path} sin sesión`, async ({ page }) => {
     await page.goto(path);
@@ -155,7 +155,7 @@ for (const width of [1024, 1280, 1440, 1920]) {
   test(`R072, R081: a ${width} px, el aviso de materias sin créditos se lee completo y el calendario le deja su lugar`, async ({ page, request }) => {
     await page.setViewportSize({ width, height: 800 });
     await openWeek(page, request, REAL_WEEK.map(([name, code, sessions]) => [name, code, sessions]), { credits: 0 });
-    const warning = page.getByRole('main').getByText('6 materias sin créditos registrados: confirma el límite en el SGA.');
+    const warning = page.getByRole('main').getByText('6 materias sin créditos registrados: confirma el límite en el Sistema de Gestión Académica (SGA).');
     await expect(warning).toBeVisible();
     const [text, board] = [await warning.boundingBox(), await page.locator('[data-calendar]').boundingBox()];
     expect(await warning.evaluate((element) => element.scrollWidth <= element.clientWidth && element.scrollHeight <= element.clientHeight)).toBe(true);

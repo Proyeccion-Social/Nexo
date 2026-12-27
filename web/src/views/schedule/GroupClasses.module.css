@@ -11,8 +11,8 @@
 }
 /* Clases en una sede distinta de las buscadas: una raya al lado, además del texto. */
 .other { padding-left: 8px; border-left: 3px solid var(--notice); }
-.crossed { color: var(--danger); }
-.crossed .day { border-color: var(--danger); background: none; color: var(--danger); }
+/* La clase que se cruza se señala con el contorno de su día: el color de error es solo de la marca «Se cruza». */
+.crossed .day { border-color: var(--border); background: none; }
 /* Con estas medidas cabe entera «ADMINISTRATIVO» también en la columna de 320 px. */
 @media (min-width: 1024px) {
   .class { grid-template-columns: 30px 80px minmax(0, 1fr); min-height: 22px; }

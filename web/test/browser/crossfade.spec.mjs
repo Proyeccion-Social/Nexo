@@ -124,7 +124,7 @@ test('R058: durante el fundido se puede usar lo nuevo y la cabecera', async ({ p
   await expect(page.getByRole('form', { name: 'Nuevo bloque personal' })).toBeVisible();
   // Otro cambio a mitad del fundido: gana el último.
   await scheduleTab(page, 'Principal').click();
-  await link(page, 'Guía SGA').click();
+  await link(page, 'Guía de inscripción').click();
   await expect(page).toHaveURL('/guia');
   await expect(page.getByRole('heading', { level: 1 })).not.toHaveText('Principal');
   await link(page, 'Planificador').click();
@@ -135,8 +135,8 @@ test('R058: durante el fundido se puede usar lo nuevo y la cabecera', async ({ p
 test('R058: después de un fundido, con un diálogo abierto la página de atrás no se desplaza, y al cerrarlo sí', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 400 });
   await page.goto('/planificador');
-  await link(page, 'Guía SGA').click();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('SGA');
+  await link(page, 'Guía de inscripción').click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Guía de inscripción');
   await settled(page);
   const top = () => page.evaluate(() => scrollY);
   await page.getByRole('banner').getByRole('button', { name: 'Ingresar' }).click();
@@ -182,11 +182,11 @@ test('R161: si una vista tarda, se dice que está cargando; si no llega, se expl
   const slow = new Promise((resolve) => { arrive = resolve; });
   await page.route(/GuidePage.*\.js/, async (route) => { await slow; await route.continue(); });
   await page.goto('/planificador');
-  await link(page, 'Guía SGA').click();
+  await link(page, 'Guía de inscripción').click();
   await expect(page.getByRole('main').getByText('Cargando…')).toBeVisible();
   arrive();
   await expect(page.getByRole('main').getByText('Cargando…')).toHaveCount(0);
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('SGA');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Guía de inscripción');
   await page.route(/LoginDialog.*\.js/, (route) => route.abort());
   await page.getByRole('banner').getByRole('button', { name: 'Ingresar' }).click();
   await expect(page.getByRole('region', { name: /^Avisos/ })).toContainText('No se pudo abrir. Revisa tu conexión e inténtalo de nuevo.');

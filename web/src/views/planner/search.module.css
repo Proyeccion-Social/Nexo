@@ -72,6 +72,8 @@
 .several p { flex: 1 0 100%; }
 .question > div:first-child { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .question label { font-size: var(--size-name); line-height: 20px; font-weight: 600; }
+/* Cerrada se elige de una lista; al abrirla, se escribe. */
+.career input[aria-expanded='false'] { cursor: pointer; }
 .muted { color: var(--text-muted); font-size: var(--size-text); line-height: 20px; }
 .empty {
   display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding: 20px; border: 1px dashed var(--border); border-radius: var(--radius);

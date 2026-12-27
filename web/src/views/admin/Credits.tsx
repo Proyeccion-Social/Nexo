@@ -1,9 +1,11 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { api } from '../../api/client.ts';
 import type { CreditItem } from '../../api/types.ts';
 import { parseCreditLines, parseCredits } from '../../format/credits.ts';
 import { plural } from '../../format/text.ts';
-import { Button } from '../../ui/Button.tsx';
+import { offerImport } from '../../state/import.ts';
+import { useStore } from '../../state/store.ts';
+import { Button, TextButton } from '../../ui/Button.tsx';
 import { Field, FormError, Input, Textarea } from '../../ui/Field.tsx';
 import { toast } from '../../ui/Toast.tsx';
 import { useSubmit } from '../../ui/useSubmit.ts';
@@ -15,51 +17,74 @@ interface Missing {
   items: { internalCode: string; name: string }[];
 }
 
-/** Registro de los créditos que los PDF no traen (R072), de una en una o en bloque. */
+/**
+ * Registro de los créditos que faltan (R072), de una en una o en bloque. Solo existe mientras a alguna asignatura le falten: lo decide el
+ * total sin texto, así que buscar algo que no está no la esconde (R189).
+ */
 export function Credits() {
+  const { status } = useStore(offerImport);
+  // Todas las que faltan. null mientras no se sabe.
+  const [all, setAll] = useState<Missing | null>(null);
   const [query, setQuery] = useState('');
-  const [missing, setMissing] = useState<Missing | null>(null);
+  const [found, setFound] = useState<Missing | null>(null);
   const [error, setError] = useState<string | null>(null);
-  // Aumenta al guardar, para pedir otra vez la lista.
-  const [version, setVersion] = useState(0);
+  const text = query.trim();
+  const load = useCallback((): Promise<Missing | null> => api.admin.missingCredits('').then((missing) => {
+    setAll(missing);
+    setError(null);
+    return missing;
+  }, (problem: Error) => {
+    setError(problem.message);
+    return null;
+  }), []);
+  // Una carga terminada puede haber traído asignaturas nuevas.
+  useEffect(() => { void load(); }, [load, status]);
   useEffect(() => {
+    if (!text) return setFound(null);
     let current = true;
     const timer = setTimeout(() => {
-      setError(null);
-      api.admin.missingCredits(query.trim()).then((result) => { if (current) setMissing(result); },
+      api.admin.missingCredits(text).then((missing) => { if (current) { setFound(missing); setError(null); } },
         (problem: Error) => { if (current) setError(problem.message); });
     }, 300);
     return () => {
       current = false;
       clearTimeout(timer);
     };
-  }, [query, version]);
+  }, [text, all]);
 
   async function save(items: CreditItem[]): Promise<void> {
     const { updated, notFound } = await api.admin.setCredits(items);
     const absent = notFound.length > 0 ? `. No encontradas: ${notFound.slice(0, 5).join(', ')}` : '';
-    toast(`${plural(updated, 'asignatura actualizada', 'asignaturas actualizadas')}${absent}.`, { problem: notFound.length > 0 });
-    setVersion((value) => value + 1);
+    const left = await load();
+    const last = left?.total === 0;
+    toast(`${plural(updated, 'asignatura actualizada', 'asignaturas actualizadas')}${absent}.${last ? ' Ya no falta ninguna.' : ''}`, { problem: notFound.length > 0 });
+    // Con la última desaparece la sección, y con ella el botón que tenía el foco.
+    if (last) document.querySelector('h1')?.focus({ preventScroll: true });
   }
+  if (!all ? !error : all.total === 0) return null;
+  const missing = (text && found) || all;
   return (
-    <section className={styles.section}>
-      <h2>Créditos por asignatura</h2>
-      <p className={styles.muted}>Los PDF de horarios no traen créditos. Mientras falten, el límite no se puede comprobar en esas asignaturas.</p>
-      <div className={styles.columns}>
-        <div className={styles.section}>
-          <Field label="Buscar sin créditos">
-            {(control) => <Input {...control} type="search" placeholder="Nombre o código" value={query} onChange={(event) => setQuery(event.target.value)} />}
-          </Field>
-          <FormError message={error} />
-          {missing && (
+    <section className={styles.section} aria-labelledby="sin-creditos">
+      <h2 id="sin-creditos">Créditos por asignatura</h2>
+      <p className={styles.muted}>
+        Son asignaturas nuevas: llegaron en los horarios y no están en ningún plan de estudios, que es de donde salen los créditos.
+        Mientras falten, el límite no se puede comprobar en ellas.
+      </p>
+      {!missing ? <p className={styles.failed} role="alert">{error} <TextButton onClick={() => { void load(); }}>Reintentar</TextButton></p> : (
+        <div className={styles.columns}>
+          <div className={styles.section}>
+            <Field label="Buscar sin créditos">
+              {(control) => <Input {...control} type="search" placeholder="Nombre o código" value={query} onChange={(event) => setQuery(event.target.value)} />}
+            </Field>
+            <FormError message={error} />
             <div>
-              <p className={styles.muted} role="status">{plural(missing.total, 'asignatura')} sin créditos. Se muestran hasta 30.</p>
+              <p className={styles.muted} role="status">{plural(missing.total, 'asignatura')} sin créditos.{missing.total > missing.items.length && ` Se muestran ${missing.items.length}.`}</p>
               {missing.items.map((item) => <CreditRow key={item.internalCode} {...item} onSave={save} />)}
             </div>
-          )}
+          </div>
+          <BulkForm onSave={save} />
         </div>
-        <BulkForm onSave={save} />
-      </div>
+      )}
     </section>
   );
 }

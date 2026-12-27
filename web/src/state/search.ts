@@ -49,6 +49,16 @@ export function filtersOf({ q, campusIds, studyPlanIds, fits, days, bands, types
   return { q, campusIds, studyPlanIds, fits, days, bands, types, teacher, group, faculties };
 }
 
+/**
+ * Cuántos grupos tiene cada materia del horario y cuántos sirven. Va aparte de `search` para que «Mis materias» no se dibuje otra vez con
+ * cada letra que se escribe. Mientras una no se conozca, no está.
+ */
+export const ownCounts = createStore<{ counts: ReadonlyMap<number, GroupCount> }>({ counts: new Map() });
+const ownIds = (): number[] => {
+  const { schedule } = planner.get();
+  return schedule ? [...schedule.entries, ...schedule.ungrouped].map(({ subject }) => subject.id) : [];
+};
+
 // Número de la última búsqueda enviada. Lo que responda una anterior se descarta.
 let asked = 0;
 /**
@@ -72,6 +82,15 @@ async function countGroups(compared: Compared, ids: number[]): Promise<Map<numbe
   const parts = Array.from({ length: Math.ceil(ids.length / MAX_COUNTED) }, (_, index) => ids.slice(index * MAX_COUNTED, (index + 1) * MAX_COUNTED));
   const answers = await Promise.all(parts.map((part) => api.selectable(compared, part)));
   return new Map(answers.flat().map(({ subjectId, total, selectable, blockedBy }) => [subjectId, { total, selectable, blockedBy }]));
+}
+
+/** Cuenta solo las materias del horario, cuando no van en la petición de la lista. No lanza. */
+export async function countOwn(): Promise<void> {
+  const ids = ownIds();
+  if (!ids.length) return;
+  const key = scheduleKey();
+  const counts = await countGroups(comparedPlan(), ids).catch(() => null);
+  if (scheduleKey() === key) ownCounts.set({ counts: counts ?? new Map() });
 }
 
 /** Una página con las cantidades de cada materia. Un horario sin nada no se puede comparar al buscar, así que se cuentan aparte. */
@@ -128,13 +147,22 @@ export async function loadMore(): Promise<void> {
  */
 export async function followSchedule(): Promise<void> {
   const { status, fits, results } = search.get();
-  if (status === 'loading') return runSearch();
-  if (status === 'failed') return;
-  if (fits) return reload(results.length);
+  if (status !== 'ready' || fits) {
+    // Cuántos grupos tiene una materia no depende del horario; cuántos sirven solo se dice de las que no tienen grupo.
+    if (planner.get().schedule?.ungrouped.length || ownIds().some((id) => !ownCounts.get().counts.has(id))) void countOwn();
+    if (status === 'loading') return runSearch();
+    return status === 'failed' ? undefined : reload(results.length);
+  }
+  // Una materia recién agregada ya trae cuántos grupos tiene: se dice desde ya, y la respuesta lo pone al día.
+  const own = ownIds();
+  ownCounts.set({ counts: new Map([...results.flatMap(({ id, counts }): [number, GroupCount][] => (counts ? [[id, counts]] : [])), ...ownCounts.get().counts]) });
   const turn = asked;
   const key = scheduleKey();
-  const counts = await countGroups(comparedPlan(), results.map(({ id }) => id)).catch(() => null);
-  if (turn !== asked || scheduleKey() !== key) return;
+  // Las del horario van de primeras en la misma petición (D253).
+  const counts = await countGroups(comparedPlan(), [...new Set([...own, ...results.map(({ id }) => id)])]).catch(() => null);
+  if (scheduleKey() !== key) return;
+  ownCounts.set({ counts: counts ?? new Map() });
+  if (turn !== asked) return;
   search.set({ results: search.get().results.map((subject) => {
     // Las que se cargaron entre tanto ya traen las suyas.
     if (counts && !counts.has(subject.id)) return subject;
@@ -245,6 +273,7 @@ const placed = new Set<string>();
 visit.subscribe(() => {
   asked++;
   placed.clear();
+  ownCounts.set({ counts: new Map() });
   search.set({ ...NO_FILTERS, ...SAID, status: 'loading', results: [], searched: '', total: 0, groups: 0, next: null, more: 'idle', asking: false });
 });
 

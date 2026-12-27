@@ -2,10 +2,14 @@ import { Search } from 'lucide-react';
 import { memo, useLayoutEffect, useMemo, useRef, type RefObject } from 'react';
 import type { Schedule, SlotTime } from '../../api/types.ts';
 import { activities } from '../../format/activity.ts';
+import { fitText } from '../../format/search.ts';
+import { homonyms } from '../../format/homonyms.ts';
 import { scheduleSubjects, type ScheduleSubject } from '../../format/subjects.ts';
 import { usedColors } from '../../format/swatch.ts';
 import { scheduleSlots } from '../../format/week.ts';
 import { MAX_SCHEDULES } from '../../guest/limits.ts';
+import { ownCounts } from '../../state/search.ts';
+import { useStore } from '../../state/store.ts';
 import { Button } from '../../ui/Button.tsx';
 import { Moving } from '../../ui/Moving.tsx';
 import { useMedia } from '../../ui/useMedia.ts';
@@ -41,6 +45,8 @@ export const MySubjects = memo(function MySubjects({ schedule, open, options, ca
   const list = useRef<HTMLDivElement>(null);
   // Los mismos objetos mientras no cambie el horario, para que las fichas no se dibujen otra vez.
   const subjects = useMemo((): ScheduleSubject[] => (schedule ? scheduleSubjects(schedule) : []), [schedule]);
+  const told = useMemo(() => homonyms(subjects.map(({ subject, group }) => ({ ...subject, projects: [group?.project] }))), [subjects]);
+  const { counts } = useStore(ownCounts);
   const count = subjects.length + own.length;
   useKeptFocus(list, count);
 
@@ -63,7 +69,7 @@ export const MySubjects = memo(function MySubjects({ schedule, open, options, ca
         const { id } = item.subject;
         const opened = open.includes(id);
         return (
-          <MineCard key={id} item={item} open={opened} options={(opened && options.get(id)) || WAITING} taken={taken.get(id) ?? NOTHING} used={used}
+          <MineCard key={id} item={item} groups={counts.get(id)?.total} fit={counts.has(id) ? fitText(counts.get(id)!) : null} told={told.get(id)} open={opened} options={(opened && options.get(id)) || WAITING} taken={taken.get(id) ?? NOTHING} used={used}
             called={called?.subjectId === id ? called : null} />
         );
       })}

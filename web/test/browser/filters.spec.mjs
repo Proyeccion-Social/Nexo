@@ -215,7 +215,7 @@ test.describe('R176: la dirección', () => {
     await asked(page, () => dayButton(filters(page), 'Sábado').click());
     await expect.poll(() => params(page)).toEqual({ dias: '5,6' });
     expect(await page.evaluate(() => history.length)).toBe(steps);
-    await page.getByRole('link', { name: 'Guía SGA' }).click();
+    await page.getByRole('link', { name: 'Guía de inscripción' }).click();
     await expect(page).toHaveURL(/\/guia$/);
     await page.goBack();
     await expect(page).toHaveURL(/dias=5,6/);

@@ -1,6 +1,7 @@
 import { Fragment, memo, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { PAGE_SIZE } from '../../api/client.ts';
 import type { Schedule, SlotTime } from '../../api/types.ts';
+import { homonyms } from '../../format/homonyms.ts';
 import { filterCount, plansToChoose, PREVIOUS_PLANS, sectionTitle } from '../../format/search.ts';
 import { scheduleSubjects, type ScheduleSubject } from '../../format/subjects.ts';
 import { plural } from '../../format/text.ts';
@@ -51,6 +52,8 @@ export const SearchPane = memo(function SearchPane({ schedule, open, options, ca
   // Lo que ocupa el horario sin cada materia abierta, para señalar qué clases de sus grupos se cruzan.
   const taken = useMemo(() => new Map(open.map((id) => [id, schedule
     ? scheduleSlots({ entries: schedule.entries.filter(({ subject }) => subject.id !== id), blocks: schedule.blocks }) : NOTHING])), [open, schedule]);
+  // Se calcula con todo lo cargado: la que se llama igual puede llegar en otra página.
+  const told = useMemo(() => homonyms(results.map((subject) => ({ ...subject, projects: subject.groups.map(({ project }) => project) }))), [results]);
   const several = useMemo(() => plansToChoose(plans, studyPlanIds), [plans, studyPlanIds]);
   const none = status === 'ready' && results.length === 0;
   // Al cargar más, lo que cambia aquí es lo que anuncia un lector de pantalla.
@@ -95,7 +98,7 @@ export const SearchPane = memo(function SearchPane({ schedule, open, options, ca
         return (
           <Fragment key={subject.id}>
             {starts && <h3 className={styles.section} data-motion="box">{title}{title === PREVIOUS_PLANS && <small>No están en el plan vigente</small>}</h3>}
-            <FoundCard subject={subject} mine={mine.get(subject.id) ?? null} query={searched} open={opened} idle={!schedule} empty={empty}
+            <FoundCard subject={subject} told={told.get(subject.id)} mine={mine.get(subject.id) ?? null} query={searched} open={opened} idle={!schedule} empty={empty}
               round={round} folding={folding} options={(opened && options.get(subject.id)) || WAITING} taken={taken.get(subject.id) ?? NOTHING} />
           </Fragment>
         );

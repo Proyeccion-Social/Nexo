@@ -1,6 +1,6 @@
 import type { Band, Search, SearchType } from '../api/client.ts';
 import type { Campus, GroupCount, Section, StudyPlan } from '../api/types.ts';
-import { fold, plural } from './text.ts';
+import { fold } from './text.ts';
 
 /** Franjas con las horas que cubren. */
 export const BANDS: { value: Band; text: string; hours: string }[] = [
@@ -47,16 +47,17 @@ export function plansToChoose(plans: StudyPlan[], studyPlanIds: number[]): Study
 }
 
 /**
- * «3 de 12 grupos te sirven». Si no sirve ninguno, dice por qué. `empty` es que el horario no tiene nada: entonces sirven todos y
- * basta con decir cuántos son.
+ * «3 te sirven». Va debajo del total, y por eso no lo repite. Si no sirve ninguno, dice por qué. null si el horario no tiene nada
+ * (`empty`): entonces sirven todos y basta con el total.
  */
-export function countText({ total, selectable, blockedBy }: GroupCount, empty: boolean): string {
-  const groups = plural(total, 'grupo');
-  if (empty) return groups;
-  if (selectable > 0) return `${selectable} de ${groups} te ${selectable === 1 ? 'sirve' : 'sirven'}`;
-  if (blockedBy === 'CREDIT_LIMIT_EXCEEDED') return `Ninguno de ${groups} te sirve: pasarías de 21 créditos`;
-  if (blockedBy === 'SCHEDULE_CONFLICT') return `Ninguno de ${groups} te sirve: se cruza${total === 1 ? '' : 'n'} con tu horario`;
-  return `Ninguno de ${groups} te sirve`;
+export function fitText({ total, selectable, blockedBy }: GroupCount, empty = false): string | null {
+  if (empty) return null;
+  if (total > 1 && selectable === total) return 'Todos te sirven';
+  if (selectable > 0) return `${selectable} te ${selectable === 1 ? 'sirve' : 'sirven'}`;
+  const none = total === 1 ? 'No te sirve' : 'Ninguno te sirve';
+  if (blockedBy === 'CREDIT_LIMIT_EXCEEDED') return `${none}: pasarías de 21 créditos`;
+  if (blockedBy === 'SCHEDULE_CONFLICT') return `${none}: se cruza${total === 1 ? '' : 'n'} con tu horario`;
+  return none;
 }
 
 /** Listas con las que se entiende una dirección. */

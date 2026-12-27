@@ -72,8 +72,8 @@ for (const mode of MODES) {
       await openGroups(page);
       await expect(option(page, '020-82')).toContainText('Compatible');
       const blocked = option(page, '020-83');
-      await expect(blocked).toContainText('No se puede');
-      await expect(blocked).toContainText(REASON);
+      await expect(blocked).toContainText('Se cruza');
+      await expect(blocked).toHaveAccessibleDescription(/Se cruza con:.*Bases de Datos II · Lun.*, 9:00 a 11:00/);
       const requests = watchRequests(page);
       await blocked.click({ force: true });
       await expectAnnounced(page, REASON);
@@ -95,7 +95,7 @@ for (const place of ['Mis materias', 'la búsqueda']) {
     await ficha.click({ position: { x: width - 8, y: 8 } });
     await expect(face(page, NAME)).toHaveAttribute('aria-expanded', 'true');
     await expect(choices(page)).toHaveCount(3);
-    for (const [code, state] of [['020-81', 'Elegido'], ['020-82', 'Compatible'], ['020-83', 'No se puede']]) {
+    for (const [code, state] of [['020-81', 'Elegido'], ['020-82', 'Compatible'], ['020-83', 'Se cruza']]) {
       for (const text of [state, /Docente demo \d+/, /Calle 40|Bosa Porvenir/, /Lun.*Mié/, /AULA|SALA|LABORATORIO/]) await expect(option(page, code)).toContainText(text);
     }
     await settled(page);
