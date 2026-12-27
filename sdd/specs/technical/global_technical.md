@@ -103,7 +103,7 @@ Decisiones técnicas vigentes consolidadas de la feature inicial. Los detalles y
 - Un cambio de estado lleva la `version` que se estaba viendo; si no es la vigente, 409 (D125). Un disparador impide editar `report_events` (D126).
 - `openReport` se calcula una vez por página de resultados, fuera de la consulta que filtra (D127).
 - `AdminGuard` vive en `auth` y lo usan `offer` y `feedback` (D128).
-- La `0005` está reservada para la feature 12; el ejecutor la aplica aunque llegue después de la `0006`.
+- La `0005` es de la feature 12; el ejecutor la aplica aunque llegue después de la `0006` a la `0009`.
 - Decisiones de origen: [10-feedback-reports](../../features/10-feedback-reports/technical/technical.md) (D120–D128).
 
 ## Plataforma y despliegue
@@ -130,6 +130,18 @@ Decisiones técnicas vigentes consolidadas de la feature inicial. Los detalles y
 - `test:unit` corre en CI; `test:db` sigue solo en local (D190 de la feature 15).
 - Decisiones de origen: [15-release-readiness](../../features/15-release-readiness/technical/technical.md) (D180–D192 de la feature 15).
 
+## Planificador
+
+- `schedule_groups` admite una materia sin grupo y guarda su puesto; `schedules.version` sube con cada cambio de contenido (`0005`, D220). `Schedule` aplica las reglas, con un máximo de 30 materias; los créditos cuentan solo las que tienen grupo (D221, D222).
+- `PUT /schedules/:id/contents` reemplaza el horario en una sola operación y responde 409 `SCHEDULE_CHANGED` si cambió desde que se leyó. Lo usan deshacer, los bloques de varios días y el paso del horario de invitado (D223, D230). Duplicar es una ruta propia (D224).
+- El estado de los créditos, los reportes abiertos y la carrera de cada grupo llegan en las respuestas (D225). Cuántos grupos sirven sale de `Schedule.optionsFor`, no de otra consulta (D226, D227). Los prerrequisitos se piden por materia (D228).
+- El historial de deshacer vive en `sessionStorage`, 50 pasos por horario, y se vacía si otra ventana cambió el horario (D229).
+- La dirección lleva el número del horario y la búsqueda; los filtros reemplazan la entrada del historial del navegador (D234). Comparar es una vista aparte y sus diferencias salen de `format/compare.ts` (D235).
+- La ventana de una clase es popover desde 1024 px y hoja por debajo (D232). En pantallas angostas hay tres partes, semana compacta bajo 768 px y gestos con su botón equivalente (D241–D243).
+- Se descargan al usarlos la portada, los diálogos, la impresión, la imagen, la comparación y la semana compacta; una prueba limita la carga inicial a 200 KB (D245).
+- En WebKit, la barra de desplazamiento queda puesta tras un fundido y los diálogos detienen la rueda y el toque: al aparecer o desaparecer la barra, la página se cerraba.
+- Decisiones de origen: [12-planner-experience](../../features/12-planner-experience/technical/technical.md) (D220–D247).
+
 ## Interfaz web y sistema de diseño
 
 - `web/` es un paquete del mismo repositorio, con React y Vite, que se compila a archivos estáticos en `web/dist/`. Un solo `pnpm-lock.yaml` y versiones exactas (D035, D036).
@@ -142,11 +154,11 @@ Decisiones técnicas vigentes consolidadas de la feature inicial. Los detalles y
 - La letra es Archivo, servida por Nexo. Su ancho solo baja dentro del calendario y de la imagen (D192 de la feature 16).
 - `web/GUIA-VISUAL.md` describe colores, medidas, componentes, movimiento y redacción. Una prueba la compara con `tokens.css` y con los componentes de `web/src/ui/` (D192 de la feature 16).
 - `visibleWeek` devuelve del primer al último día ocupado, o de lunes a viernes si no hay ninguno, para el calendario, la exportación y la impresión. Las flechas recorren los siete días, y al arrastrar se ven todos (D179; reemplaza la regla de días de D045).
-- Desde 1024 px, la columna de materias y el calendario van lado a lado, cada uno con su desplazamiento; por debajo, las materias van después del calendario (D180, D199 de la feature 16).
+- Desde 1024 px, la columna de materias y el calendario van lado a lado, cada uno con su desplazamiento; por debajo de 1024 px hay tres partes: Buscar, Horario y Mis materias (D180, D199 de la feature 16; D241 de la 12).
 - La semana siempre se ve completa en el computador: `views/schedule/measure.ts` mide las palabras con un canvas y `format/fit.ts` reparte el alto entre las horas y escoge la letra más grande que cabe, de 13 a 9 px. Si no cabe ni con 9, se desplaza solo el calendario. La vista previa cabe en sus horas y no las cambia de alto (D196, D197).
 - Las clases seguidas de un grupo se dibujan en un solo cuadro, con el salón de cada hora si cambia. El salón nunca se omite (D198).
 - `SubjectCard` es la única ficha de materia y `format/groupCard.ts` arma la tarjeta de cada grupo (D181 de la feature 16). La búsqueda y sus filtros son una sola pieza, y `ui/MultiSelect.tsx` es la lista de varias opciones (D182 de la feature 16).
-- El movimiento usa `Element.animate` desde `ui/motion.ts`: anima solo `transform`, `opacity` y recortes, se interrumpe con la acción siguiente y no se crea si se pide movimiento reducido. No se usan View Transitions ni librerías (D183 de la feature 16).
+- El movimiento usa `Element.animate` desde `ui/motion.ts`: anima solo `transform`, `opacity` y recortes, se interrumpe con la acción siguiente y no se crea si se pide movimiento reducido. Entre vistas y horarios hay un fundido con View Transitions (`ui/crossfade.ts`), sin librerías (D183 de la feature 16; D244 de la 12).
 - Un color en prueba vive en el estado del planificador y no se envía al servidor hasta confirmarlo (D184 de la feature 16).
 - `PrintSheet` es lo único que se imprime. Se monta al imprimir y se retira al terminar. La imagen y el PDF salen en el modo de la interfaz, e imprimir deja elegir (D186 de la feature 16; amplía D046).
 - `state/guest-import.ts` guarda el horario de invitado al entrar a una cuenta con el correo confirmado, y borra la copia del navegador solo al terminar. Si algo falla, borra lo que alcanzó a crear (D187 de la feature 16). Una sesión vencida lleva a «Ingresar» y vuelve al mismo horario (D188 de la feature 16).

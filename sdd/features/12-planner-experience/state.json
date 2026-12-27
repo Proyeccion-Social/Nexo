@@ -11,16 +11,38 @@
   },
   "number": 12,
   "number_note": "Número reservado en nexo-1.0 para esta feature. Falta el issue de reserva que pide el README.",
-  "revision": 15,
-  "status": "implementing",
+  "revision": 16,
+  "status": "archived",
   "created_at": "2026-12-26T19:53:28Z",
-  "updated_at": "2026-12-26T19:17:19Z",
+  "updated_at": "2026-12-27T15:53:22Z",
   "openspec": {
     "root": "openspec",
     "change_name": "sdd-12-planner-experience",
     "schema_name": "spec-driven",
-    "change_root": "openspec/changes/sdd-12-planner-experience",
-    "archive_path": null
+    "change_root": "openspec/changes/archive/2026-12-27-sdd-12-planner-experience",
+    "archive_path": "openspec/changes/archive/2026-12-27-sdd-12-planner-experience",
+    "synced_specs": [
+      {
+        "capability": "academic-catalog",
+        "path": "openspec/specs/academic-catalog/spec.md",
+        "sha256": "d1023b0502b1c0cdfe103bc4adf27a3efa1febaca7dc3164a77519fe819ffca8"
+      },
+      {
+        "capability": "design-system",
+        "path": "openspec/specs/design-system/spec.md",
+        "sha256": "608b336c91011056f075e502a7f8a1f0f53902e4692f0aefa43d0bdd72b65805"
+      },
+      {
+        "capability": "planner-web",
+        "path": "openspec/specs/planner-web/spec.md",
+        "sha256": "8dfd1493b8db0b319b847bd4039ffe664b183f78332fd7af4d987ff573180bc8"
+      },
+      {
+        "capability": "schedule-planner",
+        "path": "openspec/specs/schedule-planner/spec.md",
+        "sha256": "6392cce0c4d3216bfc8c1bad8bff866e1fc4bbd19d2b2d07a4201d29538a544c"
+      }
+    ]
   },
   "artifacts": {
     "functional": {
@@ -59,7 +81,7 @@
       ]
     },
     "proposal": {
-      "path": "openspec/changes/sdd-12-planner-experience/proposal.md",
+      "path": "openspec/changes/archive/2026-12-27-sdd-12-planner-experience/proposal.md",
       "path_scope": "project",
       "revision": 3,
       "sha256": "a6dea18106aed90f48a39c0e46b8915aeba1cff24c169576e81b9e4c2dc4bf61",
@@ -70,7 +92,7 @@
       "source_section": "Propuesta OpenSpec"
     },
     "specs.planner-web": {
-      "path": "openspec/changes/sdd-12-planner-experience/specs/planner-web/spec.md",
+      "path": "openspec/changes/archive/2026-12-27-sdd-12-planner-experience/specs/planner-web/spec.md",
       "path_scope": "project",
       "revision": 3,
       "sha256": "58c8c9314bda9927132eeb3e03c4e0fbb9a111752fe751f80a71cc3688b902a7",
@@ -81,7 +103,7 @@
       "source_section": "planner-web"
     },
     "specs.schedule-planner": {
-      "path": "openspec/changes/sdd-12-planner-experience/specs/schedule-planner/spec.md",
+      "path": "openspec/changes/archive/2026-12-27-sdd-12-planner-experience/specs/schedule-planner/spec.md",
       "path_scope": "project",
       "revision": 3,
       "sha256": "6418ba28504e44d8fbd0261cf5e05ad5171a55547b561adaa8fbd524dd9663d4",
@@ -92,7 +114,7 @@
       "source_section": "schedule-planner"
     },
     "specs.academic-catalog": {
-      "path": "openspec/changes/sdd-12-planner-experience/specs/academic-catalog/spec.md",
+      "path": "openspec/changes/archive/2026-12-27-sdd-12-planner-experience/specs/academic-catalog/spec.md",
       "path_scope": "project",
       "revision": 3,
       "sha256": "5b958aa5e0e706f25e1c823c802bbee8d9a0965ccb0fdd5dcedd2aaec45c2fa1",
@@ -103,7 +125,7 @@
       "source_section": "academic-catalog"
     },
     "specs.design-system": {
-      "path": "openspec/changes/sdd-12-planner-experience/specs/design-system/spec.md",
+      "path": "openspec/changes/archive/2026-12-27-sdd-12-planner-experience/specs/design-system/spec.md",
       "path_scope": "project",
       "revision": 3,
       "sha256": "d0b7125dfe438d630ee39060a3a2e24c9a783d6e989ea4860d5e4099ea743e7a",
@@ -154,7 +176,7 @@
       ]
     },
     "design": {
-      "path": "openspec/changes/sdd-12-planner-experience/design.md",
+      "path": "openspec/changes/archive/2026-12-27-sdd-12-planner-experience/design.md",
       "path_scope": "project",
       "revision": 3,
       "sha256": "e321f84ebb96fbb005769dd867c55e20f441b2a5021bd6c74a9f91cf90637756",
@@ -219,7 +241,7 @@
       ]
     },
     "tasks_md": {
-      "path": "openspec/changes/sdd-12-planner-experience/tasks.md",
+      "path": "openspec/changes/archive/2026-12-27-sdd-12-planner-experience/tasks.md",
       "path_scope": "project",
       "revision": 7,
       "sha256": "4720d00af5ac7d6dac69db4dec7528734089c1d9e7de80a9e1d0325d158c7b72",
@@ -241,11 +263,79 @@
       "source": "Mensaje «Sí, sigue», en respuesta a «¿Apruebas ese dato adicional y sigo con el bloque 3?», revisión 3"
     }
   },
-  "operation": null,
+  "operation": {
+    "id": "8cae3d88-5eb0-4d5c-b010-e68a5f0263ba",
+    "command": "archive",
+    "phase": "complete",
+    "started_at": "2026-12-27T15:53:02Z",
+    "input_hashes": {
+      "functional": "5bcce18e3e5ce187920b9e56ae7b8a7c5f3d7a2376b2a9b6dfe413f9689302b8",
+      "technical": "e321f84ebb96fbb005769dd867c55e20f441b2a5021bd6c74a9f91cf90637756",
+      "tasks": "88ae7f97cc6148bda2ef56b811b11cbc5b0fec75ee216a3106d0c47dcfda0e0e"
+    },
+    "receipts": [
+      {
+        "action": "prepare",
+        "at": "2026-12-27T15:53:02Z",
+        "source": "mensaje del 27-dic: «apruebo la feature 12 […] Luego archiva la 12»",
+        "base_sha": "3dec3f1f453f39591270d047cd10b98c4ea0fd9b",
+        "specs_before": {
+          "academic-catalog": "90b12da78bda115999df0c6c651a23d229addba322354b8c59a2459c2ca30db1",
+          "design-system": "d7822b323b33b1933f9a746c96fc9ccfc24f1d5aff8e12c7d9ade313fba6c846",
+          "planner-web": "04ad422707e9fb35c35ffa05e96c5d710b83be8259c261ee6f1adf8abbdef1c7",
+          "schedule-planner": "05f1e546997ff028eb400fa4f9f7ab09e660c45f033b8ae880095d7e3e5c3655"
+        },
+        "new_specs": [],
+        "detail": "develop sigue en la base. Las specs globales no tenían cambios locales y se recuperan de ahí. Huellas con saltos de línea LF."
+      },
+      {
+        "action": "openspec_archive",
+        "at": "2026-12-27T15:53:22Z",
+        "command": "openspec archive sdd-12-planner-experience --yes",
+        "result": "Specs sincronizadas en academic-catalog, design-system, planner-web y schedule-planner. La salida no se capturó: se comprobó en disco antes de seguir. | validate:   ⚠ [WARNING] requirements[21]: Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.",
+        "output": "openspec/changes/archive/2026-12-27-sdd-12-planner-experience"
+      },
+      {
+        "action": "global_specs",
+        "at": "2026-12-27T15:53:22Z",
+        "global_functional_sha256": "3be00c3604bedbd08fdb8f0a83c6a6a3a786282d292f3808726afafbdf24b41c",
+        "global_technical_sha256": "ca20ebe4a4d72edc59fb8c4f83835bdc819be3f80775a91ccf2dd5c3ded46710",
+        "detail": "Cuatro capacidades ampliadas y D220 a D247 consolidadas. D244 reemplaza la parte de D183 que excluía View Transitions."
+      },
+      {
+        "action": "move_feature",
+        "at": "2026-12-27T15:53:22Z",
+        "from": "sdd/wip/12-planner-experience",
+        "to": "sdd/features/12-planner-experience"
+      }
+    ],
+    "error": null,
+    "completed_at": "2026-12-27T15:53:22Z"
+  },
   "verification": {
-    "status": "pending",
-    "inputs": {},
-    "evidence": []
+    "status": "pass",
+    "inputs": {
+      "functional": "5bcce18e3e5ce187920b9e56ae7b8a7c5f3d7a2376b2a9b6dfe413f9689302b8",
+      "specs.planner-web": "58c8c9314bda9927132eeb3e03c4e0fbb9a111752fe751f80a71cc3688b902a7",
+      "specs.schedule-planner": "6418ba28504e44d8fbd0261cf5e05ad5171a55547b561adaa8fbd524dd9663d4",
+      "specs.academic-catalog": "5b958aa5e0e706f25e1c823c802bbee8d9a0965ccb0fdd5dcedd2aaec45c2fa1",
+      "specs.design-system": "d0b7125dfe438d630ee39060a3a2e24c9a783d6e989ea4860d5e4099ea743e7a",
+      "technical": "e321f84ebb96fbb005769dd867c55e20f441b2a5021bd6c74a9f91cf90637756",
+      "tasks": "88ae7f97cc6148bda2ef56b811b11cbc5b0fec75ee216a3106d0c47dcfda0e0e",
+      "code": "40311c09a3556693f82d99201ac45a9347f42663eac3cf6936fd60f7744454a3"
+    },
+    "evidence": [
+      "test:unit 152/152, test:e2e 250/250 y web:test 136/136, repetidas el 27-dic al archivar; sdd-policy 15/15.",
+      "test:db 17/17 (PostgreSQL 18 local).",
+      "Navegador (Chromium, Firefox, WebKit, administración y muestras): 490 pasan y 2 no aplican a su motor. En la última corrida el proceso de Playwright se cerró en una prueba de account.spec.mjs (489); repetida 75 veces, pasa.",
+      "Movimiento 12/13: R058 con el procesador frenado seis veces tarda 255–298 ms al agregar una materia (límite 200). En develop tarda 305–345 ms. El límite no cambió.",
+      "R061 por HTTP con una oferta ficticia del tamaño real: p95 50 ms. Carga inicial 188,9 KB. R081: ocho tamaños de pantalla.",
+      "Migración 0005 en PostgreSQL local sobre una base con la 0009: se conservó todo.",
+      "El usuario vio la demo y aprobó la feature el 27-dic; lo que encontró va en una feature nueva.",
+      "No comprobado: la 0005 en Neon, docker compose, Safari real, celular o tableta de verdad, lector de pantalla y la CI de GitHub.",
+      "inputs.code: sha256 de la lista ordenada «ruta sha256» de los 175 archivos que cambian, sin sdd/ ni openspec/ y con saltos de línea LF. Después de las corridas de navegador solo se borró web/pw-f12.config.mjs y se editó documentacion/seguimiento.md."
+    ],
+    "verified_at": "2026-12-27T15:53:02Z"
   },
   "history": [
     {
@@ -361,6 +451,18 @@
       "event": "tasks_done",
       "status": "implementing",
       "detail": "Terminadas T025, T030, T026, T027, T028, T029."
+    },
+    {
+      "at": "2026-12-27T15:53:02Z",
+      "event": "verified",
+      "status": "merging_specs",
+      "detail": "T001 a T030 con evidencia. Aprobada tras ver la demo."
+    },
+    {
+      "at": "2026-12-27T15:53:22Z",
+      "event": "archived",
+      "status": "archived",
+      "detail": "Specs sincronizadas, specs globales actualizadas y feature movida a sdd/features."
     }
   ]
 }

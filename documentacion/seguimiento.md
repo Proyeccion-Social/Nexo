@@ -1,6 +1,6 @@
 # Nexo: seguimiento del proyecto
 
-Última actualización: 26 de diciembre de 2026. Rama de referencia: `develop`.
+Última actualización: 27 de diciembre de 2026. Rama de referencia: `develop`.
 
 Este archivo es el punto de entrada para quien herede el proyecto. El detalle de requerimientos y arquitectura está en [`nexo-1.0.md`](nexo-1.0.md), y la instalación en el [`README.md`](../README.md).
 
@@ -9,7 +9,7 @@ Este archivo es el punto de entrada para quien herede el proyecto. El detalle de
 - Nexo es un planificador de horarios para estudiantes de la Universidad Distrital. No es un sistema oficial.
 - Funciona en local. **No está desplegado.**
 - `develop` tiene lo último. `main` conserva la versión anterior.
-- De las 12 features planeadas para la 1.0 (6 a 17) hay 11 terminadas: 10 están en `develop` y la 12, en su rama, a la espera de su PR. Falta la 17.
+- De las 12 features planeadas para la 1.0 (6 a 17) hay 11 terminadas. Falta la 17. La 12 llega a `develop` al fusionar su PR.
 
 ## Features
 
@@ -22,7 +22,7 @@ Este archivo es el punto de entrada para quien herede el proyecto. El detalle de
 | 9 | `accounts-session-verification` | Sesión persistente, verificación y recuperación de cuentas | En `develop` |
 | 10 | `feedback-reports` | Reportes con seguimiento, bandeja e historial | En `develop` |
 | 11 | `web-app-and-design-system` | Aplicación web y sistema de diseño | En `develop` |
-| 12 | `planner-experience` | Rediseño del flujo del planificador: materias sin grupo, filtros completos, deshacer y rehacer, horarios en pestañas, comparación y uso en celular | **En `feature/12-planner-experience`**, sin PR ni archivar |
+| 12 | `planner-experience` | Rediseño del flujo del planificador: materias sin grupo, filtros completos, deshacer y rehacer, horarios en pestañas, comparación y uso en celular | En `develop` |
 | 13 | `account-and-feedback-ui` | Mi cuenta, mis reportes y bandeja de administración | En `develop` |
 | 14 | `study-plan-and-offer-import` | Planes de estudio desde CSV y estado de las cargas | En `develop` |
 | 15 | `release-readiness` | Cabeceras de seguridad, respaldo, flujos críticos, demo y guías, todo en local | En `develop` |
@@ -35,13 +35,13 @@ El funcional, el técnico, las tareas y la verificación de cada feature archiva
 
 **Desarrollo**
 
-- Feature 12: revisar la rama, archivarla, abrir su PR y fusionarla.
+- Aplicar a mano la migración `0005` en Neon, con respaldo (ver «Datos»).
 - Feature 17: la función que lee los PDF en producción, las reglas de `web/vercel.json`, el respaldo diario, el despliegue y la revisión final de accesibilidad.
 
 **Datos**
 
 - Los planes de estudio oficiales ya están en [`data/study-plans`](../data/study-plans/README.md). Falta cargarlos en la base real (`pnpm run db:import-plans`) y actualizarlos cuando la universidad publique cambios.
-- Las migraciones `0008` y `0009` ya están aplicadas en Neon (26-dic-2026). **Falta la `0005`**, de la feature 12: el workflow de migraciones la aplica al llegar a `develop`. Hasta entonces, la API de esa rama no funciona con la base de Neon. Para verla, `pnpm run demo`.
+- Las migraciones `0008` y `0009` ya están aplicadas en Neon (26-dic-2026). **Falta la `0005`**, de la feature 12: el workflow de migraciones **no la aplica**, porque el secreto `DATABASE_URL` no está configurado en el repositorio. Se aplica a mano, con la `DATABASE_URL` directa de Neon definida en la terminal: primero un respaldo (`pnpm run db:backup`, ver [`respaldo.md`](respaldo.md)) y después `pnpm run db:migrate`. Hasta entonces, la API de la feature 12 no funciona con la base de Neon. Para verla, `pnpm run demo`.
 
 **Sin probar todavía**
 
@@ -73,6 +73,7 @@ Se agrega una línea por cada feature o decisión importante, la más reciente a
 
 | Fecha | Qué pasó |
 | --- | --- |
+| 27-dic-2026 | Feature 12 aprobada tras ver la demo y archivada. Lo que se encontró al verla va en una feature nueva. La `0005` queda por aplicar a mano en Neon. |
 | 26-dic-2026 | Feature 12 terminada en su rama: planificador rediseñado para computador, tableta y celular. Agrega la migración `0005`, que se puede aplicar después de la `0009`. |
 | 26-dic-2026 | La 15 incorpora lo de la 16: su migración pasa a ser la `0009` y el despliegue, la feature 17. |
 | 26-dic-2026 | Feature 16 en `develop`: calendario y búsqueda rediseñados y planes de estudio oficiales. |

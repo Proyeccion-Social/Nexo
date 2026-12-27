@@ -96,7 +96,7 @@ The subject search SHALL return at most the requested number of subjects, betwee
 - **THEN** the response is 400
 
 ### Requirement: R030 - Combined offer filters
-The subject search SHALL accept, in any combination, filters by campus, study plan, days, time bands, teacher, group, faculty, subject type and compatibility with a schedule. The server SHALL apply them, and every returned group SHALL satisfy all the group filters by itself. Subjects without such a group SHALL be omitted. (HOR-02, RF-2.1, RF-2.2, RF-2.4)
+The subject search SHALL accept, in any combination, filters by campus, study plan, days, time bands, teacher, group, one or more faculties, one or more subject types and compatibility with a schedule. The server SHALL apply them, and every returned group SHALL satisfy all the group filters by itself. Subjects without such a group SHALL be omitted. (HOR-02, RF-2.1, RF-2.2, RF-2.4)
 
 #### Scenario: Filters hold in the same group
 - **WHEN** a subject has one group with the requested teacher and a different group on the requested day
@@ -126,8 +126,16 @@ The subject search SHALL accept, in any combination, filters by campus, study pl
 - **WHEN** a caller filters by faculty
 - **THEN** only groups offered by a curricular project of that faculty are returned
 
+#### Scenario: Several faculties
+- **WHEN** a caller filters by two faculties
+- **THEN** groups offered by a curricular project of either faculty are returned, and no others
+
+#### Scenario: Several subject types
+- **WHEN** a caller filters by intrinsic and extrinsic elective together with a study plan
+- **THEN** subjects registered with either type in that plan are returned, each one once, and the totals count them once
+
 #### Scenario: Subject type
-- **WHEN** a caller filters by mandatory, intrinsic elective or extrinsic elective together with a study plan
+- **WHEN** a caller filters by mandatory, intrinsic elective, extrinsic elective or propaedeutic together with a study plan
 - **THEN** only subjects registered with that type in that plan are returned, and subjects without a registered type are not
 
 #### Scenario: Subject type without a study plan
@@ -293,3 +301,22 @@ El catálogo SHALL decir, sin pedir una cuenta, en qué sedes tiene clases cada 
 #### Scenario: Plan sin sedes conocidas
 - **WHEN** una carrera no tiene grupos en el semestre, o todas sus clases están por asignar o son virtuales
 - **THEN** su lista de sedes está vacía y no se inventa ninguna
+
+### Requirement: R174 - Grupos que se pueden elegir
+La búsqueda SHALL informar, cuando recibe un horario guardado propio o el de un visitante y se le pide, cuántos grupos de cada materia se pueden elegir en él, sobre todos los que la materia tiene en el semestre y con las mismas reglas de R035. SHALL informarlo también sin filtrar por compatibilidad, y SHALL seguir cumpliendo el tiempo de R061. Fuentes: HOR-02, HOR-16 y RNF-1.
+
+#### Scenario: Contar sin filtrar
+- **WHEN** se busca con un horario, sin pedir solo los grupos compatibles
+- **THEN** salen las mismas materias que sin el horario, y cada una dice cuántos grupos tiene y cuántos se pueden elegir
+
+#### Scenario: Coincide con el estado de los grupos
+- **WHEN** se consulta el estado de los grupos de cualquiera de esas materias con el mismo horario
+- **THEN** la cantidad de grupos que se pueden elegir es la misma, contando el que ya está elegido
+
+#### Scenario: Tope de créditos
+- **WHEN** ningún grupo de una materia se cruza, pero la materia pasaría de 21 créditos
+- **THEN** la cantidad es 0 y se distingue de una materia cuyos grupos se cruzan todos
+
+#### Scenario: Horario ajeno
+- **WHEN** se pide la cuenta con el horario de otra persona, o con uno guardado sin haber ingresado
+- **THEN** la respuesta es 404 o 401, como en R030
