@@ -9,8 +9,10 @@ export type RuleCode =
   | 'CREDIT_LIMIT_EXCEEDED'
   | 'SCHEDULE_CONFLICT'
   | 'SUBJECT_ALREADY_IN_SCHEDULE'
+  | 'SUBJECT_LIMIT_REACHED'
   | 'SEMESTER_CLOSED'
-  | 'GROUP_NOT_IN_SEMESTER';
+  | 'GROUP_NOT_IN_SEMESTER'
+  | 'SCHEDULE_CHANGED';
 
 /** El cambio pedido incumple una regla del horario. */
 export class RuleViolation extends Error {

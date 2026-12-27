@@ -1,0 +1,348 @@
+{
+  "schema_version": 1,
+  "feature_id": "12-planner-experience",
+  "slug": "planner-experience",
+  "description": "12-planner-experience: R029–R033, R035–R040, R043, R054 y R058 en el planificador. Detalle de una clase desde el calendario, materias sin grupo, deshacer y rehacer, horarios en pestañas y duplicar, estados de los créditos, los filtros que faltan, todos los resultados, la búsqueda en la dirección, avisos de reportes y uso desde el celular.",
+  "git": {
+    "branch": "feature/12-planner-experience",
+    "base_branch": "develop",
+    "base_sha": "3dec3f1f453f39591270d047cd10b98c4ea0fd9b",
+    "created_at": "2026-12-26T19:53:28Z"
+  },
+  "number": 12,
+  "number_note": "Número reservado en nexo-1.0 para esta feature. Falta el issue de reserva que pide el README.",
+  "revision": 12,
+  "status": "implementing",
+  "created_at": "2026-12-26T19:53:28Z",
+  "updated_at": "2026-12-26T23:08:34Z",
+  "openspec": {
+    "root": "openspec",
+    "change_name": "sdd-12-planner-experience",
+    "schema_name": "spec-driven",
+    "change_root": "openspec/changes/sdd-12-planner-experience",
+    "archive_path": null
+  },
+  "artifacts": {
+    "functional": {
+      "path": "functional/functional.md",
+      "path_scope": "feature",
+      "revision": 3,
+      "sha256": "5bcce18e3e5ce187920b9e56ae7b8a7c5f3d7a2376b2a9b6dfe413f9689302b8",
+      "inputs": {
+        "description": "c489c7b4fa66be128f7cfdb5d049cd819b97cbbf4167414074e4f312c936c560"
+      },
+      "valid": true,
+      "requirement_ids": [
+        "R030",
+        "R036",
+        "R037",
+        "R038",
+        "R039",
+        "R040",
+        "R043",
+        "R058",
+        "R081",
+        "R163",
+        "R170",
+        "R171",
+        "R172",
+        "R173",
+        "R174",
+        "R175",
+        "R176",
+        "R177",
+        "R178",
+        "R179",
+        "R180",
+        "R181",
+        "R182"
+      ]
+    },
+    "proposal": {
+      "path": "openspec/changes/sdd-12-planner-experience/proposal.md",
+      "path_scope": "project",
+      "revision": 3,
+      "sha256": "a6dea18106aed90f48a39c0e46b8915aeba1cff24c169576e81b9e4c2dc4bf61",
+      "inputs": {
+        "functional": "5bcce18e3e5ce187920b9e56ae7b8a7c5f3d7a2376b2a9b6dfe413f9689302b8"
+      },
+      "valid": true,
+      "source_section": "Propuesta OpenSpec"
+    },
+    "specs.planner-web": {
+      "path": "openspec/changes/sdd-12-planner-experience/specs/planner-web/spec.md",
+      "path_scope": "project",
+      "revision": 3,
+      "sha256": "58c8c9314bda9927132eeb3e03c4e0fbb9a111752fe751f80a71cc3688b902a7",
+      "inputs": {
+        "functional": "5bcce18e3e5ce187920b9e56ae7b8a7c5f3d7a2376b2a9b6dfe413f9689302b8"
+      },
+      "valid": true,
+      "source_section": "planner-web"
+    },
+    "specs.schedule-planner": {
+      "path": "openspec/changes/sdd-12-planner-experience/specs/schedule-planner/spec.md",
+      "path_scope": "project",
+      "revision": 3,
+      "sha256": "6418ba28504e44d8fbd0261cf5e05ad5171a55547b561adaa8fbd524dd9663d4",
+      "inputs": {
+        "functional": "5bcce18e3e5ce187920b9e56ae7b8a7c5f3d7a2376b2a9b6dfe413f9689302b8"
+      },
+      "valid": true,
+      "source_section": "schedule-planner"
+    },
+    "specs.academic-catalog": {
+      "path": "openspec/changes/sdd-12-planner-experience/specs/academic-catalog/spec.md",
+      "path_scope": "project",
+      "revision": 3,
+      "sha256": "5b958aa5e0e706f25e1c823c802bbee8d9a0965ccb0fdd5dcedd2aaec45c2fa1",
+      "inputs": {
+        "functional": "5bcce18e3e5ce187920b9e56ae7b8a7c5f3d7a2376b2a9b6dfe413f9689302b8"
+      },
+      "valid": true,
+      "source_section": "academic-catalog"
+    },
+    "specs.design-system": {
+      "path": "openspec/changes/sdd-12-planner-experience/specs/design-system/spec.md",
+      "path_scope": "project",
+      "revision": 3,
+      "sha256": "d0b7125dfe438d630ee39060a3a2e24c9a783d6e989ea4860d5e4099ea743e7a",
+      "inputs": {
+        "functional": "5bcce18e3e5ce187920b9e56ae7b8a7c5f3d7a2376b2a9b6dfe413f9689302b8"
+      },
+      "valid": true,
+      "source_section": "design-system"
+    },
+    "technical": {
+      "path": "technical/technical.md",
+      "path_scope": "feature",
+      "revision": 3,
+      "sha256": "e321f84ebb96fbb005769dd867c55e20f441b2a5021bd6c74a9f91cf90637756",
+      "inputs": {
+        "functional": "5bcce18e3e5ce187920b9e56ae7b8a7c5f3d7a2376b2a9b6dfe413f9689302b8"
+      },
+      "valid": true,
+      "decision_ids": [
+        "D220",
+        "D221",
+        "D222",
+        "D223",
+        "D224",
+        "D225",
+        "D226",
+        "D227",
+        "D228",
+        "D229",
+        "D230",
+        "D231",
+        "D232",
+        "D233",
+        "D234",
+        "D235",
+        "D236",
+        "D237",
+        "D238",
+        "D239",
+        "D240",
+        "D241",
+        "D242",
+        "D243",
+        "D244",
+        "D245",
+        "D246",
+        "D247"
+      ]
+    },
+    "design": {
+      "path": "openspec/changes/sdd-12-planner-experience/design.md",
+      "path_scope": "project",
+      "revision": 3,
+      "sha256": "e321f84ebb96fbb005769dd867c55e20f441b2a5021bd6c74a9f91cf90637756",
+      "inputs": {
+        "technical": "e321f84ebb96fbb005769dd867c55e20f441b2a5021bd6c74a9f91cf90637756"
+      },
+      "valid": true,
+      "source_section": "technical"
+    },
+    "plan": {
+      "path": "plan/metadata.json",
+      "path_scope": "feature",
+      "revision": 1,
+      "sha256": "4f40df547a7af9ce735f9b1ca88e4db4cb12efc9950a74e2c623c276eedf78c9",
+      "inputs": {
+        "functional": "5bcce18e3e5ce187920b9e56ae7b8a7c5f3d7a2376b2a9b6dfe413f9689302b8",
+        "technical": "e321f84ebb96fbb005769dd867c55e20f441b2a5021bd6c74a9f91cf90637756"
+      },
+      "valid": true
+    },
+    "tasks": {
+      "path": "tasks/tasks.json",
+      "path_scope": "feature",
+      "revision": 4,
+      "sha256": "d1993ff9ec1d163bab6aa30302aaf1638713b64d9f361d532259b5c8a3a38bf9",
+      "inputs": {
+        "functional": "5bcce18e3e5ce187920b9e56ae7b8a7c5f3d7a2376b2a9b6dfe413f9689302b8",
+        "technical": "e321f84ebb96fbb005769dd867c55e20f441b2a5021bd6c74a9f91cf90637756"
+      },
+      "valid": true,
+      "task_ids": [
+        "T001",
+        "T002",
+        "T003",
+        "T004",
+        "T005",
+        "T006",
+        "T007",
+        "T008",
+        "T009",
+        "T010",
+        "T011",
+        "T012",
+        "T013",
+        "T014",
+        "T015",
+        "T016",
+        "T017",
+        "T018",
+        "T019",
+        "T020",
+        "T021",
+        "T022",
+        "T023",
+        "T024",
+        "T025",
+        "T030",
+        "T026",
+        "T027",
+        "T028",
+        "T029"
+      ]
+    },
+    "tasks_md": {
+      "path": "openspec/changes/sdd-12-planner-experience/tasks.md",
+      "path_scope": "project",
+      "revision": 4,
+      "sha256": "ad25ae3d69396b09afcf93d688bc317ecd3364973652ce2c4db61ef34cd6e84b",
+      "inputs": {
+        "tasks": "d1993ff9ec1d163bab6aa30302aaf1638713b64d9f361d532259b5c8a3a38bf9"
+      },
+      "valid": true
+    }
+  },
+  "approvals": {
+    "functional": {
+      "artifact_sha256": "5bcce18e3e5ce187920b9e56ae7b8a7c5f3d7a2376b2a9b6dfe413f9689302b8",
+      "approved_at": "2026-12-26T20:10:38Z",
+      "source": "sdd_kit.approve_functional 12-planner-experience (mensaje: «Apruebo el funcional», en respuesta a «¿Apruebas el funcional de la 12, o le cambio algo más?», revisión 3)"
+    },
+    "technical": {
+      "artifact_sha256": "e321f84ebb96fbb005769dd867c55e20f441b2a5021bd6c74a9f91cf90637756",
+      "approved_at": "2026-12-26T22:30:47Z",
+      "source": "Mensaje «Sí, sigue», en respuesta a «¿Apruebas ese dato adicional y sigo con el bloque 3?», revisión 3"
+    }
+  },
+  "operation": null,
+  "verification": {
+    "status": "pending",
+    "inputs": {},
+    "evidence": []
+  },
+  "history": [
+    {
+      "at": "2026-12-26T19:53:28Z",
+      "event": "feature_initialized",
+      "status": "drafting_functional",
+      "detail": "Identidad 12-planner-experience creada desde develop afb53ea."
+    },
+    {
+      "at": "2026-12-26T19:53:28Z",
+      "event": "init_completed",
+      "status": "pending_functional_review",
+      "detail": "Funcional generado; proposal y delta specs de planner-web, schedule-planner, academic-catalog y design-system proyectados."
+    },
+    {
+      "at": "2026-12-26T20:05:05Z",
+      "event": "functional_revised",
+      "status": "pending_functional_review",
+      "detail": "Revisión 2: el usuario pidió incluir todo lo relacionado con la feature. Se agregan R180, R181 y R182, dejar sin grupo, deshacer tras recargar, el aviso de cruce y los gestos del celular."
+    },
+    {
+      "at": "2026-12-26T20:08:41Z",
+      "event": "functional_revised",
+      "status": "pending_functional_review",
+      "detail": "Revisión 3: «Dejar sin grupo» pasa a llamarse «Sacar del calendario», y «Quitar» a «Quitar materia» en la ventana de la clase."
+    },
+    {
+      "at": "2026-12-26T20:10:38Z",
+      "event": "functional_approved",
+      "status": "pending_functional_review",
+      "detail": "Aprobada la revisión 3 (5bcce18e3e5c)."
+    },
+    {
+      "at": "2026-12-26T20:20:24Z",
+      "event": "technical_generated",
+      "status": "pending_technical_review",
+      "detail": "Técnico, revisión 1 (D220 a D247) y design.md. Migración 0005."
+    },
+    {
+      "at": "2026-12-26T20:27:10Z",
+      "event": "technical_approved",
+      "status": "pending_technical_review",
+      "detail": "Aprobada la revisión 1 (b64199588630), con las cuatro cosas que no estaban en el funcional: máximo de 30 materias, uso de un horario excedido, número del horario en la dirección, y deshacer con conexión."
+    },
+    {
+      "at": "2026-12-26T20:27:10Z",
+      "event": "tasks_generated",
+      "status": "ready_for_implementation",
+      "detail": "T001 a T030 en seis bloques, con cobertura de 23 requisitos y 28 decisiones, sin ciclos."
+    },
+    {
+      "at": "2026-12-26T20:50:28Z",
+      "event": "tasks_approved",
+      "status": "implementing",
+      "detail": "Tareas aprobadas: «Apruebo, empieza»."
+    },
+    {
+      "at": "2026-12-26T20:50:28Z",
+      "event": "implementation_started",
+      "status": "implementing",
+      "detail": "Bloque 1."
+    },
+    {
+      "at": "2026-12-26T20:50:28Z",
+      "event": "tasks_done",
+      "status": "implementing",
+      "detail": "Terminadas T001, T002, T003, T004, T005, T006."
+    },
+    {
+      "at": "2026-12-26T20:57:36Z",
+      "event": "technical_revised",
+      "status": "implementing",
+      "detail": "Revisión 2 (15a4dfa67f80), aprobada: D223 admite 168 bloques y no 30. Las tareas no cambian."
+    },
+    {
+      "at": "2026-12-26T22:13:43Z",
+      "event": "base_updated",
+      "status": "implementing",
+      "detail": "Rama puesta sobre develop 3dec3f1 (feature 15), sin commits propios. Solo coincidían las listas de migraciones de dos pruebas."
+    },
+    {
+      "at": "2026-12-26T22:29:07Z",
+      "event": "tasks_done",
+      "status": "implementing",
+      "detail": "Terminadas T007, T008, T009."
+    },
+    {
+      "at": "2026-12-26T22:30:47Z",
+      "event": "technical_revised",
+      "status": "implementing",
+      "detail": "Revisión 3 (e321f84ebb96), aprobada: D227 suma ungroupedIds. Las tareas no cambian. Empieza el bloque 3."
+    },
+    {
+      "at": "2026-12-26T23:08:34Z",
+      "event": "tasks_done",
+      "status": "implementing",
+      "detail": "Terminadas T010, T011, T012, T013, T014, T015, T016."
+    }
+  ]
+}

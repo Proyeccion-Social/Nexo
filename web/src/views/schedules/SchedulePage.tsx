@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router';
 import { api } from '../../api/client.ts';
 import type { Schedule } from '../../api/types.ts';
 import type { CalendarItem } from '../../format/items.ts';
-import { plural } from '../../format/text.ts';
+import { creditsText, plural } from '../../format/text.ts';
 import { useSession } from '../../state/context.ts';
 import { useLate } from '../../ui/useLate.ts';
 import { LoginRequired } from '../account/LoginRequired.tsx';
@@ -12,7 +12,7 @@ import { Heading } from '../frame/Heading.tsx';
 import frame from '../frame/frame.module.css';
 import { BlockDetails } from '../schedule/BlockDetails.tsx';
 import { Calendar } from '../schedule/Calendar.tsx';
-import { EntryDialog } from '../schedule/EntryDialog.tsx';
+import { ClassDetails } from '../schedule/ClassDetails.tsx';
 import { ExportMenu } from '../schedule/ExportMenu.tsx';
 import { ScheduleTable } from '../schedule/ScheduleTable.tsx';
 import styles from './schedules.module.css';
@@ -48,10 +48,10 @@ export default function SchedulePage() {
 }
 
 function Details({ schedule }: { schedule: Schedule }) {
-  const { name, semester, readOnly, totalCredits, entries, blocks, notes } = schedule;
+  const { name, semester, readOnly, totalCredits, entries, ungrouped, blocks, notes } = schedule;
   const [day, setDay] = useState(1);
-  const [item, setItem] = useState<CalendarItem | null>(null);
-  const close = () => setItem(null);
+  const [opened, setOpened] = useState<{ item: CalendarItem; element: HTMLElement } | null>(null);
+  const close = () => setOpened(null);
   return (
     <>
       <div className={styles.head}>
@@ -64,11 +64,17 @@ function Details({ schedule }: { schedule: Schedule }) {
         </div>
         <ExportMenu schedule={schedule} primary />
       </div>
-      <Calendar schedule={schedule} day={day} onDay={setDay} onOpen={setItem} />
+      <Calendar schedule={schedule} day={day} onDay={setDay} onOpen={(item, element) => setOpened(opened?.element === element ? null : { item, element })} />
       {entries.length + blocks.length > 0 && <ScheduleTable schedule={schedule} />}
+      {ungrouped.length > 0 && (
+        <section className={styles.notes}>
+          <h2>Materias sin grupo</h2>
+          <ul>{ungrouped.map(({ subject }) => <li key={subject.id}>{subject.name} · {creditsText(subject.credits)}</li>)}</ul>
+        </section>
+      )}
       {notes && <section className={styles.notes}><h2>Notas</h2><p>{notes}</p></section>}
-      {item?.entry && <EntryDialog entry={item.entry} onClose={close} />}
-      {item?.block && <BlockDetails block={item.block} onClose={close} />}
+      {opened?.item.entry && <ClassDetails key={opened.item.key} entry={opened.item.entry} anchor={opened.element} onClose={close} />}
+      {opened?.item.block && <BlockDetails block={opened.item.block} onClose={close} />}
     </>
   );
 }

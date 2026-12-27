@@ -2,7 +2,10 @@
 type Pace = 'fade' | 'move' | 'sheet';
 
 /** La persona pidió menos movimiento en su equipo: no se crea ninguna animación. */
-const still = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const still = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** `--time-move` de tokens.css, para lo que avanza por pasos y no con una animación. */
+export const MOVE_MS = 200;
 
 /** Duración y curva de tokens.css, para que las animaciones de aquí y las de las hojas de estilo sean las mismas. */
 function timing(pace: Pace): KeyframeAnimationOptions {

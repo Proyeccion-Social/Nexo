@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { activities, activityOf, crossingText, failureText } from '../../src/format/activity.ts';
+import { activities, activityOf, crossingText } from '../../src/format/activity.ts';
 import { parseCreditLines, parseCredits } from '../../src/format/credits.ts';
 import { classLines, groupParts, hoursSummary, teachersOf } from '../../src/format/groupCard.ts';
 import { calendarItems, meetings, sessionText } from '../../src/format/items.ts';
@@ -147,11 +147,9 @@ test('R162: los bloques con el mismo nombre y color son una sola actividad', () 
   assert.equal(activityOf(blocks, blocks[0]).key, 'a2');
 });
 
-test('R162: un cruce dice con qué, y un cambio a medias dice en qué días quedó', () => {
+test('R162: un cruce dice con qué', () => {
   assert.equal(crossingText({ ...slot(1, 8, 10), kind: 'group', id: 1, label: 'Física (020-81)' }), 'Se cruza con Física (020-81), de 8:00 a 10:00.');
   assert.equal(crossingText('own'), 'Se cruza con otra hora de este mismo bloque.');
-  assert.equal(failureText('Sin conexión.'), 'Sin conexión.');
-  assert.equal(failureText('Sin conexión.', [1, 3]), 'Sin conexión. No se pudo deshacer todo: el cambio quedó hecho en lunes y miércoles.');
 });
 
 test('R160: un color propio va y vuelve entre el selector y su código', () => {
@@ -159,12 +157,14 @@ test('R160: un color propio va y vuelve entre el selector y su código', () => {
   assert.deepEqual(toHsv('#FF0000'), { hue: 0, saturation: 1, brightness: 1 });
 });
 
-test('R160: los colores en uso dicen quién los usa, y se propone uno libre', () => {
+test('R160, R170: los colores en uso dicen quién los usa, también una materia sin grupo, y se propone uno libre', () => {
   const entries = [{ color: '#CFB9FF', subject: { name: 'Física' } }];
   const blocks = [{ id: 1, color: '#cfb9ff', label: 'Trabajo' }, { id: 2, color: '#cfb9ff', label: 'Trabajo' }];
-  assert.deepEqual([...usedColors(entries, blocks)], [['#CFB9FF', ['Física', 'Trabajo']]]);
-  assert.equal(suggestedColor({ entries, blocks }), PALETTE[1].color);
-  assert.equal(suggestedColor({ entries: [], blocks: [] }), PALETTE[0].color);
+  const ungrouped = [{ color: PALETTE[1].color, subject: { name: 'Química' } }];
+  assert.deepEqual([...usedColors({ entries, ungrouped, blocks })], [['#CFB9FF', ['Física', 'Trabajo']], [PALETTE[1].color, ['Química']]]);
+  assert.equal(suggestedColor({ entries, ungrouped: [], blocks }), PALETTE[1].color);
+  assert.equal(suggestedColor({ entries, ungrouped, blocks }), PALETTE[2].color);
+  assert.equal(suggestedColor({ entries: [], ungrouped: [], blocks: [] }), PALETTE[0].color);
 });
 
 test('el resaltado ignora tildes y mayúsculas y conserva el texto', () => {

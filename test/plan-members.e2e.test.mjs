@@ -140,3 +140,41 @@ test('R014: un horario y el progreso dicen lo mismo que el catálogo, con cualqu
   assert.equal((await api.put('/me/approved-subjects', { subjectIds: [a, d] })).status, 200);
   assert.deepEqual((await api.put('/me/study-plan', { studyPlanId: ids.get('901-10') })).body.approvedSubjectIds, [a]);
 });
+
+/** `{ plan: prerrequisitos }` de una materia, con las claves de `ids`. */
+async function prerequisites(letter, keys) {
+  const [{ id }] = await sql.query("SELECT id::int AS id FROM subjects WHERE internal_code = 'R' || $1", [letter]);
+  const { status, body } = await app.client().get(`/catalog/subjects/${id}/prerequisites?studyPlanId=${keys.map((key) => ids.get(key)).join(',')}`);
+  assert.equal(status, 200, JSON.stringify(body));
+  return Object.fromEntries(body.map(({ studyPlan: { code, number }, prerequisites: list }) => [`${code}-${number ?? ''}`, list.map(({ internalCode }) => internalCode.slice(1)).join('')]));
+}
+
+test('R179: los prerrequisitos de una materia son los mismos que en el plan completo, y cada plan sale con los suyos', async () => {
+  const keys = [...ids.keys()];
+  for (const current of [[], [10], [10, 20]]) {
+    await setCurrent(...current);
+    const expected = {};
+    for (const key of keys) {
+      for (const [letter, , , list] of await subjects(key)) if (list) (expected[letter] ??= {})[key] = list;
+    }
+    for (const letter of 'ABCDEF') assert.deepEqual(await prerequisites(letter, keys), expected[letter] ?? {}, `${letter} con ${current.length} vigentes`);
+  }
+  // Los dos planes piden otra cosa para la C, y la A no tiene nada registrado en ninguno de los dos.
+  assert.deepEqual(await prerequisites('C', ['901-10', '901-20']), { '901-10': 'A', '901-20': 'B' });
+  assert.deepEqual(await prerequisites('A', ['901-10', '901-20']), {});
+});
+
+test('R179: prerrequisitos, lo que no existe y los datos inválidos', async () => {
+  const [{ id }] = await sql.query("SELECT id::int AS id FROM subjects WHERE internal_code = 'RC'");
+  const plan = ids.get('901-10');
+  const get = (path) => app.client().get(`/catalog/subjects/${path}`);
+  const { body } = await get(`${id}/prerequisites?studyPlanId=${plan},999999`);
+  const [{ id: required }] = await sql.query("SELECT id::int AS id FROM subjects WHERE internal_code = 'RA'");
+  assert.deepEqual(body, [{ studyPlan: { id: plan, code: '901', name: 'Carrera 901', number: 10 }, prerequisites: [{ id: required, internalCode: 'RA', name: 'Materia A' }] }]);
+  assert.equal((await get(`999999/prerequisites?studyPlanId=${plan}`)).status, 404);
+  for (const query of ['', '?studyPlanId=', '?studyPlanId=a', '?studyPlanId=1,1', '?studyPlanId=1&otro=1']) assert.equal((await get(`${id}/prerequisites${query}`)).status, 400, query);
+  assert.equal((await get(`x/prerequisites?studyPlanId=${plan}`)).status, 400);
+  const { paths } = await (await fetch(`${app.baseUrl}/api-json`)).json();
+  const codes = Object.keys(paths['/api/v1/catalog/subjects/{id}/prerequisites'].get.responses);
+  for (const code of ['200', '400', '404']) assert.ok(codes.includes(code), code);
+});

@@ -78,6 +78,15 @@ export interface SlotTime {
 export interface Session extends SlotTime {
   campus: { id: number; name: string } | null;
   room: string;
+  /** Respecto de las sedes buscadas. UNKNOWN: la oferta no dice la sede. null o ausente si no se buscó por sede. */
+  campusStatus?: 'REQUESTED' | 'OTHER' | 'UNKNOWN' | null;
+}
+
+/** Carrera que ofrece un grupo. */
+export interface Project {
+  code: string;
+  name: string;
+  faculty: string;
 }
 
 export interface Group {
@@ -86,25 +95,61 @@ export interface Group {
   teacher: string;
   semesterId: number;
   sessions: Session[];
+  /** null si no se conoce. No está en los horarios de invitado que se guardaron antes de conocerla. */
+  project?: Project | null;
+  /** Tiene un reporte de horario sin resolver. No está en un horario de invitado: cambia, y por eso no se guarda. */
+  openReport?: boolean;
 }
 
-/** Grupo y si se puede elegir en un horario; `reason` es el mensaje de la regla que lo impide. */
+/** Grupo y si se puede elegir en un horario; `reason` es el mensaje de la regla que lo impide y `blockedBy`, su código. */
 export interface GroupOption extends Group {
   status: OptionStatus;
   reason: string | null;
+  blockedBy: string | null;
 }
 
-/** Resultado de la búsqueda. Si se filtra por sedes, trae solo los grupos con clase en alguna de ellas. */
+/** Prerrequisitos de una materia en un plan. La lista nunca está vacía: sin registrar, el plan no viene. */
+export interface PlanPrerequisites {
+  studyPlan: PlanRef & { id: number };
+  prerequisites: { id: number; internalCode: string; name: string }[];
+}
+
+/** Cuántos grupos de una materia se pueden elegir en un horario, contando el elegido (R174). */
+export interface GroupCount {
+  /** Todos los que tiene en el semestre, cumplan o no los filtros. */
+  total: number;
+  selectable: number;
+  /** Código de la regla que los impide todos; null si alguno sirve. */
+  blockedBy: string | null;
+}
+
+/** Parte de la lista donde sale una materia: su semestre, las electivas o las que no tienen semestre registrado. */
+export type Section = number | 'ELECTIVES' | 'UNPLACED';
+
+/** Resultado de la búsqueda, solo con los grupos que cumplen los filtros. */
 export interface OfferedSubject extends Subject {
   groups: Group[];
+  /** null si la lista no se separa por semestres. */
+  section: Section | null;
+  /** null si no se comparó con un horario. */
+  counts: GroupCount | null;
 }
 
 /** Materia de un horario con el grupo elegido. */
 export interface Entry {
   groupId: number;
   color: string;
+  /** Puesto en la lista de materias, que comparte con las que no tienen grupo. Puede haber saltos. */
+  position: number;
   subject: Subject;
   group: Group;
+}
+
+/** Materia de un horario sin grupo elegido (R170). No sale en el calendario ni suma créditos. */
+export interface Ungrouped {
+  color: string;
+  position: number;
+  subject: Subject;
 }
 
 /** Bloque personal sin guardar. */
@@ -117,6 +162,27 @@ export interface Block extends NewBlock {
   id: number;
 }
 
+/** NORMAL: hasta 17. NEAR: de 18 a 20. FULL: 21. EXCEEDED: más de 21. */
+export type CreditStatus = 'NORMAL' | 'NEAR' | 'FULL' | 'EXCEEDED';
+
+/** Lo que se dice de los créditos de un horario, además del total (R172). */
+export interface Credits {
+  /** Lo decide el servidor. null en un horario de invitado mientras responde, o si no hay conexión. */
+  status: CreditStatus | null;
+  ungroupedSubjects: number;
+  /** Los que sumarían las materias sin grupo. */
+  ungroupedCredits: number;
+}
+
+/** Todo lo que tiene un horario, para reemplazarlo de una vez. Las materias van en el orden de la lista. */
+export interface Contents {
+  /** La del horario que se reemplaza. Si ya cambió, el servidor lo rechaza con SCHEDULE_CHANGED. */
+  version: number;
+  subjects: { subjectId: number; groupId: number | null; color: string }[];
+  /** Sin id, o con el de uno que ya no está, se crea un bloque nuevo. */
+  blocks: (NewBlock & { id?: number })[];
+}
+
 /** Horario tal como lo usan las vistas, guardado en el servidor o en el navegador. */
 export interface Schedule {
   id: number | 'guest';
@@ -124,9 +190,15 @@ export interface Schedule {
   notes: string;
   semester: Semester;
   readOnly: boolean;
+  /** Sube con cada cambio de materias o de bloques. El nombre y las notas no la cambian. */
+  version: number;
+  /** De las materias con grupo. */
   totalCredits: number;
   maxCredits: number;
+  credits: Credits;
+  /** Materias con grupo, en orden de `position`. */
   entries: Entry[];
+  ungrouped: Ungrouped[];
   blocks: Block[];
 }
 
@@ -152,6 +224,7 @@ export interface Conflict {
 /** Validación de un horario de invitado. La API responde más datos; aquí están los que se usan. */
 export interface Validation {
   valid: boolean;
+  credits: Credits;
   /** Uno por cada par de clases o bloques que se cruzan. */
   conflicts: Conflict[];
   violations: { code: string; message: string }[];

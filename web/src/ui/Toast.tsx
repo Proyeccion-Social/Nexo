@@ -8,6 +8,13 @@ interface Message {
   id: number;
   text: string;
   problem: boolean;
+  action?: ToastAction;
+}
+
+/** Lo que se puede hacer desde el aviso, como «Deshacer». Al elegirlo, el aviso se cierra. */
+interface ToastAction {
+  label: string;
+  run: () => void;
 }
 
 interface Snapshot {
@@ -27,18 +34,23 @@ const useToastState = () => useSyncExternalStore((listener) => {
   return () => { listeners.delete(listener); };
 }, () => state);
 
-/** Cuánto dura en pantalla un aviso, y cuánto el de un problema, que toma más tiempo leer. */
+/** Cuánto dura en pantalla un aviso, y cuánto uno que toma más tiempo: el de un problema o el que ofrece hacer algo. */
 const NOTICE_MS = 4000;
-const PROBLEM_MS = 9000;
+const LONG_MS = 9000;
 
 let lastId = 0;
 
 /**
  * Muestra y anuncia el resultado de una acción. Reemplaza al aviso anterior. Un problema dura más en pantalla y
- * un lector de pantalla lo dice de inmediato.
+ * un lector de pantalla lo dice de inmediato. También dura más si trae `action`.
  */
-export function toast(text: string, { problem = false } = {}): void {
-  update({ message: { id: ++lastId, text, problem } });
+export function toast(text: string, { problem = false, action }: { problem?: boolean; action?: ToastAction } = {}): void {
+  update({ message: { id: ++lastId, text, problem, action } });
+}
+
+/** Retira el aviso si ofrece hacer algo, cuando eso ya no aplica a lo que se ve. */
+export function dismissAction(): void {
+  if (state.message?.action) update({ message: null });
 }
 
 /** Lleva los avisos al diálogo mientras está abierto y devuelve el texto para anunciarlo dentro. */
@@ -73,10 +85,13 @@ export function ToastRegion() {
     <RadixToast.Provider label="Aviso" swipeDirection="down">
       {message && (
         <RadixToast.Root key={message.id} className={styles.toast} type={message.problem ? 'foreground' : 'background'}
-          duration={message.problem ? PROBLEM_MS : NOTICE_MS}
+          duration={message.problem || message.action ? LONG_MS : NOTICE_MS}
           onOpenChange={(open) => { if (!open && state.message?.id === message.id) update({ message: null }); }}>
           {message.problem ? <TriangleAlert size={18} aria-hidden="true" /> : <Check size={18} aria-hidden="true" />}
           <RadixToast.Description>{message.text}</RadixToast.Description>
+          {message.action && (
+            <RadixToast.Action className={styles.action} altText={message.action.label} onClick={message.action.run}>{message.action.label}</RadixToast.Action>
+          )}
           <RadixToast.Close className={styles.close} aria-label="Cerrar aviso"><X size={16} /></RadixToast.Close>
         </RadixToast.Root>
       )}

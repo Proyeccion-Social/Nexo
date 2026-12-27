@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
-import type { Entry, Group, Subject } from '../../api/types.ts';
+import type { Group, Subject } from '../../api/types.ts';
 import type { Activity } from '../../format/activity.ts';
 
 /**
@@ -9,8 +9,12 @@ import type { Activity } from '../../format/activity.ts';
 export interface Planning {
   /** Cambia de grupo si la materia ya está en el horario; si no, la agrega. Con `reason`, solo dice por qué no se puede. */
   choose: (subject: Subject, group: Group, reason: string | null) => void;
-  removeSubject: (entry: Entry) => void;
-  recolorSubject: (entry: Entry, color: string) => void;
+  /** Agrega una materia sin elegirle grupo; si solo uno se puede elegir, entra con ese (R175). */
+  addSubject: (subject: Subject) => void;
+  /** Saca sus clases del calendario. La materia sigue en el horario, sin grupo. */
+  releaseGroup: (subject: Subject) => void;
+  removeSubject: (subject: Subject) => void;
+  recolorSubject: (subject: Subject, color: string) => void;
   recolorActivity: (activity: Activity, color: string) => void;
   editActivity: (activity: Activity) => void;
   /** Abre o cierra los grupos de una materia. */

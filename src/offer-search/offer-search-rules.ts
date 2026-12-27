@@ -2,8 +2,16 @@
 import type { PlannedBlock, PlannedGroup } from '../planner/domain/schedule.js';
 
 export type TimeBand = 'MANANA' | 'TARDE' | 'NOCHE';
-/** Lo que devuelve `campusStatus`. UNKNOWN: los horarios no dicen la sede. */
-export type CampusStatus = 'REQUESTED' | 'OTHER' | 'UNKNOWN';
+
+/** Parte de la lista en la que sale una materia: su semestre, las electivas o las que no tienen semestre (R177). */
+export type Section = number | 'ELECTIVES' | 'UNPLACED';
+
+/** @param rank el lugar de `planMembers`, que explica cada número. null si la lista no se separa por semestres. */
+export function sectionOf(rank: number): Section | null {
+  if (rank === 0) return null;
+  if (rank < 100) return rank;
+  return rank === 100 ? 'ELECTIVES' : 'UNPLACED';
+}
 
 /** Hora en que empieza y en que termina cada franja; la última no se incluye. */
 export const TIME_BANDS: Record<TimeBand, readonly [number, number]> = {
@@ -24,13 +32,6 @@ export function bandRanges(bands: TimeBand[]): { a: number; b: number }[] {
 /** `020-81` es el código completo; `81`, solo el número, en cualquier proyecto. */
 export function groupTerm(value: string): { full: boolean; value: string } {
   return { full: value.includes('-'), value };
-}
-
-/** Dónde queda una sesión respecto de las sedes filtradas (R034, R165); null si no se filtró por sede. */
-export function campusStatus(sessionCampusId: number | null, requestedCampusIds: number[] | undefined): CampusStatus | null {
-  if (requestedCampusIds === undefined) return null;
-  if (sessionCampusId === null) return 'UNKNOWN';
-  return requestedCampusIds.includes(sessionCampusId) ? 'REQUESTED' : 'OTHER';
 }
 
 /** `día-inicio-fin`, como viaja un bloque personal en la URL. El DTO ya validó la forma. */

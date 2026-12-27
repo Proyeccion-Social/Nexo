@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Block, Schedule, SlotTime } from '../../api/types.ts';
-import { calendarItems, type CalendarItem } from '../../format/items.ts';
+import { calendarItems } from '../../format/items.ts';
 import { ALL_DAYS, freeHours, scheduleSlots, visibleWeek } from '../../format/week.ts';
 import { DayPicker } from '../../ui/DayPicker.tsx';
 import { useMedia } from '../../ui/useMedia.ts';
@@ -13,7 +13,7 @@ interface CalendarProps {
   /** Día que se ve en el celular. */
   day: number;
   onDay: (day: number) => void;
-  onOpen: (item: CalendarItem) => void;
+  onOpen: GridActions['onOpen'];
   onCreate?: (slot: SlotTime) => void;
   /** Pide el cambio al servidor; termina cuando se sabe si se aceptó. */
   onMove?: (block: Block, slot: SlotTime) => Promise<unknown>;
@@ -47,7 +47,7 @@ export function Calendar(props: CalendarProps) {
   useLayoutEffect(() => { latest.current = { props, drop, nudge }; });
   const [creates, moves] = [Boolean(props.onCreate), Boolean(props.onMove)];
   const actions = useMemo((): GridActions => ({
-    onOpen: (item) => latest.current.props.onOpen(item),
+    onOpen: (item, element) => latest.current.props.onOpen(item, element),
     ...(creates && { onCreate: (slot) => latest.current.props.onCreate!(slot) }),
     ...(moves && {
       onDragging: setDragging,

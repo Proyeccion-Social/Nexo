@@ -1,4 +1,5 @@
-import type { Block, Entry, Schedule } from '../api/types.ts';
+import type { Block, Schedule } from '../api/types.ts';
+import { scheduleSubjects } from './subjects.ts';
 
 /** Colores que se ofrecen; las materias nuevas toman los seis primeros en orden. */
 export const PALETTE = [
@@ -107,9 +108,9 @@ export function fromHsv({ hue, saturation, brightness }: Hsv): string {
 export type UsedColors = ReadonlyMap<string, readonly string[]>;
 
 /** Una actividad con varios días cuenta una sola vez. */
-export function usedColors(entries: Entry[], blocks: Block[]): UsedColors {
+export function usedColors(schedule: Pick<Schedule, 'entries' | 'ungrouped' | 'blocks'>): UsedColors {
   const used = new Map<string, string[]>();
-  const users = [...entries.map(({ color, subject }) => [color, subject.name]), ...blocks.map(({ color, label }) => [color, label])];
+  const users = [...scheduleSubjects(schedule).map(({ color, subject }) => [color, subject.name]), ...schedule.blocks.map(({ color, label }) => [color, label])];
   for (const [color, user] of users) {
     const known = used.get(color.toUpperCase()) ?? [];
     if (!known.includes(user)) used.set(color.toUpperCase(), [...known, user]);
@@ -118,8 +119,9 @@ export function usedColors(entries: Entry[], blocks: Block[]): UsedColors {
 }
 
 /** Primer color de la paleta que el horario no usa. Cuando ya están los seis, los va repitiendo. */
-export function suggestedColor({ entries, blocks }: Pick<Schedule, 'entries' | 'blocks'>): string {
-  const used = new Set([...entries, ...blocks].map(({ color }) => color.toUpperCase()));
+export function suggestedColor({ entries, ungrouped, blocks }: Pick<Schedule, 'entries' | 'ungrouped' | 'blocks'>): string {
+  const subjects: Pick<Block, 'color'>[] = [...entries, ...ungrouped];
+  const used = new Set([...subjects, ...blocks].map(({ color }) => color.toUpperCase()));
   const colors = PALETTE.slice(0, 6).map(({ color }) => color);
-  return colors.find((color) => !used.has(color)) ?? colors[entries.length % colors.length];
+  return colors.find((color) => !used.has(color)) ?? colors[subjects.length % colors.length];
 }

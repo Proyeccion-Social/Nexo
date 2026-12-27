@@ -1,0 +1,890 @@
+{
+  "schema_version": 1,
+  "revision": 4,
+  "plan_revision": 1,
+  "tasks": [
+    {
+      "id": "T001",
+      "title": "Materias sin grupo en la base de datos (D220)",
+      "description": "Traer develop a la rama. Crear migrations/0005_subjects_without_group.sql: group_id opcional, llave por horario y materia, relación con subjects, position y schedules.version. Adaptar ScheduleRepository a la llave y al orden nuevos, sin cambiar todavía ninguna ruta.",
+      "requirement_ids": [
+        "R170"
+      ],
+      "depends_on": [],
+      "acceptance_criteria": [
+        "migrations.unit: una base que ya tiene la 0008 y horarios guardados conserva sus materias, grupos, colores, bloques y notas, en el mismo orden, y queda con el mismo esquema que una base nueva.",
+        "La base rechaza una materia repetida, una que no existe y un grupo de otra materia.",
+        "Las pruebas del planificador, de la carga de la oferta y de la eliminación de la cuenta pasan sin cambios en PGlite y en PostgreSQL real.",
+        "Lo que se crea o cambia queda documentado como dice T026."
+      ],
+      "status": "done",
+      "evidence": [
+        "migrations/0005_subjects_without_group.sql. migrations.unit: aplicada después de la 0008 sobre un horario guardado conserva materias, grupos, colores, bloques, notas y orden, y queda con las mismas columnas y restricciones que una base nueva. La base rechaza una materia repetida, una que no existe y un grupo de otra.",
+        "origin/develop sigue en afb53ea. Base local copiada antes de aplicarla; después tiene la misma cuenta, el mismo horario, el mismo grupo y las 6.062 materias.",
+        "Unitarias 146 de 146, HTTP 226 de 226 y PostgreSQL 16 real 14 de 14. En migrations.unit y postgres.integration cambió la lista de migraciones, que ahora son 8."
+      ],
+      "history": [
+        {
+          "at": "2026-12-26T20:50:28Z",
+          "event": "done",
+          "detail": "migrations/0005_subjects_without_group.sql. migrations.unit: aplicada después de la 0008 sobre un horario guardado conserva materias, grupos, colores, bloques, notas y orden, y queda con las mismas columnas y restricciones que una base nueva. La base rechaza una materia repetida, una que no existe y un grupo de otra. origin/develop sigue en afb53ea. Base local copiada antes de aplicarla; después tiene la misma cuenta, el mismo horario, el mismo grupo y las 6.062 materias. Unitarias 146 de 146, HTTP 226 de 226 y PostgreSQL 16 real 14 de 14. En migrations.unit y postgres.integration cambió la lista de migraciones, que ahora son 8."
+        }
+      ],
+      "block": 1
+    },
+    {
+      "id": "T002",
+      "title": "Reglas de las materias sin grupo (D221)",
+      "description": "Schedule recibe las materias sin grupo y suma addSubject, releaseGroup, recolorSubject y removeSubject. changeGroup también le pone grupo a una que no tiene. optionsFor devuelve el código de la regla y los cruces. El tope de créditos se revisa solo al agregar una materia con grupo o al ponerle uno a la que no tenía. Máximo de 30 materias, con SUBJECT_LIMIT_REACHED.",
+      "requirement_ids": [
+        "R170",
+        "R172"
+      ],
+      "depends_on": [
+        "T001"
+      ],
+      "acceptance_criteria": [
+        "planner-schedule.unit: cada método con su caso aceptado y cada uno de sus rechazos, incluido un semestre cerrado.",
+        "Una materia sin grupo no suma créditos ni se cruza, y al recibir grupo conserva color y puesto.",
+        "En un horario de 23 créditos se puede quitar una materia, mover un bloque y cambiar entre grupos de la misma materia. Agregar otra materia con grupo se rechaza.",
+        "Lo que se crea o cambia queda documentado como dice T026."
+      ],
+      "status": "done",
+      "evidence": [
+        "Schedule con addSubject, releaseGroup, recolorSubject, removeSubject y restore; domain/credits.ts. planner-schedule.unit cubre cada método, sus rechazos, el máximo de 30 y el horario excedido.",
+        "Dos pruebas anteriores comparaban la lista exacta de campos y se ampliaron: contents() suma ungrouped y version, y cada opción suma blockedBy y conflicts. No se quitó ninguna comprobación."
+      ],
+      "history": [
+        {
+          "at": "2026-12-26T20:50:28Z",
+          "event": "done",
+          "detail": "Schedule con addSubject, releaseGroup, recolorSubject, removeSubject y restore; domain/credits.ts. planner-schedule.unit cubre cada método, sus rechazos, el máximo de 30 y el horario excedido. Dos pruebas anteriores comparaban la lista exacta de campos y se ampliaron: contents() suma ungrouped y version, y cada opción suma blockedBy y conflicts. No se quitó ninguna comprobación."
+        }
+      ],
+      "block": 1
+    },
+    {
+      "id": "T003",
+      "title": "Rutas por materia (D222)",
+      "description": "Rutas POST, PATCH y DELETE de /schedules/:id/subjects, y DELETE de su grupo. El horario devuelve ungrouped y position. La lista de horarios cuenta solo las que tienen grupo. La validación y las opciones sin sesión aceptan subjectIds.",
+      "requirement_ids": [
+        "R170"
+      ],
+      "depends_on": [
+        "T002"
+      ],
+      "acceptance_criteria": [
+        "planner.e2e: cada escenario de R170, con cuenta y sin ella.",
+        "Un horario ajeno responde 404, y una materia que no se ofrece en el semestre también.",
+        "Swagger muestra la respuesta de cada ruta y todos sus rechazos.",
+        "Lo que se crea o cambia queda documentado como dice T026."
+      ],
+      "status": "done",
+      "evidence": [
+        "Rutas de /schedules/:id/subjects y DELETE de su grupo; subjectIds en validate y options. planner-subjects.e2e: cada escenario de R170, con cuenta y sin ella, y Swagger con respuesta y rechazos.",
+        "planner-change-group.e2e: la lista de campos de una opción suma blockedBy, conflicts, openReport y project. La comparación con y sin sesión ahora espera null en el id de un bloque de visitante, que no está guardado.",
+        "Los tipos de web/src/api/types.ts se actualizan en T012, cuando la interfaz los usa."
+      ],
+      "history": [
+        {
+          "at": "2026-12-26T20:50:28Z",
+          "event": "done",
+          "detail": "Rutas de /schedules/:id/subjects y DELETE de su grupo; subjectIds en validate y options. planner-subjects.e2e: cada escenario de R170, con cuenta y sin ella, y Swagger con respuesta y rechazos. planner-change-group.e2e: la lista de campos de una opción suma blockedBy, conflicts, openReport y project. La comparación con y sin sesión ahora espera null en el id de un bloque de visitante, que no está guardado. Los tipos de web/src/api/types.ts se actualizan en T012, cuando la interfaz los usa."
+        }
+      ],
+      "block": 1
+    },
+    {
+      "id": "T004",
+      "title": "Reemplazar un horario completo (D223)",
+      "description": "PUT /schedules/:id/contents con versión, materias en orden y bloques. Schedule.restore revisa todo con las reglas de siempre, y el repositorio escribe solo las diferencias en una transacción. Código nuevo SCHEDULE_CHANGED. Todo cambio de contenido sube la versión; el nombre y las notas, no.",
+      "requirement_ids": [
+        "R038",
+        "R170"
+      ],
+      "depends_on": [
+        "T003"
+      ],
+      "acceptance_criteria": [
+        "planner.e2e: reemplazar conserva puestos, colores e ids de los bloques que siguen, y un rechazo no cambia nada.",
+        "Una versión vieja responde 409 con SCHEDULE_CHANGED.",
+        "test:db: de dos reemplazos a la vez en PostgreSQL real entra solo uno.",
+        "El tope de créditos se revisa solo si el total sube.",
+        "Lo que se crea o cambia queda documentado como dice T026."
+      ],
+      "status": "done",
+      "evidence": [
+        "PUT /schedules/:id/contents. planner-subjects.e2e: conserva puestos, colores e ids, guarda todo o nada y rechaza una versión vieja. En PostgreSQL real, de dos reemplazos a la vez entra uno.",
+        "Diferencia con D223: admite 168 bloques y no 30. Un horario guardado no tiene límite de bloques, y con 30 uno de siete actividades de cinco días no se podría deshacer. 168 son las horas de la semana: más no caben sin cruzarse."
+      ],
+      "history": [
+        {
+          "at": "2026-12-26T20:50:28Z",
+          "event": "done",
+          "detail": "PUT /schedules/:id/contents. planner-subjects.e2e: conserva puestos, colores e ids, guarda todo o nada y rechaza una versión vieja. En PostgreSQL real, de dos reemplazos a la vez entra uno. Diferencia con D223: admite 168 bloques y no 30. Un horario guardado no tiene límite de bloques, y con 30 uno de siete actividades de cinco días no se podría deshacer. 168 son las horas de la semana: más no caben sin cruzarse."
+        }
+      ],
+      "block": 1
+    },
+    {
+      "id": "T005",
+      "title": "Duplicar un horario (D224)",
+      "description": "POST /schedules/:id/duplicate en una transacción que bloquea a la persona, como al crear. El servidor pone el nombre y lo recorta a 60 caracteres.",
+      "requirement_ids": [
+        "R171"
+      ],
+      "depends_on": [
+        "T003"
+      ],
+      "acceptance_criteria": [
+        "planner.e2e: cada escenario de R171, un nombre de 60 caracteres y un horario excedido.",
+        "test:db: con cuatro horarios, dos copias a la vez dejan cinco y no seis.",
+        "Lo que se crea o cambia queda documentado como dice T026."
+      ],
+      "status": "done",
+      "evidence": [
+        "POST /schedules/:id/duplicate. planner-subjects.e2e: cada escenario de R171, un nombre largo con un emoji en el corte y un horario excedido. En PostgreSQL real, con cuatro horarios, dos copias a la vez dejan cinco."
+      ],
+      "history": [
+        {
+          "at": "2026-12-26T20:50:28Z",
+          "event": "done",
+          "detail": "POST /schedules/:id/duplicate. planner-subjects.e2e: cada escenario de R171, un nombre largo con un emoji en el corte y un horario excedido. En PostgreSQL real, con cuatro horarios, dos copias a la vez dejan cinco."
+        }
+      ],
+      "block": 1
+    },
+    {
+      "id": "T006",
+      "title": "Estado de los créditos, reportes y carrera (D225)",
+      "description": "Cada horario y la validación sin sesión traen credits, con una función pura junto a MAX_CREDITS. GroupView suma project y openReport en los horarios y en los grupos de una materia. La condición de openReport queda en una sola constante SQL.",
+      "requirement_ids": [
+        "R172",
+        "R173"
+      ],
+      "depends_on": [
+        "T003"
+      ],
+      "acceptance_criteria": [
+        "Unitaria: 17, 18, 20, 21 y 23 créditos dan cada estado, igual con cuenta y sin ella.",
+        "planner.e2e: reporte abierto, cerrado, de otro tipo y de otro semestre. La respuesta no dice cuántos hay, de quién son ni qué dicen.",
+        "Lo que se crea o cambia queda documentado como dice T026."
+      ],
+      "status": "done",
+      "evidence": [
+        "credits en cada horario y en validate; project y openReport en GroupView, con la condición en src/catalog/group-columns.ts, que también usa la búsqueda. planner-subjects.e2e: 17, 18, 20, 21 y 23 créditos, y reporte abierto, cerrado, de otro tipo y de otro semestre.",
+        "Cierre del bloque: interfaz 98 de 98, política SDD 15 de 15, movimiento 11 de 11 y navegador en Chrome 283 de 284. La que falta, «planes de estudio y su vista previa», pasó de los 20 s. Sola tarda 9,0 s. Con seis pruebas a la vez tarda 19,3 y 19,4 s en esta rama, y 21,5 (falló) y 18,3 s en develop: ya venía al límite y no depende de este cambio. No se tocó.",
+        "Docker reconstruido con este código."
+      ],
+      "history": [
+        {
+          "at": "2026-12-26T20:50:28Z",
+          "event": "done",
+          "detail": "credits en cada horario y en validate; project y openReport en GroupView, con la condición en src/catalog/group-columns.ts, que también usa la búsqueda. planner-subjects.e2e: 17, 18, 20, 21 y 23 créditos, y reporte abierto, cerrado, de otro tipo y de otro semestre. Cierre del bloque: interfaz 98 de 98, política SDD 15 de 15, movimiento 11 de 11 y navegador en Chrome 283 de 284. La que falta, «planes de estudio y su vista previa», pasó de los 20 s. Sola tarda 9,0 s. Con seis pruebas a la vez tarda 19,3 y 19,4 s en esta rama, y 21,5 (falló) y 18,3 s en develop: ya venía al límite y no depende de este cambio. No se tocó. Docker reconstruido con este código."
+        }
+      ],
+      "block": 1
+    },
+    {
+      "id": "T007",
+      "title": "Contar los grupos que sirven (D226)",
+      "description": "Consulta liviana con todos los grupos de las materias pedidas, y conteo con Schedule.optionsFor. Rutas POST /schedules/:id/selectable y /planner/selectable, de hasta 500 materias, que no guardan nada.",
+      "requirement_ids": [
+        "R174",
+        "R178"
+      ],
+      "depends_on": [
+        "T002"
+      ],
+      "acceptance_criteria": [
+        "offer-search-compat.e2e: para cada materia de varios horarios, la cantidad coincide con el estado de sus grupos, contando el elegido.",
+        "Cuando no sirve ninguno, dice si es por cruces o por créditos.",
+        "Horario ajeno, 404. Guardado y sin sesión, 401.",
+        "Lo que se crea o cambia queda documentado como dice T026."
+      ],
+      "status": "done",
+      "evidence": [
+        "POST /schedules/:id/selectable y POST /planner/selectable, hasta 500 materias, con Schedule.countFor sobre optionsFor y una consulta liviana (ScheduleRepository.offeredGroups).",
+        "offer-search-compat.e2e: en todas las materias del catálogo de prueba y con cuatro horarios, la cantidad coincide con el estado de sus grupos, con cuenta y sin ella; salen las dos razones, cruces y créditos. Horario ajeno, 404; guardado sin sesión, 401.",
+        "La ruta del horario guardado solo lee, así que también responde a una cuenta anterior sin correo confirmado (verification.e2e)."
+      ],
+      "history": [
+        {
+          "at": "2026-12-26T22:29:07Z",
+          "event": "done",
+          "detail": "POST /schedules/:id/selectable y POST /planner/selectable, hasta 500 materias, con Schedule.countFor sobre optionsFor y una consulta liviana (ScheduleRepository.offeredGroups). offer-search-compat.e2e: en todas las materias del catálogo de prueba y con cuatro horarios, la cantidad coincide con el estado de sus grupos, con cuenta y sin ella; salen las dos razones, cruces y créditos. Horario ajeno, 404; guardado sin sesión, 401. La ruta del horario guardado solo lee, así que también responde a una cuenta anterior sin correo confirmado (verification.e2e)."
+        }
+      ],
+      "block": 2
+    },
+    {
+      "id": "T008",
+      "title": "Filtros, secciones y cantidades en la búsqueda (D227)",
+      "description": "type y faculty reciben listas. Parámetros nuevos subjectId, onlyCompatible y counts. Cada materia trae section. Sube la versión del cursor. measure-offer-search.mjs suma estos casos y el máximo de selectable.",
+      "requirement_ids": [
+        "R030",
+        "R174",
+        "R177"
+      ],
+      "depends_on": [
+        "T007"
+      ],
+      "acceptance_criteria": [
+        "offer-search.e2e: cada escenario de R030, y las búsquedas de antes responden lo mismo.",
+        "Todas las páginas traen cada materia una sola vez, también con un plan sin semestres registrados, que sale por nombre y sin secciones.",
+        "counts sin un horario responde 400, y se conserva el orden de rechazos 401, 404 y 400.",
+        "R061 por HTTP en PostgreSQL real, con una oferta del tamaño real: p95 de 300 ms o menos, y se anota la búsqueda más lenta.",
+        "Lo que se crea o cambia queda documentado como dice T026."
+      ],
+      "status": "done",
+      "evidence": [
+        "type y faculty reciben listas; subjectId, onlyCompatible y counts son nuevos; cada materia trae section; el cursor pasa a la versión 3. offer-search.e2e y offer-search.unit.",
+        "Un plan sin semestres registrados sale por nombre, sin secciones y sin materias repetidas entre páginas. counts sin horario, 400; semestre inexistente, 404 antes que el 400.",
+        "Parámetro que no está en D227: ungroupedIds, las materias sin grupo de un invitado, hasta 30. Sin él, la cantidad no coincide con el estado de los grupos cuando el horario llega al máximo de materias (R174, R178).",
+        "R061 por HTTP en PostgreSQL 16 real, con una oferta inventada del tamaño de la 2026-1 (2.325 materias, 6.043 grupos, 11.944 sesiones) y 700 solicitudes: p95 de 23,0 ms. La más lenta, «todo marcado», 39,9 ms. Contar 500 materias en un horario guardado, 26 ms. Límite: 300 ms."
+      ],
+      "history": [
+        {
+          "at": "2026-12-26T22:29:07Z",
+          "event": "done",
+          "detail": "type y faculty reciben listas; subjectId, onlyCompatible y counts son nuevos; cada materia trae section; el cursor pasa a la versión 3. offer-search.e2e y offer-search.unit. Un plan sin semestres registrados sale por nombre, sin secciones y sin materias repetidas entre páginas. counts sin horario, 400; semestre inexistente, 404 antes que el 400. Parámetro que no está en D227: ungroupedIds, las materias sin grupo de un invitado, hasta 30. Sin él, la cantidad no coincide con el estado de los grupos cuando el horario llega al máximo de materias (R174, R178). R061 por HTTP en PostgreSQL 16 real, con una oferta inventada del tamaño de la 2026-1 (2.325 materias, 6.043 grupos, 11.944 sesiones) y 700 solicitudes: p95 de 23,0 ms. La más lenta, «todo marcado», 39,9 ms. Contar 500 materias en un horario guardado, 26 ms. Límite: 300 ms."
+        }
+      ],
+      "block": 2
+    },
+    {
+      "id": "T009",
+      "title": "Prerrequisitos de una materia (D228)",
+      "description": "GET /catalog/subjects/:id/prerequisites con uno o varios planes, y con la regla de R134 para una carrera completa.",
+      "requirement_ids": [
+        "R179"
+      ],
+      "depends_on": [],
+      "acceptance_criteria": [
+        "catalog.e2e: para cada materia, la respuesta coincide con la del plan completo.",
+        "Un plan sin datos no aparece, y varios planes salen cada uno con su lista.",
+        "Lo que se crea o cambia queda documentado como dice T026."
+      ],
+      "status": "done",
+      "evidence": [
+        "GET /catalog/subjects/:id/prerequisites?studyPlanId=…, pública. plan-members.e2e: en cada materia coincide con la del plan completo, con ninguno, uno y dos planes vigentes; un plan sin datos no aparece; materia inexistente, 404; plan ausente o inválido, 400.",
+        "Cierre del bloque, sobre develop con la feature 15: servidor 247 de 247 por HTTP y 152 de 152 unitarias, PostgreSQL real 14 de 14, respaldo 3 de 3, interfaz 100 de 100, navegador en Chrome 293 de 293 y movimiento 11 de 11. Sin probar en Firefox ni WebKit.",
+        "Docker reconstruido con este código."
+      ],
+      "history": [
+        {
+          "at": "2026-12-26T22:29:07Z",
+          "event": "done",
+          "detail": "GET /catalog/subjects/:id/prerequisites?studyPlanId=…, pública. plan-members.e2e: en cada materia coincide con la del plan completo, con ninguno, uno y dos planes vigentes; un plan sin datos no aparece; materia inexistente, 404; plan ausente o inválido, 400. Cierre del bloque, sobre develop con la feature 15: servidor 247 de 247 por HTTP y 152 de 152 unitarias, PostgreSQL real 14 de 14, respaldo 3 de 3, interfaz 100 de 100, navegador en Chrome 293 de 293 y movimiento 11 de 11. Sin probar en Firefox ni WebKit. Docker reconstruido con este código."
+        }
+      ],
+      "block": 2
+    },
+    {
+      "id": "T010",
+      "title": "Fila de pestañas y botones a 1024 px (D233)",
+      "description": "Primero lo más apretado: armar la fila con cinco nombres largos y todos los botones. Pestañas con la pieza Tabs, botón para crear, y menú de la abierta con renombrar, duplicar y eliminar. Por debajo de 1024 px se conserva el menú, con «Duplicar». Sin cuenta se ofrece guardar el horario.",
+      "requirement_ids": [
+        "R039",
+        "R081"
+      ],
+      "depends_on": [
+        "T005"
+      ],
+      "acceptance_criteria": [
+        "En navegador, a 1024, 1280, 1366 y 1920 px: la pestaña abierta y todos los botones se ven, las demás se alcanzan, la página no se desplaza de lado y el calendario mide lo mismo que antes o más.",
+        "Cada escenario de R039, con cursor y con teclado.",
+        "Si no cabe, se aplica la salida que dice el técnico y se anota la medida.",
+        "Lo que se crea o cambia queda documentado como dice T026."
+      ],
+      "status": "done",
+      "evidence": [
+        "history.spec: a 1024, 1280, 1366 y 1920 px, con cinco nombres largos, la pestaña abierta y los botones se ven completos, las demás se alcanzan y la página no se desplaza de lado.",
+        "Alto del calendario antes y después, con cuenta e invitado: 565 px a 1024, 617 a 1280, 585 a 1366, 717 a 1440 y 897 a 1920. Es el mismo en todos. Con materias sin grupo, el renglón que lo avisa le quita unos 28 px.",
+        "Ancho para las pestañas: 281 px a 1024, 255 a 1280, 341 a 1366, 335 a 1440 y 647 a 1920.",
+        "Salida aplicada por espacio: «Exportar» es solo ícono de 768 a 1279 px, y «Deshacer» y «Rehacer» lo son también de 1280 a 1799 px. Conservan su nombre para lectores de pantalla y al pasar el cursor.",
+        "R039 en history.spec: teclado, duplicar, tope de cinco, eliminar, sin cuenta y menú a 360 px."
+      ],
+      "history": [
+        {
+          "at": "2026-12-26T23:08:34Z",
+          "event": "done",
+          "detail": "history.spec: a 1024, 1280, 1366 y 1920 px, con cinco nombres largos, la pestaña abierta y los botones se ven completos, las demás se alcanzan y la página no se desplaza de lado. Alto del calendario antes y después, con cuenta e invitado: 565 px a 1024, 617 a 1280, 585 a 1366, 717 a 1440 y 897 a 1920. Es el mismo en todos. Con materias sin grupo, el renglón que lo avisa le quita unos 28 px. Ancho para las pestañas: 281 px a 1024, 255 a 1280, 341 a 1366, 335 a 1440 y 647 a 1920. Salida aplicada por espacio: «Exportar» es solo ícono de 768 a 1279 px, y «Deshacer» y «Rehacer» lo son también de 1280 a 1799 px. Conservan su nombre para lectores de pantalla y al pasar el cursor. R039 en history.spec: teclado, duplicar, tope de cinco, eliminar, sin cuenta y menú a 360 px."
+        }
+      ],
+      "block": 3
+    },
+    {
+      "id": "T011",
+      "title": "Direcciones del horario (D234)",
+      "description": "Una sola ruta /planificador/:id?. Cambiar de horario agrega un paso al historial del navegador. Un horario que no existe o es de otra persona abre el propio.",
+      "requirement_ids": [
+        "R039",
+        "R176"
+      ],
+      "depends_on": [
+        "T010"
+      ],
+      "acceptance_criteria": [
+        "Abrir la dirección muestra ese horario, y Atrás vuelve al anterior, sin armar de nuevo la búsqueda.",
+        "Con un número ajeno se ve el horario propio, sin decir de quién era.",
+        "Lo que se crea o cambia queda documentado como dice T026."
+      ],
+      "status": "done",
+      "evidence": [
+        "history.spec: la dirección abre ese horario; una ajena, una que no existe o una mal escrita abren el propio; Atrás y Adelante cambian de horario y la búsqueda se conserva."
+      ],
+      "history": [
+        {
+          "at": "2026-12-26T23:08:34Z",
+          "event": "done",
+          "detail": "history.spec: la dirección abre ese horario; una ajena, una que no existe o una mal escrita abren el propio; Atrás y Adelante cambian de horario y la búsqueda se conserva."
+        }
+      ],
+      "block": 3
+    },
+    {
+      "id": "T012",
+      "title": "Horario de invitado (D230)",
+      "description": "El formato guardado suma ungrouped, version y la carrera del grupo. El estado de los créditos llega con validate. El paso a la cuenta usa una sola petición de contenido.",
+      "requirement_ids": [
+        "R170",
+        "R175"
+      ],
+      "depends_on": [
+        "T004",
+        "T006"
+      ],
+      "acceptance_criteria": [
+        "guest.test: lo guardado por la versión anterior se sigue leyendo sin perder nada.",
+        "guest-import.test y navegador: las protecciones de R044 se conservan, y pasan también las materias sin grupo, con su color y su puesto.",
+        "Quitar una materia sin conexión sigue funcionando, y el contador no inventa un estado.",
+        "Lo que se crea o cambia queda documentado como dice T026."
+      ],
+      "status": "done",
+      "evidence": [
+        "Unitarias de la interfaz: 113 de 113, con lo guardado por la versión anterior.",
+        "account.spec: el paso a la cuenta va en una sola petición y conserva las protecciones de R044. ungrouped.spec: pasan las materias sin grupo con su color.",
+        "ungrouped.spec, sin conexión: se puede quitar una materia y el contador muestra los créditos sin decir un estado."
+      ],
+      "history": [
+        {
+          "at": "2026-12-26T23:08:34Z",
+          "event": "done",
+          "detail": "Unitarias de la interfaz: 113 de 113, con lo guardado por la versión anterior. account.spec: el paso a la cuenta va en una sola petición y conserva las protecciones de R044. ungrouped.spec: pasan las materias sin grupo con su color. ungrouped.spec, sin conexión: se puede quitar una materia y el contador muestra los créditos sin decir un estado."
+        }
+      ],
+      "block": 3
+    },
+    {
+      "id": "T013",
+      "title": "Deshacer y rehacer (D229)",
+      "description": "state/history.ts, anotado desde send y guardado en sessionStorage, con 50 pasos por horario. Botones, teclado y acción «Deshacer» en el aviso. Los bloques de varios días se guardan en una sola petición, y se quita el arreglo para cuando fallaba la mitad.",
+      "requirement_ids": [
+        "R038"
+      ],
+      "depends_on": [
+        "T004",
+        "T012"
+      ],
+      "acceptance_criteria": [
+        "Unitarias del historial: orden, cambio nuevo después de deshacer, límite de pasos y versión que no corresponde.",
+        "En navegador: cada escenario de R038, con cuenta y sin ella, recargando, y con dos ventanas, donde no se pierde lo hecho en la otra.",
+        "Las pruebas de R162 pasan. La de una falla a la mitad pasa a comprobar que no queda nada guardado.",
+        "Al cerrar sesión no queda historial en el navegador.",
+        "Lo que se crea o cambia queda documentado como dice T026."
+      ],
+      "status": "done",
+      "evidence": [
+        "history.test: orden, cambio nuevo después de deshacer, límite de pasos y versión que no corresponde.",
+        "history.spec, con cuenta y sin ella: tres cambios seguidos, teclado, texto en un campo, recargar, bloque de tres días y dos ventanas. Al cerrar sesión no queda historial.",
+        "blocks.spec: la prueba de la falla a la mitad ahora comprueba que hay una sola petición y que no queda nada guardado."
+      ],
+      "history": [
+        {
+          "at": "2026-12-26T23:08:34Z",
+          "event": "done",
+          "detail": "history.test: orden, cambio nuevo después de deshacer, límite de pasos y versión que no corresponde. history.spec, con cuenta y sin ella: tres cambios seguidos, teclado, texto en un campo, recargar, bloque de tres días y dos ventanas. Al cerrar sesión no queda historial. blocks.spec: la prueba de la falla a la mitad ahora comprueba que hay una sola petición y que no queda nada guardado."
+        }
+      ],
+      "block": 3
+    },
+    {
+      "id": "T014",
+      "title": "Agregar sin grupo y sacar del calendario (D231)",
+      "description": "«Agregar» en cada materia de la búsqueda. Fichas «Sin grupo» en «Mis materias», unidas por puesto con las demás. «Sacar del calendario», con su explicación. Se ven en los horarios de otros semestres, y no salen en la impresión ni en los archivos.",
+      "requirement_ids": [
+        "R175",
+        "R170"
+      ],
+      "depends_on": [
+        "T007",
+        "T012",
+        "T013"
+      ],
+      "acceptance_criteria": [
+        "En navegador: cada escenario de R175.",
+        "La hoja impresa y las imágenes son iguales con materias sin grupo y sin ellas.",
+        "Lo que se crea o cambia queda documentado como dice T026."
+      ],
+      "status": "done",
+      "evidence": [
+        "ungrouped.spec, con cuenta y sin ella: agregar sin grupo, elegirlo después, sacar del calendario, único grupo posible, ninguno posible y recargar.",
+        "La imagen PNG y la hoja impresa son idénticas con materias sin grupo y sin ellas. En un horario de otro semestre se ven en «Materias sin grupo»."
+      ],
+      "history": [
+        {
+          "at": "2026-12-26T23:08:34Z",
+          "event": "done",
+          "detail": "ungrouped.spec, con cuenta y sin ella: agregar sin grupo, elegirlo después, sacar del calendario, único grupo posible, ninguno posible y recargar. La imagen PNG y la hoja impresa son idénticas con materias sin grupo y sin ellas. En un horario de otro semestre se ven en «Materias sin grupo»."
+        }
+      ],
+      "block": 3
+    },
+    {
+      "id": "T015",
+      "title": "Contador de créditos (D236)",
+      "description": "CreditMeter muestra el estado que dice el servidor, con texto y color, y aparte las materias sin grupo y las que no tienen créditos registrados.",
+      "requirement_ids": [
+        "R040"
+      ],
+      "depends_on": [
+        "T006",
+        "T014"
+      ],
+      "acceptance_criteria": [
+        "En navegador: cada escenario de R040, a 360, 1024 y 1366 px.",
+        "Contraste suficiente en claro y en oscuro, comprobado con axe.",
+        "Lo que se crea o cambia queda documentado como dice T026."
+      ],
+      "status": "done",
+      "evidence": [
+        "ungrouped.spec a 360, 1024 y 1366 px, en claro y en oscuro, con axe: 15, 18, 21 y 23 créditos dan cuatro textos y cuatro colores. El caso de 23 usa una respuesta simulada, para no cambiar los créditos de la oferta que comparten las demás pruebas.",
+        "El contador sigue a la vista al recorrer las materias y la búsqueda, y solo se anuncia el valor final."
+      ],
+      "history": [
+        {
+          "at": "2026-12-26T23:08:34Z",
+          "event": "done",
+          "detail": "ungrouped.spec a 360, 1024 y 1366 px, en claro y en oscuro, con axe: 15, 18, 21 y 23 créditos dan cuatro textos y cuatro colores. El caso de 23 usa una respuesta simulada, para no cambiar los créditos de la oferta que comparten las demás pruebas. El contador sigue a la vista al recorrer las materias y la búsqueda, y solo se anuncia el valor final."
+        }
+      ],
+      "block": 3
+    },
+    {
+      "id": "T016",
+      "title": "Ventana de una clase (D232, D246)",
+      "description": "ClassDetails con todos los datos y las acciones, en un popover desde 1024 px y en una hoja por debajo. Reemplaza a EntryDialog en los horarios de solo lectura. Color dentro de la misma ventana, prerrequisitos, aviso de reporte y «¿Algo está mal?».",
+      "requirement_ids": [
+        "R037",
+        "R179",
+        "R173"
+      ],
+      "depends_on": [
+        "T009",
+        "T013",
+        "T014"
+      ],
+      "acceptance_criteria": [
+        "En navegador: cada escenario de R037, también en las cuatro esquinas del calendario y con textos largos.",
+        "El foco vuelve a la clase, o al calendario si la clase ya no está.",
+        "De Radix solo se usan las piezas de D246, sin modo modal. La hoja es el Dialog de Nexo.",
+        "Las pruebas que comprobaban que el clic abre la materia pasan por «Cambiar de grupo», y se anota cuáles cambiaron.",
+        "Lo que se crea o cambia queda documentado como dice T026."
+      ],
+      "status": "done",
+      "evidence": [
+        "details.spec: datos, acciones, color de prueba, reporte con la clase ya puesta, aviso de reporte y prerrequisitos (con una respuesta simulada). Cuatro esquinas a 1024, 1366 y 1920 px con textos largos, y hoja a 360 px. axe en claro y oscuro.",
+        "Corregido al probar: con un clic afuera, el foco se iba al contenedor de la página y no volvía a la clase.",
+        "Pasan por «Cambiar de grupo» dos pruebas de groups.spec que antes abrían la materia con el clic en la clase."
+      ],
+      "history": [
+        {
+          "at": "2026-12-26T23:08:34Z",
+          "event": "done",
+          "detail": "details.spec: datos, acciones, color de prueba, reporte con la clase ya puesta, aviso de reporte y prerrequisitos (con una respuesta simulada). Cuatro esquinas a 1024, 1366 y 1920 px con textos largos, y hoja a 360 px. axe en claro y oscuro. Corregido al probar: con un clic afuera, el foco se iba al contenedor de la página y no volvía a la clase. Pasan por «Cambiar de grupo» dos pruebas de groups.spec que antes abrían la materia con el clic en la clase."
+        }
+      ],
+      "block": 3
+    },
+    {
+      "id": "T017",
+      "title": "Filtros de la búsqueda (D237)",
+      "description": "Los siete filtros nuevos, con «Más filtros», en su propio archivo. Sede, plan y facultad con MultiSelect. Etiquetas de los puestos, y aviso al quitar el tipo junto con el último plan.",
+      "requirement_ids": [
+        "R163"
+      ],
+      "depends_on": [
+        "T008"
+      ],
+      "acceptance_criteria": [
+        "En navegador: cada escenario de R163, los nuevos y los de antes, a 360, 800 y 1366 px, con cursor y con teclado.",
+        "«Que quepan en mi horario» funciona con cuenta y sin ella, y al cambiar el horario la lista no vuelve al comienzo.",
+        "Lo que se crea o cambia queda documentado como dice T026."
+      ],
+      "status": "pending",
+      "evidence": [],
+      "history": [],
+      "block": 4
+    },
+    {
+      "id": "T018",
+      "title": "Búsqueda en la dirección (D234)",
+      "description": "Dos funciones puras leen y escriben los filtros en la dirección. Un filtro reemplaza la dirección, sin agregar pasos. Se avisa lo que no se reconoce.",
+      "requirement_ids": [
+        "R176"
+      ],
+      "depends_on": [
+        "T011",
+        "T017"
+      ],
+      "acceptance_criteria": [
+        "Unitarias: ida y vuelta de cada filtro, y valores inválidos, repetidos o que ya no existen.",
+        "En navegador: cada escenario de R176.",
+        "La dirección nunca lleva las materias del horario, sus bloques ni datos de la cuenta.",
+        "Lo que se crea o cambia queda documentado como dice T026."
+      ],
+      "status": "pending",
+      "evidence": [],
+      "history": [],
+      "block": 4
+    },
+    {
+      "id": "T019",
+      "title": "Todos los resultados (D239)",
+      "description": "Carga al acercarse al final, botón «Mostrar más», títulos por semestre y total de materias y de grupos. Una página que llega tarde se descarta.",
+      "requirement_ids": [
+        "R177"
+      ],
+      "depends_on": [
+        "T008",
+        "T017"
+      ],
+      "acceptance_criteria": [
+        "En navegador: cada escenario de R177, también con teclado y sin conexión.",
+        "Con toda la oferta de prueba cargada, abrir una materia sigue respondiendo en 200 ms o menos.",
+        "Lo que se crea o cambia queda documentado como dice T026."
+      ],
+      "status": "pending",
+      "evidence": [],
+      "history": [],
+      "block": 4
+    },
+    {
+      "id": "T020",
+      "title": "Cuántos grupos sirven, en cada ficha (D239)",
+      "description": "Cada ficha dice cuántos de sus grupos se pueden elegir. Al cambiar el horario se piden solo las cantidades de las fichas cargadas.",
+      "requirement_ids": [
+        "R178"
+      ],
+      "depends_on": [
+        "T007",
+        "T019"
+      ],
+      "acceptance_criteria": [
+        "En navegador: cada escenario de R178. La cantidad coincide con lo que se ve al abrir la materia.",
+        "La lista no se mueve al actualizarlas.",
+        "Lo que se crea o cambia queda documentado como dice T026."
+      ],
+      "status": "pending",
+      "evidence": [],
+      "history": [],
+      "block": 4
+    },
+    {
+      "id": "T021",
+      "title": "Grupos de una materia (D238)",
+      "description": "La tarjeta pasa a ser un contenedor con sus botones. Orden fijo mientras está abierta, grupos que no cumplen los filtros plegados, clase en otra sede, filtro rápido, aviso de reporte, prerrequisitos y «¿Algo está mal?».",
+      "requirement_ids": [
+        "R036",
+        "R181",
+        "R179",
+        "R173"
+      ],
+      "depends_on": [
+        "T008",
+        "T009",
+        "T016",
+        "T020"
+      ],
+      "acceptance_criteria": [
+        "En navegador: cada escenario de R036, R181 y R179.",
+        "El filtro rápido da los mismos grupos que la búsqueda con esos filtros.",
+        "La vista previa y el cambio con un clic siguen igual, también con el teclado.",
+        "Lo que se crea o cambia queda documentado como dice T026."
+      ],
+      "status": "pending",
+      "evidence": [],
+      "history": [],
+      "block": 4
+    },
+    {
+      "id": "T022",
+      "title": "«¿Qué estudias?» y la carrera recordada (D240)",
+      "description": "La pregunta encima de la búsqueda, con Combobox. Con cuenta se guarda en ella; sin cuenta, en el navegador.",
+      "requirement_ids": [
+        "R182",
+        "R176"
+      ],
+      "depends_on": [
+        "T018"
+      ],
+      "acceptance_criteria": [
+        "En navegador: cada escenario de R182, y la carrera recordada de R176.",
+        "No se guarda en la cuenta si ya tiene un plan.",
+        "Lo que se crea o cambia queda documentado como dice T026."
+      ],
+      "status": "pending",
+      "evidence": [],
+      "history": [],
+      "block": 4
+    },
+    {
+      "id": "T023",
+      "title": "Tres partes y barra inferior (D241)",
+      "description": "Por debajo de 1024 px: «Buscar», «Horario» y «Mis materias», con los créditos a la vista. Cada parte conserva su posición. El campo de búsqueda aprende a moverse con la página.",
+      "requirement_ids": [
+        "R043",
+        "R081"
+      ],
+      "depends_on": [
+        "T015",
+        "T021"
+      ],
+      "acceptance_criteria": [
+        "En navegador, con toque simulado, a 360, 800 y 1023 px: cada escenario de R043 sobre las partes y la barra.",
+        "La barra no tapa el final de ninguna parte, los avisos ni el pie de página.",
+        "Los controles miden 44 px o más, y al pasar de 800 a 1280 px no se pierde nada.",
+        "Lo que se crea o cambia queda documentado como dice T026."
+      ],
+      "status": "pending",
+      "evidence": [],
+      "history": [],
+      "block": 5
+    },
+    {
+      "id": "T024",
+      "title": "Semana, vista previa y gestos en el celular (D242, D243)",
+      "description": "CompactWeek con color y siglas, y format/initials.ts. Elección de día o semana, que se recuerda. «Ver en mi horario» con su panel, mantener presionado, y deslizar entre días.",
+      "requirement_ids": [
+        "R043",
+        "R081",
+        "R036"
+      ],
+      "depends_on": [
+        "T016",
+        "T023"
+      ],
+      "acceptance_criteria": [
+        "Unitarias de las siglas: ninguna se repite con los nombres de la oferta de prueba.",
+        "En navegador: los demás escenarios de R043, con seis y siete días a 360 px, sin desplazamiento horizontal.",
+        "Arrastrar un bloque personal con el dedo sigue funcionando, y mantener presionado no elige el grupo.",
+        "Lo que se crea o cambia queda documentado como dice T026."
+      ],
+      "status": "pending",
+      "evidence": [],
+      "history": [],
+      "block": 5
+    },
+    {
+      "id": "T025",
+      "title": "Comparar dos horarios (D235)",
+      "description": "Vista aparte en /planificador/comparar/:a/:b, con dos calendarios de solo lectura sobre los mismos días y horas, y format/compare.ts para las diferencias.",
+      "requirement_ids": [
+        "R180"
+      ],
+      "depends_on": [
+        "T011",
+        "T016",
+        "T024"
+      ],
+      "acceptance_criteria": [
+        "Unitarias de las diferencias: iguales, solo en uno, otro grupo y materias sin grupo.",
+        "En navegador: cada escenario de R180, a 360, 1024 y 1366 px.",
+        "Lo que se crea o cambia queda documentado como dice T026."
+      ],
+      "status": "pending",
+      "evidence": [],
+      "history": [],
+      "block": 6
+    },
+    {
+      "id": "T030",
+      "title": "Movimiento y peso (D244, D245)",
+      "description": "Fundido al cambiar de horario y de vista, contador gradual, y aviso de cruce con la clase resaltada. Separar lo que dice D245 y agregar la prueba que mide la carga inicial.",
+      "requirement_ids": [
+        "R058"
+      ],
+      "depends_on": [
+        "T025"
+      ],
+      "acceptance_criteria": [
+        "motion: cada escenario de R058, con movimiento reducido, sin la transición del navegador y con el procesador seis veces más lento.",
+        "La carga inicial de /planificador, sin la letra, no pasa de 200 KB comprimidos, y la prueba falla si se pasa.",
+        "El fundido se comprueba también en Firefox y WebKit.",
+        "Lo que se crea o cambia queda documentado como dice T026."
+      ],
+      "status": "pending",
+      "evidence": [],
+      "history": [],
+      "block": 6
+    },
+    {
+      "id": "T026",
+      "title": "Documentar el código",
+      "description": "El código se documenta al escribirlo, en cada tarea. Aquí se revisa todo el cambio de una vez. /** */ es para quien usa algo, en todo lo que se exporta, salvo que el nombre ya lo diga todo. // es para quien lo modifica. El comentario dice lo que el código no muestra: por qué se hizo así, qué significa un null, si un límite se incluye y qué errores lanza.",
+      "requirement_ids": [
+        "R030",
+        "R036",
+        "R037",
+        "R038",
+        "R039",
+        "R040",
+        "R043",
+        "R058",
+        "R081",
+        "R163",
+        "R170",
+        "R171",
+        "R172",
+        "R173",
+        "R174",
+        "R175",
+        "R176",
+        "R177",
+        "R178",
+        "R179",
+        "R180",
+        "R181",
+        "R182"
+      ],
+      "depends_on": [
+        "T001",
+        "T002",
+        "T003",
+        "T004",
+        "T005",
+        "T006",
+        "T007",
+        "T008",
+        "T009",
+        "T010",
+        "T011",
+        "T012",
+        "T013",
+        "T014",
+        "T015",
+        "T016",
+        "T017",
+        "T018",
+        "T019",
+        "T020",
+        "T021",
+        "T022",
+        "T023",
+        "T024",
+        "T025",
+        "T030"
+      ],
+      "acceptance_criteria": [
+        "Se revisa el diff completo: nada exportado sin documentar que lo necesite, y ningún comentario repite el nombre, cuenta el paso a paso o quedó desactualizado.",
+        "Swagger muestra en cada ruta nueva o cambiada su respuesta y todos sus rechazos.",
+        "Ningún comentario nombra herramientas de trabajo ni documentos que no están en el repositorio."
+      ],
+      "status": "pending",
+      "evidence": [],
+      "history": [],
+      "block": 6
+    },
+    {
+      "id": "T027",
+      "title": "README y guía visual",
+      "description": "Actualizar el mapa del código, las rutas, la migración y las pruebas en el README. Sumar a la guía visual los estados de los créditos, la ventana, las pestañas y la barra inferior.",
+      "requirement_ids": [
+        "R037",
+        "R040",
+        "R043",
+        "R058"
+      ],
+      "depends_on": [
+        "T026"
+      ],
+      "acceptance_criteria": [
+        "guide.test: la guía coincide con los colores y los componentes.",
+        "Cada comando, ruta y carpeta que nombra el README existe."
+      ],
+      "status": "pending",
+      "evidence": [],
+      "history": [],
+      "block": 6
+    },
+    {
+      "id": "T028",
+      "title": "Medidas y accesibilidad",
+      "description": "Repetir sobre el código final las medidas que pueden haber cambiado, sin nada más corriendo.",
+      "requirement_ids": [
+        "R030",
+        "R058",
+        "R081",
+        "R174"
+      ],
+      "depends_on": [
+        "T026"
+      ],
+      "acceptance_criteria": [
+        "R061 por HTTP, la respuesta de R058 y el peso de R060, dentro de sus límites, con el equipo y la base anotados.",
+        "R081: la semana completa sigue cabiendo en los horarios de prueba de la feature 16, en los ocho tamaños de pantalla.",
+        "axe sin faltas en cada vista, ventana y hoja nuevas, en claro y en oscuro."
+      ],
+      "status": "pending",
+      "evidence": [],
+      "history": [],
+      "block": 6
+    },
+    {
+      "id": "T029",
+      "title": "Verificación final (D247)",
+      "description": "Traer develop a la rama y resolver lo que haga falta, también si ya entró la feature 15. Copiar la base local, reconstruir Docker y recorrer la aplicación.",
+      "requirement_ids": [
+        "R030",
+        "R036",
+        "R037",
+        "R038",
+        "R039",
+        "R040",
+        "R043",
+        "R058",
+        "R081",
+        "R163",
+        "R170",
+        "R171",
+        "R172",
+        "R173",
+        "R174",
+        "R175",
+        "R176",
+        "R177",
+        "R178",
+        "R179",
+        "R180",
+        "R181",
+        "R182"
+      ],
+      "depends_on": [
+        "T027",
+        "T028"
+      ],
+      "acceptance_criteria": [
+        "test:unit, test:e2e, test:db, web:test, web:test:browser en los tres navegadores y la política SDD pasan sobre el código final.",
+        "Cada uno de los escenarios del funcional tiene una prueba o una comprobación anotada.",
+        "La base local conserva sus cuentas y horarios después de la migración.",
+        "Si la feature 15 ya entró, pasan también sus pruebas de Radix y de la política de seguridad.",
+        "openspec validate pasa, y el ensayo de archivado en una copia no deja requisitos repetidos."
+      ],
+      "status": "pending",
+      "evidence": [],
+      "history": [],
+      "block": 6
+    }
+  ]
+}

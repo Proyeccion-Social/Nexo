@@ -1,8 +1,9 @@
 import { Controller, Get, NotFoundException, Param, ParseIntPipe, Query } from '@nestjs/common';
 import { ApiBadRequestResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiQuery, ApiServiceUnavailableResponse, ApiTags } from '@nestjs/swagger';
 import { Public } from '../auth/public.decorator.js';
+import { PrerequisitesQuery } from './catalog.dto.js';
 import { CatalogRepository } from './catalog.repository.js';
-import type { CampusView, PlanSubjectView, SemesterView, StudyPlanListItem } from './catalog.types.js';
+import type { CampusView, PlanPrerequisitesView, PlanSubjectView, SemesterView, StudyPlanListItem } from './catalog.types.js';
 
 @ApiTags('catalog')
 @ApiServiceUnavailableResponse({ description: 'La conexión a PostgreSQL no está configurada.' })
@@ -48,5 +49,17 @@ export class CatalogController {
     if (!(await this.catalog.findStudyPlan(id))) throw new NotFoundException('Plan de estudios no encontrado');
     const [subjects, prerequisites] = await Promise.all([this.catalog.listPlanSubjects(id), this.catalog.listPrerequisites(id)]);
     return subjects.map((subject) => ({ ...subject, prerequisites: prerequisites.get(subject.id) ?? [] }));
+  }
+
+  @Get('subjects/:id/prerequisites')
+  @ApiOperation({ summary: 'Prerrequisitos informativos de una materia en uno o varios planes (R179)',
+    description: 'En una carrera completa, solo los que coinciden en sus planes, como en study-plans/:id/subjects.' })
+  @ApiOkResponse({ description: 'Un elemento por plan con su lista. Los planes sin prerrequisitos registrados para la materia no salen: '
+    + 'no quiere decir que no los tenga.' })
+  @ApiBadRequestResponse({ description: 'El id no es un número, o falta studyPlanId o no es válido.' })
+  @ApiNotFoundResponse({ description: 'Materia inexistente.' })
+  async prerequisites(@Param('id', ParseIntPipe) id: number, @Query() query: PrerequisitesQuery): Promise<PlanPrerequisitesView[]> {
+    if (!(await this.catalog.subjectExists(id))) throw new NotFoundException('Asignatura no encontrada');
+    return this.catalog.subjectPrerequisites(id, query.studyPlanId.map(Number));
   }
 }

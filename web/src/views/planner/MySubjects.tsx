@@ -2,8 +2,10 @@ import { Search } from 'lucide-react';
 import { memo, useLayoutEffect, useMemo, useRef, type RefObject } from 'react';
 import type { Schedule, SlotTime } from '../../api/types.ts';
 import { activities } from '../../format/activity.ts';
+import { scheduleSubjects, type ScheduleSubject } from '../../format/subjects.ts';
 import { usedColors } from '../../format/swatch.ts';
 import { scheduleSlots } from '../../format/week.ts';
+import { MAX_SCHEDULES } from '../../guest/limits.ts';
 import { Button } from '../../ui/Button.tsx';
 import { Moving } from '../../ui/Moving.tsx';
 import { useMedia } from '../../ui/useMedia.ts';
@@ -31,41 +33,43 @@ interface MySubjectsProps {
 export const MySubjects = memo(function MySubjects({ schedule, open, options, called, column, onSearch }: MySubjectsProps) {
   const pointer = useMedia('(hover: hover)');
   const tablet = useMedia('(min-width: 768px)') && !column;
-  const used = useMemo(() => (schedule ? usedColors(schedule.entries, schedule.blocks) : new Map()), [schedule]);
+  const used = useMemo(() => (schedule ? usedColors(schedule) : new Map()), [schedule]);
   const own = useMemo(() => (schedule ? activities(schedule.blocks) : []), [schedule]);
   // Lo que ocupa el horario sin cada materia abierta, para señalar qué clases de sus otros grupos se cruzan.
   const taken = useMemo(() => new Map(open.map((id) => [id, schedule
     ? scheduleSlots({ entries: schedule.entries.filter(({ subject }) => subject.id !== id), blocks: schedule.blocks }) : NOTHING])), [open, schedule]);
   const list = useRef<HTMLDivElement>(null);
-  const count = (schedule?.entries.length ?? 0) + own.length;
+  // Los mismos objetos mientras no cambie el horario, para que las fichas no se dibujen otra vez.
+  const subjects = useMemo((): ScheduleSubject[] => (schedule ? scheduleSubjects(schedule) : []), [schedule]);
+  const count = subjects.length + own.length;
   useKeptFocus(list, count);
 
   if (!schedule) return <p className={styles.empty}>Primero crea un horario.</p>;
-  const { entries } = schedule;
   // En una tableta, la abierta va de primera: así sus grupos quedan junto al calendario.
-  const ordered = tablet ? [...entries].sort((a, b) => Number(open.includes(b.subject.id)) - Number(open.includes(a.subject.id))) : entries;
+  const ordered = tablet ? [...subjects].sort((a, b) => Number(open.includes(b.subject.id)) - Number(open.includes(a.subject.id))) : subjects;
   const content = (
     <div className={styles.cards} ref={list} tabIndex={-1}>
-      {!column && <h2 data-motion="box">Mis materias ({entries.length})</h2>}
-      {entries.length === 0 && (
+      {!column && <h2 data-motion="box">Mis materias ({subjects.length})</h2>}
+      {subjects.length === 0 && (
         <div className={styles.empty} data-motion="card">
           <p>
-            Aún no tienes materias. Busca una y elige un grupo.
+            Aún no tienes materias. Busca una y agrégala; el grupo lo puedes elegir después.
             {pointer && ' Para apartar tus horas de trabajo o estudio, usa «Bloque personal» o haz doble clic en el calendario.'}
           </p>
           {column && <Button variant="primary" onClick={onSearch}><Search size={18} aria-hidden="true" />Buscar materias</Button>}
         </div>
       )}
-      {ordered.map((entry) => {
-        const { id } = entry.subject;
+      {ordered.map((item) => {
+        const { id } = item.subject;
         const opened = open.includes(id);
         return (
-          <MineCard key={id} entry={entry} open={opened} options={(opened && options.get(id)) || WAITING} taken={taken.get(id) ?? NOTHING} used={used}
+          <MineCard key={id} item={item} open={opened} options={(opened && options.get(id)) || WAITING} taken={taken.get(id) ?? NOTHING} used={used}
             called={called?.subjectId === id ? called : null} />
         );
       })}
       {own.map((activity) => <ActivityCard key={activity.key} activity={activity} used={used} />)}
       <Notes key={schedule.id} schedule={schedule} />
+      {schedule.id === 'guest' && <p className={styles.muted}>Con una cuenta puedes tener hasta {MAX_SCHEDULES} horarios y pasar de uno a otro.</p>}
     </div>
   );
   return column ? <Moving className={styles.zone}>{content}</Moving> : content;

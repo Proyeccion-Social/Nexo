@@ -193,7 +193,7 @@ test.describe('el buscador acompaña la lista', () => {
     expect(await scrolled(page)).toBe(place);
     held = false;
     for (const go of waiting) go();
-    await expect(summary(page)).toHaveText(/^\d+ materias? en la oferta 2027-1$/);
+    await expect(summary(page)).toHaveText(/^\d+ materias? en la oferta 2027-1, con \d+ grupos?\.$/);
     await expect.poll(() => scrolled(page)).toBe(0);
     await expect(results(page).first()).toContainText('Cálculo');
   });
@@ -415,13 +415,13 @@ test('sin resultados por los filtros, se ofrece quitarlos ahí mismo', async ({ 
 test('dice cuántas materias se encontraron y cuántas se muestran; el campo se borra con un clic', async ({ page, request }) => {
   await openPlanner(page, request, 'invitado');
   await openSearch(page);
-  await expect(summary(page)).toHaveText('40 materias en la oferta 2027-1. Se muestran 30.');
+  await expect(summary(page)).toHaveText('40 materias en la oferta 2027-1, con 94 grupos. Se muestran 30.');
   await expect(results(page)).toHaveCount(30);
   await search(page, 'Cálculo');
-  await expect(summary(page)).toHaveText(/^\d+ materias en la oferta 2027-1$/);
+  await expect(summary(page)).toHaveText(/^\d+ materias en la oferta 2027-1, con \d+ grupos\.$/);
   await page.getByRole('button', { name: 'Borrar la búsqueda' }).click();
   await expect(field(page)).toBeFocused();
-  await expect(summary(page)).toHaveText('40 materias en la oferta 2027-1. Se muestran 30.');
+  await expect(summary(page)).toHaveText('40 materias en la oferta 2027-1, con 94 grupos. Se muestran 30.');
 });
 
 for (const [width, height] of [[360, 740], [800, 900], [1366, 768]]) {

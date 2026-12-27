@@ -31,8 +31,33 @@
 .guest { flex-direction: column; align-items: flex-start; gap: 0; }
 .title h1 { max-width: 100%; overflow: hidden; font-size: var(--size-section); line-height: 24px; text-overflow: ellipsis; white-space: nowrap; }
 .title > button { flex: none; }
+/* Pestañas de los horarios. Si no caben, la tira se desplaza por dentro; los botones de al lado no se mueven. */
+.schedules { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.schedules button { flex: none; }
+.schedules > button { width: 32px; height: 40px; }
+/* La barra para desplazarla, donde el sistema la muestra, le quita alto a las pestañas y no a la fila. */
+.strip { position: relative; display: flex; height: 40px; min-width: 0; overflow: auto hidden; overscroll-behavior: contain; scrollbar-width: thin; }
+.schedule {
+  max-width: 200px; height: 100%; padding: 0 12px; border: 0; border-block: 2px solid transparent; border-radius: 0; background: none;
+  color: var(--text-muted); font-size: var(--size-text); font-weight: 500;
+}
+.schedule span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.schedule:hover { color: var(--text); }
+.schedule:focus-visible { outline-offset: -3px; }
+.schedule[data-state='active'] { border-bottom-color: var(--primary); color: var(--text); font-weight: 600; }
+.stage { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.stage:focus { outline: none; }
 .where { color: var(--text-muted); font-size: var(--size-tiny); line-height: 16px; }
 .tools { grid-row: 1; grid-column: -2; display: flex; align-items: center; gap: 8px; }
+/* Donde no caben son solo el icono: el nombre lo dice el cursor y lo lee un lector de pantalla. */
+@media (max-width: 1799px) {
+  .step { width: 40px; padding: 0; }
+  .step span { display: none; }
+}
+@media (min-width: 768px) and (max-width: 1279px) {
+  .export { width: 40px; padding: 0; }
+  .export span { display: none; }
+}
 .build[aria-expanded='true'] { border-color: var(--primary); background: var(--tint); }
 .muted { color: var(--text-muted); font-size: var(--size-text); line-height: 20px; }
 .notes { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 8px; }
@@ -55,6 +80,7 @@
   .work { gap: 8px; padding: 10px 12px; }
   .head { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; }
   .tabList { padding-inline: 16px; }
+  .schedule { max-width: 160px; }
   .zone { padding-inline: 12px; }
 }
 @media (max-width: 1023px) {
@@ -69,12 +95,23 @@
   .head > :nth-child(2) { order: 1; flex-basis: 100%; margin-top: 6px; }
   .below { padding: 20px 32px 32px; }
   .findTop { display: inline-flex; }
+  .build svg { display: none; }
+  /* Los créditos siguen a la vista al recorrer las materias. En una tableta la barra es solo eso. */
+  .findBar {
+    position: fixed; inset: auto 0 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 8px 32px;
+    border-top: 1px solid var(--line); background: var(--background);
+  }
+  .findBar button { display: none; }
 }
 @media (max-width: 767px) {
   .work { padding: 16px 16px 0; }
   .below { padding: 20px 16px; }
   .tools { width: 100%; }
-  .tools > * { flex: 1; }
+  .tools > * { flex: 1; padding: 0 8px; }
+  /* Sin sus iconos, los cuatro botones caben en una fila a 360 px. */
+  .export svg { display: none; }
   .findTop { display: none; }
-  .findBar { position: fixed; inset: auto 0 0; z-index: 10; display: block; padding: 10px 16px; border-top: 1px solid var(--line); background: var(--background); }
+  .findBar { padding: 10px 16px; }
+  .findBar button { display: inline-flex; flex: 1; min-height: 48px; font-size: var(--size-field); }
+  .step { flex: none; width: 44px; }
 }

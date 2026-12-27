@@ -87,16 +87,17 @@ test('con cuenta de administrador: planificador, exportaciones, horarios, cuenta
   await page.getByRole('slider', { name: 'Intensidad' }).press('ArrowLeft');
   await page.getByRole('button', { name: 'Usar este color' }).click();
   await expect(notice(page, 'Color cambiado.').first()).toBeVisible();
-  // Pulsar una clase lleva a su ficha, con sus grupos.
+  // La ventana de una clase lleva a su ficha, con sus grupos.
   await openTab(page, 'Buscar materias');
   await item.click();
+  await page.getByRole('dialog', { name: 'Cálculo Diferencial' }).getByRole('button', { name: 'Cambiar de grupo' }).click();
   await expect(card(page, 'Cálculo Diferencial').getByRole('group', { name: 'Grupos de Cálculo Diferencial' })).toBeVisible();
   await closeForm(page, calendarItem(page, /^Trabajo/), 'Editar bloque personal');
   await closeForm(page, page.getByRole('button', { name: 'Bloque personal', exact: true }), 'Nuevo bloque personal');
-  const schedules = page.getByRole('button', { name: 'Horarios', exact: true });
+  const schedules = page.getByRole('button', { name: 'Opciones de «Principal»' });
   for (const action of ['Renombrar', 'Eliminar']) {
     await schedules.click();
-    await openAndClose(page, page.getByRole('menuitem', { name: `${action} «Principal»` }), `${action} horario`);
+    await openAndClose(page, page.getByRole('menuitem', { name: action, exact: true }), `${action} horario`);
   }
   await page.getByRole('textbox', { name: 'Notas' }).fill('Nota de la prueba.');
   await page.getByRole('textbox', { name: 'Notas' }).blur();

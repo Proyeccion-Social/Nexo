@@ -1,27 +1,34 @@
-import { Check, ChevronDown, Pencil, Plus, Search, Trash2, TriangleAlert } from 'lucide-react';
-import { memo, useMemo, useState } from 'react';
+import { Plus, Search } from 'lucide-react';
+import { Tabs } from 'radix-ui';
+import { memo, useMemo, useRef, useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import type { Block, Group, Schedule, SlotTime, Subject } from '../../api/types.ts';
 import { activities } from '../../format/activity.ts';
-import { suggestedColor } from '../../format/swatch.ts';
-import { creditsText, slotSpoken } from '../../format/text.ts';
+import type { CalendarItem } from '../../format/items.ts';
+import { scheduleSubjects } from '../../format/subjects.ts';
+import { suggestedColor, usedColors } from '../../format/swatch.ts';
+import { slotSpoken } from '../../format/text.ts';
 import { scheduleSlots, stretches } from '../../format/week.ts';
 import { MAX_SCHEDULES } from '../../guest/limits.ts';
 import { usePlanner } from '../../state/context.ts';
-import { editable, openSchedule } from '../../state/planner.ts';
+import { editable } from '../../state/planner.ts';
 import { useStore } from '../../state/store.ts';
 import { Button } from '../../ui/Button.tsx';
 import { classes } from '../../ui/classes.ts';
-import { Menu } from '../../ui/Menu.tsx';
-import { toast } from '../../ui/Toast.tsx';
+import { useMedia } from '../../ui/useMedia.ts';
 import { useAccount } from '../account/AccountDialogs.tsx';
 import { Heading } from '../frame/Heading.tsx';
 import { Calendar } from '../schedule/Calendar.tsx';
-import { CreditMeter } from '../schedule/CreditMeter.tsx';
+import { ClassDetails, type ClassActions } from '../schedule/ClassDetails.tsx';
+import { CreditLine, CreditMeter } from '../schedule/CreditMeter.tsx';
 import { ExportMenu } from '../schedule/ExportMenu.tsx';
 import { groupGhosts, type Ghost } from '../schedule/preview.ts';
+import { HistoryButtons } from './HistoryButtons.tsx';
 import styles from './planner.module.css';
+import { usePlanning } from './planning.ts';
 import { run } from './run.ts';
-import { CreateDialog, DeleteDialog, RenameDialog } from './ScheduleDialogs.tsx';
+import { CreateDialog } from './ScheduleDialogs.tsx';
+import { ScheduleMenu, ScheduleTabs } from './ScheduleTabs.tsx';
 import { shown, subjectKey } from './shown.ts';
 
 /** Materia con sus grupos a la vista, que el calendario podría mostrar. */
@@ -38,6 +45,7 @@ interface CalendarPaneProps {
   day: number;
   onDay: (day: number) => void;
   offered: Offered[];
+  /** Abre una materia en «Mis materias», con sus grupos. */
   onSubject: (subjectId: number) => void;
   onBlock: (block: Block) => void;
   onSlot: (slot: SlotTime) => void;
@@ -45,11 +53,14 @@ interface CalendarPaneProps {
   building: boolean;
   onBuild: () => void;
   onSearch: () => void;
+  /** Abre otro horario de la cuenta. */
+  onSchedule: (id: number) => void;
 }
 
 /** Horario abierto: su nombre, sus herramientas y el calendario. Si la cuenta aún no tiene horarios, ofrece crear el primero. */
 export const CalendarPane = memo(function CalendarPane(props: CalendarPaneProps) {
-  const { schedule, guest, building, onBuild, onSearch } = props;
+  const { schedule, guest, building, onBuild, onSearch, onSchedule } = props;
+  const tabbed = useMedia('(min-width: 1024px)') && !guest;
   const planner = usePlanner();
   const account = useAccount();
   const [creating, setCreating] = useState(false);
@@ -67,36 +78,55 @@ export const CalendarPane = memo(function CalendarPane(props: CalendarPaneProps)
       </div>
     );
   }
+  const others = { schedule, onOpen: onSchedule, onCreate: () => setCreating(true) };
   return (
-    <div className={styles.work}>
+    <Work tabs={tabbed ? String(schedule.id) : null} onTab={(id) => onSchedule(Number(id))} stage={<Stage {...props} schedule={schedule} />} head={<>
       {/* En el mismo lugar que arriba: es el mismo diálogo, aunque al crear el primero cambie lo que hay detrás. */}
       {dialog}
       <div className={styles.head}>
         <div className={classes(styles.title, guest && styles.guest)}>
-          <Heading title="Planificador">{schedule.name}</Heading>
-          {guest
-            ? <span className={styles.where}>Guardado solo en este navegador</span>
-            : <Switcher schedule={schedule} onCreate={() => setCreating(true)} />}
+          <Heading title="Planificador" hidden={tabbed}>{schedule.name}</Heading>
+          {guest && <span className={styles.where}>Guardado solo en este navegador</span>}
+          {tabbed ? <ScheduleTabs {...others} /> : !guest && <ScheduleMenu {...others} />}
         </div>
         <CreditMeter bar schedule={schedule} />
         <div className={styles.tools}>
           <Button className={styles.findTop} onClick={onSearch}><Search size={18} aria-hidden="true" />Buscar materias</Button>
+          <HistoryButtons schedule={schedule} />
           <Button className={styles.build} aria-expanded={building} onClick={onBuild}><Plus size={16} aria-hidden="true" />Bloque personal</Button>
-          <ExportMenu schedule={schedule} />
+          <ExportMenu className={styles.export} schedule={schedule} />
           {guest && <Button variant={schedule.entries.length ? 'primary' : 'default'} onClick={account.login}>Guardar horario</Button>}
         </div>
       </div>
-      <Stage {...props} schedule={schedule} />
+    </>} foot={(
       <div className={styles.findBar}>
-        <Button variant="primary" size="wide" onClick={onSearch}><Search size={18} aria-hidden="true" />Buscar materias</Button>
+        <CreditLine schedule={schedule} />
+        <Button variant="primary" onClick={onSearch}><Search size={18} aria-hidden="true" />Buscar materias</Button>
       </div>
-    </div>
+    )} />
   );
 });
+
+/**
+ * Espacio de trabajo: la fila de arriba y el calendario. Con `tabs`, el calendario es el contenido de la pestaña abierta; null si
+ * los horarios no van en pestañas.
+ */
+function Work({ tabs, onTab, head, stage, foot }: { tabs: string | null; onTab: (tab: string) => void; head: ReactNode; stage: ReactNode; foot: ReactNode }) {
+  if (tabs === null) return <div className={styles.work}>{head}{stage}{foot}</div>;
+  return (
+    <Tabs.Root className={styles.work} value={tabs} onValueChange={onTab} activationMode="manual">
+      {head}
+      {/* Lo de adentro ya se puede enfocar: el panel no necesita su propia parada con Tab. */}
+      <Tabs.Content className={styles.stage} value={tabs} tabIndex={undefined}>{stage}</Tabs.Content>
+      {foot}
+    </Tabs.Root>
+  );
+}
 
 /** Calendario con lo que se está comparando, el color en prueba y el bloque que se arma. Es lo único que se dibuja con ellos. */
 function Stage({ schedule, day, onDay, offered, onSubject, onBlock, onSlot }: CalendarPaneProps & { schedule: Schedule }) {
   const { preview, trial, draft } = useStore(shown);
+  const { details, open } = useDetails(schedule, onSubject);
   const visible = useMemo(() => {
     const color = <T extends { color: string }>(item: T, keep: boolean): T => (keep && trial ? { ...item, color: trial.color } : item);
     const tried = trial && activities(schedule.blocks).find(({ key }) => key === trial.key);
@@ -116,8 +146,8 @@ function Stage({ schedule, day, onDay, offered, onSubject, onBlock, onSlot }: Ca
       .map((ghost) => (blocked ? ghost : { ...ghost, note: undefined })));
   }), [offered, schedule]);
 
-  const current = preview && schedule.entries.find(({ subject }) => subject.id === preview.subject.id);
-  const compared = preview && current?.groupId !== preview.group.id ? preview : null;
+  const current = preview && scheduleSubjects(schedule).find(({ subject }) => subject.id === preview.subject.id);
+  const compared = preview && current?.group?.id !== preview.group.id ? preview : null;
   const tint = compared && (current?.color ?? suggestedColor(schedule));
   const ghosts = useMemo((): Ghost[] => {
     if (draft) return draftGhosts(draft, draft.saving ? [] : scheduleSlots(visible));
@@ -126,11 +156,58 @@ function Stage({ schedule, day, onDay, offered, onSubject, onBlock, onSlot }: Ca
   }, [draft, compared, tint, schedule, visible]);
 
   return (
-    <Calendar fill schedule={visible} day={day} onDay={onDay} ghosts={ghosts} candidates={draft ? ghosts : candidates}
-      compared={compared && current ? compared.subject.id : null}
-      onOpen={(item) => { if (item.entry) onSubject(item.entry.subject.id); else onBlock(item.block!); }} onCreate={onSlot}
-      onMove={(block, slot) => run({ type: 'updateBlock', blockId: block.id, changes: slot }, `${block.label}: ${slotSpoken(slot)}.`)} />
+    <>
+      <Calendar fill schedule={visible} day={day} onDay={onDay} ghosts={ghosts} candidates={draft ? ghosts : candidates}
+        compared={compared && current ? compared.subject.id : null}
+        onOpen={(item, element) => { if (item.entry) open(item, element); else onBlock(item.block!); }} onCreate={onSlot}
+        onMove={(block, slot) => run({ type: 'updateBlock', blockId: block.id, changes: slot }, `${block.label}: ${slotSpoken(slot)}.`)} />
+      {details}
+    </>
   );
+}
+
+/** Ventana de la clase que se pulsó (R037), con lo que se puede hacer desde ella. */
+function useDetails(schedule: Schedule, onSubject: (subjectId: number) => void): { details: ReactNode; open: (item: CalendarItem, element: HTMLElement) => void } {
+  const { releaseGroup, removeSubject, recolorSubject } = usePlanning();
+  const { report } = useAccount();
+  const [opened, setOpened] = useState<{ item: CalendarItem; element: HTMLElement } | null>(null);
+  const latest = useRef<HTMLElement | null>(null);
+  const used = useMemo(() => usedColors(schedule), [schedule]);
+  // Se busca en el horario de ahora: con la ventana abierta se puede deshacer, y la materia pudo salir o cambiar de grupo.
+  const id = opened?.item.entry!.subject.id;
+  const entry = schedule.entries.find(({ subject }) => subject.id === id);
+  const onTry = useMemo(() => (color: string | null): void => shown.set({ trial: color ? { key: subjectKey(id!), color } : null }), [id]);
+  const close = (): void => setOpened(null);
+
+  function open(item: CalendarItem, element: HTMLElement): void {
+    latest.current = element;
+    // Pulsar otra vez la misma clase la cierra.
+    setOpened((now) => (now?.item.key === item.key ? null : { item, element }));
+  }
+  if (!opened || !entry) return { details: null, open };
+
+  const { subject, group } = entry;
+  const { item, element } = opened;
+  /** Cierra y deja el foco en el calendario, porque la clase se va. */
+  const leave = (action: () => void) => (): void => {
+    const calendar = element.closest<HTMLElement>('[role=group]');
+    flushSync(close);
+    calendar?.focus({ preventScroll: true });
+    action();
+  };
+  const actions: ClassActions = {
+    used, onTry,
+    onRecolor: (color) => recolorSubject(subject, color),
+    onChangeGroup: () => { close(); onSubject(subject.id); },
+    onRelease: leave(() => releaseGroup(subject)),
+    onRemove: leave(() => removeSubject(subject)),
+    onReport: () => {
+      close();
+      // La clase puede juntar varias seguidas de la oferta: se reporta la primera.
+      report({ subject, group, session: group.sessions.find(({ day, startHour }) => day === item.day && startHour === item.startHour) });
+    },
+  };
+  return { open, details: <ClassDetails key={item.key} entry={entry} anchor={element} onClose={close} actions={actions} /> };
 }
 
 /** Siempre la misma lista: con una nueva, el calendario volvería a medirse aunque no tenga nada que mostrar. */
@@ -145,36 +222,4 @@ function draftGhosts({ label, color, slots }: { label: string; color: string; sl
   return slots.flatMap((slot, index) => stretches(slot, [...taken, ...slots.slice(0, index)]).map(({ day, startHour, endHour, crossed }) => ({
     key: `n${index}-${startHour}`, day, startHour, endHour, crossed, color, title: label.trim() || 'Bloque nuevo', detail: 'Bloque personal', rooms: [],
   })));
-}
-
-/** Abrir otro horario de la cuenta, crear uno y renombrar o eliminar el que se ve. */
-function Switcher({ schedule, onCreate }: { schedule: Schedule; onCreate: () => void }) {
-  const saved = editable(usePlanner());
-  const [dialog, setDialog] = useState<'rename' | 'delete' | null>(null);
-  const full = saved.length >= MAX_SCHEDULES;
-  const target = { id: schedule.id as number, name: schedule.name };
-  const close = () => setDialog(null);
-  const create = () => {
-    if (full) toast(`Ya tienes ${MAX_SCHEDULES} horarios en este semestre. Elimina uno para crear otro.`, { problem: true });
-    else onCreate();
-  };
-  return (
-    <>
-      <Menu align="start" trigger={<Button>Horarios<ChevronDown size={16} aria-hidden="true" /></Button>}
-        options={[
-          ...saved.map(({ id, name, totalCredits }) => ({
-            label: name, note: creditsText(totalCredits), icon: id === schedule.id ? <Check size={18} /> : undefined,
-            onSelect: () => { openSchedule(id).catch((error: Error) => toast(error.message, { problem: true })); },
-          })),
-          {
-            label: 'Nuevo horario', note: full ? `Ya tienes ${MAX_SCHEDULES}, que es el máximo` : `Tienes ${saved.length} de ${MAX_SCHEDULES}`,
-            icon: full ? <TriangleAlert size={18} /> : <Plus size={18} />, separated: true, onSelect: create,
-          },
-          { label: `Renombrar «${schedule.name}»`, icon: <Pencil size={18} />, onSelect: () => setDialog('rename') },
-          { label: `Eliminar «${schedule.name}»`, icon: <Trash2 size={18} />, onSelect: () => setDialog('delete') },
-        ]} />
-      {dialog === 'rename' && <RenameDialog target={target} onClose={close} />}
-      {dialog === 'delete' && <DeleteDialog target={target} onClose={close} />}
-    </>
-  );
 }

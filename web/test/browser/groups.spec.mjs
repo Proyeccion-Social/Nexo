@@ -1,4 +1,4 @@
-import { calendarItem, card, cutTexts, expect, expectAnnounced, group, guestData, HEAVY_WEEK, hiddenHeight, MODES, notice, openPlanner, openResult, openWeek, openTab, REJECTED, search, settled, test, watchRequests } from './support.mjs';
+import { calendarItem, card, cutTexts, expect, expectAnnounced, group, guestData, HEAVY_WEEK, hiddenHeight, MODES, notice, openDetails, openPlanner, openResult, openWeek, openTab, REJECTED, search, settled, test, watchRequests } from './support.mjs';
 
 const NAME = 'Cálculo Diferencial';
 // 020-81: lunes y miércoles de 7 a 9. 020-82: de 16 a 18. 020-83: de 9 a 11, a la misma hora que Bases de Datos II.
@@ -51,7 +51,7 @@ for (const mode of MODES) {
           await expect(found).toContainText('En el horario, grupo 020-82');
         } else {
           if (from === 'Mis materias') await openGroups(page);
-          else await calendarItem(page, new RegExp(`^${NAME}`)).first().click();
+          else await (await openDetails(page, NAME)).getByRole('button', { name: 'Cambiar de grupo' }).click();
           await expect(option(page, '020-81')).toHaveAttribute('aria-pressed', 'true');
           await option(page, '020-82').click();
           await expect(option(page, '020-82')).toHaveAttribute('aria-pressed', 'true');
@@ -203,10 +203,11 @@ test('R014, R036: una materia propedéutica lo dice con su icono, su texto y una
   await check(await openResult(page, 'Ergonomía'));
 });
 
-test('R036: pulsar una clase del calendario abre su materia y la deja a la vista', async ({ page, request }) => {
+test('R036, R037: «Cambiar de grupo» en la ventana de una clase abre su materia y la deja a la vista', async ({ page, request }) => {
   await openPlanner(page, request, 'invitado', SIX);
   await openTab(page, 'Buscar materias');
   await calendarItem(page, new RegExp(`^${NAME}.*Miércoles`)).click();
+  await page.getByRole('dialog', { name: NAME }).getByRole('button', { name: 'Cambiar de grupo' }).click();
   await expect(page.getByRole('tab', { name: 'Mis materias (6)' })).toHaveAttribute('aria-selected', 'true');
   await expect(picker(page)).toBeVisible();
   await expect(face(page, NAME)).toBeFocused();
@@ -315,17 +316,23 @@ for (const [width, height, list, least] of [[1024, 768, SIX, 1], [1280, 800, SIX
 
 test('R037: si la lista se corre y otro grupo queda bajo el cursor quieto, no hay vista previa hasta que el cursor se mueva', async ({ page, request }) => {
   await openPlanner(page, request, 'invitado');
-  const found = await openResult(page, 'Análisis de Sistemas');
+  await search(page, 'bases de datos i');
+  const names = page.getByRole('button', { name: /^Bases de Datos I/ });
+  await names.nth(1).click();
+  await expect(group(page, '020-82')).toBeVisible();
   await settled(page);
-  const { x, y } = await group(found, '020-82').boundingBox();
-  // Cerca de su borde de arriba: al agregarla, la ficha crece una línea y ahí queda el grupo anterior.
-  await page.mouse.click(x + 60, y + 6);
-  await expect(notice(page, 'Análisis de Sistemas agregada.')).toBeVisible();
+  const { x, y } = await group(page, '020-82').boundingBox();
+  await page.mouse.move(x + 60, y + 6);
+  await expect(page.locator('[data-preview]')).not.toHaveCount(0);
+  // Con el teclado se abre la materia de arriba, y la lista baja bajo el cursor.
+  await names.first().press('Enter');
+  await expect(page.getByRole('group', { name: /^Grupos de/ })).toHaveCount(2);
   await settled(page);
-  expect(await page.evaluate(([left, top]) => document.elementFromPoint(left, top).closest('button')?.textContent, [x + 60, y + 6])).toMatch(/^Grupo 020-81/);
+  expect((await group(page, '020-82').last().boundingBox()).y).toBeGreaterThan(y + 100);
+  expect(await page.evaluate(([left, top]) => document.elementFromPoint(left, top).closest('button')?.textContent, [x + 60, y + 6])).toMatch(/^Grupo/);
   await expect(page.locator('[data-preview]')).toHaveCount(0);
   await page.mouse.move(x + 61, y + 6);
-  await expect(ghosts(page)).toHaveCount(2);
+  await expect(page.locator('[data-preview]')).not.toHaveCount(0);
 });
 
 /** En la página: qué etiquetas «Se cruza» tapan la letra de una clase. Un par de píxeles son el espacio entre renglones, no letra. */

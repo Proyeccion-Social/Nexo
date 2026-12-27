@@ -11,6 +11,8 @@ interface Place {
   campus: string | null;
   /** Una por cada clase de la semana. El salón queda vacío si la oferta no lo trae. */
   classes: (SlotTime & { room: string })[];
+  /** Se buscó por sede y esta no es ninguna de las pedidas. */
+  other?: true;
 }
 
 /** Parte de la tarjeta de un grupo: un docente y lo que dicta. */
@@ -27,12 +29,12 @@ const inOrder = <T extends SlotTime>(slots: T[]): T[] => [...slots].sort((a, b) 
  */
 export function groupParts({ teacher, sessions }: { teacher: string; sessions: TaughtSession[] }): GroupPart[] {
   const parts: GroupPart[] = [];
-  for (const { day, startHour, endHour, campus, room, teacher: own = teacher } of inOrder(sessions)) {
+  for (const { day, startHour, endHour, campus, room, campusStatus, teacher: own = teacher } of inOrder(sessions)) {
     let part = parts.find((known) => known.teacher === own);
     if (!part) parts.push(part = { teacher: own, places: [] });
     const name = campus?.name ?? null;
     let place = part.places.find((known) => known.campus === name);
-    if (!place) part.places.push(place = { campus: name, classes: [] });
+    if (!place) part.places.push(place = { campus: name, classes: [], ...(campusStatus === 'OTHER' && { other: true as const }) });
     const repeated = place.classes.some((known) =>
       known.day === day && known.startHour === startHour && known.endHour === endHour && known.room === room);
     if (!repeated) place.classes.push({ day, startHour, endHour, room });

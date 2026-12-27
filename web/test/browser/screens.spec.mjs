@@ -1,4 +1,4 @@
-import { createAccount, dayButton, expect, expectAccessible, findProblems, groupId, guestData, hiddenHeight, openPlanner, openSearch, openTab, openWeek, planCsv, REAL_WEEK, settled, test } from './support.mjs';
+import { createAccount, dayButton, expect, expectAccessible, findProblems, groupId, guestData, hiddenHeight, openPlanner, openSearch, openTab, openWeek, planCsv, REAL_WEEK, scheduleTab, settled, test } from './support.mjs';
 
 const WIDTHS = [360, 390, 768, 1024, 1200, 1280, 1440, 1920];
 // Nombres largos, un domingo y una franja llena: el caso más apretado de la oferta de prueba.
@@ -116,8 +116,10 @@ for (const mode of ['invitado', 'cuenta']) {
       await page.setViewportSize({ width, height: 800 });
       const account = await openPlanner(page, request, mode, GROUPS);
       const main = page.getByRole('main');
-      const title = main.getByRole('heading', { level: 1 });
-      const buttons = ['Bloque personal', 'Exportar', mode === 'cuenta' ? 'Horarios' : 'Guardar horario'].map((name) => main.getByRole('button', { name, exact: true }));
+      // Con cuenta, el nombre está en su pestaña (R039); el título queda para los lectores de pantalla.
+      const title = mode === 'cuenta' ? main.getByRole('tablist', { name: 'Horarios' }) : main.getByRole('heading', { level: 1 });
+      const buttons = ['Deshacer', 'Rehacer', 'Bloque personal', 'Exportar', mode === 'cuenta' ? 'Nuevo horario' : 'Guardar horario']
+        .map((name) => main.getByRole('button', { name, exact: true }));
       // Todo con el centro a la misma altura, sin montarse y sin salirse de la ventana.
       const sameRow = async () => {
         const [name, ...rest] = await Promise.all([title, ...buttons].map((place) => place.boundingBox()));
@@ -138,9 +140,9 @@ for (const mode of ['invitado', 'cuenta']) {
       await account.call('PATCH', `/schedules/${id}`, { name: long });
       await page.reload();
       // Se acorta con «…», pero un lector de pantalla lo lee entero.
-      await expect(title).toHaveText(long);
-      await expect(page.getByRole('heading', { level: 1, name: long })).toBeVisible();
-      expect(await title.evaluate((element) => element.scrollWidth > element.clientWidth && getComputedStyle(element).textOverflow)).toBe('ellipsis');
+      await expect(page.getByRole('heading', { level: 1, name: long })).toHaveCount(1);
+      const text = scheduleTab(page, long).locator('span');
+      expect(await text.evaluate((element) => element.scrollWidth > element.clientWidth && getComputedStyle(element).textOverflow)).toBe('ellipsis');
       await sameRow();
     });
   }

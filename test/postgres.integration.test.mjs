@@ -172,6 +172,29 @@ test('planeador contra PostgreSQL real: límites con peticiones concurrentes y b
     const stored = await client.query('SELECT subject_id FROM schedule_groups WHERE schedule_id = $1', [third]);
     assert.deepEqual(stored.rows.map((r) => Number(r.subject_id)).sort(), pair.map((p) => p.subjectId).sort());
 
+    // R038: dos reemplazos con la misma versión, como dos ventanas que deshacen a la vez. Entra uno solo.
+    const { version, entries } = (await call('GET', `/schedules/${third}`)).body;
+    const colors = ['#111111', '#222222'];
+    const replaced = await Promise.all(colors.map((color) => call('PUT', `/schedules/${third}/contents`, { version, blocks: [],
+      subjects: entries.toReversed().map(({ subject, groupId }) => ({ subjectId: subject.id, groupId, color })) })));
+    assert.deepEqual(replaced.map((r) => r.status).sort(), [200, 409]);
+    assert.equal(replaced.find((r) => r.status === 409).body.code, 'SCHEDULE_CHANGED');
+    const kept = (await call('GET', `/schedules/${third}`)).body;
+    assert.deepEqual(kept.entries.map((e) => [e.subject.id, e.color]),
+      entries.toReversed().map((e) => [e.subject.id, colors[replaced.findIndex((r) => r.status === 200)]]));
+
+    // R171: con cuatro horarios, dos copias a la vez dejan cinco.
+    assert.equal((await call('DELETE', `/schedules/${second}`)).status, 204);
+    const copies = await Promise.all([1, 2].map(() => call('POST', `/schedules/${third}/duplicate`)));
+    assert.deepEqual(copies.map((r) => r.status).sort(), [201, 409]);
+    assert.equal(copies.find((r) => r.status === 409).body.code, 'SCHEDULE_LIMIT_REACHED');
+    assert.deepEqual(copies.find((r) => r.status === 201).body.entries.map((e) => [e.groupId, e.position]), kept.entries.map((e) => [e.groupId, e.position]));
+
+    // R170: dos ventanas agregan a la vez la misma materia sin grupo.
+    const subjectId = Number((await client.query('SELECT id FROM subjects WHERE internal_code = $1', [`${prefix}-5`])).rows[0].id);
+    const repeated = await Promise.all([1, 2].map(() => call('POST', `/schedules/${third}/subjects`, { subjectId })));
+    assert.deepEqual(repeated.map((r) => r.body.code ?? r.status).sort(), [201, 'SUBJECT_ALREADY_IN_SCHEDULE']);
+
     const search = await call('GET', `/catalog/subjects?q=${encodeURIComponent('cálculo')}`);
     assert.ok(search.body.items.some((s) => s.name === 'Cálculo Diferencial'), 'búsqueda sin tildes en PostgreSQL real');
 
@@ -662,10 +685,10 @@ test('dos db:migrate simultáneos aplican cada migración una sola vez', async (
     assert.deepEqual(results.map((r) => r.code), [0, 0], results.map((r) => r.output).join('\n'));
     await client.connect();
     const rows = await client.query('SELECT filename FROM schema_migrations ORDER BY filename');
-    assert.deepEqual(rows.rows.map((r) => r.filename), ['0001_create_users.sql', '0002_academic_planner.sql', '0003_offer_search.sql', '0004_accounts.sql', '0006_reports.sql', '0007_study_plan_and_offer_import.sql', '0008_study_plan_numbers.sql', '0009_entry_semester.sql']);
+    assert.deepEqual(rows.rows.map((r) => r.filename), ['0001_create_users.sql', '0002_academic_planner.sql', '0003_offer_search.sql', '0004_accounts.sql', '0005_subjects_without_group.sql', '0006_reports.sql', '0007_study_plan_and_offer_import.sql', '0008_study_plan_numbers.sql', '0009_entry_semester.sql']);
     const again = await run();
     assert.equal(again.code, 0, again.output);
-    assert.match(again.output, /0 aplicada\(s\), 8 sin cambios/);
+    assert.match(again.output, /0 aplicada\(s\), 9 sin cambios/);
   } finally {
     await client.end().catch(() => {});
     await admin.query(`DROP DATABASE IF EXISTS ${scratch} WITH (FORCE)`);

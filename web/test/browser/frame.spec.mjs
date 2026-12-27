@@ -74,7 +74,8 @@ test('R027: no queda rastro de Progreso, tampoco con sesión', async ({ page, ac
   await page.goto('/planificador');
   await expect(heading(page)).toHaveText('Principal');
   await expect(page.getByText(/progreso|avance/i)).toHaveCount(0);
-  await expect(page.getByRole('progressbar')).toHaveCount(1);
+  // La única barra es la de los créditos.
+  await expect(page.locator('progress')).toHaveCount(1);
 });
 
 test('R059: la guía conserva sus seis pasos y /terminos muestra los cuatro términos', async ({ page }) => {

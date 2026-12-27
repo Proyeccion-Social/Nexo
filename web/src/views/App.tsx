@@ -59,7 +59,7 @@ export function App() {
         <Suspense fallback={<Loading late={late} />}>
           <Routes location={shown}>
             <Route path="/" element={<HomePage />} />
-            <Route path="/planificador" element={<PlannerPage />} />
+            <Route path="/planificador/:id?" element={<PlannerPage />} />
             <Route path="/horarios" element={<SchedulesPage />} />
             <Route path="/horarios/:id" element={<SchedulePage />} />
             <Route path="/guia" element={<GuidePage />} />

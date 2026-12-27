@@ -1,4 +1,4 @@
-import { addSubject, calendarItem, card, expect, group, guestData, MODES, notice, openPlanner, openResult, openSearch, openTab, REJECTED, settled, test, watchRequests } from './support.mjs';
+import { addSubject, calendarItem, card, expect, group, guestData, MODES, notice, openPlanner, openResult, openSearch, openTab, REJECTED, scheduleAction, scheduleTab, settled, test, watchRequests } from './support.mjs';
 
 const CALCULUS = ['Cálculo Diferencial', '020-81'];
 const FULL = [['Análisis de Sistemas', '020-81'], ['Arquitectura de Computadores', '020-81'], ['Bases de Datos I', '020-81'],
@@ -141,28 +141,25 @@ test('con cuenta: crear hasta cinco horarios, cambiar, renombrar y eliminar', as
   await expect(page.getByRole('textbox', { name: 'Notas', exact: true })).toHaveValue('Con notas');
   for (const name of ['Dos', 'Tres', 'Cuatro']) await account.schedule(name);
   await page.reload();
-  const choose = async (name) => {
-    await page.getByRole('button', { name: 'Horarios', exact: true }).click();
-    await page.getByRole('menuitem', { name }).click();
-  };
-  await choose(/^Nuevo horario Tienes 4 de 5/);
+  const create = page.getByRole('button', { name: 'Nuevo horario' });
+  await create.click();
   await expect(dialog.getByLabel('Nombre')).toHaveValue('Horario 5');
   await page.keyboard.press('Enter');
   await expect(title).toHaveText('Horario 5');
-  // Con cinco, la opción sigue ahí y explica por qué no se puede.
-  await choose(/^Nuevo horario Ya tienes 5/);
-  await expect(notice(page, 'Ya tienes 5 horarios en este semestre.')).toBeVisible();
+  // Con cinco, el botón sigue ahí y explica por qué no se puede.
+  await create.click();
+  await expect(notice(page, 'Ya tienes 5 horarios en este semestre, que es el máximo. Elimina uno para crear otro.')).toBeVisible();
   await expect(dialog).toHaveCount(0);
 
-  await choose(/^Tres/);
+  await scheduleTab(page, 'Tres').click();
   await expect(title).toHaveText('Tres');
-  await choose('Renombrar «Tres»');
+  await scheduleAction(page, 'Renombrar');
   await dialog.getByLabel('Nombre').fill('Plan B');
   await page.keyboard.press('Enter');
   await expect(title).toHaveText('Plan B');
   await page.reload();
   await expect(title).toHaveText('Plan B');
-  await choose('Eliminar «Plan B»');
+  await scheduleAction(page, 'Eliminar');
   await expect(dialog).toContainText('Se borra «Plan B»');
   await expect(dialog.getByRole('button', { name: 'Cancelar' })).toBeFocused();
   await dialog.getByRole('button', { name: 'Eliminar horario' }).click();
@@ -262,7 +259,7 @@ test.describe('R160: color con vista previa', () => {
     const requests = watchRequests(page);
     const original = await look(page, NAME);
     for (const leave of [() => popover(page).getByRole('button', { name: 'Cancelar' }).click(), () => page.keyboard.press('Escape'),
-      () => page.getByRole('heading', { level: 1 }).click()]) {
+      () => page.getByText('4 de 21 créditos').click()]) {
       await swatch(page, NAME).click();
       await popover(page).getByRole('button', { name: 'Otro color' }).click();
       await popover(page).getByRole('slider', { name: 'Tono' }).fill('20');

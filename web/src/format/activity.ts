@@ -1,5 +1,5 @@
 import type { Block, Conflict } from '../api/types.ts';
-import { DAYS, hourRange, joined } from './text.ts';
+import { hourRange } from './text.ts';
 
 /**
  * Bloques personales con el mismo nombre y color. Para la persona son una sola actividad que se repite en la semana, aunque
@@ -17,10 +17,6 @@ export interface Activity {
 /** Con qué se cruza una hora. `own` es otra hora del mismo bloque que se está armando. */
 export const crossingText = (crossing: Conflict['first'] | 'own'): string =>
   (crossing === 'own' ? 'Se cruza con otra hora de este mismo bloque.' : `Se cruza con ${crossing.label}, de ${hourRange(crossing)}.`);
-
-/** Motivo de un cambio que no se guardó y, si no se pudo deshacer del todo, los días en que sí quedó hecho. */
-export const failureText = (message: string, days: number[] = []): string =>
-  (days.length ? `${message} No se pudo deshacer todo: el cambio quedó hecho en ${joined(days.map((day) => DAYS[day].toLowerCase()))}.` : message);
 
 const sameActivity = (a: Pick<Block, 'label' | 'color'>, b: Pick<Block, 'label' | 'color'>): boolean =>
   a.label === b.label && a.color.toUpperCase() === b.color.toUpperCase();

@@ -15,7 +15,8 @@ import { Words } from './Words.tsx';
 
 /** Lo que se puede hacer en el calendario. En un horario de solo lectura solo está `onOpen`. */
 export interface GridActions {
-  onOpen: (item: CalendarItem) => void;
+  /** `element` es el botón que se pulsó. */
+  onOpen: (item: CalendarItem, element: HTMLElement) => void;
   /** Doble clic en una casilla vacía. */
   onCreate?: (slot: SlotTime) => void;
   /** Avisa que empieza o termina un arrastre, para mostrar los siete días mientras dura. */
@@ -66,7 +67,7 @@ export function CalendarGrid({ week, days, items, label, single = false, free = 
   const grid = (
     <Moving className={classes(styles.grid, single && styles.single, sheet ? styles.sheet : !actions && styles.sample, days.length > 6 && styles.seven)}
       style={{ '--days': days.length, '--hours': toHour - fromHour } as CSSProperties}
-      {...(actions ? { role: 'group', 'aria-label': label } : { 'aria-hidden': true })}>
+      {...(actions ? { role: 'group', 'aria-label': label, tabIndex: -1 } : { 'aria-hidden': true })}>
       {actions?.onDrop && <span id={hintId} hidden>Usa las flechas para moverlo de día o de hora.</span>}
       <Board days={days.join()} fromHour={fromHour} toHour={toHour} single={single} short={!actions && !sheet} onCreate={actions?.onCreate} />
       {visible(items).map((item) => (
@@ -190,7 +191,7 @@ const Item = memo(function Item({ item, column, row, end, single, dimmed, action
   }
   return (
     <button type="button" {...look} {...(movable && drag.handlers)} onKeyDown={onKeyDown} data-motion="class"
-      onClick={() => { if (!drag.justDragged()) actions.onOpen(item); }}
+      onClick={({ currentTarget }) => { if (!drag.justDragged()) actions.onOpen(item, currentTarget); }}
       aria-label={[title, detail, ...rooms, slotSpoken(item)].filter(Boolean).join(', ')} aria-describedby={movable && hintId}>
       {content}
     </button>

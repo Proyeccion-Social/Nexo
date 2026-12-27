@@ -12,10 +12,9 @@ import { Button, IconButton } from '../../ui/Button.tsx';
 import { classes } from '../../ui/classes.ts';
 import { ColorPicker } from '../../ui/ColorPicker.tsx';
 import { Field, FormError, Input, Select } from '../../ui/Field.tsx';
-import { toast } from '../../ui/Toast.tsx';
 import { useSubmit } from '../../ui/useSubmit.ts';
 import styles from './form.module.css';
-import { explain } from './run.ts';
+import { changed } from './run.ts';
 import { shown } from './shown.ts';
 
 /** Lo que abre el formulario: una actividad para cambiarla, o las horas que se proponen para una nueva. */
@@ -35,14 +34,8 @@ interface BlockFormProps {
 /** Hora de un día. `key` la identifica aunque cambien su día y sus horas. */
 type Row = SlotTime & { key: number };
 
-/** Guarda la actividad completa. Si falla, lanza el motivo listo para mostrar. */
-const save = async (change: ActivityChange): Promise<void> => {
-  try {
-    await send({ type: 'changeActivity', change });
-  } catch (error) {
-    throw new Error(explain(error as Error));
-  }
-};
+/** Guarda la actividad completa. Si falla, lanza el motivo y no queda nada guardado. */
+const save = (change: ActivityChange): Promise<boolean> => send({ type: 'changeActivity', change });
 const inOrder = (rows: Row[]): Row[] => [...rows].sort((a, b) => a.day - b.day || a.key - b.key);
 const same = (a: SlotTime, b: SlotTime): boolean => a.day === b.day && a.startHour === b.startHour && a.endHour === b.endHour;
 const options = (from: number, to: number) =>
@@ -87,7 +80,7 @@ export function BlockForm({ target, schedule, column, onClose }: BlockFormProps)
   const nextKey = useRef(rows.length);
   const form = useRef<HTMLFormElement>(null);
   const replaced = useMemo(() => activity?.blocks.map(({ id }) => id) ?? [], [activity]);
-  const used = useMemo(() => usedColors(schedule.entries, schedule.blocks), [schedule]);
+  const used = useMemo(() => usedColors(schedule), [schedule]);
 
   useEffect(() => { shown.set({ preview: null, draft: { label, color: tried ?? color, slots: rows, blockIds: replaced, saving } }); });
   useEffect(() => () => shown.set({ draft: null }), []);
@@ -126,13 +119,13 @@ export function BlockForm({ target, schedule, column, onClose }: BlockFormProps)
       throw problem;
     }
     onClose(rows[0].day);
-    toast(activity ? `${name}: cambios guardados.` : `${name} agregado${rows.length > 1 ? ` ${rows.length} veces en la semana` : ''}.`);
+    changed(activity ? `${name}: cambios guardados.` : `${name} agregado${rows.length > 1 ? ` ${rows.length} veces en la semana` : ''}.`);
   });
 
   const removal = useSubmit(async () => {
     await save({ remove: activity!.blocks, update: [], create: [] });
     onClose(null);
-    toast(`${activity!.label} eliminado.`);
+    changed(`${activity!.label} eliminado.`);
   });
 
   function change(next: Row[]): void {

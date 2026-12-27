@@ -1,0 +1,4 @@
+.data { display: flex; flex-direction: column; gap: 6px; font-size: var(--size-text); line-height: 20px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.data h3 { font-size: var(--size-text); line-height: 20px; }
+.data ul { padding-left: 18px; list-style: disc; }
+.muted { color: var(--text-muted); font-size: var(--size-small); line-height: 18px; }

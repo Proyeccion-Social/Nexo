@@ -112,8 +112,10 @@ test('sin verificar, toda ruta que guarda responde 403 EMAIL_NOT_VERIFIED y nada
   const token = await tokenFor(user.id);
   // Las públicas no piden sesión; borrar la cuenta propia se permite (D081).
   const open = ['/auth/register', '/auth/login', '/auth/refresh', '/auth/logout', '/auth/verify', '/auth/verification',
-    '/auth/password/forgot', '/auth/password/reset', '/planner/validate', '/planner/options'];
-  const guarded = routes().filter(([method, path]) => !open.includes(path) && !(method === 'DELETE' && path === '/auth/me'));
+    '/auth/password/forgot', '/auth/password/reset', '/planner/validate', '/planner/options', '/planner/selectable'];
+  // Es POST por el largo de la lista, pero solo lee; la prueba siguiente comprueba que responde.
+  const reads = ['/schedules/1/selectable'];
+  const guarded = routes().filter(([method, path]) => !open.includes(path) && !reads.includes(path) && !(method === 'DELETE' && path === '/auth/me'));
   assert.ok(guarded.length >= 14, `solo ${guarded.length} rutas`);
   for (const [method, path] of guarded) {
     const response = await call(baseUrl, path, { method, token });
@@ -127,6 +129,9 @@ test('sin verificar se puede leer; un administrador sin verificar no usa la admi
   const user = await insertAccount(sql, 'legacy');
   const token = await tokenFor(user.id);
   assert.equal((await call(baseUrl, '/schedules', { method: 'GET', token })).status, 200);
+  const [{ id }] = await sql.query("INSERT INTO schedules (user_id, semester_id, name) SELECT $1, id, 'Antiguo' FROM semesters WHERE active RETURNING id::int AS id", [user.id]);
+  const counted = await call(baseUrl, `/schedules/${id}/selectable`, { method: 'POST', token, body: { candidateIds: [1] } });
+  assert.deepEqual([counted.status, counted.body.map(({ subjectId }) => subjectId)], [200, [1]]);
   await sql.query("UPDATE users SET role = 'ADMINISTRADOR' WHERE id = $1", [user.id]);
   const admin = await call(baseUrl, '/admin/offer/semesters', { method: 'GET', token });
   assert.equal(admin.status, 403);

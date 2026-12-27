@@ -14,7 +14,7 @@ import { PrintSheet } from './PrintSheet.tsx';
  * Exportar e imprimir (HOR-04). La imagen y el PDF salen en el modo que se está usando; al imprimir en papel se pregunta. El
  * PDF lo guarda el diálogo de impresión del navegador.
  */
-export function ExportMenu({ schedule, primary }: { schedule: Schedule; primary?: boolean }) {
+export function ExportMenu({ schedule, primary, className }: { schedule: Schedule; primary?: boolean; className?: string }) {
   const { theme } = useTheme();
   const printing = usePrinting();
   const [asking, setAsking] = useState(false);
@@ -24,7 +24,7 @@ export function ExportMenu({ schedule, primary }: { schedule: Schedule; primary?
   return (
     <>
       <Menu
-        trigger={<Button variant={primary ? 'primary' : 'default'}><Download size={18} aria-hidden="true" />Exportar</Button>}
+        trigger={<Button variant={primary ? 'primary' : 'default'} className={className} aria-label="Exportar" title="Exportar"><Download size={18} aria-hidden="true" /><span>Exportar</span></Button>}
         options={[
           { label: 'PDF', note: 'Elige «Guardar como PDF»', icon: <FileText size={18} />, onSelect: () => print(theme) },
           { label: 'Imagen PNG', note: 'La de mejor calidad', icon: <Image size={18} />, onSelect: image('png', 'PNG') },

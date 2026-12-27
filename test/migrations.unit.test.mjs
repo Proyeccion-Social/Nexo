@@ -24,8 +24,8 @@ const count = async (db) => (await db.query('SELECT count(*)::int AS n FROM sche
 test('base vacía: aplica de la 0001 a la 0009 y las registra', async () => {
   const db = new PGlite();
   const result = await migrate(db, await loadMigrations(REAL_DIR));
-  assert.deepEqual(result.applied, ['0001_create_users.sql', '0002_academic_planner.sql', '0003_offer_search.sql', '0004_accounts.sql', '0006_reports.sql', '0007_study_plan_and_offer_import.sql', '0008_study_plan_numbers.sql', '0009_entry_semester.sql']);
-  assert.equal(await count(db), 8);
+  assert.deepEqual(result.applied, ['0001_create_users.sql', '0002_academic_planner.sql', '0003_offer_search.sql', '0004_accounts.sql', '0005_subjects_without_group.sql', '0006_reports.sql', '0007_study_plan_and_offer_import.sql', '0008_study_plan_numbers.sql', '0009_entry_semester.sql']);
+  assert.equal(await count(db), 9);
   assert.ok((await tables(db)).includes('schedules'));
 });
 
@@ -34,8 +34,8 @@ test('segunda ejecución: no aplica nada y no cambia la base', async () => {
   const migrations = await loadMigrations(REAL_DIR);
   await migrate(db, migrations);
   const second = await migrate(db, migrations);
-  assert.deepEqual(second, { applied: [], unchanged: 8 });
-  assert.equal(await count(db), 8);
+  assert.deepEqual(second, { applied: [], unchanged: 9 });
+  assert.equal(await count(db), 9);
 });
 
 test('una migración que falla se revierte por completo y no ejecuta las siguientes', async () => {
@@ -65,7 +65,7 @@ test('--mark-applied registra sin ejecutar y luego migrate no repite nada', asyn
   for (const migration of migrations.slice(0, 2)) await db.exec(migration.body); // base creada a mano, antes de 0003
   assert.deepEqual(await markApplied(db, migrations, '0002'), ['0001_create_users.sql', '0002_academic_planner.sql']);
   assert.equal(await count(db), 2);
-  assert.deepEqual((await migrate(db, migrations)).applied, ['0003_offer_search.sql', '0004_accounts.sql', '0006_reports.sql', '0007_study_plan_and_offer_import.sql', '0008_study_plan_numbers.sql', '0009_entry_semester.sql']);
+  assert.deepEqual((await migrate(db, migrations)).applied, ['0003_offer_search.sql', '0004_accounts.sql', '0005_subjects_without_group.sql', '0006_reports.sql', '0007_study_plan_and_offer_import.sql', '0008_study_plan_numbers.sql', '0009_entry_semester.sql']);
   assert.deepEqual((await migrate(db, migrations)).applied, []);
 });
 
@@ -74,7 +74,7 @@ test('--mark-applied 0001 marca solo la primera y luego migrate aplica la 0002',
   const migrations = await loadMigrations(REAL_DIR);
   await db.exec(migrations[0].body);
   assert.deepEqual(await markApplied(db, migrations, '0001'), ['0001_create_users.sql']);
-  assert.deepEqual((await migrate(db, migrations)).applied, ['0002_academic_planner.sql', '0003_offer_search.sql', '0004_accounts.sql', '0006_reports.sql', '0007_study_plan_and_offer_import.sql', '0008_study_plan_numbers.sql', '0009_entry_semester.sql']);
+  assert.deepEqual((await migrate(db, migrations)).applied, ['0002_academic_planner.sql', '0003_offer_search.sql', '0004_accounts.sql', '0005_subjects_without_group.sql', '0006_reports.sql', '0007_study_plan_and_offer_import.sql', '0008_study_plan_numbers.sql', '0009_entry_semester.sql']);
 });
 
 test('--mark-applied con una tabla ausente no marca nada', async () => {
@@ -89,8 +89,8 @@ test('--mark-applied se rechaza si la tabla de control ya tiene registros', asyn
   const db = new PGlite();
   const migrations = await loadMigrations(REAL_DIR);
   await migrate(db, migrations);
-  await assert.rejects(markApplied(db, migrations, '0002'), /ya tiene 8 registro/);
-  assert.equal(await count(db), 8);
+  await assert.rejects(markApplied(db, migrations, '0002'), /ya tiene 9 registro/);
+  assert.equal(await count(db), 9);
 });
 
 test('--mark-applied exige un número válido y existente', async () => {
@@ -142,6 +142,48 @@ test('R046: 0004 deja las cuentas anteriores sin verificar, sin plazo y con sus 
   assert.deepEqual(rows, [{ email_verified_at: null, verify_by: null, schedules: 1 }]);
 });
 
+test('R170: 0005 conserva los horarios guardados, también si llega después de la 0008', async () => {
+  const migrations = await loadMigrations(REAL_DIR);
+  const late = migrations.find(({ number }) => number === '0005');
+  // Tres materias agregadas en un orden distinto al de sus ids, y las dos primeras en el mismo instante.
+  const fill = `
+    INSERT INTO users (email, nickname, password_hash, student_code, entry_semester, active)
+      VALUES ('antes@udistrital.edu.co', 'Antes_1', 'x', '20231515001', '2023-1', TRUE);
+    INSERT INTO semesters (code, active) VALUES ('2026-1', TRUE);
+    INSERT INTO subjects (id, internal_code, name, credits) SELECT i, 'M' || i, 'Materia ' || i, 3 FROM generate_series(1, 4) AS i;
+    INSERT INTO course_groups (id, semester_id, subject_id, code) SELECT 10 * i, 1, i, 'G-' || i FROM generate_series(1, 4) AS i;
+    INSERT INTO schedules (user_id, semester_id, name, notes) VALUES (1, 1, 'Mi horario', 'Mis notas');
+    INSERT INTO schedule_groups (schedule_id, group_id, subject_id, color, added_at) VALUES (1, 30, 3, '#333333', '2026-01-01'),
+      (1, 20, 2, '#222222', '2026-01-01'), (1, 10, 1, '#111111', '2026-01-02');
+    INSERT INTO schedule_blocks (schedule_id, label, day, start_hour, end_hour) VALUES (1, 'Trabajo', 3, 14, 18);`;
+  const row = async (db, sql) => (await db.query(sql)).rows;
+  const schema = (db) => row(db, `SELECT table_name, column_name, data_type, is_nullable, column_default FROM information_schema.columns
+    WHERE table_name IN ('schedules', 'schedule_groups') ORDER BY 1, 2`);
+  const constraints = (db) => row(db, `SELECT conname, pg_get_constraintdef(oid) AS def FROM pg_constraint
+    WHERE conrelid IN ('schedules'::regclass, 'schedule_groups'::regclass) ORDER BY 1`);
+
+  const old = new PGlite();
+  for (const migration of migrations.filter((m) => m !== late)) await old.exec(migration.body);
+  await old.exec(fill);
+  const before = await row(old, 'SELECT * FROM schedule_blocks');
+  await old.exec(late.body);
+  assert.deepEqual(await row(old, 'SELECT subject_id::int AS subject, group_id::int AS "group", color, position FROM schedule_groups ORDER BY position'),
+    [{ subject: 2, group: 20, color: '#222222', position: 1 }, { subject: 3, group: 30, color: '#333333', position: 2 }, { subject: 1, group: 10, color: '#111111', position: 3 }]);
+  assert.deepEqual(await row(old, 'SELECT name, notes, version FROM schedules'), [{ name: 'Mi horario', notes: 'Mis notas', version: 0 }]);
+  assert.deepEqual(await row(old, 'SELECT * FROM schedule_blocks'), before);
+
+  const fresh = new PGlite();
+  await migrate(fresh, migrations);
+  assert.deepEqual(await schema(old), await schema(fresh));
+  assert.deepEqual(await constraints(old), await constraints(fresh));
+
+  const insert = (subject, group) => old.query('INSERT INTO schedule_groups (schedule_id, subject_id, group_id) VALUES (1, $1, $2)', [subject, group]);
+  await insert(4, null);
+  await assert.rejects(insert(4, 40), { code: '23505' }, 'una materia repetida');
+  await assert.rejects(insert(99, null), { code: '23503' }, 'una materia que no existe');
+  await assert.rejects(old.query('UPDATE schedule_groups SET group_id = 10 WHERE subject_id = 4'), { code: '23503' }, 'el grupo de otra');
+});
+
 test('R041: 0008 pasa las dos versiones a la carrera, con sus cuentas, materias y prerrequisitos', async () => {
   const db = new PGlite();
   const migrations = await loadMigrations(REAL_DIR);
@@ -167,6 +209,18 @@ test('R041: 0008 pasa las dos versiones a la carrera, con sus cuentas, materias 
   assert.deepEqual(await rows('SELECT * FROM plan_prerequisites ORDER BY 1, 2, 3'), [[1, 1, 4], [1, 3, 1], [3, 3, 4]]);
   assert.deepEqual(await rows('SELECT user_id, study_plan_id FROM user_study_plans ORDER BY 1'), [[1, 1], [2, 1], [3, 3]]);
   assert.deepEqual(await rows('SELECT internal_code, credits FROM subjects ORDER BY id'), [['M1', 1], ['M2', 2], ['M3', 3], ['M4', 4]]);
+});
+
+test('una migración que llega tarde, con un número menor, también se aplica', async () => {
+  // La 0005 es de otra feature y puede fusionarse después de la 0006 (D120).
+  const files = { '0001_a.sql': 'CREATE TABLE a (id INT);\n', '0006_c.sql': 'CREATE TABLE c (id INT);\n' };
+  const db = new PGlite();
+  await withDir(files, async (dir) => {
+    await migrate(db, await loadMigrations(dir));
+    await writeFile(join(dir, '0005_b.sql'), 'CREATE TABLE b (id INT);\n');
+    assert.deepEqual(await migrate(db, await loadMigrations(dir)), { applied: ['0005_b.sql'], unchanged: 2 });
+    assert.deepEqual((await migrate(db, await loadMigrations(dir))).applied, []);
+  });
 });
 
 test('R140: la 0009 corrige el semestre de las cuentas existentes y no toca nada más', async () => {

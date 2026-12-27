@@ -82,7 +82,7 @@ test('reporta todas las violaciones a la vez para la validación pública', () =
 });
 
 test('no existe regla de prerrequisitos: el horario no recibe ni valida historial académico', () => {
-  assert.deepEqual(Object.keys(new Schedule({ semesterId: 1 }).contents()).sort(), ['blocks', 'closed', 'groups', 'semesterId']);
+  assert.deepEqual(Object.keys(new Schedule({ semesterId: 1 }).contents()).sort(), ['blocks', 'closed', 'groups', 'semesterId', 'ungrouped', 'version']);
   assert.equal(evaluate([group(1, 1051, 3, [[1, 7, 9]])], [], 1).valid, true);
 });
 

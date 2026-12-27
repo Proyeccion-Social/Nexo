@@ -5,11 +5,11 @@ import { LAST_POSITION } from '../catalog/plan-members.js';
 /** En caracteres. Alcanza de sobra para los nombres de la oferta: uno más largo no es de Nexo y se rechaza sin abrirlo. */
 export const CURSOR_MAX_LENGTH = 1024;
 /** Sube cuando cambia el orden de los resultados: un cursor de antes seguiría en un lugar equivocado. */
-const CURSOR_VERSION = 2;
+const CURSOR_VERSION = 3;
 
 /** Una materia en el orden de los resultados: por plan, y en cada lugar por nombre y código. */
 export interface SearchPosition {
-  /** `position` de `planMembers`. */
+  /** `position` de `planMembers`, o 0 si la lista va por nombre. */
   rank: number;
   name: string;
   code: string;

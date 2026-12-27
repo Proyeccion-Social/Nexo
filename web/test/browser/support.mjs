@@ -124,7 +124,10 @@ export async function openPlanner(page, request, mode, groups = [], blocks = [])
  */
 export const test = base.extend({
   allowed: async ({}, use) => { await use([]); },
-  page: async ({ page, allowed }, use) => {
+  /** Con `true`, el navegador nunca ha abierto Nexo y se le pregunta «¿Qué estudias?». Las demás pruebas son de alguien que ya respondió. */
+  firstVisit: [false, { option: true }],
+  page: async ({ page, allowed, firstVisit }, use) => {
+    if (!firstVisit) await page.addInitScript(() => { if (!localStorage.getItem('nexo.career')) localStorage.setItem('nexo.career', '{"plans":[],"asked":true}'); });
     const problems = [];
     page.on('console', (message) => { if (message.type() === 'error') problems.push(message.text()); });
     page.on('pageerror', (error) => problems.push(String(error)));
@@ -252,6 +255,23 @@ export async function expectAnnounced(page, text, within = page.locator('body'))
 
 /** Bloque o clase en el calendario de la semana. */
 export const calendarItem = (page, name) => page.getByRole('group', { name: /^Calendario de/ }).getByRole('button', { name });
+
+/** Pulsa la primera clase de una materia en el calendario y devuelve su ventana (R037). */
+export async function openDetails(page, subject) {
+  await calendarItem(page, new RegExp(`^${subject}`)).first().click();
+  const details = page.getByRole('dialog', { name: subject, exact: true });
+  await expect(details).toBeVisible();
+  return details;
+}
+
+/** Pestaña de un horario de la cuenta, desde 1024 px. */
+export const scheduleTab = (page, name) => page.getByRole('tablist', { name: 'Horarios' }).getByRole('tab', { name, exact: true });
+
+/** Elige una acción del horario abierto: renombrar, duplicar o eliminar. */
+export async function scheduleAction(page, action) {
+  await page.getByRole('button', { name: /^Opciones de/ }).click();
+  await page.getByRole('menuitem', { name: action, exact: true }).click();
+}
 
 /** Aviso visible con ese texto. */
 export const notice = (page, text) => page.getByRole('region', { name: /^Avisos/ }).getByRole('listitem').filter({ hasText: text });

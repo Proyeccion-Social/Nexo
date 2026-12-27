@@ -159,7 +159,7 @@ test('R058: elegir otro grupo y volver enseguida al de antes deja el de antes, a
   // Elegir el que ya está no avisa nada ni envía otra solicitud.
   const sent = [];
   page.on('request', (one) => { if (one.url().includes('/planner/validate')) sent.push(one.url()); });
-  await notice(page, `${FREE}: ahora con el grupo 020-82.`).getByRole('button').click();
+  await notice(page, `${FREE}: ahora con el grupo 020-82.`).getByRole('button', { name: 'Cerrar aviso' }).click();
   await group(picker(page, FREE), '020-82').press('Enter');
   await settled(page);
   await expect(notice(page, `${FREE}: ahora con el grupo 020-82.`)).toHaveCount(0);

@@ -6,9 +6,10 @@ import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
  * se decide, cuando cambia la dirección, a qué altura del riel queda, que es la altura a la que se ve en ese momento.
  *
  * `bar` es la pieza del buscador; su padre es el riel y el hermano anterior, el espacio que la baja. Con `fixed` se queda
- * arriba. `onScroll` avisa que la persona recorrió la lista. Cuando cambia `results`, la lista vuelve a su comienzo.
+ * arriba. `onScroll` avisa que la persona recorrió la lista. Cuando cambia
+ * `round` es otra búsqueda, y la lista vuelve a su comienzo.
  */
-export function useFollow(bar: RefObject<HTMLElement | null>, { fixed, results, onScroll }: { fixed: boolean; results: unknown; onScroll: () => void }): void {
+export function useFollow(bar: RefObject<HTMLElement | null>, { fixed, round, onScroll }: { fixed: boolean; round: number; onScroll: () => void }): void {
   const follow = useRef<ReturnType<typeof createFollow> | null>(null);
   const scrolled = useRef(onScroll);
   useLayoutEffect(() => { scrolled.current = onScroll; });
@@ -35,7 +36,7 @@ export function useFollow(bar: RefObject<HTMLElement | null>, { fixed, results, 
   useLayoutEffect(() => { follow.current!.fix(fixed); }, [fixed]);
   const first = useRef(true);
   useEffect(() => { first.current = false; }, []);
-  useLayoutEffect(() => { if (!first.current) follow.current!.restart(); }, [results]);
+  useLayoutEffect(() => { if (!first.current) follow.current!.restart(); }, [round]);
 }
 
 function createFollow(bar: HTMLElement, onScroll: () => void) {

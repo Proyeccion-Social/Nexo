@@ -61,6 +61,8 @@
   --tint: light-dark(#f3edff, #2a2338);
   --tint-strong: light-dark(#e7dcff, #3a2d57);
   --danger: light-dark(#c0242e, #f68189);
+  --notice: light-dark(#f2c94c, #f2c94c);
+  --success: light-dark(#25a35a, #4cc27f);
   --highlight: var(--lime);
   --on-highlight: var(--ink-900);
   --inverse: light-dark(#1a1a1a, #f4f4f4);

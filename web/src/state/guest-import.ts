@@ -3,7 +3,8 @@ import type { Semester, User } from '../api/types.ts';
 import { clearGuest, hasGuestSchedule, readGuest } from '../guest/guest.ts';
 import { forgetSavedNote, saveNote } from './notes.ts';
 import { offer } from './offer.ts';
-import { loadPlanner, planner, rememberSchedule } from './planner.ts';
+import { forgetHistory } from './history.ts';
+import { contentsOf, loadPlanner, planner, rememberSchedule } from './planner.ts';
 import { session } from './session.ts';
 import { createStore } from './store.ts';
 
@@ -32,10 +33,10 @@ export function startGuestImport(): void {
   check();
 }
 
-/** Abre el horario con el que se va a trabajar, después de guardar el de invitado si hacía falta. */
-export async function openPlanner(): Promise<void> {
+/** Abre el horario con el que se va a trabajar, después de guardar el de invitado si hacía falta. `wanted`, como en `loadPlanner`. */
+export async function openPlanner(wanted?: number): Promise<void> {
   await running;
-  await loadPlanner();
+  await loadPlanner(wanted);
 }
 
 /** Vuelve a intentar después de una falla. */
@@ -73,11 +74,12 @@ async function copyToAccount(user: User, semester: Semester): Promise<boolean> {
   if (abandoned) await discard(abandoned);
   if (!hasGuestSchedule(semester)) return false;
   const guest = readGuest(semester);
-  const id = (await api.createSchedule('Mi horario', guest.notes)).id as number;
+  const { id: created, version } = await api.createSchedule('Mi horario', guest.notes);
+  const id = created as number;
   localStorage.setItem(UNFINISHED_KEY, JSON.stringify({ userId: user.id, id }));
   try {
-    for (const { groupId, color } of guest.entries) await api.addGroup(id, groupId, color);
-    for (const { label, color, day, startHour, endHour } of guest.blocks) await api.addBlock(id, { label, color, day, startHour, endHour });
+    // Los ids de los bloques son de este navegador: en la cuenta reciben otros.
+    await api.replaceContents(id, contentsOf({ ...guest, blocks: guest.blocks.map(({ id: _own, ...block }) => block) }, version));
   } catch (error) {
     // Si tampoco se puede borrar, queda anotado y se borra en el próximo intento.
     await discard(id).catch(() => {});
@@ -88,6 +90,7 @@ async function copyToAccount(user: User, semester: Semester): Promise<boolean> {
   localStorage.removeItem(UNFINISHED_KEY);
   clearGuest(guest);
   forgetSavedNote('guest');
+  forgetHistory('guest');
   return true;
 }
 
