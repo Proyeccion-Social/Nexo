@@ -1,0 +1,304 @@
+{
+  "schema_version": 1,
+  "feature_id": "18-planner-refinement",
+  "slug": "planner-refinement",
+  "description": "Refinar el planificador tras la demo de la feature 12: 17 hallazgos del usuario sobre errores (flecha, avisos, cierre de sesión, semestres del plan vigente), fichas y textos, planificador, movimiento y fondo.",
+  "git": {
+    "branch": "feature/18-planner-refinement",
+    "base_branch": "develop",
+    "base_sha": "f44fc93ae74d3402d543417dfa9a3c95c23b5889",
+    "created_at": "2026-12-27T16:14:49Z"
+  },
+  "number": 18,
+  "number_note": "El 17 está reservado para la salida a producción. Falta el issue de reserva que pide el README.",
+  "revision": 7,
+  "status": "implementing",
+  "created_at": "2026-12-27T16:30:34Z",
+  "updated_at": "2026-12-27T18:02:35Z",
+  "openspec": {
+    "root": "openspec",
+    "change_name": "sdd-18-planner-refinement",
+    "schema_name": "spec-driven",
+    "change_root": "openspec/changes/sdd-18-planner-refinement",
+    "archive_path": null
+  },
+  "artifacts": {
+    "functional": {
+      "path": "functional/functional.md",
+      "path_scope": "feature",
+      "revision": 2,
+      "sha256": "25556c6424de80de56923e3ea35ebd183ea9632082666b30a017eb1fb7aba62b",
+      "inputs": {
+        "description": "ab883616dc71b00aa556c94d6ce7f0379bb080550799e8ea67259e8086dea7bf"
+      },
+      "valid": true,
+      "requirement_ids": [
+        "R027",
+        "R028",
+        "R033",
+        "R036",
+        "R037",
+        "R038",
+        "R039",
+        "R058",
+        "R143",
+        "R161",
+        "R162",
+        "R163",
+        "R176",
+        "R177",
+        "R182",
+        "R183",
+        "R184",
+        "R185",
+        "R186",
+        "R187",
+        "R188",
+        "R189"
+      ]
+    },
+    "proposal": {
+      "path": "openspec/changes/sdd-18-planner-refinement/proposal.md",
+      "path_scope": "project",
+      "revision": 2,
+      "sha256": "6b8738d902c817440356abf40ca0198b9c80d89ecc9eb2b4deb269fbded7ab48",
+      "inputs": {
+        "functional": "25556c6424de80de56923e3ea35ebd183ea9632082666b30a017eb1fb7aba62b"
+      },
+      "valid": true,
+      "source_section": "Propuesta OpenSpec"
+    },
+    "specs.planner-web": {
+      "path": "openspec/changes/sdd-18-planner-refinement/specs/planner-web/spec.md",
+      "path_scope": "project",
+      "revision": 2,
+      "sha256": "7dcacabbdec3c7b6f2f9d933015251f6c5af57c65abf102ed7eea6fdeb3a1eb8",
+      "inputs": {
+        "functional": "25556c6424de80de56923e3ea35ebd183ea9632082666b30a017eb1fb7aba62b"
+      },
+      "valid": true,
+      "source_section": "planner-web"
+    },
+    "specs.design-system": {
+      "path": "openspec/changes/sdd-18-planner-refinement/specs/design-system/spec.md",
+      "path_scope": "project",
+      "revision": 2,
+      "sha256": "b09ee3c18731ca68c879f2a00ed68474b931c44d0e65c1a74ec77e6b5b4f13dc",
+      "inputs": {
+        "functional": "25556c6424de80de56923e3ea35ebd183ea9632082666b30a017eb1fb7aba62b"
+      },
+      "valid": true,
+      "source_section": "design-system"
+    },
+    "specs.academic-catalog": {
+      "path": "openspec/changes/sdd-18-planner-refinement/specs/academic-catalog/spec.md",
+      "path_scope": "project",
+      "revision": 2,
+      "sha256": "15431d6d1f38a8686d4551528cc53e29fa866ec01b58a1cb3568f46d3a7ffcb0",
+      "inputs": {
+        "functional": "25556c6424de80de56923e3ea35ebd183ea9632082666b30a017eb1fb7aba62b"
+      },
+      "valid": true,
+      "source_section": "academic-catalog"
+    },
+    "specs.offer-administration": {
+      "path": "openspec/changes/sdd-18-planner-refinement/specs/offer-administration/spec.md",
+      "path_scope": "project",
+      "revision": 2,
+      "sha256": "02f49a048e3fd782af17a6a6b514153e274c9384f39f23613e4237b311da2654",
+      "inputs": {
+        "functional": "25556c6424de80de56923e3ea35ebd183ea9632082666b30a017eb1fb7aba62b"
+      },
+      "valid": true,
+      "source_section": "offer-administration"
+    },
+    "specs.deployment-platform": {
+      "path": "openspec/changes/sdd-18-planner-refinement/specs/deployment-platform/spec.md",
+      "path_scope": "project",
+      "revision": 2,
+      "sha256": "3c03e1be5cead720bc7930396fe6cc77f7023c37225513e0d0d0ed0afb28e2f0",
+      "inputs": {
+        "functional": "25556c6424de80de56923e3ea35ebd183ea9632082666b30a017eb1fb7aba62b"
+      },
+      "valid": true,
+      "source_section": "deployment-platform"
+    },
+    "technical": {
+      "path": "technical/technical.md",
+      "path_scope": "feature",
+      "revision": 2,
+      "sha256": "7234a9a1abf8dd3b80131a12a3efe9276081016cec4f6f915e8dc6f62dfc28f3",
+      "inputs": {
+        "functional": "25556c6424de80de56923e3ea35ebd183ea9632082666b30a017eb1fb7aba62b"
+      },
+      "valid": true,
+      "decision_ids": [
+        "D248",
+        "D249",
+        "D250",
+        "D251",
+        "D252",
+        "D253",
+        "D254",
+        "D255",
+        "D256",
+        "D257",
+        "D258",
+        "D259",
+        "D260",
+        "D261",
+        "D262",
+        "D263",
+        "D264",
+        "D265",
+        "D266",
+        "D267",
+        "D268",
+        "D269",
+        "D270",
+        "D271"
+      ]
+    },
+    "design": {
+      "path": "openspec/changes/sdd-18-planner-refinement/design.md",
+      "path_scope": "project",
+      "revision": 2,
+      "sha256": "7234a9a1abf8dd3b80131a12a3efe9276081016cec4f6f915e8dc6f62dfc28f3",
+      "inputs": {
+        "technical": "7234a9a1abf8dd3b80131a12a3efe9276081016cec4f6f915e8dc6f62dfc28f3"
+      },
+      "valid": true,
+      "source_section": "technical"
+    },
+    "plan": {
+      "path": "plan/metadata.json",
+      "path_scope": "feature",
+      "revision": 1,
+      "sha256": "6d3d1f20eb749901b85259612b99d5b6012b96f4b79fdba4de3844603c30e041",
+      "inputs": {
+        "functional": "25556c6424de80de56923e3ea35ebd183ea9632082666b30a017eb1fb7aba62b",
+        "technical": "7234a9a1abf8dd3b80131a12a3efe9276081016cec4f6f915e8dc6f62dfc28f3"
+      },
+      "valid": true
+    },
+    "tasks": {
+      "path": "tasks/tasks.json",
+      "path_scope": "feature",
+      "revision": 1,
+      "sha256": "99d6ac55c5c579ef7b7ad91696db7a0b5f7905ee58d2fe9b047d7960cd828919",
+      "inputs": {
+        "functional": "25556c6424de80de56923e3ea35ebd183ea9632082666b30a017eb1fb7aba62b",
+        "technical": "7234a9a1abf8dd3b80131a12a3efe9276081016cec4f6f915e8dc6f62dfc28f3"
+      },
+      "valid": true,
+      "task_ids": [
+        "T001",
+        "T002",
+        "T003",
+        "T004",
+        "T005",
+        "T006",
+        "T007",
+        "T008",
+        "T009",
+        "T010",
+        "T011",
+        "T012",
+        "T013",
+        "T014",
+        "T015",
+        "T016",
+        "T017",
+        "T018",
+        "T019",
+        "T020",
+        "T021",
+        "T022",
+        "T023",
+        "T024",
+        "T025",
+        "T026",
+        "T027",
+        "T028"
+      ]
+    },
+    "tasks_md": {
+      "path": "openspec/changes/sdd-18-planner-refinement/tasks.md",
+      "path_scope": "project",
+      "revision": 1,
+      "sha256": "af6b6b14d36aed04e82f125f18fa85f07300b467de64dc6b3ba7b8b46536632e",
+      "inputs": {
+        "tasks": "99d6ac55c5c579ef7b7ad91696db7a0b5f7905ee58d2fe9b047d7960cd828919"
+      },
+      "valid": true
+    }
+  },
+  "approvals": {
+    "functional": {
+      "artifact_sha256": "25556c6424de80de56923e3ea35ebd183ea9632082666b30a017eb1fb7aba62b",
+      "approved_at": "2026-12-27T18:02:35Z",
+      "source": "Mensaje del usuario: «Apruebo el funcional de la 18 con estas opciones: pestañas Fundida, bloque Nodo, fondo Aurora y cruces en Renglón», con sus respuestas y ajustes, ya incluidos en la revisión 2."
+    },
+    "technical": {
+      "artifact_sha256": "7234a9a1abf8dd3b80131a12a3efe9276081016cec4f6f915e8dc6f62dfc28f3",
+      "approved_at": "2026-12-27T18:02:35Z",
+      "source": "Mensaje del usuario: «Apruebo el documento técnico y las 28 tareas de la 18. Regístralo e implementa todo seguido», con un caso agregado a D250, ya incluido en la revisión 2."
+    }
+  },
+  "operation": null,
+  "verification": {
+    "status": "pending",
+    "inputs": {},
+    "evidence": []
+  },
+  "history": [
+    {
+      "at": "2026-12-27T16:30:34Z",
+      "event": "feature_created",
+      "status": "drafting_functional",
+      "detail": "Rama creada desde origin/develop."
+    },
+    {
+      "at": "2026-12-27T16:30:34Z",
+      "event": "functional_generated",
+      "status": "pending_functional_review",
+      "detail": "Funcional, proposal y delta specs de las cinco capacidades. Prototipo fuera del repositorio."
+    },
+    {
+      "at": "2026-12-27T18:02:35Z",
+      "event": "functional_revised",
+      "status": "pending_functional_review",
+      "detail": "Revisión 2: opciones elegidas, códigos en la lista impresa (17, R028), excepción de las materias que se llaman igual (16), colores en modo oscuro (42), filtros (43) y opciones fuera de las pestañas (31). Se aclara qué pasa con una materia que no está en ningún plan (12)."
+    },
+    {
+      "at": "2026-12-27T18:02:35Z",
+      "event": "functional_approved",
+      "status": "pending_functional_review",
+      "detail": "Aprobada la revisión 2 (25556c6424de)."
+    },
+    {
+      "at": "2026-12-27T18:02:35Z",
+      "event": "technical_generated",
+      "status": "pending_technical_review",
+      "detail": "Técnico, revisión 1 (D248 a D271) y design.md. Sin migraciones."
+    },
+    {
+      "at": "2026-12-27T18:02:35Z",
+      "event": "tasks_drafted",
+      "status": "pending_technical_review",
+      "detail": "El usuario pidió ver las tareas junto con el técnico: T001 a T028, en cuatro bloques y un cierre. Plan en borrador hasta que apruebe el técnico."
+    },
+    {
+      "at": "2026-12-27T18:02:35Z",
+      "event": "technical_approved",
+      "status": "ready_for_implementation",
+      "detail": "Aprobada la revisión 2 (7234a9a1abf8), con el caso de la pestaña vieja en D250, y las 28 tareas."
+    },
+    {
+      "at": "2026-12-27T18:02:35Z",
+      "event": "implementation_started",
+      "status": "implementing",
+      "detail": "El usuario autorizó commit y push solo a feature/18-planner-refinement: los documentos y uno por bloque."
+    }
+  ]
+}
