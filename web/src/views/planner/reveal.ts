@@ -16,24 +16,16 @@ function settledTop(element: HTMLElement): number {
  * antes de que el navegador pinte, así que Moving lo anima junto con el resto del cambio.
  */
 export function revealCard(card: HTMLElement): void {
-  const scroller = card.closest<HTMLElement>('[data-scroller]');
-  if (scroller) {
-    const top = settledTop(card) - settledTop(scroller) - scroller.scrollTop;
-    // El buscador va sobre los resultados. Si está fijo arriba, la ficha tiene que quedar debajo de él.
-    const bar = scroller.querySelector<HTMLElement>('[data-bar]');
-    const covered = bar?.dataset.bar === 'fixed' ? bar.offsetHeight : 0;
-    const above = top - covered - AIR;
-    const below = top + card.offsetHeight - scroller.clientHeight + AIR;
-    if (above < 0) scroller.scrollTop += above - ((bar?.offsetHeight ?? 0) - covered);
-    else if (below > 0) scroller.scrollTop += Math.min(below, above);
-    return;
-  }
-  // Sin columna propia se desplaza la página. En una tableta se busca que quepan el calendario y los grupos a la vez.
-  const calendar = document.querySelector<HTMLElement>('[data-calendar]');
-  const above = settledTop(calendar ?? card) - scrollY - 8;
-  const below = settledTop(card) + card.offsetHeight - scrollY - innerHeight + (calendar ? 16 : BOTTOM_BAR);
-  if (above < 0 && (calendar || below <= 0)) scrollBy(0, above);
-  else if (below > 0) scrollBy(0, Math.min(below, above));
+  const box = card.closest<HTMLElement>('[data-scroller]');
+  const scroller = box ?? document.documentElement;
+  // Por debajo de 1024 px se desplaza la página, y la barra de las partes tapa su borde inferior.
+  const height = box ? box.clientHeight : innerHeight - (document.querySelector<HTMLElement>('[data-parts]')?.offsetHeight ?? 0);
+  const top = settledTop(card) - (box ? settledTop(box) : 0) - scroller.scrollTop;
+  // El buscador va sobre los resultados. Si está fijo arriba, la ficha tiene que quedar debajo de él.
+  const bar = (box ?? card.closest('section'))?.querySelector<HTMLElement>('[data-bar]');
+  const covered = bar?.dataset.bar === 'fixed' ? bar.offsetHeight : 0;
+  const above = top - covered - AIR;
+  const below = top + card.offsetHeight - height + AIR;
+  if (above < 0) scroller.scrollTop += above - ((bar?.offsetHeight ?? 0) - covered);
+  else if (below > 0) scroller.scrollTop += Math.min(below, above);
 }
-/** Alto de la barra «Buscar materias» del celular, que va encima de la página, y su espacio. */
-const BOTTOM_BAR = 84;

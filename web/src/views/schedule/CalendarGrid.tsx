@@ -15,7 +15,8 @@ import { Words } from './Words.tsx';
 
 /** Lo que se puede hacer en el calendario. En un horario de solo lectura solo está `onOpen`. */
 export interface GridActions {
-  onOpen: (item: CalendarItem) => void;
+  /** `element` es el botón que se pulsó. */
+  onOpen: (item: CalendarItem, element: HTMLElement) => void;
   /** Doble clic en una casilla vacía. */
   onCreate?: (slot: SlotTime) => void;
   /** Avisa que empieza o termina un arrastre, para mostrar los siete días mientras dura. */
@@ -32,6 +33,8 @@ interface CalendarGridProps {
   label: string;
   /** Un solo día, para pantallas angostas. */
   single?: boolean;
+  /** Semana de un celular: de cada cosa solo cabe su sigla (`CompactWeek`). */
+  short?: (item: CalendarItem | Ghost) => string;
   /** Horas sin nada, que pueden ser más bajas para que quepa la semana. */
   free?: number[];
   ghosts?: Ghost[];
@@ -40,6 +43,8 @@ interface CalendarGridProps {
   compared?: number | null;
   /** Hace caber la semana completa en el alto que haya (`WeekFit`). */
   fill?: boolean;
+  /** Lo que hay en `ghosts` se pidió ver: por debajo de 1024 px, la página baja hasta mostrarlo. */
+  held?: boolean;
   /** Va en la hoja impresa: sin acciones, pero con los nombres completos y la letra pequeña. */
   sheet?: boolean;
   /** Sin acciones, el calendario es una ilustración. */
@@ -52,8 +57,8 @@ const NO_HOURS: number[] = [];
 const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 
 /** Semana, o un solo día, en una cuadrícula CSS donde cada elemento se ubica por su día y sus horas. */
-export function CalendarGrid({ week, days, items, label, single = false, free = NO_HOURS, ghosts = NO_GHOSTS, reserved = NO_GHOSTS, compared = null,
-  fill = false, sheet = false, actions }: CalendarGridProps) {
+export function CalendarGrid({ week, days, items, label, single = false, short, free = NO_HOURS, ghosts = NO_GHOSTS, reserved = NO_GHOSTS, compared = null,
+  fill = false, held = false, sheet = false, actions }: CalendarGridProps) {
   const hintId = useId();
   const { fromHour, toHour } = week;
   // En la semana, la primera fila es la de los nombres de los días. La primera columna es la de las horas.
@@ -64,25 +69,25 @@ export function CalendarGrid({ week, days, items, label, single = false, free = 
     .sort((a, b) => a.day - b.day || a.startHour - b.startHour);
 
   const grid = (
-    <Moving className={classes(styles.grid, single && styles.single, sheet ? styles.sheet : !actions && styles.sample, days.length > 6 && styles.seven)}
+    <Moving className={classes(styles.grid, single && styles.single, short && styles.compact, sheet ? styles.sheet : !actions && styles.sample, days.length > 6 && styles.seven)}
       style={{ '--days': days.length, '--hours': toHour - fromHour } as CSSProperties}
-      {...(actions ? { role: 'group', 'aria-label': label } : { 'aria-hidden': true })}>
+      {...(actions ? { role: 'group', 'aria-label': label, tabIndex: -1 } : { 'aria-hidden': true })}>
       {actions?.onDrop && <span id={hintId} hidden>Usa las flechas para moverlo de día o de hora.</span>}
-      <Board days={days.join()} fromHour={fromHour} toHour={toHour} single={single} short={!actions && !sheet} onCreate={actions?.onCreate} />
+      <Board days={days.join()} fromHour={fromHour} toHour={toHour} single={single} short={Boolean(short) || (!actions && !sheet)} onCreate={actions?.onCreate} />
       {visible(items).map((item) => (
         <Item key={item.key} item={item} {...place(item)} single={single} dimmed={compared !== null && item.entry?.subject.id === compared}
-          actions={actions} hintId={hintId} />
+          short={short?.(item)} actions={actions} hintId={hintId} />
       ))}
       <div className={styles.kept}>
         {visible(reserved).filter(({ crossed }) => !crossed).map((ghost, index) => <Reserved key={index} ghost={ghost} {...place(ghost)} />)}
       </div>
-      {visible(ghosts).map((ghost) => <Shown key={ghost.key} ghost={ghost} last={ghost.endHour === toHour} {...place(ghost)} />)}
+      {visible(ghosts).map((ghost) => <Shown key={ghost.key} ghost={ghost} short={short?.(ghost)} last={ghost.endHour === toHour} {...place(ghost)} />)}
       {fill && <WeekFit week={week} free={free} items={items} reserved={reserved} ghosts={ghosts} />}
-      {fill && ghosts.length > 0 && <Reveal ghosts={ghosts} />}
+      {(fill || held) && ghosts.length > 0 && <Reveal ghosts={ghosts} page={held} />}
     </Moving>
   );
   if (sheet) return <div className={styles.sheetFrame}>{grid}</div>;
-  return single || !actions ? grid : <div className={classes(styles.frame, fill && styles.fill)} data-calendar data-motion="box">{grid}</div>;
+  return single || short || !actions ? grid : <div className={classes(styles.frame, fill && styles.fill)} data-calendar data-motion="box">{grid}</div>;
 }
 
 const cellStyle = (column: number, row: number, end = row + 1): CSSProperties => ({ gridColumn: column, gridRow: `${row} / ${end}` });
@@ -114,22 +119,26 @@ const Board = memo(function Board({ days: list, fromHour, toHour, single, short,
   );
 });
 
-/** Si la semana no cupo ni con la letra más pequeña, desplaza el calendario lo justo para que se vea lo que se está comparando. */
-function Reveal({ ghosts }: { ghosts: Ghost[] }) {
+/**
+ * Desplaza lo justo para que se vea lo que se está comparando: el calendario, si la semana no cupo ni con la letra más pequeña, o
+ * con `page` la página, sin contar lo que tapa la barra de las partes.
+ */
+function Reveal({ ghosts, page }: { ghosts: Ghost[]; page: boolean }) {
   const mark = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
     const grid = mark.current!.parentElement!;
-    const frame = grid.parentElement!;
-    if (getComputedStyle(frame).overflowY !== 'auto' || frame.scrollHeight <= frame.clientHeight) return;
+    const frame = page ? document.documentElement : grid.parentElement!;
+    if (!page && (getComputedStyle(frame).overflowY !== 'auto' || frame.scrollHeight <= frame.clientHeight)) return;
     const boxes = [...grid.querySelectorAll('[data-preview]')].map((element) => element.getBoundingClientRect());
     if (!boxes.length) return;
-    const view = frame.getBoundingClientRect();
-    const head = grid.querySelector('[data-column]')!.getBoundingClientRect().height;
+    const view = page ? { top: 0, bottom: innerHeight - (document.querySelector<HTMLElement>('[data-parts]')?.offsetHeight ?? 0) } : frame.getBoundingClientRect();
+    // Un solo día no tiene la fila de los nombres.
+    const head = grid.querySelector('[data-column]')?.getBoundingClientRect().height ?? 0;
     const above = Math.min(...boxes.map(({ top }) => top)) - view.top - head - AIR;
     const below = Math.max(...boxes.map(({ bottom }) => bottom)) - view.bottom + AIR;
     if (above < 0) frame.scrollTop += above;
     else if (below > 0) frame.scrollTop += Math.min(below, above);
-  }, [ghosts]);
+  }, [ghosts, page]);
   return <span ref={mark} hidden />;
 }
 /** Espacio que se deja alrededor de lo que se descubre, en píxeles. */
@@ -157,29 +166,29 @@ const Reserved = memo(function Reserved({ ghost, column, row, end }: { ghost: Gh
   return <div className={classes(styles.item, styles.ghost, styles.reserved)} style={cellStyle(column, row, end)} aria-hidden="true"><Lines {...ghost} /></div>;
 });
 
-function Shown({ ghost, last, column, row, end }: { ghost: Ghost; /** Llega hasta la última hora que se ve. */ last: boolean } & Place) {
+function Shown({ ghost, short, last, column, row, end }: { ghost: Ghost; short?: string; /** Llega hasta la última hora que se ve. */ last: boolean } & Place) {
   return (
     <div className={classes(styles.item, styles.ghost, ghost.crossed && styles.crossed)} style={{ ...paint(ghost.color), ...cellStyle(column, row, end) }}
       aria-hidden="true" data-preview={ghost.crossed ? 'crossed' : ghost.note ? 'blocked' : 'available'}>
-      {ghost.crossed ? <b data-inside={last || undefined}>Se cruza</b> : <Lines {...ghost} />}
+      {ghost.crossed ? <b data-inside={last || undefined}>{short ? 'Cruce' : 'Se cruza'}</b> : short ? <strong>{short}</strong> : <Lines {...ghost} />}
     </div>
   );
 }
 
-const Item = memo(function Item({ item, column, row, end, single, dimmed, actions, hintId }: {
-  item: CalendarItem; single: boolean; dimmed: boolean; actions?: GridActions; hintId: string;
+const Item = memo(function Item({ item, column, row, end, single, short, dimmed, actions, hintId }: {
+  item: CalendarItem; single: boolean; short?: string; dimmed: boolean; actions?: GridActions; hintId: string;
 } & Place) {
-  const { title, detail, rooms, block } = item;
+  const { title, detail, rooms, block, note, struck } = item;
   const movable = block && actions?.onDrop ? block : undefined;
   const drag = useDrag(item, actions);
   const look = {
-    className: classes(styles.item, block && styles.block, movable && styles.movable, dimmed && styles.dimmed),
+    className: classes(styles.item, block && styles.block, movable && styles.movable, dimmed && styles.dimmed, note && styles.marked, struck && styles.struck),
     style: { ...paint(item.color), ...cellStyle(column, row, end) },
   };
   // En el celular sobra ancho: el salón sigue al grupo en la misma línea, salvo que cambie de una hora a otra.
-  const content = single && rooms.length === 1
-    ? <Lines title={title} detail={`${detail} · ${rooms[0]}`} rooms={[]} />
-    : <Lines title={title} detail={detail} rooms={rooms} />;
+  const content = short ? <><strong>{short}</strong>{note && <>{' '}<b>{note}</b></>}</> : single && rooms.length === 1
+    ? <Lines title={title} detail={`${detail} · ${rooms[0]}`} rooms={[]} note={note} />
+    : <Lines title={title} detail={detail} rooms={rooms} note={note} />;
   if (!actions) return <div {...look}>{content}</div>;
 
   function onKeyDown(event: KeyboardEvent): void {
@@ -189,9 +198,10 @@ const Item = memo(function Item({ item, column, row, end, single, dimmed, action
     actions!.onNudge!(movable, ...step);
   }
   return (
-    <button type="button" {...look} {...(movable && drag.handlers)} onKeyDown={onKeyDown} data-motion="class"
-      onClick={() => { if (!drag.justDragged()) actions.onOpen(item); }}
-      aria-label={[title, detail, ...rooms, slotSpoken(item)].filter(Boolean).join(', ')} aria-describedby={movable && hintId}>
+    <button type="button" {...look} {...(movable && drag.handlers)} onKeyDown={onKeyDown} data-motion="class" data-movable={movable && ''}
+      onClick={({ currentTarget }) => { if (!drag.justDragged()) actions.onOpen(item, currentTarget); }}
+      // Lo que se lee en pantalla va seguido: así también se puede pedir por voz.
+      aria-label={[title, detail, ...rooms, ...(short ? [slotSpoken(item), short, note] : [note, slotSpoken(item)])].filter(Boolean).join(', ')} aria-describedby={movable && hintId}>
       {content}
     </button>
   );

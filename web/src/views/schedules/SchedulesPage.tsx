@@ -1,12 +1,11 @@
 import { Lock, Pencil, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import type { ScheduleSummary } from '../../api/types.ts';
 import { dateText, plural } from '../../format/text.ts';
 import { useOffer, usePlanner, useSession } from '../../state/context.ts';
 import { openPlanner } from '../../state/guest-import.ts';
-import { rememberSchedule } from '../../state/planner.ts';
-import { Button, ButtonLink, IconButton } from '../../ui/Button.tsx';
+import { ButtonLink, IconButton } from '../../ui/Button.tsx';
 import { Chip } from '../../ui/Chip.tsx';
 import { useLate } from '../../ui/useLate.ts';
 import { LoginRequired } from '../account/LoginRequired.tsx';
@@ -55,20 +54,16 @@ function SemesterGroup({ code, schedules }: { code: string; schedules: ScheduleS
 
 function Card({ schedule }: { schedule: ScheduleSummary }) {
   const { id, name, readOnly, totalCredits, groupCount, blockCount, updatedAt } = schedule;
-  const navigate = useNavigate();
   const [dialog, setDialog] = useState<'rename' | 'delete' | null>(null);
   const close = () => setDialog(null);
   return (
     <article className={styles.card}>
       <h3>{name}</h3>
-      <p>{[plural(totalCredits, 'crédito'), plural(groupCount, 'materia'), plural(blockCount, 'bloque')].join(' · ')}</p>
+      <p>{[plural(totalCredits, 'crédito'), plural(groupCount, 'materia con grupo', 'materias con grupo'), plural(blockCount, 'bloque')].join(' · ')}</p>
       <p className={frame.muted}>Actualizado el {dateText(updatedAt)}</p>
       <div className={styles.actions}>
         {!readOnly && (
-          <Button variant="primary" aria-label={`Abrir ${name} en el planificador`} onClick={() => {
-            rememberSchedule(id);
-            void navigate('/planificador');
-          }}>Abrir</Button>
+          <ButtonLink variant="primary" to={`/planificador/${id}`} aria-label={`Abrir ${name} en el planificador`}>Abrir</ButtonLink>
         )}
         <ButtonLink to={`/horarios/${id}`} aria-label={`Ver ${name}`}>Ver</ButtonLink>
         {!readOnly && (

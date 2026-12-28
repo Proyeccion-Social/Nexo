@@ -27,6 +27,8 @@ Los estilos usan siempre un rol, con `var(--rol)`, y nunca un color suelto. Cada
 | `--tint` | `#f3edff` | `#2a2338` | Fondo con el cursor encima, y avisos de la página |
 | `--tint-strong` | `#e7dcff` | `#3a2d57` | Etiquetas y opciones activas |
 | `--danger` | `#c0242e` | `#f68189` | Errores, cruces y lo que borra |
+| `--notice` | `#f2c94c` | `#f2c94c` | Cerca de un límite. Solo como relleno: no se lee como texto |
+| `--success` | `#25a35a` | `#4cc27f` | Completo. Solo como relleno |
 | `--highlight` | `#cdff8e` | `#cdff8e` | Compatible, activo y recomendado. Solo como fondo |
 | `--on-highlight` | `#1a1a1a` | `#1a1a1a` | Texto sobre `--highlight` |
 | `--inverse` | `#1a1a1a` | `#f4f4f4` | Fondo de los avisos que aparecen y se van |
@@ -120,6 +122,10 @@ Campos de formulario. `Field` pone la etiqueta y la ayuda alrededor de `Input`, 
 
 Elegir **una** opción de una lista larga, escribiendo para encontrarla. Con menos de unas diez opciones fijas basta `Select`. Estados: cerrado, abierto, sin coincidencias. Un segundo clic lo cierra.
 
+### Toggles
+
+Pocas opciones, todas a la vista, de las que se pueden marcar **varias**: los días, las franjas y los tipos de los filtros. Cada una es un botón con `aria-pressed`, y marcada lleva un visto además del color. Con muchas opciones se usa `MultiSelect`. Estados: normal, marcada y deshabilitada, con el texto de abajo que dice por qué.
+
 ### MultiSelect
 
 Elegir **varias** opciones de una lista, con buscador. Lo usan los filtros. La lista mide lo mismo con diez opciones que con sesenta y sigue abierta al marcar. Estados: sin elegir, con una o varias elegidas, abierto, sin coincidencias y con un aviso.
@@ -140,17 +146,25 @@ Acciones de un botón, como «Exportar». Cada opción puede llevar icono y una 
 
 Panel pegado al botón que lo abre, con controles adentro. Se cierra con Escape, con un clic afuera o con un segundo clic en su botón, y el foco vuelve a él.
 
+### SidePanel
+
+Panel con título al lado de algo de la página que no es un botón, como una clase del calendario. No bloquea lo demás. Se cierra con Escape, con un clic afuera o con su botón, y el foco vuelve a lo que lo abrió. Por debajo de 1024 px se usa `Dialog` con `sheet`.
+
 ### Dialog
 
 Pide atención completa: confirmar, ingresar, un formulario. Con `sheet`, en el celular sube desde abajo y ocupa casi toda la pantalla. El foco empieza donde diga `data-autofocus`: si la acción borra algo, en «Cancelar». Al cerrarlo, el foco vuelve a lo que lo abrió.
 
 ### Toast
 
-Aviso de lo que acaba de pasar. Se llama con `toast('Materia agregada.')`, y con `{ problem: true }` si algo no se pudo. No lleva botones ni es el único lugar donde queda un error que haya que corregir. En el computador va al pie de la columna, que se acorta para no quedar tapada.
+Aviso de lo que acaba de pasar. Se llama con `toast('Materia agregada.')`, y con `{ problem: true }` si algo no se pudo. Con `action` ofrece una sola cosa, como «Deshacer», que también tiene que poder hacerse desde otra parte. No es el único lugar donde queda un error que haya que corregir. En el computador va al pie de la columna, que se acorta para no quedar tapada.
 
 ### Moving
 
 Lo que cambia de lugar llega con movimiento en vez de saltar. Se envuelve la lista y cada elemento lleva `data-motion`: `card` si puede aparecer o irse, `class` en el calendario y `box` si solo se corre.
+
+### piece
+
+Separa de la carga inicial algo que no se ve al abrir el planificador: una vista, un diálogo, la hoja impresa. Mientras llega no se ve nada, o lo que diga `waiting`. Para un diálogo se usa `dialogPiece`, que avisa si no se pudo descargar.
 
 ### Logo y EmailText
 
@@ -164,14 +178,31 @@ Se arman con los componentes de arriba. Si otra vista muestra una materia, un gr
 | --- | --- | --- |
 | Ficha de una materia | `src/views/planner/SubjectCard.tsx` | Cerrada, con el cursor y abierta, con sus grupos debajo. En la búsqueda dice además si ya está en el horario |
 | Ficha de una actividad personal | `src/views/planner/SubjectCard.tsx` | Normal y con el cursor. Pulsarla la edita |
-| Tarjeta de grupo | `src/views/planner/GroupCards.tsx` | «Compatible», «Elegido» y «No se puede», con la razón y las clases que se cruzan en rojo. Mientras carga, «Cargando grupos…»; si falla, «Reintentar» |
-| Buscador | `src/views/planner/SearchBar.tsx` | Vacío, con texto y su botón para borrarlo, y con el foco. Se esconde al bajar por la lista y vuelve al subir |
-| Panel de filtros | `src/views/planner/SearchBar.tsx` | Cerrado, abierto y con filtros puestos: el botón dice cuántos, y cada uno sale como etiqueta que se quita con un clic |
-| Bloque del calendario | `src/views/schedule/CalendarGrid.tsx` | Clase, con borde continuo; bloque personal, con borde punteado; y atenuada, si se está comparando otro grupo de esa materia |
+| Tarjeta de grupo | `src/views/planner/GroupCards.tsx` | «Compatible», «Elegido» y «No se puede», con la razón y las clases que se cruzan en rojo. Señala la clase que es en otra sede y si hay un reporte en revisión. Toda la tarjeta elige, menos «¿Algo está mal?». Las que no cumplen los filtros van plegadas con su cantidad. Mientras carga, «Cargando grupos…»; si falla, «Reintentar» |
+| Filtro rápido de grupos | `src/views/planner/QuickFilter.tsx` | Solo con más de ocho grupos. Cerrado, abierto, con cuántos quedan, sin ninguno y si falla |
+| Buscador | `src/views/planner/SearchBar.tsx` | Vacío, con texto y su botón para borrarlo, y con el foco. El botón de los filtros dice cuántos hay puestos. Se esconde al bajar por la lista y vuelve al subir |
+| Filtros | `src/views/planner/Filters.tsx` | Los tres primeros, y los demás en «Más filtros», que se abre solo si uno de ellos está puesto. Si no caben se desplazan por dentro, con los botones de abajo siempre a la vista. Cada filtro puesto es una etiqueta bajo el campo; con tres opciones o más del mismo, una sola |
+| «¿Qué estudias?» | `src/views/planner/CareerQuestion.tsx` | Solo en la primera visita y si no se conoce la carrera. Desaparece al responder o con «Ahora no» |
+| Final de los resultados | `src/views/planner/MoreResults.tsx` | «Mostrar más», cargando, si falla y «Eso es todo» |
+| Bloque del calendario | `src/views/schedule/CalendarGrid.tsx` | Clase, con borde continuo; bloque personal, con borde punteado; atenuada, si se está comparando otro grupo de esa materia; con borde y un texto, si es distinta en el otro horario; y resaltada en rojo segundo y medio, si se cruza con lo que se quiso elegir |
 | Vista previa de un grupo | `src/views/schedule/CalendarGrid.tsx` | Punteada donde cabe, y rayada en rojo con «Se cruza» en las horas que choca |
+| Semana de un celular | `src/views/schedule/CompactWeek.tsx` | Color y sigla de cada clase, y debajo una lista con sus nombres. Dos materias nunca tienen la misma sigla |
+| Ventana de una clase | `src/views/schedule/ClassDetails.tsx` | Con acciones, eligiendo un color y de consulta en un horario de solo lectura. Va al lado de la clase desde 1024 px, y es una hoja por debajo |
+| Pestañas de los horarios | `src/views/planner/ScheduleTabs.tsx` | Abierta, con el cursor y con el foco. Un nombre largo termina en «…», y si no caben todas la tira se desplaza por dentro. Por debajo de 1024 px son un menú |
+| Barra de las partes | `src/views/planner/PartsBar.tsx` | Solo por debajo de 1024 px: «Buscar», «Horario» y «Mis materias», con la actual marcada, y encima los créditos. Mientras se ve un grupo en el horario, en su lugar van «Volver» y «Elegir este grupo» |
+| Comparar horarios | `src/views/planner/ComparePage.tsx` | Dos calendarios de consulta con los mismos días y horas, y la lista de diferencias; o que no hay ninguna |
+| Contador de créditos | `src/views/schedule/CreditMeter.tsx` | Los de la tabla de abajo, y sin estado si no hay conexión |
 
+| Créditos | Texto | Relleno de la barra |
+| --- | --- | --- |
+| Hasta 17 | «Dentro del límite» | `--primary` |
+| De 18 a 20 | «Cerca del límite» | `--notice` |
+| 21 | «Llegaste al máximo» | `--success` |
+| Más de 21 | «Te pasaste del máximo» | `--danger` |
+
+- El estado de los créditos se lee siempre: el color solo lo acompaña. El número cambia por pasos, y a un lector de pantalla se le anuncia el valor final.
 - Toda la ficha se puede pulsar, no solo el nombre. Los botones que lleva adentro van por encima.
-- La vista previa sale al mover el cursor sobre un grupo o al llegar con el teclado, y nunca cambia el alto de las horas. Con el dedo no hay vista previa.
+- La vista previa sale al mover el cursor sobre un grupo o al llegar con el teclado, y nunca cambia el alto de las horas. Con el dedo no sale sola: «Ver en mi horario», o mantener presionado el grupo, lo muestra en el calendario sin elegirlo.
 - «Se cruza» se corre de lugar si taparía un texto.
 - Las clases seguidas de un mismo grupo son un solo bloque. Si cambia el salón, cada hora dice el suyo.
 
@@ -187,6 +218,9 @@ El movimiento explica qué cambió. No adorna.
 
 - Todas usan la misma curva, `--ease`.
 - Solo se animan `transform`, `opacity` y `clip-path`. Animar el alto o el margen obliga a recalcular la página en cada cuadro.
+- Al pasar a otra vista o a otro horario, lo anterior se desvanece encima de lo nuevo con `crossfade`, de `src/ui/crossfade.ts`. Lo nuevo ya se puede usar, y la cabecera no se mueve.
+- Un diálogo no puede quitar ni poner la barra de desplazamiento de la página: después de un fundido, WebKit se cierra. `Dialog` detiene la rueda y el dedo sobre lo de atrás. Si haces otra ventana modal, usa `Dialog`.
+- Lo que no se puede hacer tiembla 3 px a cada lado con `shake`, de `src/ui/motion.ts`, y siempre lo dice también un texto.
 - Nunca se espera a que termine una animación para poder seguir: un clic en la mitad vale.
 - Con `prefers-reduced-motion` no se mueve nada, y todo queda en su sitio de una vez.
 
@@ -195,7 +229,7 @@ El movimiento explica qué cambió. No adorna.
 | `PATIENCE_MS` | `300ms` | Lo que tarda en salir «Cargando…» o «Buscando…», para que lo rápido no parpadee |
 | `PAUSE_MS` | `800ms` | Pausa al escribir una nota antes de guardarla |
 | `NOTICE_MS` | `4000ms` | Lo que dura un aviso |
-| `PROBLEM_MS` | `9000ms` | Lo que dura el aviso de un problema |
+| `LONG_MS` | `9000ms` | Lo que dura el aviso de un problema, o el que ofrece deshacer |
 
 ## Redacción
 
@@ -210,8 +244,9 @@ El movimiento explica qué cambió. No adorna.
 
 | Ancho | Cómo se acomoda |
 | --- | --- |
-| Hasta 767 px | Una columna y un día del calendario a la vez. La búsqueda y los formularios son hojas. Lo que se toca mide al menos 44 px |
-| De 768 a 1023 px | La semana completa arriba y las materias debajo |
+| Hasta 1023 px | Tres partes, una a la vez: «Buscar», «Horario» y «Mis materias», en una barra fija abajo. Cada una conserva su posición. Los formularios son hojas. Lo que se toca mide al menos 44 px |
+| Hasta 767 px | El calendario muestra un día, o la semana con siglas si se escoge. De lado se pasa de día |
+| De 768 a 1023 px | El calendario muestra la semana completa, o un día si se escoge |
 | Desde 1024 px | Una columna a la izquierda, que se desplaza por su cuenta, y la semana completa a la derecha, siempre a la vista. Los botones van en la misma fila que el nombre del horario |
 | Desde 1440 px | Lo mismo, con la columna más ancha |
 

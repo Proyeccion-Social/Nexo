@@ -19,21 +19,22 @@ const guestCopy = () => JSON.parse(localStorage.getItem('nexo.guest'));
 
 /** Servidor con los horarios de una cuenta. `fails` recibe cada llamada y puede devolver otra respuesta. */
 function account(existing = [], fails = () => null) {
-  const schedules = new Map(existing.map((id) => [id, { id, name: `Horario ${id}`, notes: '', groups: [], blocks: [] }]));
+  const schedules = new Map(existing.map((id) => [id, { id, name: `Horario ${id}`, notes: '', subjects: [], blocks: [] }]));
   let nextId = 50;
   const calls = fakeApi((call) => {
     const { method, url, body } = call;
     const failure = fails(call);
     if (failure) return failure;
     const [, id, part] = url.match(/schedules(?:\/(\d+))?(?:\/(\w+))?/);
-    const full = (one) => ({ ...one, semester, readOnly: false, entries: one.groups.map((group) => ({ groupId: group.groupId, color: group.color })), totalCredits: 0 });
+    const full = (one) => ({ ...one, semester, readOnly: false, version: 0, entries: [], ungrouped: [], totalCredits: 0, credits: { status: 'NORMAL', ungroupedSubjects: 0, ungroupedCredits: 0 } });
     if (method === 'GET') return { body: id ? full(schedules.get(Number(id))) : [...schedules.values()].map(full) };
     if (method === 'DELETE') return schedules.delete(Number(id)) ? { status: 204 } : { status: 404, body: { message: 'No existe' } };
     if (!id) {
-      schedules.set(nextId, { id: nextId, name: body.name, notes: body.notes, groups: [], blocks: [] });
+      schedules.set(nextId, { id: nextId, name: body.name, notes: body.notes, subjects: [], blocks: [] });
       return { status: 201, body: full(schedules.get(nextId++)) };
     }
-    schedules.get(Number(id))[part].push(body);
+    assert.deepEqual([method, part, body.version], ['PUT', 'contents', 0]);
+    Object.assign(schedules.get(Number(id)), { subjects: body.subjects, blocks: body.blocks });
     return { body: full(schedules.get(Number(id))) };
   });
   return { calls, schedules };
@@ -57,7 +58,7 @@ test('R044: al entrar, lo armado queda en la cuenta como un horario nuevo y abie
   await enter();
   assert.deepEqual([...schedules.keys()], [4, 50]);
   assert.deepEqual(schedules.get(50), { id: 50, name: 'Mi horario', notes: 'Preguntar',
-    groups: [{ groupId: 81, color: '#CFB9FF' }, { groupId: 10, color: '#ABEBC6' }], blocks: [{ label: 'Trabajo', color: '#E8E8E8', ...slot }] });
+    subjects: [{ subjectId: 1, groupId: 81, color: '#CFB9FF' }, { subjectId: 2, groupId: 10, color: '#ABEBC6' }], blocks: [{ label: 'Trabajo', color: '#E8E8E8', ...slot }] });
   assert.deepEqual([planner.get().schedule.id, guestImport.get().status, guestCopy(), localStorage.getItem('nexo.guestImport')], [50, 'saved', null, null]);
 });
 
@@ -88,19 +89,23 @@ test('R044: con cinco horarios se dice por qué no, no se toca ninguno y la copi
   assert.deepEqual(guestCopy(), armed);
 });
 
+test('R044, R170: las materias sin grupo también pasan, cada una en su lugar', async () => {
+  localStorage.setItem('nexo.guest', JSON.stringify({ ...armed, version: 4, ungrouped: [{ color: '#FAE9B7', position: 1, subject: { id: 3, credits: 2 } }],
+    entries: armed.entries.map((entry, index) => ({ ...entry, position: index * 2 })) }));
+  const { schedules } = account();
+  await enter();
+  assert.deepEqual(schedules.get(50).subjects.map(({ subjectId, groupId }) => [subjectId, groupId]), [[1, 81], [3, null], [2, 10]]);
+});
+
 test('R044: si falla a la mitad no queda nada incompleto, y al reintentar se guarda', async () => {
-  for (const part of ['groups', 'blocks']) {
-    session.set({ user: null });
-    localStorage.setItem('nexo.guest', JSON.stringify(armed));
-    let broken = true;
-    const { schedules } = account([4], ({ method, url }) => (broken && method === 'POST' && url.endsWith(part) ? { status: 500, body: { message: 'Falló' } } : null));
-    await enter();
-    assert.deepEqual([guestImport.get().status, guestImport.get().error, [...schedules.keys()], planner.get().schedule.id], ['failed', 'Falló', [4], 4]);
-    assert.deepEqual([guestCopy(), localStorage.getItem('nexo.guestImport')], [armed, null]);
-    broken = false;
-    await retryGuestImport();
-    assert.deepEqual([guestImport.get().status, planner.get().schedule.id, schedules.get(51).groups.length], ['saved', 51, 2]);
-  }
+  let broken = true;
+  const { schedules } = account([4], ({ url }) => (broken && url.endsWith('/contents') ? { status: 500, body: { message: 'Falló' } } : null));
+  await enter();
+  assert.deepEqual([guestImport.get().status, guestImport.get().error, [...schedules.keys()], planner.get().schedule.id], ['failed', 'Falló', [4], 4]);
+  assert.deepEqual([guestCopy(), localStorage.getItem('nexo.guestImport')], [armed, null]);
+  broken = false;
+  await retryGuestImport();
+  assert.deepEqual([guestImport.get().status, planner.get().schedule.id, schedules.get(51).subjects.length], ['saved', 51, 2]);
 });
 
 test('R044: un horario que quedó a medias porque se cerró la página se borra antes de empezar otra vez', async () => {

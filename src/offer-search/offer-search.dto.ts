@@ -1,8 +1,10 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import {
-  ArrayMaxSize, ArrayUnique, IsArray, IsIn, IsInt, IsOptional, IsString, Matches, Max, MaxLength, Min,
+  ArrayMaxSize, ArrayUnique, IsArray, IsBoolean, IsIn, IsInt, IsOptional, IsString, Matches, Max, MaxLength, Min,
 } from 'class-validator';
+import { CommaList, ID } from '../catalog/comma-list.js';
+import { MAX_SUBJECTS } from '../planner/domain/schedule.js';
 import type { TimeBand } from './offer-search-rules.js';
 import { CURSOR_MAX_LENGTH } from './search-cursor.js';
 
@@ -10,12 +12,9 @@ const SEARCH_TYPES = ['OBLIGATORIA', 'INTRINSECA', 'EXTRINSECA', 'PROPEDEUTICA']
 /** Tipos por los que se filtra. OBLIGATORIA es la que en los planes se guarda como NINGUNA. */
 export type SearchType = typeof SEARCH_TYPES[number];
 
-/** Las listas viajan separadas por comas. Un parámetro repetido llega como lista y no pasa la validación. */
-const CommaList = () => Transform(({ value }: { value: unknown }) =>
-  typeof value === 'string' ? value.split(',') : value === undefined ? undefined : false);
 const NOT_BLANK = /\S/;
-/** Identificador positivo, todavía como texto. */
-const ID = /^[1-9]\d{0,14}$/;
+/** `true` o `false` como texto; cualquier otro valor no pasa la validación. */
+const BooleanText = () => Transform(({ value }: { value: unknown }) => value === 'true' ? true : value === 'false' ? false : value);
 
 export class OfferSearchQuery {
   @ApiPropertyOptional({ description: 'Palabras clave sobre nombre, código interno o SNIES.', maxLength: 100 })
@@ -52,13 +51,19 @@ export class OfferSearchQuery {
   @IsOptional() @Matches(/^[A-Za-z0-9-]{1,20}$/)
   group?: string;
 
-  @ApiPropertyOptional({ example: 'Facultad de Ingeniería', description: 'Facultad del proyecto que ofrece el grupo.' })
-  @IsOptional() @IsString() @MaxLength(120) @Matches(NOT_BLANK)
-  faculty?: string;
+  @ApiPropertyOptional({ type: String, example: 'Facultad de Ingeniería,Facultad Tecnológica',
+    description: 'Grupos de un proyecto de alguna de estas facultades (hasta 30).' })
+  @IsOptional() @CommaList() @IsArray() @ArrayMaxSize(30) @ArrayUnique() @MaxLength(120, { each: true }) @Matches(NOT_BLANK, { each: true })
+  faculty?: string[];
 
-  @ApiPropertyOptional({ enum: SEARCH_TYPES, description: 'El tipo que tenga en al menos uno de los planes pedidos. Exige studyPlanId.' })
-  @IsOptional() @IsIn(SEARCH_TYPES)
-  type?: SearchType;
+  @ApiPropertyOptional({ type: String, example: 'INTRINSECA,EXTRINSECA',
+    description: `Asignaturas que tengan alguno de estos tipos en al menos uno de los planes pedidos: ${SEARCH_TYPES.join(', ')}. Exige studyPlanId.` })
+  @IsOptional() @CommaList() @IsArray() @ArrayUnique() @IsIn(SEARCH_TYPES, { each: true })
+  type?: SearchType[];
+
+  @ApiPropertyOptional({ type: String, example: '7,31', description: 'Solo entre estas asignaturas (hasta 100).' })
+  @IsOptional() @CommaList() @IsArray() @ArrayMaxSize(100) @ArrayUnique() @Matches(ID, { each: true })
+  subjectId?: string[];
 
   @ApiPropertyOptional({ type: String, example: '12,40', description: 'Grupos del horario de un invitado (hasta 30).' })
   @IsOptional() @CommaList() @IsArray() @ArrayMaxSize(30) @ArrayUnique() @Matches(ID, { each: true })
@@ -70,9 +75,22 @@ export class OfferSearchQuery {
   @Matches(/^[1-7]-(?:1?\d|2[0-3])-(?:[1-9]|1\d|2[0-4])$/, { each: true })
   blocks?: string[];
 
-  @ApiPropertyOptional({ description: 'Horario guardado propio para descartar cruces; exige token.' })
+  @ApiPropertyOptional({ type: String, example: '7', description: `Materias sin grupo del horario de un invitado (hasta ${MAX_SUBJECTS}). `
+    + 'No ocupan horas; cuentan para el máximo de materias.' })
+  @IsOptional() @CommaList() @IsArray() @ArrayMaxSize(MAX_SUBJECTS) @ArrayUnique() @Matches(ID, { each: true })
+  ungroupedIds?: string[];
+
+  @ApiPropertyOptional({ description: 'Horario guardado propio, para compararlo con los grupos; exige token.' })
   @IsOptional() @Type(() => Number) @IsInt() @Min(1)
   scheduleId?: number;
+
+  @ApiPropertyOptional({ default: true, description: 'Con un horario, descarta los grupos que se cruzan con él. Con false salen todos.' })
+  @IsOptional() @BooleanText() @IsBoolean()
+  onlyCompatible?: boolean;
+
+  @ApiPropertyOptional({ default: false, description: 'Dice cuántos grupos de cada asignatura se pueden elegir en el horario. Exige uno.' })
+  @IsOptional() @BooleanText() @IsBoolean()
+  counts?: boolean;
 
   @ApiPropertyOptional({ description: 'El nextCursor de la página anterior.' })
   @IsOptional() @IsString() @MaxLength(CURSOR_MAX_LENGTH) @Matches(NOT_BLANK)

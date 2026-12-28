@@ -1,26 +1,18 @@
-import type { GroupView, SemesterView, SessionView, SubjectInfo } from '../catalog/catalog.types.js';
-import type { CampusStatus } from './offer-search-rules.js';
-
-/** Proyecto curricular que ofrece un grupo (R033). */
-export interface ProjectView {
-  code: string;
-  name: string;
-  faculty: string;
-}
-
-export interface SearchSessionView extends SessionView {
-  campusStatus: CampusStatus | null;
-}
+import type { LocatedSessionView } from '../catalog/campus-status.js';
+import type { GroupView, SemesterView, SubjectInfo } from '../catalog/catalog.types.js';
+import type { GroupCount } from '../planner/domain/evaluation.js';
+import type { Section } from './offer-search-rules.js';
 
 export interface SearchGroupView extends GroupView {
-  project: ProjectView | null;
-  sessions: SearchSessionView[];
-  /** Tiene un reporte de horario sin cerrar (R054). No dice cuántos ni de quién. */
-  openReport: boolean;
+  sessions: LocatedSessionView[];
 }
 
 export interface SearchSubjectView extends SubjectInfo {
+  section: Section | null;
+  /** Solo los que cumplen los filtros. */
   groups: SearchGroupView[];
+  /** Sobre todos los grupos de la materia en el semestre, cumplan o no los filtros; null si no se pidió (R174). */
+  counts: GroupCount | null;
 }
 
 export interface OfferSearchResult {

@@ -1,16 +1,21 @@
-import { ChevronDown } from 'lucide-react';
-import { memo, useLayoutEffect, useRef, type ReactNode } from 'react';
-import type { Entry, OfferedSubject, SlotTime } from '../../api/types.ts';
+import { ChevronDown, Plus } from 'lucide-react';
+import { memo, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
+import type { OfferedSubject, SlotTime } from '../../api/types.ts';
 import type { Activity } from '../../format/activity.ts';
 import { hoursSummary, teachersOf } from '../../format/groupCard.ts';
+import { countText } from '../../format/search.ts';
+import type { ScheduleSubject } from '../../format/subjects.ts';
 import { creditsText } from '../../format/text.ts';
-import { Button } from '../../ui/Button.tsx';
+import { useSearch } from '../../state/context.ts';
+import { prerequisitesOf } from '../../state/prerequisites.ts';
+import { Button, TextButton } from '../../ui/Button.tsx';
 import { classes } from '../../ui/classes.ts';
 import type { UsedColors } from '../../format/swatch.ts';
 import { ColorButton } from '../../ui/ColorPicker.tsx';
 import { ElectiveTag } from '../schedule/ElectiveTag.tsx';
+import { Highlighted } from '../schedule/GroupClasses.tsx';
 import styles from './cards.module.css';
-import { GroupCards, Highlighted } from './GroupCards.tsx';
+import { GroupCards } from './GroupCards.tsx';
 import { usePlanning } from './planning.ts';
 import { revealCard } from './reveal.ts';
 import { shown, subjectKey } from './shown.ts';
@@ -27,20 +32,22 @@ interface CardProps {
   color?: ReactNode;
   children: ReactNode;
   groups: () => ReactNode;
+  /** El navegador no la dibuja mientras esté fuera de la pantalla: la lista puede tener cientos. */
+  light?: boolean;
 }
 
 /**
  * Ficha de una materia, la misma en «Mis materias» y en la búsqueda. Se abre al pulsar en cualquier parte: el botón de su
  * nombre se extiende sobre toda ella, y los demás controles van por encima.
  */
-function Card({ name, open, onToggle, waiting, called, color, children, groups }: CardProps) {
+function Card({ name, open, onToggle, waiting, called, color, children, groups, light }: CardProps) {
   const card = useRef<HTMLElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const unfolded = open && !waiting;
   useLayoutEffect(() => { if (called) button.current!.focus({ preventScroll: true }); }, [called]);
   useLayoutEffect(() => { if (unfolded) revealCard(card.current!); }, [unfolded, called]);
   return (
-    <article ref={card} className={classes(styles.card, unfolded && styles.open)} data-motion="card">
+    <article ref={card} className={classes(styles.card, unfolded && styles.open, light && !open && styles.light)} data-motion="card">
       <div className={classes(styles.face, color !== undefined && styles.withColor)}>
         {color}
         <div className={styles.data}>
@@ -55,7 +62,7 @@ function Card({ name, open, onToggle, waiting, called, color, children, groups }
 }
 
 interface MineProps {
-  entry: Entry;
+  item: ScheduleSubject;
   open: boolean;
   options: Options;
   taken: SlotTime[];
@@ -63,24 +70,29 @@ interface MineProps {
   called: object | null;
 }
 
-/** Materia del horario. */
-export const MineCard = memo(function MineCard({ entry, open, options, taken, used, called }: MineProps) {
-  const { toggleMine, removeSubject, recolorSubject } = usePlanning();
-  const { subject, group } = entry;
+/** Materia del horario, con grupo o sin él. */
+export const MineCard = memo(function MineCard({ item, open, options, taken, used, called }: MineProps) {
+  const { toggleMine, removeSubject, recolorSubject, releaseGroup } = usePlanning();
+  const { subject, color, group } = item;
   const codes = [subject.internalCode, subject.sniesCode].filter(Boolean).join(' / ');
   return (
     <Card name={subject.name} open={open} onToggle={() => toggleMine(subject.id)} waiting={options.status === 'loading'} called={called}
-      color={<ColorButton name={subject.name} color={entry.color} used={used} onTry={tryColor(subjectKey(subject.id))} onPick={(color) => recolorSubject(entry, color)} />}
-      groups={() => <GroupCards subject={subject} groups={options.groups} options={options} chosenId={entry.groupId} taken={taken} />}>
-      <div className={styles.now}>
-        <p>Grupo {group.code} · {teachersOf(group)}</p>
-        {hoursSummary(group.sessions).map((line) => <p key={line}>{line}</p>)}
-      </div>
+      color={<ColorButton name={subject.name} color={color} used={used} onTry={tryColor(subjectKey(subject.id))} onPick={(next) => recolorSubject(subject, next)} />}
+      groups={() => <GroupCards subject={subject} options={options} chosenId={group?.id ?? null} taken={taken} />}>
+      {group ? (
+        <div className={styles.now}>
+          <p>Grupo {group.code} · {teachersOf(group)}</p>
+          {hoursSummary(group.sessions).map((line) => <p key={line}>{line}</p>)}
+        </div>
+      ) : <p className={styles.without}>Sin grupo</p>}
       <ElectiveTag type={subject.electiveType} />
       <div className={styles.foot}>
         <p className={styles.muted}>{creditsText(subject.credits)} · {codes}</p>
-        <Button variant="quiet" aria-label={`Quitar ${subject.name}`} onClick={() => removeSubject(entry)}>Quitar</Button>
+        <Button variant="quiet" aria-label={`Quitar ${subject.name}`} onClick={() => removeSubject(subject)}>Quitar</Button>
       </div>
+      {open && group && (
+        <p className={styles.release}><TextButton onClick={() => releaseGroup(subject)}>Sacar del calendario</TextButton> y dejarla aquí, sin grupo.</p>
+      )}
     </Card>
   );
 });
@@ -88,29 +100,41 @@ export const MineCard = memo(function MineCard({ entry, open, options, taken, us
 interface FoundProps {
   subject: OfferedSubject;
   /** La misma materia en el horario, si ya está. */
-  entry: Entry | null;
+  mine: ScheduleSubject | null;
   query: string;
   open: boolean;
   options: Options;
   taken: SlotTime[];
-  /** Falta un horario donde agregarla: no hay estados que esperar. */
+  /** Falta un horario donde agregarla: no se dice si sus grupos se pueden elegir. */
   idle: boolean;
+  /** El horario no tiene nada, así que todos sus grupos sirven. */
+  empty: boolean;
+  /** Número de la búsqueda en que salió, y si sus filtros descartan grupos. */
+  round: number;
+  folding: boolean;
 }
 
 /** Materia encontrada en la oferta. */
-export const FoundCard = memo(function FoundCard({ subject, entry, query, open, options, taken, idle }: FoundProps) {
-  const { toggleFound } = usePlanning();
+export const FoundCard = memo(function FoundCard({ subject, mine, query, open, options, taken, idle, empty, round, folding }: FoundProps) {
+  const { toggleFound, addSubject } = usePlanning();
+  const { studyPlanIds } = useSearch();
+  // Se piden al abrir, a la vez que los grupos, para que lleguen juntos y la ficha no cambie de alto después.
+  useEffect(() => { if (open) prerequisitesOf(subject.id, studyPlanIds).catch(() => {}); }, [open, subject.id, studyPlanIds]);
   const codes = [`Cód. ${subject.internalCode}`, subject.sniesCode && `SNIES ${subject.sniesCode}`, creditsText(subject.credits)];
   return (
     <Card name={<Highlighted text={subject.name} query={query} />} open={open} onToggle={() => toggleFound(subject.id)}
-      waiting={!idle && options.status === 'loading'}
+      waiting={options.status === 'loading'} light
       groups={() => (
-        <GroupCards subject={subject} groups={subject.groups} options={options} chosenId={entry?.groupId ?? null} taken={taken} query={query}
-          action={entry ? 'Cambiar a este grupo' : 'Agregar'} />
+        <GroupCards subject={subject} known={subject.groups} idle={idle} found={{ round, ids: folding ? subject.groups.map(({ id }) => id) : null }} options={options} chosenId={mine?.group?.id ?? null} taken={taken} query={query}
+          action={mine?.group ? 'Cambiar a este grupo' : mine ? 'Elegir este grupo' : 'Agregar'} />
       )}>
-      <p className={styles.muted}>{codes.filter(Boolean).join(' · ')}</p>
+      {subject.counts && <p className={classes(!subject.counts.selectable && styles.without)}>{countText(subject.counts, empty)}</p>}
       <ElectiveTag type={subject.electiveType} />
-      {entry && <p className={styles.inside}>En el horario, grupo {entry.group.code}</p>}
+      <div className={styles.foot}>
+        <p className={styles.muted}>{codes.filter(Boolean).join(' · ')}</p>
+        {!mine && <Button variant="quiet" aria-label={`Agregar ${subject.name}`} onClick={() => addSubject(subject)}><Plus size={16} aria-hidden="true" />Agregar</Button>}
+      </div>
+      {mine && <p className={styles.inside}>En el horario, {mine.group ? `grupo ${mine.group.code}` : 'sin grupo'}</p>}
     </Card>
   );
 });

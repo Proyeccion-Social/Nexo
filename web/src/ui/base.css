@@ -1,10 +1,15 @@
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* La pone Dialog mientras hay uno abierto, para que la página de atrás no se desplace. */
 html.locked { overflow: hidden; }
 html.gutter { scrollbar-gutter: stable; }
-body { margin: 0; background: var(--background); color: var(--text); font: 400 var(--size-field)/24px var(--font); }
-#root { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+/* La pone crossfade.ts. Va después de `locked` porque con ella la barra se queda aunque haya un diálogo. */
+html.bar { overflow-y: scroll; }
+/* Con `viewport-fit=cover` la página llega hasta los bordes curvos del teléfono: de lado, lo que se lee no. */
+body { margin: 0; padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); background: var(--background); color: var(--text); font: 400 var(--size-field)/24px var(--font); }
+/* Lo que mide lo que la ventana pasa por debajo de la barra de desplazamiento, sin ensanchar la página. */
+#root { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; overflow-x: clip; }
 h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 h1 { font-size: var(--size-title); line-height: 34px; font-weight: 700; font-stretch: 112%; letter-spacing: -0.02em; overflow-wrap: anywhere; }
@@ -20,10 +25,16 @@ mark { background: var(--highlight); color: var(--on-highlight); border-radius: 
 /* El encabezado y el contenido reciben el foco al cambiar de vista, no como controles. */
 h1:focus, main:focus { outline: none; }
 
+/* Al cambiar de vista o de horario, la foto de lo anterior se desvanece encima de lo nuevo (crossfade.ts). Lo demás no se fotografía. */
+:root { view-transition-name: none; }
+::view-transition { pointer-events: none; }
+::view-transition-group(anterior) { animation: none; clip-path: inset(var(--photo-cut, 0) 0 0); }
+::view-transition-old(anterior) { animation-duration: var(--time-move); animation-timing-function: var(--ease); }
+
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+  *, *::before, *::after, *::backdrop { animation: none !important; transition: none !important; }
 }
 
 @page { size: letter landscape; margin: 10mm; }

@@ -1,14 +1,20 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { campusStatus } from '../catalog/campus-status.js';
 import { CatalogRepository } from '../catalog/catalog.repository.js';
 import type { SemesterView } from '../catalog/catalog.types.js';
 import type { SqlQuery } from '../database/sql-executor.js';
 import type { Evaluation } from './domain/evaluation.js';
-import { DEFAULT_GROUP_COLOR, personalBlock, Schedule, scheduleName, type OfferedGroup } from './domain/schedule.js';
+import { InvalidValue } from './domain/errors.js';
+import {
+  DEFAULT_GROUP_COLOR, personalBlock, Schedule, scheduleName, type OfferedGroup, type PlannedGroup, type PlannedSubject,
+} from './domain/schedule.js';
+import { copyName } from './domain/semester-plan.js';
 import type {
-  AddGroupDto, BlockDto, ChangeGroupDto, CreateScheduleDto, GroupOptionsDto, UpdateBlockDto, UpdateScheduleDto, ValidatePlanDto,
+  AddGroupDto, AddSubjectDto, BlockDto, ChangeGroupDto, ContentsDto, ContentSubjectDto, CreateScheduleDto, GroupOptionsDto,
+  GuestSelectableDto, UpdateBlockDto, UpdateScheduleDto, ValidatePlanDto,
 } from './planner.dto.js';
-import type { GroupOptionView, ScheduleSummary, ScheduleView } from './planner.types.js';
-import { ScheduleRepository, toOffered } from './schedule.repository.js';
+import type { GroupOptionView, ScheduleSummary, ScheduleView, SelectableView } from './planner.types.js';
+import { ScheduleRepository, toOffered, toOfferedSubject } from './schedule.repository.js';
 
 /**
  * Casos de uso de los horarios: carga uno, le pide el cambio y lo guarda, todo en una transacción. Las reglas
@@ -37,8 +43,26 @@ export class PlannerService {
     return this.schedules.transaction(async (tx) => {
       const semester = await this.catalog.activeSemester(tx);
       if (!semester) throw new NotFoundException('No hay un semestre activo');
-      const plan = await this.schedules.lockPlan(tx, userId, semester);
+      await this.schedules.lockOwner(tx, userId);
+      const plan = await this.schedules.plan(tx, userId, semester);
       const id = await this.schedules.insert(tx, userId, plan.open(name, input.notes));
+      return this.view(userId, id, tx);
+    });
+  }
+
+  /**
+   * Copia un horario del semestre activo, con sus materias, bloques y notas (R171). No revisa cruces ni créditos: lo que
+   * ya existe se puede copiar, aunque se haya pasado del tope.
+   */
+  duplicate(userId: string, scheduleId: number): Promise<ScheduleView> {
+    return this.schedules.transaction(async (tx) => {
+      await this.schedules.lockOwner(tx, userId);
+      const source = await this.lock(tx, userId, scheduleId);
+      const semester = await this.catalog.findSemester(source.semesterId, tx);
+      const { name, notes } = await this.schedules.text(tx, scheduleId);
+      const copy = (await this.schedules.plan(tx, userId, semester!)).open(copyName(name), notes);
+      const id = await this.schedules.insert(tx, userId, copy);
+      await this.schedules.copyContents(tx, scheduleId, id);
       return this.view(userId, id, tx);
     });
   }
@@ -74,30 +98,76 @@ export class PlannerService {
     });
   }
 
+  /** Agrega sin grupo una materia que se ofrece en el semestre del horario (R170). */
+  addSubject(userId: string, scheduleId: number, input: AddSubjectDto): Promise<ScheduleView> {
+    return this.change(userId, scheduleId, async (schedule, tx) => {
+      const [subject] = await this.catalog.findSubjects([input.subjectId], null, tx, schedule.semesterId);
+      if (!subject) throw new NotFoundException('La asignatura no se ofrece en este semestre');
+      schedule.addSubject(toOfferedSubject(subject), input.color);
+    });
+  }
+
+  updateSubject(userId: string, scheduleId: number, subjectId: number, color: string): Promise<ScheduleView> {
+    return this.change(userId, scheduleId, (schedule) => schedule.recolorSubject(subjectId, color));
+  }
+
+  removeSubject(userId: string, scheduleId: number, subjectId: number): Promise<ScheduleView> {
+    return this.change(userId, scheduleId, (schedule) => schedule.removeSubject(subjectId));
+  }
+
+  /** Saca la materia del calendario y la deja en el horario, sin grupo. */
+  releaseGroup(userId: string, scheduleId: number, subjectId: number): Promise<ScheduleView> {
+    return this.change(userId, scheduleId, (schedule) => schedule.releaseGroup(subjectId));
+  }
+
+  /**
+   * Reemplaza todo el contenido, o nada (D223). La versión se revisa primero: si el horario cambió en otra ventana, ese
+   * es el motivo que importa, aunque lo que llega tenga además otro problema.
+   */
+  replaceContents(userId: string, scheduleId: number, input: ContentsDto): Promise<ScheduleView> {
+    return this.change(userId, scheduleId, async (schedule, tx) => {
+      schedule.ensureVersion(input.version);
+      const blocks = input.blocks.map((block) => ({ ...personalBlock(block), id: block.id ?? null }));
+      schedule.restore(await this.plannedSubjects(schedule, input.subjects, tx), blocks);
+    });
+  }
+
   /** Grupos de una asignatura y si cada uno se puede elegir en un horario propio. */
-  async groupOptions(userId: string, scheduleId: number, subjectId: number): Promise<GroupOptionView[]> {
-    const schedule = await this.schedules.read(userId, scheduleId);
-    if (!schedule) throw new NotFoundException('Horario no encontrado');
-    return this.optionsIn(schedule, subjectId);
+  async groupOptions(userId: string, scheduleId: number, subjectId: number, campusIds?: number[]): Promise<GroupOptionView[]> {
+    return this.optionsIn(await this.saved(userId, scheduleId), subjectId, campusIds);
   }
 
   /** Lo mismo para un visitante, sin sesión ni persistencia. */
   async guestGroupOptions(input: GroupOptionsDto): Promise<GroupOptionView[]> {
-    const { schedule } = await this.guestSchedule(input);
-    return this.optionsIn(schedule, input.subjectId);
+    return this.optionsIn(await this.guest(input), input.subjectId, input.campusIds);
   }
 
-  /** Contenido de un horario propio, de cualquier semestre, para buscar lo que no se cruce con él (HOR-02). */
-  async occupation(userId: string, scheduleId: number) {
+  /** Cuántos grupos de cada materia se pueden elegir en un horario propio (R174). */
+  async selectable(userId: string, scheduleId: number, subjectIds: number[]): Promise<SelectableView[]> {
+    return this.countIn(await this.saved(userId, scheduleId), subjectIds);
+  }
+
+  /** Lo mismo para un visitante. */
+  async guestSelectable(input: GuestSelectableDto): Promise<SelectableView[]> {
+    return this.countIn(await this.guest(input), input.candidateIds);
+  }
+
+  /** Cuenta sobre todos los grupos que cada materia tiene en el semestre del horario. Responde en el orden pedido. */
+  async countIn(schedule: Schedule, subjectIds: number[]): Promise<SelectableView[]> {
+    const groups = await this.schedules.offeredGroups(schedule.semesterId, subjectIds);
+    return subjectIds.map((subjectId) => ({ subjectId, ...schedule.countFor(groups.get(subjectId) ?? []) }));
+  }
+
+  /** Un horario propio, de cualquier semestre, para consultarlo sin cambiarlo. Uno ajeno responde como uno que no existe. */
+  async saved(userId: string, scheduleId: number): Promise<Schedule> {
     const schedule = await this.schedules.read(userId, scheduleId);
     if (!schedule) throw new NotFoundException('Horario no encontrado');
-    return schedule.contents();
+    return schedule;
   }
 
   /** Lo mismo con el horario que envía un visitante. */
-  async guestOccupation(input: ValidatePlanDto) {
-    const { schedule } = await this.guestSchedule(input);
-    return schedule.contents();
+  async guest(input: ValidatePlanDto): Promise<Schedule> {
+    return (await this.guestSchedule(input)).schedule;
   }
 
   /** De un grupo solo se cambia el color (HOR-03). */
@@ -128,11 +198,16 @@ export class PlannerService {
     return { ...schedule.evaluate(), semester };
   }
 
-  private async optionsIn(schedule: Schedule, subjectId: number): Promise<GroupOptionView[]> {
+  /** @param campusIds sedes buscadas: con ellas, cada clase dice si es en una de esas (R034). */
+  private async optionsIn(schedule: Schedule, subjectId: number, campusIds?: number[]): Promise<GroupOptionView[]> {
     const details = await this.schedules.subjectGroups(schedule.semesterId, subjectId);
     const options = schedule.optionsFor(details.map(toOffered));
     // `optionsFor` responde en el orden de `details`: cada estado es el del grupo de la misma posición.
-    return details.map(({ group }, index) => ({ ...group, status: options[index].status, reason: options[index].reason }));
+    return details.map(({ group }, index) => {
+      const { status, reason, blockedBy, conflicts } = options[index];
+      const sessions = group.sessions.map((session) => ({ ...session, campusStatus: campusStatus(session.campus?.id ?? null, campusIds) }));
+      return { ...group, sessions, status, reason, blockedBy, conflicts };
+    });
   }
 
   /**
@@ -170,8 +245,33 @@ export class PlannerService {
   }
 
   /**
+   * Materias que se piden al reemplazar un horario, con lo que las reglas necesitan. Una sin grupo tiene que ofrecerse en
+   * el semestre, salvo que ya estuviera en el horario: pudo perder sus grupos en una carga posterior.
+   */
+  private async plannedSubjects(schedule: Schedule, wanted: ContentSubjectDto[], tx: SqlQuery): Promise<(PlannedGroup | PlannedSubject)[]> {
+    const groupIds = wanted.flatMap(({ groupId }) => groupId ?? []);
+    const groups = new Map((await this.catalog.findGroups(groupIds, null, tx)).map((detail) => [detail.group.id, toOffered(detail)]));
+    const { groups: chosen, ungrouped } = schedule.contents();
+    const known = [...chosen, ...ungrouped].map(({ subjectId, subjectName, credits }) => ({ subjectId, subjectName, credits }));
+    const waiting = wanted.filter(({ groupId }) => groupId === null).map(({ subjectId }) => subjectId);
+    const offered = (await this.catalog.findSubjects(waiting, null, tx, schedule.semesterId)).map(toOfferedSubject);
+    const subjects = new Map([...known, ...offered].map((subject) => [subject.subjectId, subject]));
+    return wanted.map(({ subjectId, groupId, color }) => {
+      if (groupId === null) {
+        const subject = subjects.get(subjectId);
+        if (!subject) throw new NotFoundException('La asignatura no se ofrece en este semestre');
+        return { ...subject, color };
+      }
+      const group = groups.get(groupId);
+      if (!group) throw new NotFoundException('Grupo no encontrado');
+      if (group.subjectId !== subjectId) throw new InvalidValue('El grupo es de otra asignatura');
+      return { ...group, color };
+    });
+  }
+
+  /**
    * Horario que envía un visitante; no existe en la base (HOR-01). Sin semestre se usa el activo. El color no
-   * influye en ninguna regla, así que todos los grupos llevan el mismo.
+   * influye en ninguna regla, así que todas las materias llevan el mismo.
    */
   private async guestSchedule(input: ValidatePlanDto): Promise<{ schedule: Schedule; semester: SemesterView }> {
     const semester = input.semesterId
@@ -183,8 +283,15 @@ export class PlannerService {
       const found = new Set(details.map((detail) => detail.group.id));
       throw new BadRequestException(`Grupos inexistentes: ${input.groupIds.filter((id) => !found.has(id)).join(', ')}`);
     }
+    const subjectIds = input.subjectIds ?? [];
+    const subjects = await this.catalog.findSubjects(subjectIds, null, undefined, semester.id);
+    if (subjects.length !== subjectIds.length) {
+      const found = new Set(subjects.map(({ id }) => id));
+      throw new BadRequestException(`Asignaturas que no se ofrecen en el semestre: ${subjectIds.filter((id) => !found.has(id)).join(', ')}`);
+    }
     const schedule = new Schedule({
       semesterId: semester.id,
+      ungrouped: subjects.map((subject) => ({ ...toOfferedSubject(subject), color: DEFAULT_GROUP_COLOR })),
       groups: details.map((detail) => ({ ...toOffered(detail), color: DEFAULT_GROUP_COLOR })),
       blocks: (input.blocks ?? []).map((block, index) =>
         personalBlock({ ...block, label: block.label?.trim() || `Bloque ${index + 1}` })),

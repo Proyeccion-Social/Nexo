@@ -53,7 +53,8 @@ Para cambiar el puerto de la API, define `PORT`. `web:dev` reenvía `/api` a `ht
 | Dirección | Vista |
 | --- | --- |
 | `/` | Inicio |
-| `/planificador` | Busca la oferta por nombre, código o SNIES, filtra por sede y plan, y arma el horario. Los grupos se cambian con un clic y se ve cómo quedarían antes de elegir. Los bloques personales se mueven arrastrándolos o con las flechas. |
+| `/planificador` y `/planificador/:id` | Busca la oferta por nombre, código o SNIES, la filtra y arma el horario. Una materia puede quedar sin grupo. Los grupos se cambian con un clic y se ve cómo quedarían antes de elegir. Los bloques personales se mueven arrastrándolos o con las flechas. Con cuenta, cada horario es una pestaña. La búsqueda y sus filtros van en la dirección, así que se puede compartir. |
+| `/planificador/comparar/:a/:b` | Dos horarios de la cuenta lado a lado, con lo que tienen distinto |
 | `/horarios` y `/horarios/:id` | Horarios guardados, con los de semestres anteriores en solo lectura |
 | `/guia`, `/terminos` | Guía de inscripción en el SGA, y términos y condiciones |
 | `/verificar`, `/recuperar`, `/restablecer` | Confirmar el correo o pedir otro enlace, recuperar la contraseña y definir una nueva |
@@ -152,7 +153,7 @@ En **Administrar → Planes** se eligen uno o varios CSV, uno por plan. El nombr
 - **Una celda vacía es «sin dato»: conserva lo que hubiera.** Por eso un CSV no puede borrar un dato.
 - **Lo dudoso no es un error: es un caso con una sugerencia ya marcada**, que se puede cambiar. Son casos los créditos distintos a los de Nexo, un código que solo cambia en los ceros a la izquierda, un nombre que no se parece, una asignatura que sale dos veces, prerrequisitos en círculo y las asignaturas del plan que el archivo ya no trae.
 - Los créditos son de la asignatura, no del plan: cambiarlos en un archivo los cambia en todos los planes que la tengan.
-- Los prerrequisitos solo informan: nunca impiden agregar una materia. Salen en `GET /api/v1/catalog/study-plans/:id/subjects`, en `prerequisites` (una lista vacía es «sin datos»). Mostrarlos en el planificador es parte de la feature 12.
+- Los prerrequisitos solo informan: nunca impiden agregar una materia. Salen en `GET /api/v1/catalog/study-plans/:id/subjects`, en `prerequisites` (una lista vacía es «sin datos»). Los de una sola materia, en `GET /api/v1/catalog/subjects/:id/prerequisites?studyPlanId=…`: el planificador los muestra al abrirla.
 
 Para dar el rol `ADMINISTRADOR`, define `ADMIN_EMAIL` con el correo institucional de una cuenta activa existente y ejecuta `pnpm run admin:promote` en un entorno de mantenimiento con acceso a `DATABASE_URL`. La operación actualiza solamente esa cuenta. El registro público nunca permite elegir el rol; las rutas protegidas consultan el rol vigente en la base incluso para tokens ya emitidos.
 
@@ -160,12 +161,13 @@ Para dar el rol `ADMINISTRADOR`, define `ADMIN_EMAIL` con el correo instituciona
 
 La especificación completa está en Swagger, en `http://localhost:3000/api`.
 
-**Rutas públicas:** `/ping`, `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `refresh`, `logout`, `verify`, `verification`, `password/forgot` y `password/reset`, todo `GET /api/v1/catalog/…`, `POST /api/v1/planner/validate` y `POST /api/v1/planner/options`. Las demás exigen `Authorization: Bearer <accessToken>` y una cuenta activa.
+**Rutas públicas:** `/ping`, `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `refresh`, `logout`, `verify`, `verification`, `password/forgot` y `password/reset`, todo `GET /api/v1/catalog/…` y `validate`, `options` y `selectable` en `POST /api/v1/planner/…`. Las demás exigen `Authorization: Bearer <accessToken>` y una cuenta activa.
 
 **Rutas con token:**
 
-- Horarios: `GET|POST /api/v1/schedules` y `GET|PATCH|DELETE /api/v1/schedules/:id`.
-- Grupos: `POST /api/v1/schedules/:id/groups`, `PATCH|DELETE /api/v1/schedules/:id/groups/:groupId`, `GET /api/v1/schedules/:id/subjects/:subjectId/groups` y `PUT /api/v1/schedules/:id/subjects/:subjectId/group`.
+- Horarios: `GET|POST /api/v1/schedules`, `GET|PATCH|DELETE /api/v1/schedules/:id`, `POST …/:id/duplicate`, y `PUT …/:id/contents`, que reemplaza las materias y los bloques de una vez (con ella se deshace).
+- Materias: `POST /api/v1/schedules/:id/subjects`, que la agrega sin grupo, y `PATCH|DELETE …/subjects/:subjectId`.
+- Grupos: `POST /api/v1/schedules/:id/groups`, `PATCH|DELETE …/groups/:groupId`, `GET …/subjects/:subjectId/groups`, y `PUT|DELETE …/subjects/:subjectId/group`, que lo elige o deja la materia sin grupo. `POST …/:id/selectable` cuenta cuántos grupos se pueden elegir de hasta 500 materias, sin guardar nada.
 - Bloques: `POST /api/v1/schedules/:id/blocks` y `PATCH|DELETE /api/v1/schedules/:id/blocks/:blockId`.
 - Cuenta: `GET|DELETE /api/v1/auth/me`, `GET|PUT /api/v1/me/study-plan`, `PUT /api/v1/me/approved-subjects` y `GET /api/v1/me/progress`.
 - Reportes: `POST /api/v1/reports`, `GET /api/v1/me/reports` y `GET /api/v1/me/reports/:id`.
@@ -179,22 +181,26 @@ La especificación completa está en Swagger, en `http://localhost:3000/api`.
 { "semester": { "code": "2026-1" }, "totals": { "subjects": 77, "groups": 623 }, "nextCursor": "…", "items": [] }
 ```
 
-`items` son las asignaturas con solo los grupos que cumplen; `totals` cuenta toda la búsqueda, no la página. Para seguir, se repite la URL añadiendo `cursor=<nextCursor>`; en la última página llega `null`. Un cursor de otros filtros o de otro semestre responde `400`.
+`items` son las asignaturas con solo los grupos que cumplen; `totals` cuenta toda la búsqueda, no la página. Para seguir, se repite la URL añadiendo `cursor=<nextCursor>`; en la última página llega `null`. Un cursor de otros filtros o de otro semestre responde `400`. Con un solo plan, `section` dice en qué parte va cada una: su semestre, `ELECTIVES` o `UNPLACED`.
 
 | Parámetro | Valor |
 | --- | --- |
 | `q` | Palabras sobre nombre, código interno o SNIES |
 | `semesterId` | Por defecto, el semestre activo |
 | `studyPlanId` | Uno o varios planes o carreras completas, hasta 300: `12,15`. Los `id` salen de `/catalog/study-plans`, donde la carrera completa es la que trae `number: null`. Agrega el tipo y el semestre. Con un solo plan ordena por su semestre, y con varios, por nombre |
-| `type` | `OBLIGATORIA`, `INTRINSECA`, `EXTRINSECA` o `PROPEDEUTICA`, en al menos uno de los planes pedidos; exige `studyPlanId` |
+| `type` | `OBLIGATORIA`, `INTRINSECA`, `EXTRINSECA` o `PROPEDEUTICA`, uno o varios, en al menos uno de los planes pedidos; exige `studyPlanId` |
+| `subjectId` | Solo entre estas asignaturas, hasta 100 |
 | `campusId` | Grupos con alguna sesión en una de estas sedes, hasta 100: `1,3` |
-| `faculty` | Facultad del proyecto que ofrece el grupo, tal como la da `/catalog/study-plans` |
+| `faculty` | Una o varias facultades del proyecto que ofrece el grupo, tal como las da `/catalog/study-plans`, hasta 30 |
 | `days` | Todas las sesiones en esos días, 1 = lunes: `2,4` |
 | `bands` | `MANANA` (6-12), `TARDE` (12-18), `NOCHE` (18-22): `MANANA,TARDE` |
 | `teacher` | Hasta 6 palabras del docente, en cualquier orden y sin importar tildes |
 | `group` | Código completo (`020-81`) o solo el número (`81`) |
 | `groupIds`, `blocks` | Horario de invitado a no cruzar: ids de grupo y bloques `día-inicio-fin` (`1-6-8,3-14-16`), hasta 30 de cada uno |
-| `scheduleId` | Horario guardado propio a no cruzar; exige token y no admite `groupIds` ni `blocks` |
+| `ungroupedIds` | Materias sin grupo de ese horario de invitado, hasta 30. No ocupan horas |
+| `scheduleId` | Horario guardado propio a no cruzar; exige token y no admite `groupIds`, `ungroupedIds` ni `blocks` |
+| `onlyCompatible` | Con un horario, `false` trae también los grupos que se cruzan con él |
+| `counts` | `true` agrega a cada asignatura cuántos de sus grupos se pueden elegir en ese horario, con todas las reglas; exige uno |
 | `limit` | De 1 a 50 (30 por defecto) |
 
 Los filtros de grupo se cumplen todos en un mismo grupo. La compatibilidad solo mira horas: un grupo que se muestra todavía puede rechazarse por créditos, por un cruce que el horario ya tenía o porque el semestre está cerrado.
@@ -226,9 +232,13 @@ El servidor las comprueba en cada cambio y responde `409` con un `code`:
 | Máximo 5 horarios por estudiante en el semestre activo | `SCHEDULE_LIMIT_REACHED` |
 | Máximo 21 créditos por horario | `CREDIT_LIMIT_EXCEEDED` |
 | Sin cruces entre grupos ni bloques personales | `SCHEDULE_CONFLICT` |
-| Un solo grupo por asignatura | `SUBJECT_ALREADY_IN_SCHEDULE` |
+| Cada asignatura, una sola vez, con grupo o sin él | `SUBJECT_ALREADY_IN_SCHEDULE` |
+| Máximo 30 materias por horario | `SUBJECT_LIMIT_REACHED` |
 | Los horarios de semestres cerrados son de solo lectura | `SEMESTER_CLOSED` |
 | El grupo debe pertenecer al semestre del horario | `GROUP_NOT_IN_SEMESTER` |
+| `PUT …/contents` lleva la `version` que se leyó: si otra ventana cambió el horario, no lo reemplaza | `SCHEDULE_CHANGED` |
+
+Una materia sin grupo no ocupa horas ni suma créditos. Cada horario trae en `credits` su estado (`NORMAL`, `NEAR` desde 18, `FULL` con 21 o `EXCEEDED`) y cuántas materias y créditos están sin grupo. Uno excedido, porque se registraron créditos después de armarlo, se puede seguir cambiando mientras no sume más.
 
 ### Cuentas
 
@@ -283,7 +293,7 @@ report({ subject, group });            // un grupo
 report({ subject, group, session });   // una sesión del grupo
 ```
 
-El formulario resuelve solo la falta de sesión y el correo sin verificar. Lo reportado debe ser del semestre activo. En `/_componentes` se puede probar con una clase real. Falta que el calendario y la lista de grupos lo llamen y muestren `openReport`: es parte de la feature 12.
+El formulario resuelve solo la falta de sesión y el correo sin verificar. Lo reportado debe ser del semestre activo. En `/_componentes` se puede probar con una clase real. En el planificador lo abren «¿Algo está mal?», en la tarjeta de cada grupo, y la ventana de cada clase.
 
 ## Cómo está organizado el código
 
@@ -360,6 +370,8 @@ Antes de marcar comprueba que existan las tablas representativas (`users` para `
 
 **Desde GitHub Actions.** [db-migrate.yml](.github/workflows/db-migrate.yml) aplica las migraciones pendientes a Neon al subir cambios de `migrations/*.sql` a `develop`, o a mano con *Run workflow*. Lee la conexión únicamente del secreto de repositorio `DATABASE_URL` (Settings → Secrets and variables → Actions, URL directa de Neon). Sin secreto, lo informa y termina sin aplicar nada. No se dispara con pull requests.
 
+**La `0005` se puede aplicar después de la `0006` a la `0008`.** Llegó más tarde y solo toca `schedules` y `schedule_groups`: permite materias sin grupo, guarda su orden y numera los cambios de cada horario. Las materias que ya había conservan su grupo y su puesto. La API de esta versión no funciona sin ella, y la de una versión anterior falla si un horario tiene una materia sin grupo: para volver atrás, primero se restaura la copia.
+
 ## Docker
 
 ### Todo Nexo
@@ -416,7 +428,7 @@ pnpm --filter nexo-web exec playwright install      # una vez: descarga los nave
 pnpm run web:test:browser                           # compila todo y prueba en Chromium, Firefox y WebKit
 ```
 
-`test:e2e` necesita además Python 3, sin paquetes. Ninguna necesita `DATABASE_URL` ni un servidor activo: las que tocan la base usan PGlite (PostgreSQL en memoria), con las migraciones reales y un catálogo de demostración. Las de navegador corren con la política de seguridad de contenido (CSP) de producción, que está en [web/vercel.json](web/vercel.json).
+`test:e2e` necesita además Python 3, sin paquetes. Ninguna necesita `DATABASE_URL` ni un servidor activo: las que tocan la base usan PGlite (PostgreSQL en memoria), con las migraciones reales y un catálogo de demostración. Las de navegador corren con la política de seguridad de contenido (CSP) de producción, que está en [web/vercel.json](web/vercel.json). También comprueban que abrir el planificador no descargue más de 200 KB comprimidos, sin contar la letra (R060). `motion.spec.mjs` mide tiempos y corre sola, al final.
 
 `pnpm run test:db` usa una base aislada llamada `nexo_integration_test` indicada en `DATABASE_URL`, con todas las migraciones aplicadas y el catálogo de prueba ([demo_catalog.sql](test/fixtures/demo_catalog.sql)) cargado. Además lanza dos `db:migrate` simultáneos contra una base temporal para comprobar que cada migración se aplica una sola vez, y carga los planes del repositorio en otra. Registra un usuario, comprueba el hash y el rol en PostgreSQL, inicia sesión y consulta la ruta protegida. También ejecuta peticiones concurrentes contra el planeador para comprobar en PostgreSQL real el límite de 5 horarios, el tope de 21 créditos y el rechazo de cruces. Elimina sus datos de prueba al terminar. También respalda y restaura bases temporales propias, así que necesita `pg_dump` y `psql` (en el `PATH` o en `PG_BIN`) y un usuario que pueda crear bases.
 

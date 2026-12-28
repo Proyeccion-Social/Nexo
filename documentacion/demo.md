@@ -17,7 +17,7 @@ Tarda alrededor de un minuto. Cuando diga «Demo de Nexo lista», abre `http://1
 ## Qué mostrar
 
 1. **Sin cuenta:** «Armar mi horario», buscar una materia, elegir un grupo y exportar la imagen.
-2. **Estudiante:** «Planificador» tiene un horario armado. En «Mis reportes» hay uno en cada estado, con su respuesta.
+2. **Estudiante:** «Planificador» tiene un horario armado: agrega una materia sin grupo, deshaz el cambio, duplica el horario y compáralo con «Comparar». En «Mis reportes» hay uno en cada estado, con su respuesta.
 3. **Administrador:** «Administrar → Reportes» para responder uno, y luego verlo con la otra cuenta. Usa otro navegador o una ventana privada para tener las dos abiertas.
 4. **Cuenta nueva:** crea una con cualquier correo `@udistrital.edu.co` inventado. El enlace de confirmación aparece en la terminal.
 

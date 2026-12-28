@@ -50,7 +50,7 @@ test('los colores de paletas anteriores tienen equivalente y los propios se cons
 
 test('una materia nueva toma un color que el horario no usa', () => {
   const colors = PALETTE.slice(0, 6).map((option) => option.color);
-  assert.equal(suggestedColor({ entries: [], blocks: [] }), colors[0]);
-  assert.equal(suggestedColor({ entries: [{ color: colors[0].toLowerCase() }], blocks: [{ color: colors[1] }] }), colors[2]);
-  assert.ok(colors.includes(suggestedColor({ entries: colors.map((value) => ({ color: value })), blocks: [] })));
+  assert.equal(suggestedColor({ entries: [], ungrouped: [], blocks: [] }), colors[0]);
+  assert.equal(suggestedColor({ entries: [{ color: colors[0].toLowerCase() }], ungrouped: [], blocks: [{ color: colors[1] }] }), colors[2]);
+  assert.ok(colors.includes(suggestedColor({ entries: colors.map((value) => ({ color: value })), ungrouped: [], blocks: [] })));
 });

@@ -17,15 +17,16 @@ if (!api || !databaseUrl) {
   process.exit(1);
 }
 
-async function request(path, headers = {}) {
+/** Con `body` la solicitud es un POST. */
+async function request(path, headers = {}, body) {
   const started = performance.now();
-  const response = await fetch(`${api}${path}`, { headers });
+  const response = await fetch(`${api}${path}`, body ? { method: 'POST', headers: { ...headers, 'content-type': 'application/json' }, body: JSON.stringify(body) } : { headers });
   const text = await response.text();
   const ms = performance.now() - started;
   if (response.status !== 200) throw new Error(`${response.status} en ${path}: ${text.slice(0, 200)}`);
   return { ms, body: JSON.parse(text) };
 }
-const search = (params, headers) => request(`/catalog/subjects?${new URLSearchParams(params)}`, headers);
+const search = (params, headers, post) => post ? request(post.path, headers, post.body) : request(`/catalog/subjects?${new URLSearchParams(params)}`, headers);
 
 async function databaseInfo() {
   const client = new pg.Client(clientOptions(databaseUrl));
@@ -57,7 +58,20 @@ async function sample() {
   return { plan, semester, tenPlans: list([plan, ...plans.filter((p) => p !== plan && p.number === null).slice(0, 9)]),
     everyPlan: list(plans.slice(0, 300)), threeCampuses: list(campuses.slice(0, 3)), everyCampus: list(campuses), campus: campuses.find((c) => c.name.includes('Calle 40')) ?? campuses[0],
     teacher: first.teacher.split(' ')[0], group: first.code.split('~')[0], faculty: first.project.faculty,
-    groupIds: [...new Set([first.id, other.id])].join(',') };
+    groupIds: [...new Set([first.id, other.id])].join(','), subjectIds: list(items),
+    faculties: [...new Set(plans.map(({ faculty }) => faculty))].slice(0, 5).join(','), candidateIds: await subjectIds(500) };
+}
+
+/** Las primeras materias de la oferta, hasta `limit`. */
+async function subjectIds(limit) {
+  const ids = [];
+  let cursor;
+  do {
+    const { items, nextCursor } = (await search({ limit: 50, ...(cursor ? { cursor } : {}) })).body;
+    ids.push(...items.map(({ id }) => id));
+    cursor = nextCursor;
+  } while (cursor && ids.length < limit);
+  return ids.slice(0, limit);
 }
 
 /** Cursor de la página pedida (o de la última que exista). */
@@ -95,6 +109,11 @@ async function cases() {
     'bloques de invitado': { blocks },
     'diez planes': { studyPlanId: s.tenPlans },
     'diez planes y tres sedes': { studyPlanId: s.tenPlans, campusId: s.threeCampuses },
+    'varios tipos': { studyPlanId: s.plan.id, type: 'OBLIGATORIA,INTRINSECA,EXTRINSECA' },
+    'varias facultades': { faculty: s.faculties },
+    'materias elegidas': { subjectId: s.subjectIds },
+    'cantidad de grupos': { counts: true, onlyCompatible: false, groupIds: s.groupIds, blocks, limit: 50 },
+    'cantidad y compatibles': { counts: true, studyPlanId: s.plan.id, groupIds: s.groupIds, blocks, limit: 50 },
     'todo marcado': { studyPlanId: s.everyPlan, campusId: s.everyCampus },
     'combinada': { studyPlanId: s.plan.id, campusId: s.campus.id, days: '1,2,3,4,5', bands: 'MANANA,TARDE',
       groupIds: s.groupIds, blocks },
@@ -106,8 +125,14 @@ async function cases() {
     all[name] = cursor ? { ...params, cursor } : params;
   }
   const list = Object.entries(all).map(([name, params]) => ({ name, params, headers: {} }));
+  const { candidateIds } = s;
+  list.push({ name: 'contar 500 materias', headers: {}, post: { path: '/planner/selectable',
+    body: { groupIds: s.groupIds.split(',').map(Number), blocks: [{ day: 1, startHour: 6, endHour: 8 }], candidateIds } } });
   if (token && scheduleId) {
-    list.push({ name: 'horario guardado', params: { scheduleId }, headers: { authorization: `Bearer ${token}` } });
+    const headers = { authorization: `Bearer ${token}` };
+    list.push({ name: 'horario guardado', params: { scheduleId }, headers },
+      { name: 'guardado con cantidades', params: { scheduleId, counts: true, onlyCompatible: false, limit: 50 }, headers },
+      { name: 'guardado, contar 500', headers, post: { path: `/schedules/${scheduleId}/selectable`, body: { candidateIds } } });
   }
   return list;
 }
@@ -122,13 +147,13 @@ console.log(`Por búsqueda: ${WARMUP} solicitudes de calentamiento y ${RUNS} med
 
 const measured = [];
 const searches = [];
-for (const { name, params, headers } of await cases()) {
+for (const { name, params, headers, post } of await cases()) {
   const times = [];
   let totals;
   for (let run = 0; run < WARMUP + RUNS; run += 1) {
-    const { ms, body } = await search(params, headers);
+    const { ms, body } = await search(params, headers, post);
     if (run >= WARMUP) times.push(ms);
-    totals = body.totals;
+    totals = body.totals ?? { subjects: body.length };
   }
   measured.push(...times);
   const own = sorted(times);

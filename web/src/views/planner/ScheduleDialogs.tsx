@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { createSchedule, deleteSchedule, renameSchedule } from '../../state/planner.ts';
+import { createSchedule, deleteSchedule, duplicateSchedule, renameSchedule } from '../../state/planner.ts';
 import { Button } from '../../ui/Button.tsx';
 import { Dialog } from '../../ui/Dialog.tsx';
 import { Field, FormError, Input, Textarea } from '../../ui/Field.tsx';
@@ -55,6 +55,27 @@ export function RenameDialog({ target, onClose }: { target: Target; onClose: () 
         </Field>
         <FormError message={error} />
         <Button type="submit" variant="primary" aria-disabled={sending}>Guardar</Button>
+      </form>
+    </Dialog>
+  );
+}
+
+/** Con un solo horario no hay con qué comparar: lo explica y ofrece duplicarlo (R180). */
+export function OnlyOneDialog({ target, onClose }: { target: Target; onClose: () => void }) {
+  const { submit, sending, error } = useSubmit(async () => {
+    await duplicateSchedule(target.id);
+    onClose();
+    toast('Horario duplicado. Lo que cambies aquí no cambia el original.');
+  });
+  return (
+    <Dialog title="Comparar horarios" onClose={onClose}>
+      <form className={styles.form} onSubmit={submit}>
+        <p className={styles.small}>Para comparar hacen falta dos horarios y tienes uno. Duplica «{target.name}», cambia la copia y compáralos.</p>
+        <FormError message={error} />
+        <div className={styles.buttons}>
+          <Button type="submit" variant="primary" aria-disabled={sending}>Duplicar este horario</Button>
+          <Button onClick={onClose}>Cancelar</Button>
+        </div>
       </form>
     </Dialog>
   );

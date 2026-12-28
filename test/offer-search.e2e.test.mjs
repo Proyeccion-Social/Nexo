@@ -110,6 +110,10 @@ test('R029: un cursor mal formado, de otros filtros o de otro semestre responde 
   for (const query of ['cursor=abc', `cursor=${nextCursor}&days=1`, `cursor=${nextCursor}&semesterId=${other}`]) {
     assert.equal((await api.get(`/catalog/subjects?${query}`)).status, 400, query);
   }
+  // Uno de la versión anterior seguiría en un lugar equivocado: antes un plan sin semestres se ordenaba distinto.
+  const [, ...rest] = JSON.parse(Buffer.from(nextCursor, 'base64url'));
+  const old = Buffer.from(JSON.stringify([2, ...rest])).toString('base64url');
+  assert.equal((await api.get(`/catalog/subjects?cursor=${old}`)).status, 400);
   // El tamaño de página no es un filtro.
   assert.equal((await api.get(`/catalog/subjects?cursor=${nextCursor}&limit=50`)).status, 200);
 });
@@ -158,6 +162,24 @@ test('R030 RF-2.4: el tipo es respecto del plan, sin dato no cumple ninguno y si
   assert.equal((await api.get('/catalog/subjects?type=INTRINSECA')).status, 400);
 });
 
+test('R030: con varios tipos o facultades basta con uno, y con materias elegidas solo salen esas', async () => {
+  const codes = async (query) => (await search(query)).items.map((i) => i.internalCode).sort();
+  const inPlan = `studyPlanId=${plan['020']}`;
+  assert.deepEqual(await codes(`${inPlan}&type=INTRINSECA,EXTRINSECA`), ['S02', 'S03']);
+  assert.deepEqual(await codes(`${inPlan}&type=PROPEDEUTICA,OBLIGATORIA`), ['S01', 'S06']);
+  const [engineering, technological] = ['Facultad de Ingeniería', 'Facultad Tecnológica'].map(encodeURIComponent);
+  const only = async (faculty) => found(`faculty=${faculty}`);
+  assert.deepEqual(await only(`${engineering},${technological}`), [...await only(engineering), ...await only(technological)].sort());
+  assert.ok((await only(engineering)).length > 0);
+  const [first, second] = await Promise.all(['S01', 'S02'].map((code) => id('SELECT id FROM subjects WHERE internal_code = $1', [code])));
+  assert.deepEqual(await codes(`subjectId=${first},${second}`), ['S01', 'S02']);
+  assert.deepEqual(await found(`subjectId=${first}&days=2,4`), ['S01:015-83', 'S01:020-82']);
+  assert.deepEqual(await codes('subjectId=999999'), []);
+  // El orden en que se escriben no cambia la búsqueda.
+  const { nextCursor } = await search(`${inPlan}&type=INTRINSECA,OBLIGATORIA&limit=1`);
+  assert.equal((await api.get(`/catalog/subjects?${inPlan}&type=OBLIGATORIA,INTRINSECA&limit=1&cursor=${nextCursor}`)).status, 200);
+});
+
 test('R030: los filtros de grupo se cumplen en un mismo grupo y solo se muestran los que cumplen', async () => {
   // Cálculo Uno tiene a Ana Ruiz y tiene clase el lunes, pero en grupos distintos.
   assert.deepEqual(await found('teacher=ruiz&days=1'), ['S03:020-1~abc123']);
@@ -176,6 +198,27 @@ test('R033 RF-2.6: con plan, por semestre, luego electivas y al final sin semest
   assert.deepEqual(items.map((i) => [i.name, i.level, i.electiveType]), [
     ['Cálculo Uno', 1, 'NINGUNA'], ['Bases', 2, 'NINGUNA'], ['Optativa', null, 'EXTRINSECA'], ['Redes', 5, 'INTRINSECA'],
     ['Sin Horario', null, null]]);
+});
+
+test('R177: cada materia dice su semestre, si es electiva o si no tiene semestre; sin un solo plan no dice nada', async () => {
+  const sections = async (query) => (await search(`limit=50&${query}`)).items.map((i) => i.section);
+  assert.deepEqual(await sections(`studyPlanId=${plan['020']}`), [1, 2, 'ELECTIVES', 'ELECTIVES', 'UNPLACED']);
+  assert.deepEqual(await sections(`studyPlanId=${plan['020']}&q=horario`), ['UNPLACED'], 'no depende de lo que se encuentre');
+  for (const query of ['', `studyPlanId=${plan['020']},${plan['015']}`, `studyPlanId=${plan['007']}`]) {
+    assert.deepEqual([...new Set(await sections(query))], [null], query);
+  }
+});
+
+test('R177: un plan sin semestres registrados sale por nombre, también con electivas, y sus páginas no repiten nada', async () => {
+  const planId = await id("INSERT INTO study_plans (code, name, faculty, number) VALUES ('020', 'Sistemas', 'Ingeniería', 500) RETURNING id");
+  await sql.query(`INSERT INTO plan_subjects (study_plan_id, subject_id, elective_type) SELECT $1, id, CASE internal_code WHEN 'S01' THEN 'NINGUNA' ELSE 'INTRINSECA' END
+    FROM subjects WHERE internal_code IN ('S01', 'S02', 'S06')`, [planId]);
+  try {
+    const items = (await walk(`studyPlanId=${planId}`, 1)).flatMap((page) => page.items);
+    assert.deepEqual(items.map((i) => [i.name, i.section]), [['Bases', null], ['Cálculo Uno', null], ['Redes', null]]);
+  } finally {
+    await sql.query('DELETE FROM study_plans WHERE id = $1', [planId]);
+  }
 });
 
 test('R033: sin semestres registrados en el plan, o sin plan, se ordena por nombre', async () => {
@@ -282,7 +325,7 @@ test('R165: la carrera completa suma sus planes, y un plan por su número trae s
 
 test('R030: parámetros inválidos responden 400 y un semestre inexistente 404', async () => {
   for (const query of ['days=8', 'days=1&days=2', 'bands=DIA', 'type=NINGUNA', 'blocks=1-9-9', 'blocks=1-10-8',
-    'groupIds=999999', 'teacher=', 'campusId=1&campusId=2', 'campusId=1,1', 'studyPlanId=1,a', 'studyPlanId=', 'otro=1']) {
+    'groupIds=999999', 'teacher=', 'campusId=1&campusId=2', 'campusId=1,1', 'studyPlanId=1,a', 'studyPlanId=', 'otro=1', 'counts=true', 'counts=1', 'subjectId=0', 'faculty=a,a']) {
     assert.equal((await api.get(`/catalog/subjects?${query}`)).status, 400, query);
   }
   assert.equal((await api.get('/catalog/subjects?semesterId=999999')).status, 404);

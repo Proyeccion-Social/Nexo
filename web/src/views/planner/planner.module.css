@@ -1,8 +1,7 @@
 /* Desde 1024 px: la columna y el calendario se reparten lo que queda de pantalla, y cada uno se desplaza por su cuenta. */
 .planner { flex: none; display: grid; grid-template-columns: 344px minmax(0, 1fr); height: var(--room); }
-/* El aviso va al pie de la columna, que se acorta mientras está (D189 de la feature 16). Toast.tsx dice cuánto mide. */
 .column {
-  position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding-bottom: var(--toast-room, 0);
+  position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0;
   border-right: 1px solid var(--line); background: var(--sunken);
 }
 .tabs { flex: 1; display: flex; flex-direction: column; min-height: 0; }
@@ -19,7 +18,7 @@
 .panel:focus-visible { outline-offset: -3px; }
 /* La que no se ve sigue ocupando su lugar: así conserva su desplazamiento. */
 .panel[data-state='inactive'] { visibility: hidden; }
-.form { bottom: var(--toast-room, 0); z-index: 3; background: var(--sunken); }
+.form { z-index: 3; background: var(--sunken); }
 .zone { padding: 12px 16px 20px; }
 .cards { display: flex; flex-direction: column; gap: 10px; }
 .cards:focus { outline: none; }
@@ -31,8 +30,38 @@
 .guest { flex-direction: column; align-items: flex-start; gap: 0; }
 .title h1 { max-width: 100%; overflow: hidden; font-size: var(--size-section); line-height: 24px; text-overflow: ellipsis; white-space: nowrap; }
 .title > button { flex: none; }
+/* Pestañas de los horarios. Si no caben, la tira se desplaza por dentro; los botones de al lado no se mueven. */
+.schedules { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.schedules button { flex: none; }
+.schedules > button { width: 32px; height: 40px; }
+/* La barra para desplazarla, donde el sistema la muestra, le quita alto a las pestañas y no a la fila. */
+.strip { position: relative; display: flex; height: 40px; min-width: 0; overflow: auto hidden; overscroll-behavior: contain; scrollbar-width: thin; }
+.schedule {
+  max-width: 200px; height: 100%; padding: 0 12px; border: 0; border-block: 2px solid transparent; border-radius: 0; background: none;
+  color: var(--text-muted); font-size: var(--size-text); font-weight: 500;
+}
+.schedule span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.schedule:hover { color: var(--text); }
+.schedule:focus-visible { outline-offset: -3px; }
+.schedule[data-state='active'] { border-bottom-color: var(--primary); color: var(--text); font-weight: 600; }
+.stage { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.stage:focus { outline: none; }
 .where { color: var(--text-muted); font-size: var(--size-tiny); line-height: 16px; }
 .tools { grid-row: 1; grid-column: -2; display: flex; align-items: center; gap: 8px; }
+/* Donde no caben son solo el icono: el nombre lo dice el cursor y lo lee un lector de pantalla. */
+@media (max-width: 1799px) {
+  .step { width: 40px; padding: 0; }
+  .step span { display: none; }
+}
+@media (min-width: 768px) and (max-width: 1279px) {
+  .export { width: 40px; padding: 0; }
+  .export span { display: none; }
+}
+/* Con texto, a las pestañas no les quedaría lugar ni para la abierta. */
+@media (max-width: 1439px) {
+  .compare { width: 40px; padding: 0; }
+  .compare span { display: none; }
+}
 .build[aria-expanded='true'] { border-color: var(--primary); background: var(--tint); }
 .muted { color: var(--text-muted); font-size: var(--size-text); line-height: 20px; }
 .notes { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 8px; }
@@ -42,7 +71,6 @@
   display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding: 20px;
   border: 1px dashed var(--border); border-radius: var(--radius); color: var(--text-soft); font-size: var(--size-text); line-height: 20px;
 }
-.findTop, .findBar { display: none; }
 
 @media (min-width: 1440px) {
   .planner { grid-template-columns: 408px minmax(0, 1fr); }
@@ -55,6 +83,7 @@
   .work { gap: 8px; padding: 10px 12px; }
   .head { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; }
   .tabList { padding-inline: 16px; }
+  .schedule { max-width: 160px; }
   .zone { padding-inline: 12px; }
 }
 @media (max-width: 1023px) {
@@ -67,14 +96,17 @@
   .where { font-size: var(--size-text); line-height: 20px; }
   /* Los créditos van debajo de los botones. */
   .head > :nth-child(2) { order: 1; flex-basis: 100%; margin-top: 6px; }
-  .below { padding: 20px 32px 32px; }
-  .findTop { display: inline-flex; }
+  .below { padding: 16px 32px 32px; }
+  .build svg { display: none; }
+  .step, .export { width: 44px; }
 }
 @media (max-width: 767px) {
   .work { padding: 16px 16px 0; }
-  .below { padding: 20px 16px; }
+  .below { padding: 16px 16px 20px; }
   .tools { width: 100%; }
-  .tools > * { flex: 1; }
-  .findTop { display: none; }
-  .findBar { position: fixed; inset: auto 0 0; z-index: 10; display: block; padding: 10px 16px; border-top: 1px solid var(--line); background: var(--background); }
+  .tools > * { flex: 1; padding: 0 8px; }
+  /* Sin sus iconos, los cuatro botones caben en una fila a 360 px. */
+  .export { width: auto; }
+  .export svg { display: none; }
+  .step { flex: none; }
 }

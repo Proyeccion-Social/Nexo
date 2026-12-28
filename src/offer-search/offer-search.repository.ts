@@ -1,8 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { campusStatus } from '../catalog/campus-status.js';
 import type { ElectiveType, SubjectInfo } from '../catalog/catalog.types.js';
+import { OPEN_REPORT, PROJECT_COLUMNS, PROJECT_JOIN, projectFrom } from '../catalog/group-columns.js';
 import { planMembers } from '../catalog/plan-members.js';
 import { SQL_EXECUTOR, type SqlExecutor } from '../database/sql-executor.js';
-import { campusStatus, type BusySlot } from './offer-search-rules.js';
+import type { BusySlot } from './offer-search-rules.js';
 import type { SearchGroupView } from './offer-search.types.js';
 import type { SearchPosition } from './search-cursor.js';
 
@@ -15,15 +17,17 @@ export interface OfferFilters {
   terms: string[];
   /** Planes o carreras: basta con estar en uno (R165). */
   studyPlanIds?: number[];
-  /** Lo cumple una materia que tenga ese tipo en al menos uno de los planes pedidos. */
-  electiveType?: ElectiveType;
+  /** Lo cumple una materia que tenga alguno de esos tipos en al menos uno de los planes pedidos. */
+  electiveTypes?: ElectiveType[];
+  subjectIds?: number[];
   /** Sedes: basta con una clase en cualquiera de ellas. */
   campusIds?: number[];
   days?: number[];
   ranges?: { a: number; b: number }[];
   teacherTerms: string[];
   group?: { full: boolean; value: string };
-  faculty?: string;
+  /** Facultad del proyecto que ofrece el grupo: basta con una. */
+  faculties?: string[];
   busy?: BusySlot[];
 }
 
@@ -63,7 +67,8 @@ export class OfferSearchRepository {
       const p = bind(term, 'text');
       subjectWhere.push(`(s.name_search LIKE ${p} OR lower(s.internal_code) LIKE ${p} OR lower(coalesce(s.snies_code, '')) LIKE ${p})`);
     }
-    if (filters.electiveType) subjectWhere.push(`${bind(filters.electiveType, 'text')} = ANY(m.types)`);
+    if (filters.electiveTypes) subjectWhere.push(`m.types::text[] && ${bind(filters.electiveTypes, 'text[]')}`);
+    if (filters.subjectIds) groupWhere.push(`g.subject_id = ANY(${bind(filters.subjectIds, 'bigint[]')})`);
     if (filters.campusIds) {
       groupWhere.push(`EXISTS (SELECT 1 FROM course_sessions x WHERE x.group_id = g.id
         AND x.campus_id = ANY(${bind(filters.campusIds, 'bigint[]')}))`);
@@ -87,8 +92,8 @@ export class OfferSearchRepository {
       const code = "split_part(g.code, '~', 1)";
       groupWhere.push(`${filters.group.full ? code : `split_part(${code}, '-', 2)`} = ${bind(filters.group.value, 'text')}`);
     }
-    if (filters.faculty !== undefined) {
-      groupWhere.push(`g.project_code IN (SELECT code FROM study_plans WHERE faculty = ${bind(filters.faculty, 'text')})`);
+    if (filters.faculties) {
+      groupWhere.push(`g.project_code IN (SELECT code FROM study_plans WHERE faculty = ANY(${bind(filters.faculties, 'text[]')}))`);
     }
     if (filters.busy && filters.busy.length > 0) {
       // La misma regla de TimeSlot.overlaps: intervalos semiabiertos del mismo día (D060).
@@ -103,15 +108,17 @@ export class OfferSearchRepository {
           ${bind(after.code, 'text')} COLLATE "C")`
       : '';
     const order = 'rank, sort_name, sort_code';
-    const rows = await this.sql.query<Row>(`WITH ${plans ? `${planMembers(plans)},` : ''} hits AS MATERIALIZED (
+    // Un plan sin ningún semestre registrado no se puede separar por semestres: sale por nombre, como si no hubiera plan.
+    const placed = plans && `${planMembers(plans)}, placed AS (SELECT bool_or(position BETWEEN 1 AND 99) AS by_level FROM members),`;
+    const rows = await this.sql.query<Row>(`WITH ${placed ?? ''} hits AS MATERIALIZED (
         SELECT s.id AS subject_id, s.internal_code, s.snies_code, s.name, s.credits,
-          ${plans ? 'm.elective_type, m.level, m.position' : "CASE WHEN s.common_elective THEN 'EXTRINSECA' END AS elective_type, NULL::int AS level, 0"} AS rank,
+          ${plans ? 'm.elective_type, m.level, CASE WHEN placed.by_level THEN m.position ELSE 0 END' : "CASE WHEN s.common_elective THEN 'EXTRINSECA' END AS elective_type, NULL::int AS level, 0"} AS rank,
           s.name_search COLLATE "C" AS sort_name, s.internal_code COLLATE "C" AS sort_code,
           array_agg(g.id) AS group_ids
         FROM course_groups g JOIN subjects s ON s.id = g.subject_id
-        ${plans ? 'JOIN members m ON m.subject_id = s.id' : ''}
+        ${plans ? 'JOIN members m ON m.subject_id = s.id CROSS JOIN placed' : ''}
         WHERE ${[...groupWhere, ...subjectWhere].join(' AND ')}
-        GROUP BY s.id${plans ? ', m.elective_type, m.level, m.position' : ''}),
+        GROUP BY s.id${plans ? ', m.elective_type, m.level, m.position, placed.by_level' : ''}),
       totals AS (SELECT count(*)::int AS total_subjects, coalesce(sum(cardinality(group_ids)), 0)::int AS total_groups FROM hits),
       page AS (SELECT * FROM hits ${seek} ORDER BY ${order} LIMIT ${bind(limit + 1, 'int')})
       SELECT t.total_subjects, t.total_groups, p.* FROM totals t LEFT JOIN page p ON TRUE ORDER BY ${order}`, params);
@@ -138,13 +145,11 @@ export class OfferSearchRepository {
   private async groups(ids: number[], campusIds: number[] | undefined): Promise<Map<number, SearchGroupView[]>> {
     const bySubject = new Map<number, SearchGroupView[]>();
     if (ids.length === 0) return bySubject;
-    const rows = await this.sql.query<Row>(`SELECT g.id, g.code, g.teacher, g.semester_id, g.subject_id, g.project_code,
-        pr.name AS project_name, pr.faculty AS project_faculty,
+    const rows = await this.sql.query<Row>(`SELECT g.id, g.code, g.teacher, g.semester_id, g.subject_id, ${PROJECT_COLUMNS},
         cs.day, cs.start_hour, cs.end_hour, cs.room, c.id AS campus_id, c.name AS campus_name,
-        g.id = ANY(ARRAY(SELECT r.group_id FROM reports r WHERE r.group_id = ANY($1::bigint[])
-          AND r.type IN ('ERROR_HORARIO', 'CAMBIO_SALON') AND r.status IN ('PENDIENTE', 'EN_REVISION'))) AS open_report
+        ${OPEN_REPORT} AS open_report
       FROM course_groups g
-      LEFT JOIN study_plans pr ON pr.code = g.project_code AND pr.number IS NULL
+      ${PROJECT_JOIN}
       LEFT JOIN course_sessions cs ON cs.group_id = g.id
       LEFT JOIN campuses c ON c.id = cs.campus_id
       WHERE g.id = ANY($1::bigint[])
@@ -156,8 +161,7 @@ export class OfferSearchRepository {
       if (!group) {
         group = {
           id, code: String(row.code), teacher: String(row.teacher), semesterId: Number(row.semester_id),
-          project: row.project_name === null ? null
-            : { code: String(row.project_code), name: String(row.project_name), faculty: String(row.project_faculty) },
+          project: projectFrom(row),
           sessions: [], openReport: row.open_report === true,
         };
         byId.set(id, group);

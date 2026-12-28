@@ -1,15 +1,21 @@
-import { memo, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { Entry, Schedule, SlotTime } from '../../api/types.ts';
+import { Fragment, memo, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { PAGE_SIZE } from '../../api/client.ts';
+import type { Schedule, SlotTime } from '../../api/types.ts';
+import { filterCount, sectionTitle } from '../../format/search.ts';
+import { scheduleSubjects, type ScheduleSubject } from '../../format/subjects.ts';
 import { plural } from '../../format/text.ts';
 import { scheduleSlots } from '../../format/week.ts';
 import { useOffer, useSearch } from '../../state/context.ts';
-import { clearFilters, runSearch } from '../../state/search.ts';
+import { clearFilters, filtersGroups, runSearch } from '../../state/search.ts';
 import { Button, TextButton } from '../../ui/Button.tsx';
 import { classes } from '../../ui/classes.ts';
 import { Moving } from '../../ui/Moving.tsx';
 import { useLate } from '../../ui/useLate.ts';
+import { CareerQuestion } from './CareerQuestion.tsx';
+import { FilterTags, type OpenList } from './Filters.tsx';
+import { MoreResults } from './MoreResults.tsx';
 import styles from './search.module.css';
-import { FilterTags, SearchBar, type OpenList } from './SearchBar.tsx';
+import { SearchBar } from './SearchBar.tsx';
 import { FoundCard } from './SubjectCard.tsx';
 import { WAITING, type Options } from './useGroupOptions.ts';
 
@@ -31,20 +37,27 @@ interface SearchPaneProps {
  */
 export const SearchPane = memo(function SearchPane({ schedule, open, options, called }: SearchPaneProps) {
   const { semester } = useOffer();
-  const { campusIds, studyPlanIds, status, results, searched, total } = useSearch();
+  const search = useSearch();
+  const { status, results, round, searched, total, groups, droppedTypes } = search;
   const input = useRef<HTMLInputElement>(null);
   useLayoutEffect(() => { if (called) input.current!.focus({ preventScroll: true }); }, [called]);
   const [filters, setFilters] = useState(false);
   const [list, setList] = useState<OpenList>(null);
   const searching = useLate(status === 'loading');
-  const filtered = campusIds.length + studyPlanIds.length > 0;
-  const entries = useMemo(() => new Map<number, Entry>(schedule?.entries.map((entry) => [entry.subject.id, entry])), [schedule]);
+  const filtered = filterCount(search) > 0;
+  const folding = filtersGroups(search);
+  const empty = !schedule || schedule.entries.length + schedule.ungrouped.length + schedule.blocks.length === 0;
+  const mine = useMemo(() => new Map<number, ScheduleSubject>(schedule && scheduleSubjects(schedule).map((item) => [item.subject.id, item])), [schedule]);
   // Lo que ocupa el horario sin cada materia abierta, para señalar qué clases de sus grupos se cruzan.
   const taken = useMemo(() => new Map(open.map((id) => [id, schedule
     ? scheduleSlots({ entries: schedule.entries.filter(({ subject }) => subject.id !== id), blocks: schedule.blocks }) : NOTHING])), [open, schedule]);
   const none = status === 'ready' && results.length === 0;
-  const found = `${plural(total, 'materia')} en la oferta ${semester?.code ?? ''}${total > results.length ? `. Se muestran ${results.length}.` : ''}`;
+  // Al cargar más, lo que cambia aquí es lo que anuncia un lector de pantalla.
+  const seen = total > results.length ? ` Se muestran ${results.length}.` : total > PAGE_SIZE ? ' Se muestran todas.' : '';
+  const found = `${plural(total, 'materia')} en la oferta ${semester?.code ?? ''}, con ${plural(groups, 'grupo')}.${seen}`;
   return (
+    <>
+    <CareerQuestion onDone={() => input.current!.focus({ preventScroll: true })} />
     <Moving className={styles.search}>
       <SearchBar input={input} open={filters} onOpen={(next) => { setFilters(next); setList(null); }} list={list} onList={setList} />
       <div className={styles.summary} data-motion="box">
@@ -52,6 +65,7 @@ export const SearchPane = memo(function SearchPane({ schedule, open, options, ca
           {searching ? 'Buscando…' : none ? 'Ninguna materia coincide.' : results.length > 0 && found}
         </p>
         <FilterTags onRemoved={() => input.current!.focus({ preventScroll: true })} />
+        <p role="status" className={styles.dropped}>{droppedTypes && 'También se quitó el tipo de materia: depende del plan de estudios.'}</p>
       </div>
       {status === 'failed' && (
         <p className={styles.empty} role="alert" data-motion="card">No se pudo buscar. <TextButton onClick={() => { void runSearch(); }}>Reintentar</TextButton></p>
@@ -65,14 +79,20 @@ export const SearchPane = memo(function SearchPane({ schedule, open, options, ca
         </div>
       )}
       {!schedule && <p className={styles.muted} data-motion="box">Crea un horario para poder agregar materias.</p>}
-      {results.map((subject) => {
+      {results.map((subject, index) => {
         const opened = open.includes(subject.id);
+        const { section } = subject;
         return (
-          <FoundCard key={subject.id} subject={subject} entry={entries.get(subject.id) ?? null} query={searched} open={opened} idle={!schedule}
-            options={(opened && options.get(subject.id)) || WAITING} taken={taken.get(subject.id) ?? NOTHING} />
+          <Fragment key={subject.id}>
+            {section !== null && section !== results[index - 1]?.section && <h3 className={styles.section} data-motion="box">{sectionTitle(section)}</h3>}
+            <FoundCard subject={subject} mine={mine.get(subject.id) ?? null} query={searched} open={opened} idle={!schedule} empty={empty}
+              round={round} folding={folding} options={(opened && options.get(subject.id)) || WAITING} taken={taken.get(subject.id) ?? NOTHING} />
+          </Fragment>
         );
       })}
+      <MoreResults />
       <p className={styles.muted} data-motion="box">Nexo no valida prerrequisitos. Revísalos en tu plan de estudios oficial.</p>
     </Moving>
+    </>
   );
 });

@@ -4,6 +4,14 @@ import { scheduleName } from './schedule.js';
 /** Horarios que un estudiante puede tener en un mismo semestre (HOR-08). */
 export const MAX_SCHEDULES = 5;
 
+const MAX_NAME = 60;
+
+/** Nombre de la copia de un horario, recortado a lo que admite un nombre (R171). */
+export function copyName(name: string): string {
+  // Por caracteres completos: cortar un emoji por la mitad dejaría un texto que la base rechaza.
+  return [...`Copia de ${name}`].slice(0, MAX_NAME).join('').trimEnd();
+}
+
 /** Horario vacío que aún no se guarda. */
 export interface NewSchedule {
   semesterId: number;

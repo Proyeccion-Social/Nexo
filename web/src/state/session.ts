@@ -1,5 +1,6 @@
 import { api, renew, sessionExpired, token } from '../api/client.ts';
 import type { User } from '../api/types.ts';
+import { forgetAccountHistory } from './history.ts';
 import { createStore } from './store.ts';
 
 /** `ready` es falso mientras se comprueba una sesión guardada. */
@@ -59,9 +60,10 @@ export async function deleteAccount(password: string): Promise<void> {
   endSession();
 }
 
-/** La sesión dejó de valer: solo se actualiza la vista. */
+/** La sesión dejó de valer: se actualiza la vista y se olvida lo que se podía deshacer en la cuenta. */
 export function endSession(): void {
   session.set({ user: null });
+  forgetAccountHistory();
 }
 
 /** Cierra la sesión aquí y en el servidor. */

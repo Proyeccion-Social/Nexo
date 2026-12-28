@@ -6,7 +6,8 @@ import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 import { campusFor } from '../dist/offer/offer-normalize.js';
 import { OfferSearchQuery } from '../dist/offer-search/offer-search.dto.js';
-import { bandRanges, busySlots, campusStatus, groupTerm, parseBlock } from '../dist/offer-search/offer-search-rules.js';
+import { campusStatus } from '../dist/catalog/campus-status.js';
+import { bandRanges, busySlots, groupTerm, parseBlock, sectionOf } from '../dist/offer-search/offer-search-rules.js';
 import { decodeCursor, encodeCursor, fingerprint } from '../dist/offer-search/search-cursor.js';
 
 const errors = (query) => validateSync(plainToInstance(OfferSearchQuery, query),
@@ -41,6 +42,10 @@ test('R034: la carga distingue Macarena A de B y no adivina un «MACARENA» sin 
   assert.equal(campusFor('MACARENA AULA 3'), null);
 });
 
+test('R177: cada lugar del plan es un semestre, las electivas o las que no tienen semestre', () => {
+  assert.deepEqual([0, 1, 10, 100, 200, 300].map(sectionOf), [null, 1, 10, 'ELECTIVES', 'UNPLACED', 'UNPLACED']);
+});
+
 test('R029: el cursor se lee con los mismos filtros y se rechaza con otros o mal formado', () => {
   const filters = fingerprint({ semesterId: 1, terms: ['%a%'], days: undefined });
   assert.equal(filters, fingerprint({ terms: ['%a%'], semesterId: 1 }));
@@ -51,9 +56,9 @@ test('R029: el cursor se lee con los mismos filtros y se rechaza con otros o mal
     assert.equal(decodeCursor(cursor, other), null);
   }
   const forged = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
-  for (const bad of ['', '%%%', 'abc', 'x'.repeat(1025), forged({}), forged([1, filters, 0, 'a', 'b']),
-    forged([2, filters, -1, 'a', 'b']), forged([2, filters, 301, 'a', 'b']), forged([2, filters, 0.5, 'a', 'b']), forged([2, filters, 0, 1, 'b']),
-    forged([2, filters, 0, 'a\0', 'b'])]) {
+  for (const bad of ['', '%%%', 'abc', 'x'.repeat(1025), forged({}), forged([2, filters, 0, 'a', 'b']),
+    forged([3, filters, -1, 'a', 'b']), forged([3, filters, 301, 'a', 'b']), forged([3, filters, 0.5, 'a', 'b']), forged([3, filters, 0, 1, 'b']),
+    forged([3, filters, 0, 'a\0', 'b'])]) {
     assert.equal(decodeCursor(bad, filters), null, bad.slice(0, 30));
   }
 });
@@ -63,10 +68,12 @@ test('R030: las listas con valores inválidos, repetidos o vacíos se rechazan',
   const list = (length) => Array.from({ length }, (_, index) => index + 1).join(',');
   assert.deepEqual(errors({ campusId: list(100), studyPlanId: list(300), type: 'PROPEDEUTICA' }), []);
   assert.deepEqual(errors({ campusId: '3', studyPlanId: '7,2' }), []);
+  assert.deepEqual(errors({ type: 'INTRINSECA,OBLIGATORIA', faculty: 'Facultad de Ingeniería,Facultad Tecnológica', subjectId: list(100), ungroupedIds: list(30), counts: 'true', onlyCompatible: 'false' }), []);
   const invalid = {
     days: ['8', '1,1', '', '1,', ['1', '2']], bands: ['noche', 'MANANA,MANANA', ''], groupIds: ['0', 'a', '1,1', ''],
     blocks: ['8-6-8', '1-6', '1-6-25', '1-6-8,1-6-8', ''], teacher: ['', '   ', 'a b c d e f g'],
-    group: ['', '81%', 'a'.repeat(21)], faculty: ['  '], type: ['NINGUNA'], cursor: [''], scheduleId: ['0', 'x'],
+    group: ['', '81%', 'a'.repeat(21)], faculty: ['', '  ', 'a,', 'a,a', 'a'.repeat(121), ['a', 'b']], type: ['', 'NINGUNA', 'INTRINSECA,x', 'INTRINSECA,INTRINSECA'],
+    subjectId: ['', '0', '1,1', list(101)], ungroupedIds: ['', '1,1', list(31)], counts: ['', '1', 'si', ['true', 'true']], onlyCompatible: ['0', 'TRUE'], cursor: [''], scheduleId: ['0', 'x'],
     campusId: ['', '0', 'a', '1,', '1,1', '1,x', '1.5', ['1', '2'], list(101)], studyPlanId: ['', '0', '1,1', ['1', '2'], list(301)],
   };
   for (const [property, values] of Object.entries(invalid)) {

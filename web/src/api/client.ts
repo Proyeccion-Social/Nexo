@@ -1,6 +1,6 @@
 import type {
-  AdminReport, AdminReportDetail, AdminSemester, Campus, Conflict, CreditItem, GroupOption, ImportJob, NewBlock,
-  NewReport, OfferedSubject, Page, PlansImported, PlansPreview, Report, ReportStatus, ReportType, Schedule, ScheduleSummary, Semester, SlotTime,
+  AdminReport, AdminReportDetail, AdminSemester, Campus, Conflict, Contents, CreditItem, GroupCount, GroupOption, ImportJob, NewBlock,
+  NewReport, OfferedSubject, Page, PlanPrerequisites, PlansImported, PlansPreview, Report, ReportStatus, ReportType, Schedule, ScheduleSummary, Semester, SlotTime,
   StudyPlan, User, Validation,
 } from './types.ts';
 
@@ -151,27 +151,78 @@ async function request<T>(method: string, path: string, body?: unknown, keepaliv
   return answer.data as T;
 }
 
-/** Filtros de la búsqueda; una lista vacía es «sin filtrar». Dentro de una lista basta con cumplir una opción. */
+export type Band = 'MANANA' | 'TARDE' | 'NOCHE';
+/** OBLIGATORIA es la que en las materias llega como NINGUNA. */
+export type SearchType = 'OBLIGATORIA' | 'INTRINSECA' | 'EXTRINSECA' | 'PROPEDEUTICA';
+
+/** Filtros de la búsqueda; una lista o un texto vacíos es «sin filtrar». Dentro de una lista basta con cumplir una opción. */
 export interface Search {
   q: string;
   campusIds: number[];
   studyPlanIds: number[];
+  /** Solo grupos que no se cruzan con el horario. */
+  fits: boolean;
+  /** Todas las clases del grupo son en estos días, y en estas franjas. */
+  days: number[];
+  bands: Band[];
+  /** Solo valen con un plan elegido. */
+  types: SearchType[];
+  teacher: string;
+  /** Código completo, «020-81», o solo su número. */
+  group: string;
+  faculties: string[];
 }
-/** Primera página de resultados y cuántos hay en total. */
+/** Una página de resultados y cuántos hay en total. */
 export interface Found {
   items: OfferedSubject[];
   totals: { subjects: number; groups: number };
+  /** Lo que hay que enviar para la página siguiente; null si esta es la última. */
+  nextCursor: string | null;
 }
+/** Horario con el que se compara la oferta: el id de uno guardado, o el contenido del de un invitado. */
+export type Compared = number | GuestPlan;
 
 /** Bloques de un invitado como los espera la API: sin id ni color. */
 export type GuestSlots = (SlotTime & { label: string })[];
+/** Horario de un invitado como lo espera la API, que no guarda nada. */
+export interface GuestPlan {
+  groupIds: number[];
+  /** Materias sin grupo. */
+  subjectIds: number[];
+  blocks: GuestSlots;
+}
 
-function searchQuery({ q, campusIds, studyPlanIds }: Search): string {
-  // Se muestra solo la primera página; pedir las siguientes con su cursor queda para la feature 12.
-  const query = new URLSearchParams({ limit: '30' });
-  if (q.trim()) query.set('q', q.trim());
-  if (campusIds.length) query.set('campusId', campusIds.join());
-  if (studyPlanIds.length) query.set('studyPlanId', studyPlanIds.join());
+/** Materias que trae cada página de la búsqueda. */
+export const PAGE_SIZE = 30;
+/** La API lee hasta seis palabras del docente y rechaza más: las demás no se envían. */
+const MAX_WORDS = 6;
+
+interface SearchOptions {
+  /** Con él, cada materia dice cuántos de sus grupos se pueden elegir. */
+  compared?: Compared | null;
+  /** De la página anterior. */
+  cursor?: string | null;
+  limit?: number;
+  /** Busca solo entre esas materias. */
+  subjectIds?: number[];
+}
+
+/** Los filtros que están puestos, y con qué horario se comparan. */
+function searchQuery(search: Partial<Search>, { compared = null, cursor = null, limit = PAGE_SIZE, subjectIds = [] }: SearchOptions): string {
+  const { q = '', campusIds = [], studyPlanIds = [], fits = false, days = [], bands = [], types = [], teacher = '', group = '', faculties = [] } = search;
+  const plan = typeof compared === 'object' ? compared : null;
+  // Un horario de invitado sin nada no se puede enviar, y tampoco descartaría ningún grupo.
+  const comparing = plan ? plan.groupIds.length + plan.subjectIds.length + plan.blocks.length > 0 : compared !== null;
+  const given = {
+    limit, q: q.trim(), campusId: campusIds, studyPlanId: studyPlanIds, days, bands, type: types, group, faculty: faculties, subjectId: subjectIds,
+    teacher: teacher.trim().split(/\s+/).slice(0, MAX_WORDS).join(' '), cursor,
+    scheduleId: typeof compared === 'number' ? compared : null,
+    groupIds: plan?.groupIds, ungroupedIds: plan?.subjectIds,
+    blocks: plan?.blocks.map(({ day, startHour, endHour }) => `${day}-${startHour}-${endHour}`),
+    ...(comparing && { counts: true, onlyCompatible: fits }),
+  };
+  const query = new URLSearchParams();
+  for (const [name, value] of Object.entries(given)) if (value !== null && String(value ?? '')) query.set(name, String(value));
   return query.toString();
 }
 
@@ -225,16 +276,24 @@ export const api = {
     request<null>('POST', '/auth/password/reset', { token: link, password }),
   deleteAccount: (password: string) => request<null>('DELETE', '/auth/me', { password }),
   myStudyPlan: () => request<{ studyPlan: StudyPlan | null }>('GET', '/me/study-plan'),
+  /** Quita las materias aprobadas que no sean de ese plan. */
+  chooseStudyPlan: (studyPlanId: number) => request<unknown>('PUT', '/me/study-plan', { studyPlanId }),
 
   semesters: () => request<Semester[]>('GET', '/catalog/semesters'),
   campuses: () => request<Campus[]>('GET', '/catalog/campuses'),
   studyPlans: () => request<StudyPlan[]>('GET', '/catalog/study-plans'),
-  searchSubjects: (search: Search) => request<Found>('GET', `/catalog/subjects?${searchQuery(search)}`),
+  searchSubjects: (search: Partial<Search>, options: SearchOptions = {}) => request<Found>('GET', `/catalog/subjects?${searchQuery(search, options)}`),
+  /** Uno por cada plan que tenga prerrequisitos registrados para la materia. */
+  prerequisites: (subjectId: number, studyPlanIds: number[]) =>
+    request<PlanPrerequisites[]>('GET', `/catalog/subjects/${subjectId}/prerequisites?${new URLSearchParams({ studyPlanId: studyPlanIds.join() })}`),
 
-  validate: (groupIds: number[], blocks: GuestSlots) =>
-    request<Validation>('POST', '/planner/validate', { groupIds, blocks }),
-  guestOptions: (subjectId: number, groupIds: number[], blocks: GuestSlots) =>
-    request<GroupOption[]>('POST', '/planner/options', { subjectId, groupIds, blocks }),
+  validate: (plan: GuestPlan) => request<Validation>('POST', '/planner/validate', plan),
+  guestOptions: (subjectId: number, plan: GuestPlan, campusIds: number[] = []) =>
+    request<GroupOption[]>('POST', '/planner/options', { subjectId, ...plan, ...(campusIds.length && { campusIds }) }),
+  /** Cuántos grupos de cada materia se pueden elegir, en el orden pedido. Hasta 500 materias. */
+  selectable: (compared: Compared, candidateIds: number[]) => (typeof compared === 'number'
+    ? request<(GroupCount & { subjectId: number })[]>('POST', `/schedules/${compared}/selectable`, { candidateIds })
+    : request<(GroupCount & { subjectId: number })[]>('POST', '/planner/selectable', { ...compared, candidateIds })),
 
   schedules: () => request<ScheduleSummary[]>('GET', '/schedules'),
   schedule: (id: number) => request<Schedule>('GET', `/schedules/${id}`),
@@ -243,19 +302,25 @@ export const api = {
   updateSchedule: (id: number, changes: { name?: string; notes?: string }) =>
     request<Schedule>('PATCH', `/schedules/${id}`, changes),
   deleteSchedule: (id: number) => request<null>('DELETE', `/schedules/${id}`),
-  options: (id: number, subjectId: number) =>
-    request<GroupOption[]>('GET', `/schedules/${id}/subjects/${subjectId}/groups`),
+  duplicateSchedule: (id: number) => request<Schedule>('POST', `/schedules/${id}/duplicate`),
+  /** Se guarda completo o no se guarda nada. */
+  replaceContents: (id: number, contents: Contents) => request<Schedule>('PUT', `/schedules/${id}/contents`, contents),
+  options: (id: number, subjectId: number, campusIds: number[] = []) =>
+    request<GroupOption[]>('GET', `/schedules/${id}/subjects/${subjectId}/groups${campusIds.length ? `?campusId=${campusIds.join()}` : ''}`),
+  /** Agrega una materia sin grupo. */
+  addSubject: (id: number, subjectId: number, color: string) => request<Schedule>('POST', `/schedules/${id}/subjects`, { subjectId, color }),
+  recolorSubject: (id: number, subjectId: number, color: string) =>
+    request<Schedule>('PATCH', `/schedules/${id}/subjects/${subjectId}`, { color }),
+  removeSubject: (id: number, subjectId: number) => request<Schedule>('DELETE', `/schedules/${id}/subjects/${subjectId}`),
+  /** Cambia el grupo de una materia del horario, o le elige uno si no tenía. */
   changeGroup: (id: number, subjectId: number, groupId: number) =>
     request<Schedule>('PUT', `/schedules/${id}/subjects/${subjectId}/group`, { groupId }),
+  /** Deja la materia en el horario, sin grupo. */
+  releaseGroup: (id: number, subjectId: number) => request<Schedule>('DELETE', `/schedules/${id}/subjects/${subjectId}/group`),
   addGroup: (id: number, groupId: number, color: string) =>
     request<Schedule>('POST', `/schedules/${id}/groups`, { groupId, color }),
-  recolorGroup: (id: number, groupId: number, color: string) =>
-    request<Schedule>('PATCH', `/schedules/${id}/groups/${groupId}`, { color }),
-  removeGroup: (id: number, groupId: number) => request<Schedule>('DELETE', `/schedules/${id}/groups/${groupId}`),
-  addBlock: (id: number, block: NewBlock) => request<Schedule>('POST', `/schedules/${id}/blocks`, block),
   updateBlock: (id: number, blockId: number, changes: Partial<NewBlock>) =>
     request<Schedule>('PATCH', `/schedules/${id}/blocks/${blockId}`, changes),
-  removeBlock: (id: number, blockId: number) => request<Schedule>('DELETE', `/schedules/${id}/blocks/${blockId}`),
 
   sendReport: (report: NewReport) => request<Report>('POST', '/reports', report),
   myReports: (cursor: number | null) => request<Page<Report>>('GET', `/me/reports${pageQuery(cursor)}`),

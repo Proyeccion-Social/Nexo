@@ -1,0 +1,21 @@
+.part, .place { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.part { gap: 6px; }
+.teacher, .campus { display: flex; align-items: flex-start; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
+.teacher { font-weight: 500; }
+.teacher svg, .campus svg { margin-top: 1px; color: var(--text-muted); }
+.class { display: grid; grid-template-columns: 34px 88px minmax(0, 1fr); gap: 0 8px; align-items: center; min-height: 24px; font-variant-numeric: tabular-nums; }
+.class b { font-weight: 600; }
+.day {
+  display: grid; place-items: center; width: 34px; height: 22px; border: 1px solid transparent; border-radius: var(--radius-small);
+  background: var(--tint-strong); color: light-dark(var(--link), var(--text)); font-size: var(--size-tiny); font-weight: 600;
+}
+/* Clases en una sede distinta de las buscadas: una raya al lado, además del texto. */
+.other { padding-left: 8px; border-left: 3px solid var(--notice); }
+.crossed { color: var(--danger); }
+.crossed .day { border-color: var(--danger); background: none; color: var(--danger); }
+/* Con estas medidas cabe entera «ADMINISTRATIVO» también en la columna de 320 px. */
+@media (min-width: 1024px) {
+  .class { grid-template-columns: 30px 80px minmax(0, 1fr); min-height: 22px; }
+  .day { width: 30px; height: 20px; }
+}
+@media (max-width: 767px) { .class { grid-template-columns: 34px 94px minmax(0, 1fr); } }

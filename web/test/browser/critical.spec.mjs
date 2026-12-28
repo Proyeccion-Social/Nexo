@@ -98,6 +98,8 @@ test('elegir un grupo que se cruza dice con cuál, y el horario no cambia', asyn
   const found = await openResult(page, 'Seminario de Ingeniería');
   const blocked = group(found, '020-81');
   await expect(blocked).toHaveAttribute('aria-disabled', 'true');
+  // `force` no espera a que la ficha termine de abrirse.
+  await settled(page);
   await blocked.click({ force: true });
   await expect(notice(page, /Cálculo Diferencial.* se cruza con |se cruza con Cálculo Diferencial/)).toBeVisible();
   await openTab(page, 'Mis materias (1)');

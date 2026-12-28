@@ -1,7 +1,7 @@
 // R141: la política de producción (vercel.json) no estorba en ninguna vista y sí bloquea lo ajeno, en los tres motores.
 // `page` falla si algo se bloquea: el navegador lo anota en la consola.
 import vercel from '../../vercel.json' with { type: 'json' };
-import { calendarItem, card, createAccount, expect, notice, openResult, openSearch, openTab, planCsv, reviewPlans, settled, test } from './support.mjs';
+import { calendarItem, card, createAccount, expect, notice, openResult, openSearch, openTab, planCsv, reviewPlans, settled, test, openPart } from './support.mjs';
 
 const dialog = (page) => page.getByRole('dialog');
 /** Ni React ni Radix pueden haber insertado una hoja de estilo: la política la bloquearía. */
@@ -87,16 +87,17 @@ test('con cuenta de administrador: planificador, exportaciones, horarios, cuenta
   await page.getByRole('slider', { name: 'Intensidad' }).press('ArrowLeft');
   await page.getByRole('button', { name: 'Usar este color' }).click();
   await expect(notice(page, 'Color cambiado.').first()).toBeVisible();
-  // Pulsar una clase lleva a su ficha, con sus grupos.
+  // La ventana de una clase lleva a su ficha, con sus grupos.
   await openTab(page, 'Buscar materias');
   await item.click();
+  await page.getByRole('dialog', { name: 'Cálculo Diferencial' }).getByRole('button', { name: 'Cambiar de grupo' }).click();
   await expect(card(page, 'Cálculo Diferencial').getByRole('group', { name: 'Grupos de Cálculo Diferencial' })).toBeVisible();
   await closeForm(page, calendarItem(page, /^Trabajo/), 'Editar bloque personal');
   await closeForm(page, page.getByRole('button', { name: 'Bloque personal', exact: true }), 'Nuevo bloque personal');
-  const schedules = page.getByRole('button', { name: 'Horarios', exact: true });
+  const schedules = page.getByRole('button', { name: 'Opciones de «Principal»' });
   for (const action of ['Renombrar', 'Eliminar']) {
     await schedules.click();
-    await openAndClose(page, page.getByRole('menuitem', { name: `${action} «Principal»` }), `${action} horario`);
+    await openAndClose(page, page.getByRole('menuitem', { name: action, exact: true }), `${action} horario`);
   }
   await page.getByRole('textbox', { name: 'Notas' }).fill('Nota de la prueba.');
   await page.getByRole('textbox', { name: 'Notas' }).blur();
@@ -144,14 +145,15 @@ test('con cuenta de administrador: planificador, exportaciones, horarios, cuenta
   await expectNoStyleSheets(page);
 });
 
-test('en el celular: la búsqueda, las materias y el bloque personal se abren en hojas', async ({ page }) => {
+test('en el celular: las tres partes, la semana y el bloque personal en una hoja', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto('/planificador');
   await openSearch(page);
   await openFilterLists(page);
   await openResult(page, 'Cálculo Diferencial');
-  await page.getByRole('button', { name: 'Ver mi horario' }).click();
-  await expect(dialog(page)).toHaveCount(0);
+  await openPart(page, 'Mis materias');
+  await openPart(page, 'Horario');
+  await page.getByRole('radio', { name: 'Semana' }).click();
   await openAndClose(page, page.getByRole('button', { name: 'Bloque personal', exact: true }), 'Nuevo bloque personal');
   await expectNoStyleSheets(page);
 });

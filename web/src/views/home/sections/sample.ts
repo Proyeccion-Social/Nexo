@@ -10,7 +10,7 @@ const SUBJECTS: [string, string, string, [number, number][]][] = [
 /** Horario inventado que ilustra la presentación. */
 export const SAMPLE: Pick<Schedule, 'entries' | 'blocks'> = {
   entries: SUBJECTS.map(([name, code, color, slots], id): Entry => ({
-    groupId: id, color,
+    groupId: id, color, position: id,
     subject: { id, name, internalCode: '', sniesCode: null, credits: 0, electiveType: null, level: null },
     group: { id, code, teacher: '', semesterId: 0,
       sessions: slots.map(([day, startHour]) => ({ day, startHour, endHour: startHour + 2, campus: null, room: '' })) },

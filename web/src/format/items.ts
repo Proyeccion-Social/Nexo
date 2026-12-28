@@ -20,6 +20,10 @@ export interface CalendarItem extends SlotTime, ItemText {
   /** De dónde sale: siempre está `entry` o `block`, nunca los dos. */
   entry?: Entry;
   block?: Block;
+  /** Aclaración al comparar dos horarios: «Solo aquí» u «Otro grupo». */
+  note?: string;
+  /** Resaltado un momento, porque se cruza con lo que se quiso elegir. */
+  struck?: boolean;
 }
 
 /** «Macarena A», «Calle 40»: sin las palabras que ya se entienden, para que quepa en una columna. */

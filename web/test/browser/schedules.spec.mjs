@@ -7,7 +7,7 @@ test('INI-01: abrir, renombrar y eliminar desde la lista', async ({ page, accoun
   const card = (name) => page.getByRole('article').filter({ has: page.getByRole('heading', { name }) });
   const dialog = page.getByRole('dialog');
   await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Semestre 2027-1']);
-  await expect(card('Mañana')).toContainText('4 créditos · 1 materia · 1 bloque');
+  await expect(card('Mañana')).toContainText('4 créditos · 1 materia con grupo · 1 bloque');
   await page.getByRole('button', { name: 'Renombrar Tarde' }).click();
   await dialog.getByLabel('Nombre').fill('Noche');
   await page.keyboard.press('Enter');
@@ -20,9 +20,9 @@ test('INI-01: abrir, renombrar y eliminar desde la lista', async ({ page, accoun
   await dialog.getByRole('button', { name: 'Eliminar horario' }).click();
   await expect(notice(page, 'Horario eliminado.')).toBeVisible();
   await expect(page.getByRole('article')).toHaveCount(1);
-  await page.getByRole('button', { name: 'Abrir Mañana en el planificador' }).click();
+  await page.getByRole('link', { name: 'Abrir Mañana en el planificador' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mañana');
-  await expect(page).toHaveURL(/\/planificador$/);
+  await expect(page).toHaveURL(/\/planificador\/\d+$/);
 });
 
 test('R041: un horario de un semestre anterior se ve y se exporta, pero no se cambia', async ({ page, account }) => {

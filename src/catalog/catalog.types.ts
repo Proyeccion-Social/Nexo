@@ -55,7 +55,19 @@ export interface SubjectInfo {
 
 /** Materia de un plan con sus prerrequisitos registrados. Solo informan (RF-2.5); una lista vacía es «sin datos». */
 export interface PlanSubjectView extends SubjectInfo {
-  prerequisites: { id: number; internalCode: string; name: string }[];
+  prerequisites: PrerequisiteView[];
+}
+
+export interface PrerequisiteView {
+  id: number;
+  internalCode: string;
+  name: string;
+}
+
+/** Prerrequisitos de una materia en un plan o en una carrera completa. La lista nunca está vacía. */
+export interface PlanPrerequisitesView {
+  studyPlan: Pick<StudyPlanView, 'id' | 'code' | 'name' | 'number'>;
+  prerequisites: PrerequisiteView[];
 }
 
 /** Una clase a la semana de un grupo. */
@@ -70,13 +82,24 @@ export interface SessionView {
   room: string;
 }
 
+/** Carrera que ofrece un grupo (R033). */
+export interface ProjectView {
+  code: string;
+  name: string;
+  faculty: string;
+}
+
 export interface GroupView {
   id: number;
   /** Con el código de la carrera que lo abre: `020-81`. */
   code: string;
   teacher: string;
   semesterId: number;
+  /** null si el código no es de una carrera conocida. */
+  project: ProjectView | null;
   sessions: SessionView[];
+  /** Tiene un reporte de horario sin cerrar (R054). No dice cuántos ni de quién. */
+  openReport: boolean;
 }
 
 export interface GroupDetail {

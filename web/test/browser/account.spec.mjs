@@ -1,4 +1,4 @@
-import { calendarItem, card, createAccount, emailedToken, expect, expectAccessible, group, newPerson, notice, openPlanner, openResult, openTab, REJECTED, test } from './support.mjs';
+import { calendarItem, card, createAccount, emailedToken, expect, expectAccessible, group, newPerson, notice, openPlanner, openResult, openTab, REJECTED, scheduleTab, test } from './support.mjs';
 
 test.use({ allowed: [REJECTED] });
 
@@ -142,8 +142,7 @@ test('R044: si la sesión vence mientras se usa un horario, al ingresar se abre 
   await account.schedule('Principal');
   await account.schedule('Otro', [['Bases de Datos II', '020-81']]);
   await page.goto('/planificador');
-  await page.getByRole('button', { name: 'Horarios' }).click();
-  await page.getByRole('menuitem', { name: /^Otro/ }).click();
+  await scheduleTab(page, 'Otro').click();
   const title = page.getByRole('heading', { level: 1 });
   await expect(title).toHaveText('Otro');
   const found = await openResult(page, 'Cálculo Diferencial');
@@ -265,13 +264,13 @@ test.describe('R044: el horario de invitado pasa a la cuenta', () => {
   test('si la página se cierra a la mitad, al volver se borra el incompleto y queda uno solo y completo', async ({ page, request }) => {
     const account = await createAccount(request);
     await openPlanner(page, request, 'invitado', GUEST, [WORK]);
-    // El segundo grupo nunca recibe respuesta, y ahí se cierra la pestaña.
+    // El horario ya se creó, pero lo que lleva nunca llega al servidor, y ahí se cierra la pestaña.
     let sent = 0;
-    await page.route('**/schedules/*/groups', (route) => (++sent === 1 ? route.continue() : undefined));
+    await page.route('**/schedules/*/contents', () => { sent += 1; });
     await signIn(page, account);
-    await expect.poll(() => sent).toBe(2);
+    await expect.poll(() => sent).toBe(1);
     const [half] = await savedIn(account);
-    expect(half.entries).toHaveLength(1);
+    expect(half.entries).toHaveLength(0);
     await page.close();
     const again = await page.context().newPage();
     await again.goto('/planificador');
@@ -305,21 +304,20 @@ test.describe('R044: el horario de invitado pasa a la cuenta', () => {
 
 test.describe('R044: fallas al guardar', () => {
   test.use({ allowed: [/status of (401|500)/] });
-  for (const [part, path] of [['un grupo', '**/schedules/*/groups'], ['un bloque', '**/schedules/*/blocks']]) {
-    test(`si falla ${part}, no queda un horario a medias, la copia sigue y se puede reintentar`, async ({ page, request }) => {
-      const account = await createAccount(request);
-      await openPlanner(page, request, 'invitado', GUEST, [WORK]);
-      await page.route(path, (route) => route.fulfill({ status: 500, json: { message: 'El servidor no pudo guardar.' } }));
-      await signIn(page, account);
-      await expect(failure(page).getByRole('alert')).toContainText('Sigue en este navegador.');
-      expect(await savedIn(account)).toEqual([]);
-      expect(await stored(page)).toEqual([2, 1]);
-      await page.unroute(path);
-      await failure(page).getByRole('button', { name: 'Reintentar' }).click();
-      await expect(notice(page, 'El horario que armaste quedó guardado en tu cuenta.')).toBeVisible();
-      const all = await savedIn(account);
-      expect(all).toHaveLength(1);
-      expect(whole(all[0])).toEqual(WHOLE);
-    });
-  }
+  test('si falla lo que lleva el horario, no queda uno a medias, la copia sigue y se puede reintentar', async ({ page, request }) => {
+    const path = '**/schedules/*/contents';
+    const account = await createAccount(request);
+    await openPlanner(page, request, 'invitado', GUEST, [WORK]);
+    await page.route(path, (route) => route.fulfill({ status: 500, json: { message: 'El servidor no pudo guardar.' } }));
+    await signIn(page, account);
+    await expect(failure(page).getByRole('alert')).toContainText('Sigue en este navegador.');
+    expect(await savedIn(account)).toEqual([]);
+    expect(await stored(page)).toEqual([2, 1]);
+    await page.unroute(path);
+    await failure(page).getByRole('button', { name: 'Reintentar' }).click();
+    await expect(notice(page, 'El horario que armaste quedó guardado en tu cuenta.')).toBeVisible();
+    const all = await savedIn(account);
+    expect(all).toHaveLength(1);
+    expect(whole(all[0])).toEqual(WHOLE);
+  });
 });

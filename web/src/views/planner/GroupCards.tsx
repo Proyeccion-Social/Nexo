@@ -1,22 +1,21 @@
-import { Check, MapPin, Plus, User, X } from 'lucide-react';
-import { memo, useEffect, type FocusEvent, type PointerEvent, type ReactNode } from 'react';
+import { Check, ChevronDown, Plus, TriangleAlert, X } from 'lucide-react';
+import { memo, useEffect, useId, useRef, useState, type FocusEvent, type MouseEvent, type PointerEvent } from 'react';
 import type { Group, GroupOption, SlotTime, Subject } from '../../api/types.ts';
-import { groupParts } from '../../format/groupCard.ts';
-import { highlight, hourRange, shortDay } from '../../format/text.ts';
+import { orderGroups, type GroupOrder } from '../../format/groupOrder.ts';
+import { plural } from '../../format/text.ts';
 import { stretches } from '../../format/week.ts';
 import { TextButton } from '../../ui/Button.tsx';
 import { Chip } from '../../ui/Chip.tsx';
 import { classes } from '../../ui/classes.ts';
-import { Words } from '../schedule/Words.tsx';
+import { shake } from '../../ui/motion.ts';
+import { useAccount } from '../account/AccountDialogs.tsx';
+import { GroupClasses } from '../schedule/GroupClasses.tsx';
+import { Prerequisites } from '../schedule/Prerequisites.tsx';
 import styles from './cards.module.css';
+import { FEW_GROUPS, QuickFilter } from './QuickFilter.tsx';
 import { usePlanning } from './planning.ts';
-import { shown } from './shown.ts';
+import { shown, strikeCrossings } from './shown.ts';
 import type { Options } from './useGroupOptions.ts';
-
-/** Marca lo que coincide con la búsqueda. */
-export function Highlighted({ text, query }: { text: string; query: string }): ReactNode {
-  return query ? highlight(text, query).map((part, index) => (part.hit ? <mark key={index}>{part.text}</mark> : part.text)) : text;
-}
 
 const STATUS = {
   CHOSEN: <Chip small tone="chosen"><Check size={14} aria-hidden="true" />Elegido</Chip>,
@@ -26,22 +25,36 @@ const STATUS = {
 
 interface GroupCardsProps {
   subject: Subject;
-  groups: Group[];
+  /** Los que se muestran mientras llegan los de `options`, que son todos y con su estado. */
+  known?: Group[];
   options: Options;
-  /** Grupo que tiene la materia en el horario; null si no está. */
+  /** Grupo que tiene la materia en el horario; null si no está o si está sin grupo. */
   chosenId: number | null;
   /** Lo que ocupa el resto del horario, para señalar las clases que se cruzan. */
   taken: SlotTime[];
   /** Lo que hace elegir uno, si se quiere decir con palabras: «Agregar». */
   action?: string;
   query?: string;
+  /** Búsqueda en la que salió la materia, y qué grupos cumplen sus filtros. `ids` es null si ninguno descarta grupos. */
+  found?: { round: number; ids: number[] | null };
+  /** Sin un horario donde ponerlos, no se dice si se pueden elegir. */
+  idle?: boolean;
 }
 
 /** Grupos de una materia, uno por tarjeta. Un clic elige; pasar el cursor o el foco muestra cómo quedaría. */
-export function GroupCards({ subject, groups, options, chosenId, taken, action, query = '' }: GroupCardsProps) {
+export function GroupCards({ subject, known = [], options, chosenId, taken, action, query = '', found, idle }: GroupCardsProps) {
   const { retry } = usePlanning();
+  const [quick, setQuick] = useState<number[] | null>(null);
+  const [unfolded, setUnfolded] = useState(false);
+  const foldId = useId();
   // Si la lista desaparece bajo el cursor, el navegador no avisa que salió.
   useEffect(() => hidePreview, []);
+  // El orden se decide cuando llegan los estados y se conserva hasta que se cierra, para que nada se corra bajo el cursor (R181).
+  // Con otra búsqueda cambian los grupos que cumplen, y entonces sí se vuelve a decidir.
+  const order = useRef<{ round: number | undefined; of: GroupOrder } | null>(null);
+  if (options.status === 'ready' && order.current?.round !== found?.round) order.current = null;
+  if (options.status === 'ready' && !order.current) order.current = { round: found?.round, of: orderGroups(options.groups, chosenId, found?.ids ?? null) };
+
   if (options.status === 'failed') {
     return (
       <p className={styles.problem} role="alert" data-motion="fold">
@@ -49,13 +62,32 @@ export function GroupCards({ subject, groups, options, chosenId, taken, action, 
       </p>
     );
   }
+  const groups: Group[] = options.groups.length ? options.groups : known;
   if (groups.length === 0) return <p className={styles.problem} role="status" data-motion="fold">Cargando grupos…</p>;
+  const { first, folded } = order.current?.of ?? { first: groups.map(({ id }) => id), folded: [] };
+  const cards = (ids: number[]) => ids.filter((id) => !quick || quick.includes(id)).flatMap((id) => {
+    const group = groups.find((one) => one.id === id);
+    if (!group) return [];
+    return [<GroupCard key={id} subject={subject} group={group} option={idle ? undefined : options.groups.find((one) => one.id === id)} chosen={id === chosenId}
+      taken={taken} action={action} query={query} marked={found !== undefined} />];
+  });
+  // El que se elige entre los plegados sale de ahí: el elegido siempre está a la vista (R036).
+  const apart = unfolded ? undefined : folded.find((id) => id === chosenId);
+  const main = cards(apart === undefined ? first : [apart, ...first]);
+  const rest = cards(folded.filter((id) => id !== apart));
   return (
-    <div className={styles.groups} role="group" aria-label={`Grupos de ${subject.name}`} data-motion="fold">
-      {groups.map((group) => (
-        <GroupCard key={group.id} subject={subject} group={group} option={options.groups.find(({ id }) => id === group.id)} chosen={group.id === chosenId}
-          taken={taken} action={action} query={query} />
-      ))}
+    <div className={styles.inner} data-motion="fold">
+      <Prerequisites subjectId={subject.id} />
+      {options.groups.length > FEW_GROUPS && <QuickFilter subjectId={subject.id} groups={options.groups} onChange={setQuick} />}
+      <div className={styles.groups} role="group" aria-label={`Grupos de ${subject.name}`}>
+        {main}
+        {rest.length > 0 && (
+          <button type="button" className={styles.rest} aria-expanded={unfolded} aria-controls={unfolded ? foldId : undefined} onClick={() => setUnfolded(!unfolded)}>
+            {plural(rest.length, 'grupo')} que no {rest.length === 1 ? 'cumple' : 'cumplen'} tus filtros<ChevronDown size={18} aria-hidden="true" />
+          </button>
+        )}
+        {unfolded && rest.length > 0 && <div id={foldId} className={styles.others}>{rest}</div>}
+      </div>
     </div>
   );
 }
@@ -79,38 +111,97 @@ const previewOn = (subject: Subject, group: Group, blocked: boolean) => {
   };
 };
 
-const GroupCard = memo(function GroupCard({ subject, group, option, chosen, taken, action, query }: {
-  subject: Subject; group: Group; option?: GroupOption; chosen: boolean; taken: SlotTime[]; action?: string; query: string;
-}) {
+/** Cuánto hay que mantener el dedo, y cuánto puede moverse antes de ser un desplazamiento, en píxeles. */
+const PRESS_MS = 500;
+const SLACK = 10;
+
+/**
+ * Mantener presionada la tarjeta hace lo mismo que «Ver en mi horario» (D243). Al soltar no se elige el grupo, y no sale el menú del
+ * navegador.
+ */
+function useLongPress(action?: () => void) {
+  const from = useRef<{ x: number; y: number; timer: number } | null>(null);
+  const stop = (): void => {
+    clearTimeout(from.current?.timer);
+    from.current = null;
+  };
+  useEffect(() => stop, []);
+  if (!action) return {};
+  return {
+    onPointerDown({ pointerType, isPrimary, clientX, clientY }: PointerEvent) {
+      stop();
+      if (pointerType !== 'touch' || !isPrimary) return;
+      const timer = window.setTimeout(() => {
+        from.current = null;
+        ignoreRelease();
+        action();
+      }, PRESS_MS);
+      from.current = { x: clientX, y: clientY, timer };
+    },
+    onPointerMove({ clientX, clientY }: PointerEvent) {
+      if (from.current && Math.hypot(clientX - from.current.x, clientY - from.current.y) > SLACK) stop();
+    },
+    onPointerUp: stop,
+    onPointerCancel: stop,
+    onContextMenu(event: MouseEvent) { if (from.current) event.preventDefault(); },
+  };
+}
+
+/** El dedo sigue abajo, sobre lo que haya aparecido en ese lugar: lo que haga al soltarse no cuenta, hasta el siguiente toque. */
+function ignoreRelease(): void {
+  const ignore = (event: Event): void => {
+    // Con el teclado no hay dedo que soltar.
+    if (event instanceof UIEvent && event.type === 'click' && event.detail === 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+  };
+  const names = ['click', 'contextmenu'];
+  for (const name of names) addEventListener(name, ignore, true);
+  addEventListener('pointerdown', () => { for (const name of names) removeEventListener(name, ignore, true); }, { capture: true, once: true });
+}
+
+interface GroupCardProps {
+  subject: Subject;
+  group: Group;
+  option?: GroupOption;
+  chosen: boolean;
+  taken: SlotTime[];
+  action?: string;
+  query: string;
+  /** Si se señalan las clases que son en otra sede. */
+  marked: boolean;
+}
+
+/** El botón que elige se extiende sobre toda la tarjeta, y «¿Algo está mal?» va por encima (D238). */
+const GroupCard = memo(function GroupCard({ subject, group, option, chosen, taken, action, query, marked }: GroupCardProps) {
   // El elegido también se envía: puede haber un cambio sin responder, y entonces elegirlo es volver a él (R058).
-  const { choose } = usePlanning();
+  const { choose, tryOut } = usePlanning();
+  const { report } = useAccount();
   // Mientras no se sabe si un grupo se puede elegir, se ofrece: el servidor lo revisa de todas formas.
   const reason = !chosen && option?.status === 'BLOCKED' ? option.reason : null;
   const status = chosen ? 'CHOSEN' : reason !== null ? 'BLOCKED' : option && 'AVAILABLE';
+  const viewing = tryOut && !chosen ? (): void => tryOut({ subject, group, reason }) : undefined;
+  const press = useLongPress(viewing);
   const crossed = (slot: SlotTime): boolean => reason !== null && stretches(slot, taken).some((part) => part.crossed);
   return (
-    <button type="button" className={styles.option} aria-pressed={chosen} aria-disabled={reason !== null || undefined}
-      {...previewOn(subject, group, reason !== null)} onClick={() => choose(subject, group, reason)}>
-      <span className={styles.optionHead}><b>Grupo {group.code}</b>{status && STATUS[status]}</span>
-      {reason && <span className={styles.reason}>{reason}</span>}
-      {groupParts(group).map(({ teacher, places }) => (
-        <span key={teacher} className={styles.part}>
-          <span className={styles.teacher}><User size={16} aria-hidden="true" /><span><Highlighted text={teacher} query={query} /></span></span>
-          {places.map(({ campus, classes: list }) => (
-            <span key={campus} className={styles.place}>
-              <span className={styles.campus}><MapPin size={16} aria-hidden="true" /><span>{campus ?? 'Sede sin registrar'}</span></span>
-              {list.map((slot) => (
-                <span key={`${slot.day}-${slot.startHour}-${slot.room}`} className={classes(styles.class, crossed(slot) && styles.crossed)}>
-                  <span className={styles.day}>{shortDay(slot.day)}</span>
-                  <span>{hourRange(slot)}</span>
-                  <b><Words text={slot.room || 'Sin salón'} /></b>
-                </span>
-              ))}
-            </span>
-          ))}
-        </span>
-      ))}
-      {action && status !== 'CHOSEN' && status !== 'BLOCKED' && <span className={styles.action}><Plus size={16} aria-hidden="true" />{action}</span>}
-    </button>
+    <div className={classes(styles.option, chosen && styles.chosen, reason !== null && styles.blocked)} {...previewOn(subject, group, reason !== null)} {...press}>
+      <button type="button" className={styles.choose} aria-pressed={chosen} aria-disabled={reason !== null || undefined} onClick={({ currentTarget }) => {
+        if (reason !== null && option?.conflicts.length) {
+          shake(currentTarget.parentElement!);
+          strikeCrossings(option.conflicts);
+        }
+        choose(subject, group, reason);
+      }}>
+        <span className={styles.optionHead}><b>Grupo {group.code}</b>{status && STATUS[status]}</span>
+        {reason && <span className={styles.reason}>{reason}</span>}
+        <GroupClasses group={group} query={query} crossed={crossed} marked={marked} />
+        {group.openReport && <span className={styles.report}><TriangleAlert size={16} aria-hidden="true" />Hay un reporte en revisión</span>}
+        {action && status !== 'CHOSEN' && status !== 'BLOCKED' && <span className={styles.action}><Plus size={16} aria-hidden="true" />{action}</span>}
+      </button>
+      <p className={styles.wrong}>
+        {viewing && <TextButton aria-label={`Ver en mi horario el grupo ${group.code}`} onClick={viewing}>Ver en mi horario</TextButton>}
+        <TextButton aria-label={`¿Algo está mal? Reportar el grupo ${group.code}`} onClick={() => report({ subject, group })}>¿Algo está mal?</TextButton>
+      </p>
+    </div>
   );
 });

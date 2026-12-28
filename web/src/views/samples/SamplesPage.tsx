@@ -15,6 +15,7 @@ import { Menu } from '../../ui/Menu.tsx';
 import { Moving } from '../../ui/Moving.tsx';
 import { MultiSelect } from '../../ui/MultiSelect.tsx';
 import { Popover } from '../../ui/Popover.tsx';
+import { SidePanel } from '../../ui/SidePanel.tsx';
 import { toast } from '../../ui/Toast.tsx';
 import { useAccount } from '../account/AccountDialogs.tsx';
 import { Heading } from '../frame/Heading.tsx';
@@ -37,6 +38,13 @@ export default function SamplesPage() {
       <Button variant="quiet" onClick={() => setOpen(null)}>Listo</Button>
     </Popover>
   );
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const panel = (
+    <>
+      <Button onClick={({ currentTarget }) => setAnchor(anchor ? null : currentTarget)}>Abrir panel al lado</Button>
+      {anchor && <SidePanel title="Panel" anchor={anchor} onClose={() => setAnchor(null)}><p>Va junto a lo que se pulsó.</p></SidePanel>}
+    </>
+  );
   const menu = <Menu trigger={<Button>Abrir menú de muestra</Button>} options={[
     { label: 'Primera', note: 'Con nota', icon: <Download size={18} />, onSelect: () => toast('Elegiste la primera.') },
     { label: 'Segunda', onSelect: () => toast('Elegiste la segunda.') },
@@ -45,6 +53,7 @@ export default function SamplesPage() {
     <>
       <Button onClick={() => toast('Materia agregada.')}>Mostrar aviso</Button>
       <Button onClick={() => toast('Se cruza con Cálculo.', { problem: true })}>Mostrar problema</Button>
+      <Button onClick={() => toast('Materia quitada.', { action: { label: 'Deshacer', run: () => toast('Cambio deshecho.') } })}>Avisar y ofrecer deshacer</Button>
     </>
   );
   const close = () => setOpen(null);
@@ -86,7 +95,7 @@ export default function SamplesPage() {
       <MovingSample />
       <section className={styles.section}>
         <h2>Popover, menú y toast</h2>
-        <div className={styles.row}>{popover}{menu}{toasts}<ColorButton name="la muestra" color={color} onPick={setColor} /></div>
+        <div className={styles.row}>{popover}{panel}{menu}{toasts}<ColorButton name="la muestra" color={color} onPick={setColor} /></div>
       </section>
       <section className={styles.section}>
         <h2>Diálogo y hoja</h2>

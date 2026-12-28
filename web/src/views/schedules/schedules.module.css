@@ -9,4 +9,5 @@
 .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
 .state { display: flex; align-items: center; gap: 6px; color: var(--text-muted); font-size: var(--size-text); line-height: 20px; }
 .notes { display: flex; flex-direction: column; gap: 4px; font-size: var(--size-text); line-height: 20px; }
+.notes ul { padding-left: 18px; list-style: disc; }
 .notes p { white-space: pre-wrap; overflow-wrap: anywhere; }

@@ -11,9 +11,16 @@
   display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0;
   border: 0; border-radius: var(--radius-small); background: none; color: inherit;
 }
+.action { flex: none; min-height: 32px; padding: 0 8px; border: 0; border-radius: var(--radius-small); background: none; color: inherit; font-weight: 600; text-decoration: underline; }
+.action:hover { background: rgb(127 127 127 / 30%); }
+.action:focus-visible { outline-color: currentcolor; outline-offset: -2px; }
 .close:hover { background: rgb(127 127 127 / 30%); }
 .close:focus-visible { outline-color: currentcolor; outline-offset: -2px; }
-@media (max-width: 767px) { .viewport { bottom: 84px; } }
+/* `--parts` es el alto de la barra inferior del planificador: PartsBar.tsx la mide. */
+@media (max-width: 1023px) {
+  .viewport { bottom: calc(var(--parts, env(safe-area-inset-bottom)) + 16px); }
+  .action, .close { min-width: 44px; height: 44px; }
+}
 @media (min-width: 1024px) { .viewport { bottom: 16px; left: 16px; transform: none; max-width: 312px; } }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 @media print { .viewport { display: none; } }

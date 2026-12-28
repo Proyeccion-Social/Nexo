@@ -1,7 +1,6 @@
 import {
   calendarItem, card, cutTexts, dayButton, expect, expectAnnounced, findProblems, HEAVY_WEEK, hiddenHeight, letter, MODES, notice, openPlanner, openWeek, REAL_WEEK, REJECTED,
-  settled, test, watchRequests,
-} from './support.mjs';
+  settled, test, watchRequests, openPart } from './support.mjs';
 
 test.use({ allowed: [REJECTED] });
 
@@ -12,7 +11,8 @@ const WEEK = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', '
 const days = (page) => page.locator('[data-calendar] [data-column]');
 const day = (page, name) => days(page).filter({ hasText: name });
 const line = (page, hour) => page.locator(`[data-calendar] [data-line="${hour}"]`);
-const changes = (requests) => requests.filter((text) => !text.startsWith('GET'));
+/** Las que cambian el horario. Contar cuántos grupos caben también va con POST, pero solo pregunta (R178). */
+const changes = (requests) => requests.filter((text) => !/^GET|\/selectable$/.test(text));
 
 test('R042: se ve del primer al último día con algo, con los libres de en medio', async ({ page, request }) => {
   await openPlanner(page, request, 'invitado', [TUESDAY_THURSDAY]);
@@ -190,7 +190,7 @@ test('doble clic en una hora vacía propone un bloque ahí', async ({ page, requ
 test('R042, R081: a 360 px se ve un día y se elige entre los del horario', async ({ page, request }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await openPlanner(page, request, 'invitado', [TUESDAY_THURSDAY]);
-  const shownDays = page.getByRole('radio');
+  const shownDays = page.getByLabel('Día', { exact: true }).getByRole('radio');
   await expect(shownDays).toHaveCount(3);
   for (const [name, count] of [['Miércoles', 0], ['Jueves', 1], ['Martes', 1]]) {
     await page.getByRole('radio', { name }).click();
@@ -202,13 +202,14 @@ test('R042, R081: a 360 px se ve un día y se elige entre los del horario', asyn
 test('R042: a 360 px, mover un bloque a otro día lleva la vista a ese día, aunque no se viera', async ({ page, request }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await openPlanner(page, request, 'invitado', [CALCULUS], [block(3, 14, 16)]);
-  await expect(page.getByRole('radio')).toHaveCount(3);
+  const shownDays = page.getByLabel('Día', { exact: true }).getByRole('radio');
+  await expect(shownDays).toHaveCount(3);
   await page.getByRole('radio', { name: 'Miércoles' }).click();
   await calendarItem(page, /^Trabajo/).focus();
   await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('radio', { name: 'Jueves' })).toBeChecked();
   await expect(calendarItem(page, /^Trabajo.*Jueves/)).toBeFocused();
-  await expect(page.getByRole('radio')).toHaveCount(4);
+  await expect(shownDays).toHaveCount(4);
 });
 
 /** Todo se ve: la semana entera, cada texto completo y ninguna palabra partida si cabe en su columna. */
@@ -309,6 +310,7 @@ for (const width of [1280, 768, 360]) {
     const [six, box] = [await page.locator('[data-line="6"]').boundingBox(), await first.boundingBox()];
     expect(box.height).toBeGreaterThan(1.5 * six.height);
     // La ficha sigue con una línea por clase.
+    if (width < 1024) await openPart(page, 'Mis materias');
     await expect(card(page, 'FISICA NEWTONIANA')).toContainText('Lun 7:00 a 8:00');
     expect(await page.evaluate(findProblems)).toEqual([]);
   });

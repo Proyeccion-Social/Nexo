@@ -1,4 +1,4 @@
-import { calendarItem, card, dayButton, expect, MODES, notice, openPlanner, openTab, REJECTED, test, watchRequests } from './support.mjs';
+import { calendarItem, card, dayButton, expect, MODES, notice, openPlanner, openTab, REJECTED, test, watchRequests, openPart } from './support.mjs';
 
 const CALCULUS = ['Cálculo Diferencial', '020-81']; // Lunes y miércoles de 7 a 9.
 const LATE_CALCULUS = ['Cálculo Diferencial', '020-82']; // Lunes y miércoles de 16 a 18.
@@ -177,30 +177,22 @@ test('R162: mientras se arma se ve en el calendario, también en un día oculto,
 test.describe('R162: fallas al guardar', () => {
   test.use({ allowed: [/status of 500/] });
   const failure = { status: 500, json: { message: 'Falla de prueba.' } };
-  for (const undone of [true, false]) {
-    test(undone ? 'si el servidor falla a la mitad, se deshace lo guardado' : 'si tampoco se puede deshacer, se dice qué días quedaron', async ({ page, request }) => {
-      const account = await openPlanner(page, request, 'cuenta');
-      let sent = 0;
-      await page.route(/\/blocks(\/\d+)?$/, (route) => {
-        const method = route.request().method();
-        if ((method === 'POST' && ++sent === 3) || (method === 'DELETE' && !undone)) return route.fulfill(failure);
-        return route.continue();
-      });
-      await create(page);
-      const place = form(page);
-      await place.getByLabel('Nombre').fill('Gym');
-      for (const day of ['Martes', 'Miércoles']) await mark(place, day);
-      await place.getByRole('button', { name: 'Agregar' }).click();
-      await expect(place.getByRole('alert')).toHaveText(undone ? 'Falla de prueba.'
-        : 'Falla de prueba. No se pudo deshacer todo: el cambio quedó hecho en lunes y martes.');
-      await expect(place.getByLabel('Nombre')).toHaveValue('Gym');
-      const [{ id }] = await account.call('GET', '/schedules');
-      const { blocks } = await account.call('GET', `/schedules/${id}`);
-      expect(blocks.map(({ day }) => day)).toEqual(undone ? [] : [1, 2]);
-      // Lo que se ve es lo que hay en el servidor.
-      await expect(calendarItem(page, /^Gym/)).toHaveCount(blocks.length);
-    });
-  }
+  test('un bloque en varios días va en una sola petición: si falla, no queda guardado ninguno', async ({ page, request }) => {
+    const account = await openPlanner(page, request, 'cuenta');
+    const requests = watchRequests(page);
+    await page.route(/\/contents$/, (route) => route.fulfill(failure));
+    await create(page);
+    const place = form(page);
+    await place.getByLabel('Nombre').fill('Gym');
+    for (const day of ['Martes', 'Miércoles']) await mark(place, day);
+    await place.getByRole('button', { name: 'Agregar' }).click();
+    await expect(place.getByRole('alert')).toHaveText('Falla de prueba.');
+    await expect(place.getByLabel('Nombre')).toHaveValue('Gym');
+    expect(changes(requests)).toEqual([expect.stringMatching(/^PUT .*contents$/)]);
+    const [{ id }] = await account.call('GET', '/schedules');
+    expect((await account.call('GET', `/schedules/${id}`)).blocks).toEqual([]);
+    await expect(calendarItem(page, /^Gym/)).toHaveCount(0);
+  });
 });
 
 test.describe('en el celular', () => {
@@ -220,9 +212,10 @@ test.describe('en el celular', () => {
     for (const part of [page.locator('html'), sheet]) expect(await part.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
     await sheet.getByRole('button', { name: 'Agregar' }).tap();
     await expect(sheet).toHaveCount(0);
-    await expect(card(page, 'Trabajo')).toContainText('Lun, Mar, Mié, Jue, Vie y Sáb 14:00 a 16:00');
-    await expect(card(page, 'Trabajo')).toContainText('Dom 9:00 a 12:00');
     // Se ve el primer día de lo que se guardó.
     await expect(calendarItem(page, /^Trabajo.*Lunes/)).toBeVisible();
+    await openPart(page, 'Mis materias');
+    await expect(card(page, 'Trabajo')).toContainText('Lun, Mar, Mié, Jue, Vie y Sáb 14:00 a 16:00');
+    await expect(card(page, 'Trabajo')).toContainText('Dom 9:00 a 12:00');
   });
 });

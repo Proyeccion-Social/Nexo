@@ -8,7 +8,7 @@ import styles from './frame.module.css';
 export function Footer() {
   const { report } = useAccount();
   // Allí, en pantallas angostas, una barra fija ocupa el borde inferior.
-  const underBar = useLocation().pathname === '/planificador';
+  const underBar = /^\/planificador(\/|$)/.test(useLocation().pathname);
   return (
     <footer className={classes(styles.footer, underBar && styles.underBar)}>
       <p>

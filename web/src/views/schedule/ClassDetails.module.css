@@ -1,0 +1,10 @@
+.data { display: flex; flex-direction: column; gap: 6px; font-size: var(--size-text); line-height: 20px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.data b { font-weight: 600; }
+.muted { color: var(--text-muted); font-size: var(--size-small); line-height: 18px; }
+.report { display: flex; align-items: flex-start; gap: 6px; font-weight: 600; }
+.report svg { flex: none; margin-top: 2px; }
+.classes { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; font-size: var(--size-small); line-height: 18px; }
+.actions { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+.actions button { justify-content: flex-start; }
+.actions p { margin: -4px 0 2px 40px; }
+.back { margin-left: -14px; }

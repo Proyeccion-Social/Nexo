@@ -1,12 +1,13 @@
-import { createContext, lazy, Suspense, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 import { expired } from '../../state/expired.ts';
 import { session } from '../../state/session.ts';
 import { useStore } from '../../state/store.ts';
 import type { ReportTarget } from '../reports/ReportDialog.tsx';
-import { LoginDialog } from './LoginDialog.tsx';
-import { RegisterDialog } from './RegisterDialog.tsx';
+import { dialogPiece } from '../../ui/piece.tsx';
 
-const ReportDialog = lazy(() => import('../reports/ReportDialog.tsx'));
+const LoginDialog = dialogPiece(() => import('./LoginDialog.tsx').then((module) => module.LoginDialog));
+const RegisterDialog = dialogPiece(() => import('./RegisterDialog.tsx').then((module) => module.RegisterDialog));
+const ReportDialog = dialogPiece(() => import('../reports/ReportDialog.tsx').then((module) => module.default));
 
 const Account = createContext({
   login: () => {},
@@ -43,9 +44,7 @@ export function AccountDialogs({ children }: { children: ReactNode }) {
       {open === 'login' && <LoginDialog reason={reason} onClose={close} onRegister={actions.register} />}
       {open === 'register' && <RegisterDialog onClose={close} onLogin={actions.login} />}
       {report && open === null && (
-        <Suspense>
-          <ReportDialog target={report.target} onClose={() => setReport(null)} onSent={() => setSent((count) => count + 1)} />
-        </Suspense>
+        <ReportDialog target={report.target} onClose={() => setReport(null)} onSent={() => setSent((count) => count + 1)} />
       )}
     </Account>
   );

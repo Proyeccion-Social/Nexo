@@ -124,7 +124,10 @@ export async function openPlanner(page, request, mode, groups = [], blocks = [])
  */
 export const test = base.extend({
   allowed: async ({}, use) => { await use([]); },
-  page: async ({ page, allowed }, use) => {
+  /** Con `true`, el navegador nunca ha abierto Nexo y se le pregunta «¿Qué estudias?». Las demás pruebas son de alguien que ya respondió. */
+  firstVisit: [false, { option: true }],
+  page: async ({ page, allowed, firstVisit }, use) => {
+    if (!firstVisit) await page.addInitScript(() => { if (!localStorage.getItem('nexo.career')) localStorage.setItem('nexo.career', '{"plans":[],"asked":true}'); });
     const problems = [];
     page.on('console', (message) => { if (message.type() === 'error') problems.push(message.text()); });
     page.on('pageerror', (error) => problems.push(String(error)));
@@ -157,12 +160,15 @@ export async function expectAccessible(page) {
 /** Pestaña de la columna, desde 1024 px. */
 export const openTab = (page, name) => page.getByRole('tab', { name }).click();
 
-/** Muestra la búsqueda, que según el ancho es una pestaña o una hoja, y devuelve su campo. */
+/** Botón de una parte del planificador, por debajo de 1024 px: «Buscar», «Horario» o «Mis materias». */
+export const partButton = (page, name) => page.getByRole('navigation', { name: 'Partes del planificador' }).getByRole('button', { name: new RegExp(`^${name}`) });
+export const openPart = (page, name) => partButton(page, name).click();
+
+/** Muestra la búsqueda, que según el ancho es una pestaña o una parte de la página, y devuelve su campo. */
 export async function openSearch(page) {
   const box = page.getByRole('searchbox', { name: 'Buscar materias' });
   if (!(await box.isVisible())) {
-    await page.getByRole('tab', { name: 'Buscar materias' }).or(page.getByRole('button', { name: 'Buscar materias' })).first().click();
-    // La hoja sube: un clic antes de que llegue caería fuera de ella, y eso la cierra.
+    await page.getByRole('tab', { name: 'Buscar materias' }).or(partButton(page, 'Buscar')).click();
     await expect(box).toBeVisible();
     await settled(page);
   }
@@ -252,6 +258,26 @@ export async function expectAnnounced(page, text, within = page.locator('body'))
 
 /** Bloque o clase en el calendario de la semana. */
 export const calendarItem = (page, name) => page.getByRole('group', { name: /^Calendario de/ }).getByRole('button', { name });
+
+/** Calendario de un horario. */
+export const board = (page, name) => page.getByRole('group', { name: `Calendario de ${name}`, exact: true });
+
+/** Pulsa la primera clase de una materia en el calendario y devuelve su ventana (R037). */
+export async function openDetails(page, subject) {
+  await calendarItem(page, new RegExp(`^${subject}`)).first().click();
+  const details = page.getByRole('dialog', { name: subject, exact: true });
+  await expect(details).toBeVisible();
+  return details;
+}
+
+/** Pestaña de un horario de la cuenta, desde 1024 px. */
+export const scheduleTab = (page, name) => page.getByRole('tablist', { name: 'Horarios' }).getByRole('tab', { name, exact: true });
+
+/** Elige una acción del horario abierto: renombrar, duplicar o eliminar. */
+export async function scheduleAction(page, action) {
+  await page.getByRole('button', { name: /^Opciones de/ }).click();
+  await page.getByRole('menuitem', { name: action, exact: true }).click();
+}
 
 /** Aviso visible con ese texto. */
 export const notice = (page, text) => page.getByRole('region', { name: /^Avisos/ }).getByRole('listitem').filter({ hasText: text });

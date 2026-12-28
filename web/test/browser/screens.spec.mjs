@@ -1,4 +1,4 @@
-import { createAccount, dayButton, expect, expectAccessible, findProblems, groupId, guestData, hiddenHeight, openPlanner, openSearch, openTab, openWeek, planCsv, REAL_WEEK, settled, test } from './support.mjs';
+import { createAccount, dayButton, expect, expectAccessible, findProblems, groupId, guestData, hiddenHeight, openPlanner, openSearch, openTab, openWeek, planCsv, REAL_WEEK, scheduleTab, settled, test } from './support.mjs';
 
 const WIDTHS = [360, 390, 768, 1024, 1200, 1280, 1440, 1920];
 // Nombres largos, un domingo y una franja llena: el caso más apretado de la oferta de prueba.
@@ -102,8 +102,11 @@ for (const [width, height] of [[1024, 768], [1280, 800], [1920, 1080]]) {
       expect(column.x + column.width).toBeLessThanOrEqual(board.x);
       expect(before.at(-1)[0] + before.at(-1)[2]).toBeLessThanOrEqual(width);
       await panel.hover();
-      await page.mouse.wheel(0, 20_000);
-      await expect.poll(() => panel.evaluate((element) => Math.round(element.scrollHeight - element.clientHeight - element.scrollTop))).toBeLessThanOrEqual(1);
+      // Al acercarse al final llegan más materias (R177): se sigue bajando hasta que ya no hay.
+      await expect.poll(async () => {
+        await page.mouse.wheel(0, 20_000);
+        return panel.evaluate((element) => Math.round(element.scrollHeight - element.clientHeight - element.scrollTop));
+      }).toBeLessThanOrEqual(1);
       expect(await page.evaluate(() => scrollY)).toBe(0);
       expect(await place()).toEqual(before);
     }
@@ -116,8 +119,10 @@ for (const mode of ['invitado', 'cuenta']) {
       await page.setViewportSize({ width, height: 800 });
       const account = await openPlanner(page, request, mode, GROUPS);
       const main = page.getByRole('main');
-      const title = main.getByRole('heading', { level: 1 });
-      const buttons = ['Bloque personal', 'Exportar', mode === 'cuenta' ? 'Horarios' : 'Guardar horario'].map((name) => main.getByRole('button', { name, exact: true }));
+      // Con cuenta, el nombre está en su pestaña (R039); el título queda para los lectores de pantalla.
+      const title = mode === 'cuenta' ? main.getByRole('tablist', { name: 'Horarios' }) : main.getByRole('heading', { level: 1 });
+      const buttons = ['Deshacer', 'Rehacer', 'Bloque personal', 'Exportar', mode === 'cuenta' ? 'Nuevo horario' : 'Guardar horario']
+        .map((name) => main.getByRole('button', { name, exact: true }));
       // Todo con el centro a la misma altura, sin montarse y sin salirse de la ventana.
       const sameRow = async () => {
         const [name, ...rest] = await Promise.all([title, ...buttons].map((place) => place.boundingBox()));
@@ -138,9 +143,9 @@ for (const mode of ['invitado', 'cuenta']) {
       await account.call('PATCH', `/schedules/${id}`, { name: long });
       await page.reload();
       // Se acorta con «…», pero un lector de pantalla lo lee entero.
-      await expect(title).toHaveText(long);
-      await expect(page.getByRole('heading', { level: 1, name: long })).toBeVisible();
-      expect(await title.evaluate((element) => element.scrollWidth > element.clientWidth && getComputedStyle(element).textOverflow)).toBe('ellipsis');
+      await expect(page.getByRole('heading', { level: 1, name: long })).toHaveCount(1);
+      const text = scheduleTab(page, long).locator('span');
+      expect(await text.evaluate((element) => element.scrollWidth > element.clientWidth && getComputedStyle(element).textOverflow)).toBe('ellipsis');
       await sameRow();
     });
   }
@@ -174,14 +179,14 @@ test('R057, R081: planificador con cuenta', async ({ page, request }) => {
   await accessible(page);
 });
 
-test('R057, R081: hoja de búsqueda en celular y tableta', async ({ page }) => {
+test('R057, R043, R081: la búsqueda en celular y tableta', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 740 });
   await page.goto('/planificador');
   await openSearch(page);
-  await page.getByRole('dialog').getByRole('article').first().getByRole('button').first().click();
+  await page.getByRole('article').first().getByRole('button').first().click();
   await expect(page.getByRole('group', { name: /^Grupos de/ })).toBeVisible();
-  for (const view of ['hoja', 'hoja con filtros']) {
-    if (view !== 'hoja') await page.getByRole('button', { name: /^Filtrar por sede/ }).click();
+  for (const view of ['búsqueda', 'búsqueda con filtros']) {
+    if (view !== 'búsqueda') await page.getByRole('button', { name: /^Filtrar por sede/ }).click();
     for (const width of [360, 390, 768, 1000]) {
       await page.setViewportSize({ width, height: 740 });
       await settled(page);
@@ -275,13 +280,19 @@ test('R057, R081: administrar', async ({ page, account }) => {
   await accessible(page);
 });
 
-test('R041, R057, R081: planes de estudio y su vista previa', async ({ page, account }) => {
-  await account.setup('promote');
-  await page.goto('/admin/planes');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Planes de estudio');
-  await page.getByText('Columnas del archivo').click();
-  await sweep(page, 'planes');
-  await accessible(page);
+test.describe('planes de estudio', () => {
+  test.beforeEach(async ({ page, account }) => {
+    await account.setup('promote');
+    await page.goto('/admin/planes');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Planes de estudio');
+  });
+
+  test('R041, R057, R081: planes de estudio', async ({ page }) => {
+    await page.getByText('Columnas del archivo').click();
+    await sweep(page, 'planes');
+    await accessible(page);
+  });
+
   // Todos los casos y avisos, con los nombres más largos. Solo se revisa: la oferta de este servidor es de todas las pruebas.
   const long = 'MATERIA FICTICIA CON NOMBRE LARGO '.repeat(4);
   const rows = (credits) => [`1001,Cálculo,FICTICIO-1,${credits},1,NINGUNA,"NOEXISTE;1002"`, `1002,Otro nombre ficticio,,2,1,,1001`, `1003,,,1,2,,"1003;1001"`,
@@ -290,20 +301,22 @@ test('R041, R057, R081: planes de estudio y su vista previa', async ({ page, acc
     ['varios archivos', planCsv(`plan-107-${'9'.repeat(9)}.csv`, ...rows(3)), planCsv('plan-133-2.csv', ...rows(99)), planCsv(`${'nombre-largo-'.repeat(12)}.csv`, ...rows(2)),
       planCsv('plan-020-335.csv', '1001,,,,,,')]];
   for (const [name, ...files] of views) {
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await page.getByLabel('Archivos CSV').setInputFiles(files);
-    if (files.length > 1) {
-      await page.getByRole('combobox', { name: 'Carrera' }).fill('107');
-      await page.getByRole('option').first().click();
-      await page.getByLabel('Número del plan').fill('3');
-    }
-    await page.getByRole('button', { name: 'Revisar' }).click();
-    const form = page.getByRole('form', { name: 'Vista previa' });
-    await expect(form).toBeVisible();
-    // Se abren todas las listas para medirlas.
-    await form.evaluate((element) => { for (const details of element.querySelectorAll('details')) details.open = true; });
-    await sweep(page, name);
-    await accessible(page);
+    test(`R041, R057, R081: planes de estudio, ${name}`, async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await page.getByLabel('Archivos CSV').setInputFiles(files);
+      if (files.length > 1) {
+        await page.getByRole('combobox', { name: 'Carrera' }).fill('107');
+        await page.getByRole('option').first().click();
+        await page.getByLabel('Número del plan').fill('3');
+      }
+      await page.getByRole('button', { name: 'Revisar' }).click();
+      const form = page.getByRole('form', { name: 'Vista previa' });
+      await expect(form).toBeVisible();
+      // Se abren todas las listas para medirlas.
+      await form.evaluate((element) => { for (const details of element.querySelectorAll('details')) details.open = true; });
+      await sweep(page, name);
+      await accessible(page);
+    });
   }
 });
 

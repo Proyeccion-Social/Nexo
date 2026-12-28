@@ -145,11 +145,16 @@ test('R035 y R036: el estado de cada grupo es el mismo con y sin sesión, y no s
   assert.deepEqual(own.slice(0, 2).map(({ reason }) => reason), [null, null]);
   assert.match(own[2].reason, new RegExp(`${math.name} .* se cruza con .* el lunes`));
   assert.match(own[3].reason, /Trabajo \(14-18 h\) el jueves/);
-  assert.deepEqual(Object.keys(own[0]).sort(), ['code', 'id', 'reason', 'semesterId', 'sessions', 'status', 'teacher']);
+  assert.deepEqual(Object.keys(own[0]).sort(), ['blockedBy', 'code', 'conflicts', 'id', 'openReport', 'project', 'reason', 'semesterId', 'sessions', 'status', 'teacher']);
   assert.equal(own[0].sessions[0].room, 'Salón 1');
   const rejected = await api.put(`/schedules/${id}/subjects/${physics.id}/group`, { groupId: physics.groups[2] });
   assert.equal(rejected.body.message, own[2].reason, 'el motivo es el mismo que daría el cambio');
-  assert.deepEqual(await unchanged(() => anon.post('/planner/options', { subjectId: physics.id, ...guest }), 200), own);
+  // La única diferencia: el bloque de un visitante no está guardado, así que no tiene id.
+  assert.equal(own[3].conflicts[0].second.kind === 'block' ? own[3].conflicts[0].second.label : own[3].conflicts[0].first.label, 'Trabajo');
+  const unsaved = (side) => side.kind === 'block' ? { ...side, id: null } : side;
+  const expected = own.map((option) => ({ ...option,
+    conflicts: option.conflicts.map(({ day, first, second }) => ({ day, first: unsaved(first), second: unsaved(second) })) }));
+  assert.deepEqual(await unchanged(() => anon.post('/planner/options', { subjectId: physics.id, ...guest }), 200), expected);
 
   const other = await unchanged(() => api.get(`/schedules/${id}/subjects/${absent.id}/groups`), 200);
   assert.deepEqual(other.map(({ status }) => status), ['AVAILABLE', 'BLOCKED']);

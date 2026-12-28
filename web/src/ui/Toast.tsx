@@ -8,37 +8,58 @@ interface Message {
   id: number;
   text: string;
   problem: boolean;
+  action?: ToastAction;
+}
+
+/** Lo que se puede hacer desde el aviso, como «Deshacer». Al elegirlo, el aviso se cierra. */
+interface ToastAction {
+  label: string;
+  run: () => void;
 }
 
 interface Snapshot {
   message: Message | null;
   /** Diálogos abiertos, el último encima. El aviso va dentro de él; si no, quedaría detrás. */
   hosts: HTMLElement[];
+  /** Alto que ocupa el aviso al pie de la ventana, en píxeles; 0 si no hay o si va en un diálogo. */
+  room: number;
 }
 
-let state: Snapshot = { message: null, hosts: [] };
+let state: Snapshot = { message: null, hosts: [], room: 0 };
 const listeners = new Set<() => void>();
 function update(changes: Partial<Snapshot>): void {
   state = { ...state, ...changes };
   for (const listener of listeners) listener();
 }
-const useToastState = () => useSyncExternalStore((listener) => {
+const subscribe = (listener: () => void): (() => void) => {
   listeners.add(listener);
   return () => { listeners.delete(listener); };
-}, () => state);
+};
+const useToastState = () => useSyncExternalStore(subscribe, () => state);
 
-/** Cuánto dura en pantalla un aviso, y cuánto el de un problema, que toma más tiempo leer. */
+/**
+ * Alto que hay que dejarle al aviso, en píxeles. No va en una variable de la raíz: al cambiarla, el navegador recalcula el estilo de
+ * toda la página, y justo cuando empieza el movimiento de lo que se acaba de hacer (R058).
+ */
+export const useToastRoom = (): number => useSyncExternalStore(subscribe, () => state.room);
+
+/** Cuánto dura en pantalla un aviso, y cuánto uno que toma más tiempo: el de un problema o el que ofrece hacer algo. */
 const NOTICE_MS = 4000;
-const PROBLEM_MS = 9000;
+const LONG_MS = 9000;
 
 let lastId = 0;
 
 /**
  * Muestra y anuncia el resultado de una acción. Reemplaza al aviso anterior. Un problema dura más en pantalla y
- * un lector de pantalla lo dice de inmediato.
+ * un lector de pantalla lo dice de inmediato. También dura más si trae `action`.
  */
-export function toast(text: string, { problem = false } = {}): void {
-  update({ message: { id: ++lastId, text, problem } });
+export function toast(text: string, { problem = false, action }: { problem?: boolean; action?: ToastAction } = {}): void {
+  update({ message: { id: ++lastId, text, problem, action } });
+}
+
+/** Retira el aviso si ofrece hacer algo, cuando eso ya no aplica a lo que se ve. */
+export function dismissAction(): void {
+  if (state.message?.action) update({ message: null });
 }
 
 /** Lleva los avisos al diálogo mientras está abierto y devuelve el texto para anunciarlo dentro. */
@@ -52,13 +73,12 @@ export function useToastHost(host: HTMLElement | null): string {
   return host && hosts.at(-1) === host ? message?.text ?? '' : '';
 }
 
-/** Publica en `--toast-room` cuánto alto ocupa el aviso, para que la columna del planificador le deje su lugar. */
+/** Anota cuánto alto ocupa el aviso, para que la columna del planificador le deje su lugar. */
 function useRoom(viewport: RefObject<HTMLElement | null>, message: Message | null, covered: boolean): void {
   useLayoutEffect(() => {
     if (!message || covered) return;
-    const { style } = document.documentElement;
-    style.setProperty('--toast-room', `${viewport.current!.offsetHeight + 2 * EDGE}px`);
-    return () => { style.removeProperty('--toast-room'); };
+    update({ room: viewport.current!.offsetHeight + 2 * EDGE });
+    return () => update({ room: 0 });
   }, [viewport, message, covered]);
 }
 /** Espacio entre el aviso y el borde de la ventana, como en Toast.module.css. */
@@ -73,10 +93,13 @@ export function ToastRegion() {
     <RadixToast.Provider label="Aviso" swipeDirection="down">
       {message && (
         <RadixToast.Root key={message.id} className={styles.toast} type={message.problem ? 'foreground' : 'background'}
-          duration={message.problem ? PROBLEM_MS : NOTICE_MS}
+          duration={message.problem || message.action ? LONG_MS : NOTICE_MS}
           onOpenChange={(open) => { if (!open && state.message?.id === message.id) update({ message: null }); }}>
           {message.problem ? <TriangleAlert size={18} aria-hidden="true" /> : <Check size={18} aria-hidden="true" />}
           <RadixToast.Description>{message.text}</RadixToast.Description>
+          {message.action && (
+            <RadixToast.Action className={styles.action} altText={message.action.label} onClick={message.action.run}>{message.action.label}</RadixToast.Action>
+          )}
           <RadixToast.Close className={styles.close} aria-label="Cerrar aviso"><X size={16} /></RadixToast.Close>
         </RadixToast.Root>
       )}
