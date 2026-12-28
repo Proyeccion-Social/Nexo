@@ -41,6 +41,6 @@ Proyección de `sdd/wip/18-planner-refinement/tasks/tasks.json`; el JSON es la f
 
 ## 5. Cierre
 
-- [ ] 5.1 T026, Documentar y repasar la guía (D271): Revisar el cambio completo: comentarios, README, demo.md y guía visual. Borrar lo que se reemplazó. Requisitos: R143, R183, R187, R188.
-- [ ] 5.2 T027, Medidas y accesibilidad finales (D269, D270): Repetir todas las medidas sobre el código final y compararlas con T001. Requisitos: R058, R184, R188.
-- [ ] 5.3 T028, Verificación final (D271): Correr todo sobre el código final, recorrer la aplicación con la demo y repasar los 17 hallazgos uno por uno. Requisitos: R027, R028, R033, R036, R037, R038, R039, R058, R143, R161, R162, R163, R176, R177, R182, R183, R184, R185, R186, R187, R188, R189.
+- [x] 5.1 T026, Documentar y repasar la guía (D271): Revisar el cambio completo: comentarios, README, demo.md y guía visual. Borrar lo que se reemplazó. Requisitos: R143, R183, R187, R188.
+- [x] 5.2 T027, Medidas y accesibilidad finales (D269, D270): Repetir todas las medidas sobre el código final y compararlas con T001. Requisitos: R058, R184, R188.
+- [x] 5.3 T028, Verificación final (D271): Correr todo sobre el código final, recorrer la aplicación con la demo y repasar los 17 hallazgos uno por uno. Requisitos: R027, R028, R033, R036, R037, R038, R039, R058, R143, R161, R162, R163, R176, R177, R182, R183, R184, R185, R186, R187, R188, R189.

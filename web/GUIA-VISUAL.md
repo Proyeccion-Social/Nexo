@@ -103,7 +103,7 @@ Los espacios van de 4 en 4 px: 4 y 8 dentro de un componente, 12 y 16 entre comp
 | `--radius-tiny` | `4px` | Etiquetas pequeñas, casillas y barras |
 | `--radius-sheet` | `14px` | Las esquinas de arriba de una hoja en el celular, y el panel del calendario |
 
-Solo flota con sombra lo que va encima de la página: menús, diálogos y avisos. Las fichas se separan con su borde. La excepción es el panel del calendario, desde 1024 px: lleva `--shadow-soft` porque es la hoja de trabajo. No se usa en nada más, salvo la clase que se alza al pasar el cursor.
+Solo flota con sombra lo que va encima de la página: menús, diálogos y avisos. Las fichas se separan con su borde. El panel del calendario también: una sombra difusa de ese tamaño frena los fundidos donde el navegador repinta todo. `--shadow-soft` es solo para la clase que se alza al pasar el cursor.
 
 ## La Aurora
 

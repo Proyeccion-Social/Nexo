@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 26,
+  "revision": 29,
   "plan_revision": 1,
   "tasks": [
     {
@@ -755,9 +755,18 @@
         "No quedan LONG_MS, .reason, el borde lateral ni las mezclas anteriores.",
         "No hay archivos de impeccable, datos personales ni secretos en el cambio."
       ],
-      "status": "pending",
-      "evidence": [],
-      "history": [],
+      "status": "done",
+      "evidence": [
+        "Comentarios, README, demo.md y guia visual revisados contra el cambio completo; seguimiento.md al dia. No quedan restos de lo reemplazado: LONG_MS y las reglas :has() ya no estan; .reason sigue porque la usa otro aviso (grupo que no se puede elegir por algo distinto de un cruce).",
+        "Diferencia con el tecnico: el panel del calendario queda sin sombra y la luz inferior de la Aurora ocupa 50vh, porque en WebKit frenaban los fundidos. La guia lo dice."
+      ],
+      "history": [
+        {
+          "at": "2026-12-28T16:59:48Z",
+          "event": "done",
+          "detail": "Comentarios, README, demo.md y guia visual revisados contra el cambio completo; seguimiento.md al dia. No quedan restos de lo reemplazado: LONG_MS y las reglas :has() ya no estan; .reason sigue porque la usa otro aviso (grupo que no se puede elegir por algo distinto de un cruce). Diferencia con el tecnico: el panel del calendario queda sin sombra y la luz inferior de la Aurora ocupa 50vh, porque en WebKit frenaban los fundidos. La guia lo dice."
+        }
+      ],
       "block": 5
     },
     {
@@ -777,9 +786,19 @@
         "La carga inicial no pasa de 200 KB, y queda anotado cuánto creció cada bloque.",
         "R081 en todos sus tamaños. axe sin faltas en cada vista, ventana y hoja que cambió, en claro y en oscuro."
       ],
-      "status": "pending",
-      "evidence": [],
-      "history": [],
+      "status": "done",
+      "evidence": [
+        "R058 alternado con develop. Equipo en calma (3 pares): develop 170/127/161/92 ms, rama 172/123/163/94: +2, -4, +2, +2, dentro de los 10 ms de D269. Con el equipo cargado (4 pares): develop 262/200/251/152, rama 272/224/268/156: +10, +24, +17, +4; por eso se repitio en calma y se midio el trabajo del hilo principal al abrir, igual en las dos (unos 107 y 106 ms).",
+        "La prueba R058 no pasa en este equipo dentro de la suite, igual que en develop. No se cambio el limite: lo decide el CI.",
+        "Carga inicial 194.289 bytes (T001: 188,6 KB; limite 200). Semana completa sin recortes ni contenido oculto en los seis tamanos; letra 12/13/12,5/13/13/13 (T001: 12/12,5/12/13/13/13)."
+      ],
+      "history": [
+        {
+          "at": "2026-12-28T16:59:48Z",
+          "event": "done",
+          "detail": "R058 alternado con develop. Equipo en calma (3 pares): develop 170/127/161/92 ms, rama 172/123/163/94: +2, -4, +2, +2, dentro de los 10 ms de D269. Con el equipo cargado (4 pares): develop 262/200/251/152, rama 272/224/268/156: +10, +24, +17, +4; por eso se repitio en calma y se midio el trabajo del hilo principal al abrir, igual en las dos (unos 107 y 106 ms). La prueba R058 no pasa en este equipo dentro de la suite, igual que en develop. No se cambio el limite: lo decide el CI. Carga inicial 194.289 bytes (T001: 188,6 KB; limite 200). Semana completa sin recortes ni contenido oculto en los seis tamanos; letra 12/13/12,5/13/13/13 (T001: 12/12,5/12/13/13/13)."
+        }
+      ],
       "block": 5
     },
     {
@@ -819,9 +838,19 @@
         "Capturas de cada hallazgo, antes y después.",
         "Sin commits, sin Neon y sin tocar develop ni main."
       ],
-      "status": "pending",
-      "evidence": [],
-      "history": [],
+      "status": "done",
+      "evidence": [
+        "test:unit 152/152; test:e2e 252/252 (servidor sin cambios desde entonces); test:db 17/17 en PostgreSQL 18 local propio; web:test 164/164; sdd-policy 15/15; openspec validate --all 10/10.",
+        "Navegador sobre el codigo final: chromium 499 pasan y 1 no aplica; firefox y webkit 39 y 1 no aplica; administracion y muestra 36; movimiento 12 de 13 (falla R058).",
+        "Los 17 hallazgos comparados en vivo entre develop y la rama, en computador y celular, claro y oscuro. Al cerrar aparecio un caso de R186 y se arreglo con su prueba: una respuesta tardia volvia a guardar el horario de la cuenta despues de cerrar sesion."
+      ],
+      "history": [
+        {
+          "at": "2026-12-28T16:59:48Z",
+          "event": "done",
+          "detail": "test:unit 152/152; test:e2e 252/252 (servidor sin cambios desde entonces); test:db 17/17 en PostgreSQL 18 local propio; web:test 164/164; sdd-policy 15/15; openspec validate --all 10/10. Navegador sobre el codigo final: chromium 499 pasan y 1 no aplica; firefox y webkit 39 y 1 no aplica; administracion y muestra 36; movimiento 12 de 13 (falla R058). Los 17 hallazgos comparados en vivo entre develop y la rama, en computador y celular, claro y oscuro. Al cerrar aparecio un caso de R186 y se arreglo con su prueba: una respuesta tardia volvia a guardar el horario de la cuenta despues de cerrar sesion."
+        }
+      ],
       "block": 5
     }
   ]

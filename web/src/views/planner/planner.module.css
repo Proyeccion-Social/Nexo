@@ -28,7 +28,7 @@
 @media (min-width: 1024px) {
   .joined { gap: 0; padding: 8px 16px 10px 8px; }
   .joined .head { position: relative; z-index: 6; gap: 0 20px; margin-bottom: -1px; }
-  .board { padding: 6px; border: 1px solid var(--line); border-radius: var(--radius-sheet); background: var(--surface); box-shadow: var(--shadow-soft); }
+  .board { padding: 6px; border: 1px solid var(--line); border-radius: var(--radius-sheet); background: var(--surface); }
   .joined .title { grid-area: 2 / 1; }
   .tools { align-self: start; }
   /* Sin pestañas, el nombre va encima del panel. */

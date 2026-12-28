@@ -107,6 +107,8 @@ test('R058: con una barra de desplazamiento que ocupa espacio, la cabecera tampo
   const room = () => page.evaluate(() => innerWidth - document.documentElement.clientWidth);
   expect(await room()).toBe(15);
   await link(page, 'Mis horarios').click();
+  // En el planificador también hay dos fichas.
+  await expect(page.getByRole('heading', { level: 1, name: 'Mis horarios' })).toBeVisible();
   await expect(page.getByRole('article')).toHaveCount(2);
   expect(await room()).toBe(0);
   expect(new Set((await fades(page, 1))[0].header).size).toBe(1);

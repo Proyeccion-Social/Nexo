@@ -14,8 +14,10 @@ body { margin: 0; padding-inline: env(safe-area-inset-left) env(safe-area-inset-
 @media screen and (forced-colors: none) {
   body[data-sky]::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
   body[data-sky]::before, body[data-sky] main[data-photo] {
-    background: radial-gradient(70vw 70vh at 4% 0, var(--sky-1), transparent), radial-gradient(60vw 60vh at 98% 8%, var(--sky-3), transparent),
-      radial-gradient(90vw 70vh at 60% 100%, var(--sky-2), transparent), var(--background);
+    /* Cada luz se pinta solo en su zona: donde el navegador repinta todo en cada cuadro, tres a pantalla completa frenan los fundidos. */
+    background: radial-gradient(70vw 70vh at 4vw 0, var(--sky-1), transparent) 0 0 / 74vw 70vh no-repeat,
+      radial-gradient(60vw 60vh at 58vw 8vh, var(--sky-3), transparent) 100% 0 / 60vw 68vh no-repeat,
+      radial-gradient(90vw 50vh at 60vw 50vh, var(--sky-2), transparent) 0 100% / 100% 50vh no-repeat, var(--background);
   }
   body[data-sky] main[data-photo] { background-attachment: fixed; }
 }

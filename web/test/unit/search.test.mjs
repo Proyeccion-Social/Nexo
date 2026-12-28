@@ -83,7 +83,7 @@ const ids = () => search.get().results.map(({ id }) => id);
 test.beforeEach(() => {
   localStorage.clear();
   offer.set({ status: 'ready', ...lists });
-  session.set({ user: null });
+  session.set({ user: { id: '1' } }); // Un horario con número es de una cuenta.
   planner.set({ schedule: schedule(1) });
   search.set({ ...NO_FILTERS, status: 'loading', results: [], next: null, more: 'idle', dropped: [], droppedTypes: false, asking: false });
 });

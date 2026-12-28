@@ -7,6 +7,7 @@ import { handleUnauthorized, renew, token } from '../../src/api/client.ts';
 import { readCareer, rememberCareer } from '../../src/state/career.ts';
 import { expired, expireSession } from '../../src/state/expired.ts';
 import { NO_FILTERS, runSearch, search } from '../../src/state/search.ts';
+import { comparedPlan, loadPlanner, planner } from '../../src/state/planner.ts';
 import { deleteAccount, logout, session } from '../../src/state/session.ts';
 import { catchUp, endVisit, movedOn, stamp, visit } from '../../src/state/visit.ts';
 
@@ -49,6 +50,36 @@ for (const [name, end, schedule] of [['cerrar la sesión', logout, null], ['elim
     assert.equal(visit.get().turn, turn + 1);
   });
 }
+
+test('si el horario llega después de salir, no se abre ni queda guardado cuál era', async () => {
+  let answer;
+  const waiting = new Promise((resolve) => { answer = resolve; });
+  let asked;
+  const asking = new Promise((resolve) => { asked = resolve; });
+  fakeApi(async ({ url }) => {
+    if (url.includes('/auth/')) return { status: 204 };
+    if (url.endsWith('/schedules')) return { body: [{ id: 6, readOnly: false }] };
+    asked();
+    await waiting;
+    return { body: { id: 6, entries: [], ungrouped: [], blocks: [] } };
+  });
+  planner.set({ schedule: null });
+  const loading = loadPlanner();
+  await asking;
+  logout();
+  answer();
+  await loading;
+  assert.equal(planner.get().schedule, null);
+  assert.equal(localStorage.getItem('nexo.currentSchedule'), null);
+});
+
+test('después de salir, la oferta no se compara con el horario de la cuenta', () => {
+  planner.set({ schedule: { id: 6, entries: [], ungrouped: [], blocks: [] } });
+  assert.equal(comparedPlan(), 6);
+  logout();
+  assert.deepEqual(comparedPlan(), { groupIds: [], subjectIds: [], blocks: [] });
+  planner.set({ schedule: null });
+});
 
 test('lo que responde la búsqueda después de salir se descarta', async () => {
   let answer;
