@@ -1,5 +1,5 @@
 // Deshacer y rehacer (R038), y los horarios en pestañas con su dirección (R039).
-import { addSubject, calendarItem, card, dayButton, expect, expectAccessible, expectAnnounced, group, MODES, notice, openPlanner, openTab, REJECTED, scheduleAction, scheduleTab, settled, test, partButton } from './support.mjs';
+import { newBlock, addSubject, calendarItem, card, dayButton, expect, expectAccessible, expectAnnounced, group, MODES, notice, openPlanner, openTab, REJECTED, scheduleAction, scheduleTab, settled, test, partButton } from './support.mjs';
 
 const NAME = 'Cálculo Diferencial';
 const CALCULUS = [NAME, '020-81'];
@@ -69,7 +69,7 @@ for (const mode of MODES) {
       await page.reload();
       await undo(page).click();
       await expect(calendarItem(page, /^Cálculo/)).toHaveCount(2);
-      await page.getByRole('button', { name: 'Bloque personal', exact: true }).click();
+      await newBlock(page);
       const form = page.getByRole('region', { name: 'Nuevo bloque personal' }).or(page.getByRole('form', { name: 'Nuevo bloque personal' })).first();
       await form.getByLabel('Nombre').fill('Gym');
       for (const day of ['Jueves', 'Viernes', 'Sábado']) {
@@ -219,7 +219,7 @@ for (const [width, height] of [[1024, 768], [1280, 800], [1366, 768], [1920, 108
     for (const name of names) await account.schedule(name);
     await page.reload();
     await expect(scheduleTab(page, names[3])).toBeAttached();
-    const buttons = ['Opciones de «Principal»', 'Nuevo horario', 'Deshacer', 'Rehacer', 'Bloque personal', 'Exportar'];
+    const buttons = ['Opciones de «Principal»', 'Nuevo horario', 'Deshacer', 'Rehacer', 'Exportar'];
     for (const name of buttons) await expect(page.getByRole('main').getByRole('button', { name, exact: true })).toBeInViewport({ ratio: 1 });
     expect(await tall()).toBeGreaterThanOrEqual(before);
     for (const name of names) {

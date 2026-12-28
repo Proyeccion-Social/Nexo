@@ -268,6 +268,8 @@ test.describe('R182: «¿Qué estudias?»', () => {
       await page.goto('/planificador');
       await openSearch(page);
       await expect(tag(page, `020 · ${SYSTEMS}`)).toBeVisible();
+      // La búsqueda de la llegada tiene que haber terminado, para no confundirla con la de quitar el plan.
+      await expect(summary(page)).toHaveText(/en la oferta/);
       await asked(page, () => tag(page, `020 · ${SYSTEMS}`).click());
       await page.goto('/planificador');
       await openSearch(page);

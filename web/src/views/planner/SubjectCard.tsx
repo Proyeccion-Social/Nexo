@@ -24,8 +24,8 @@ interface CardProps {
   name: ReactNode;
   open: boolean;
   onToggle: () => void;
-  /** Se está abriendo: la ficha espera un momento a saber qué grupos se pueden elegir, para desplegarse una sola vez. */
-  waiting: boolean;
+  /** En qué va la solicitud de sus grupos. Con `loading`, la ficha espera un momento a saber cuáles se pueden elegir, para desplegarse una sola vez. */
+  status: Options['status'];
   /** Cambia cada vez que se pide llevar el foco a esta ficha, como al pulsar su clase en el calendario. */
   called?: object | null;
   color?: ReactNode;
@@ -39,12 +39,13 @@ interface CardProps {
  * Ficha de una materia, la misma en «Mis materias» y en la búsqueda. Se abre al pulsar en cualquier parte: el botón de su
  * nombre se extiende sobre toda ella, y los demás controles van por encima.
  */
-function Card({ name, open, onToggle, waiting, called, color, children, groups, light }: CardProps) {
+function Card({ name, open, onToggle, status, called, color, children, groups, light }: CardProps) {
   const card = useRef<HTMLElement>(null);
   const button = useRef<HTMLButtonElement>(null);
-  const unfolded = open && !waiting;
+  const unfolded = open && status !== 'loading';
   useLayoutEffect(() => { if (called) button.current!.focus({ preventScroll: true }); }, [called]);
-  useLayoutEffect(() => { if (unfolded) revealCard(card.current!); }, [unfolded, called]);
+  // Si tardan, se abre con «Cargando grupos…» y crece cuando llegan: entonces se vuelve a mostrar.
+  useLayoutEffect(() => { if (unfolded) revealCard(card.current!); }, [unfolded, status === 'late', called]);
   return (
     <article ref={card} className={classes(styles.card, unfolded && styles.open, light && !open && styles.light)} data-motion="card">
       <div className={classes(styles.face, color !== undefined && styles.withColor)}>
@@ -53,7 +54,7 @@ function Card({ name, open, onToggle, waiting, called, color, children, groups, 
           <button ref={button} type="button" className={styles.name} aria-expanded={open} onClick={onToggle}>{name}</button>
           {children}
         </div>
-        <ChevronDown size={18} aria-hidden="true" />
+        <ChevronDown size={18} aria-hidden="true" data-unfolded={open || undefined} />
       </div>
       {unfolded && groups()}
     </article>
@@ -107,7 +108,7 @@ export const MineCard = memo(function MineCard({ item, groups, fit, told, open, 
   const { toggleMine, removeSubject, recolorSubject, releaseGroup } = usePlanning();
   const { subject, color, group } = item;
   return (
-    <Card name={subject.name} open={open} onToggle={() => toggleMine(subject.id)} waiting={options.status === 'loading'} called={called}
+    <Card name={subject.name} open={open} onToggle={() => toggleMine(subject.id)} status={options.status} called={called}
       color={<ColorButton name={subject.name} color={color} used={used} onTry={tryColor(subjectKey(subject.id))} onPick={(next) => recolorSubject(subject, next)} />}
       groups={() => <GroupCards subject={subject} options={options} chosenId={group?.id ?? null} taken={taken} />}>
       <Facts told={told} credits={subject.credits} groups={groups}>
@@ -153,7 +154,7 @@ export const FoundCard = memo(function FoundCard({ subject, told, mine, query, o
   useEffect(() => { if (open) prerequisitesOf(subject.id, studyPlanIds).catch(() => {}); }, [open, subject.id, studyPlanIds]);
   return (
     <Card name={<Highlighted text={subject.name} query={query} />} open={open} onToggle={() => toggleFound(subject.id)}
-      waiting={options.status === 'loading'} light
+      status={options.status} light
       groups={() => (
         <GroupCards subject={subject} known={subject.groups} idle={idle} found={{ round, ids: folding ? subject.groups.map(({ id }) => id) : null }} options={options} chosenId={mine?.group?.id ?? null} taken={taken} query={query}
           action={mine?.group ? 'Cambiar a este grupo' : mine ? 'Elegir este grupo' : 'Agregar'} />

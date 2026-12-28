@@ -11,25 +11,27 @@ import styles from './PrintSheet.module.css';
 import { ScheduleTable } from './ScheduleTable.tsx';
 
 /**
- * Quita el margen de la página mientras se imprime la hoja; las demás vistas conservan el de base.css. Va en una hoja de
- * estilo creada por código porque la política de seguridad no admite estilos escritos en el documento (R062).
+ * Mientras se imprime la hoja: la página va sin margen, no sale nada más, y el modo de la hoja es el de toda la página, para
+ * que el fondo la cubra completa. Las demás vistas conservan lo de base.css. Va en una hoja de estilo creada por código porque
+ * la política de seguridad no admite estilos escritos en el documento (R062).
  */
-function useBarePage(): void {
+function useBarePage(mode: Theme): void {
   useLayoutEffect(() => {
     const page = new CSSStyleSheet();
-    page.replaceSync('@page { size: letter landscape; margin: 0; }');
+    page.replaceSync(`@page { size: letter landscape; margin: 0; }
+      @media print { body > :not([data-print]) { display: none !important; } :root { color-scheme: ${mode}; } }`);
     document.adoptedStyleSheets.push(page);
     return () => { document.adoptedStyleSheets = document.adoptedStyleSheets.filter((sheet) => sheet !== page); };
-  }, []);
+  }, [mode]);
 }
 
 /**
  * Hoja carta horizontal con el horario: el calendario arriba y la tabla debajo. Va directo en `body`, y mientras está, al
- * imprimir no sale nada más (ver base.css). El margen es parte de la hoja y no de la página, para que el fondo oscuro la cubra.
+ * imprimir no sale nada más. El margen es parte de la hoja y no de la página, para que el fondo oscuro la cubra.
  */
 export function PrintSheet({ schedule, mode }: { schedule: Schedule; mode: Theme }) {
   const { name, semester, totalCredits, entries, blocks } = schedule;
-  useBarePage();
+  useBarePage(mode);
   const week = useMemo(() => visibleWeek(scheduleSlots(schedule)), [schedule]);
   return createPortal(
     <section className={styles.sheet} data-print data-mode={mode} aria-label="Hoja para imprimir">

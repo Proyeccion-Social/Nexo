@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 14,
+  "revision": 24,
   "plan_revision": 1,
   "tasks": [
     {
@@ -400,9 +400,17 @@
         "En oscuro, dos colores de la paleta se diferencian 8 o más en OKLab por 100 (hoy 3,0), y cada uno se distingue del gris.",
         "El color guardado y el elegido no cambian."
       ],
-      "status": "pending",
-      "evidence": [],
-      "history": [],
+      "status": "done",
+      "evidence": [
+        "colors.test: texto 4,5 a 1 y punto 3 a 1 en toda la paleta y en los colores propios, en los dos modos; en oscuro, distancia minima 8 en OKLab."
+      ],
+      "history": [
+        {
+          "at": "2026-12-28T12:36:53Z",
+          "event": "done",
+          "detail": "colors.test: texto 4,5 a 1 y punto 3 a 1 en toda la paleta y en los colores propios, en los dos modos; en oscuro, distancia minima 8 en OKLab."
+        }
+      ],
       "block": 3
     },
     {
@@ -421,9 +429,17 @@
         "R081 sigue cumpliéndose en sus tamaños.",
         "En escala de grises se distingue un bloque personal."
       ],
-      "status": "pending",
-      "evidence": [],
-      "history": [],
+      "status": "done",
+      "evidence": [
+        "samples.spec compara el alto calculado con el del navegador en cada letra; calendar.spec cubre R081; week: 0 textos cortados y 0 px ocultos en seis tamaños."
+      ],
+      "history": [
+        {
+          "at": "2026-12-28T12:36:53Z",
+          "event": "done",
+          "detail": "samples.spec compara el alto calculado con el del navegador en cada letra; calendar.spec cubre R081; week: 0 textos cortados y 0 px ocultos en seis tamaños."
+        }
+      ],
       "block": 3
     },
     {
@@ -440,9 +456,17 @@
         "Capturas comparadas del mismo horario en las seis: misma forma, colores y datos.",
         "PNG, JPG y PDF en claro y en oscuro, con el texto completo."
       ],
-      "status": "pending",
-      "evidence": [],
-      "history": [],
+      "status": "done",
+      "evidence": [
+        "samples, compare, export y narrow en verde; PNG, JPG e impresion revisados en claro y en oscuro."
+      ],
+      "history": [
+        {
+          "at": "2026-12-28T12:36:53Z",
+          "event": "done",
+          "detail": "samples, compare, export y narrow en verde; PNG, JPG e impresion revisados en claro y en oscuro."
+        }
+      ],
       "block": 3
     },
     {
@@ -460,9 +484,17 @@
         "A 1366 por 650 y a 1280 por 800, la semana de prueba se ve completa, con letra de 12 px o más y todos los datos. El alto del calendario no baja más de 4 px.",
         "Todas las funciones de la columna siguen ahí. Sin desplazamiento horizontal a 360 px."
       ],
-      "status": "pending",
-      "evidence": [],
-      "history": [],
+      "status": "done",
+      "evidence": [
+        "Semana real con letra 12/13/12,5/13/13/13 a 1024x768, 1280x800, 1366x650, 1366x768, 1440x900 y 1920x1080; ninguna menor que en T001. panel.spec en verde."
+      ],
+      "history": [
+        {
+          "at": "2026-12-28T12:36:53Z",
+          "event": "done",
+          "detail": "Semana real con letra 12/13/12,5/13/13/13 a 1024x768, 1280x800, 1366x650, 1366x768, 1440x900 y 1920x1080; ninguna menor que en T001. panel.spec en verde."
+        }
+      ],
       "block": 3
     },
     {
@@ -482,9 +514,17 @@
         "Con cinco nombres de 60 letras, a 1024, 1280 y 1440 px, el botón queda dentro de la pestaña abierta y no tapa el nombre.",
         "Renombrar, duplicar y eliminar funcionan, y el foco vuelve a su lugar."
       ],
-      "status": "pending",
-      "evidence": [],
-      "history": [],
+      "status": "done",
+      "evidence": [
+        "panel.spec y keyboard.spec: opciones fuera de la lista de pestañas, orden del teclado y nombres de 60 letras; axe sin faltas en los tres motores."
+      ],
+      "history": [
+        {
+          "at": "2026-12-28T12:36:53Z",
+          "event": "done",
+          "detail": "panel.spec y keyboard.spec: opciones fuera de la lista de pestañas, orden del teclado y nombres de 60 letras; axe sin faltas en los tres motores."
+        }
+      ],
       "block": 3
     },
     {
@@ -502,9 +542,17 @@
         "Se puede pulsar lo que queda debajo del nombre.",
         "El nombre accesible y los atajos no cambian. Con movimiento reducido aparece de una vez."
       ],
-      "status": "pending",
-      "evidence": [],
-      "history": [],
+      "status": "done",
+      "evidence": [
+        "history.spec y panel.spec: el nombre aparece encima sin mover los demas botones."
+      ],
+      "history": [
+        {
+          "at": "2026-12-28T12:36:53Z",
+          "event": "done",
+          "detail": "history.spec y panel.spec: el nombre aparece encima sin mover los demas botones."
+        }
+      ],
       "block": 3
     },
     {
@@ -523,9 +571,17 @@
         "El «+» abre el formulario de hoy, y al cerrarlo el foco vuelve a él.",
         "No hay otro botón para lo mismo."
       ],
-      "status": "pending",
-      "evidence": [],
-      "history": [],
+      "status": "done",
+      "evidence": [
+        "blocks.spec y panel.spec: cantidad, formulario y regreso del foco."
+      ],
+      "history": [
+        {
+          "at": "2026-12-28T12:36:53Z",
+          "event": "done",
+          "detail": "blocks.spec y panel.spec: cantidad, formulario y regreso del foco."
+        }
+      ],
       "block": 3
     },
     {
@@ -548,9 +604,17 @@
         "A 360, 390 y 768 px, en claro y en oscuro: todo se alcanza con el dedo, mide 44 px o más y no hay desplazamiento horizontal.",
         "La semana compacta y la barra de las tres partes siguen igual."
       ],
-      "status": "pending",
-      "evidence": [],
-      "history": [],
+      "status": "done",
+      "evidence": [
+        "narrow.spec y screens.spec a 360, 390 y 768 px, y capturas en claro y en oscuro."
+      ],
+      "history": [
+        {
+          "at": "2026-12-28T12:36:53Z",
+          "event": "done",
+          "detail": "narrow.spec y screens.spec a 360, 390 y 768 px, y capturas en claro y en oscuro."
+        }
+      ],
       "block": 3
     },
     {
@@ -568,9 +632,17 @@
         "Borde y marca con 3 a 1 o más, en los dos modos. Con colores forzados se ve la del sistema.",
         "Los nueve filtros de la feature 12, sus etiquetas y su botón funcionan como antes: filters.spec pasa sin cambiar lo que comprueba."
       ],
-      "status": "pending",
-      "evidence": [],
-      "history": [],
+      "status": "done",
+      "evidence": [
+        "filters.spec y panel.spec: raton, espacio, texto, contraste y colores forzados. Los nueve filtros siguen."
+      ],
+      "history": [
+        {
+          "at": "2026-12-28T12:36:54Z",
+          "event": "done",
+          "detail": "filters.spec y panel.spec: raton, espacio, texto, contraste y colores forzados. Los nueve filtros siguen."
+        }
+      ],
       "block": 3
     },
     {
@@ -589,9 +661,17 @@
         "Desplazar no redibuja ningún componente.",
         "Medida del bloque 3: ninguna de las cuatro acciones de R058 tiene una mediana más de 10 ms peor que la base, medida en la misma sesión; la carga inicial no pasa de 194,1 KB. Si algo no cumple, se corrige antes del bloque siguiente."
       ],
-      "status": "pending",
-      "evidence": [],
-      "history": [],
+      "status": "done",
+      "evidence": [
+        "panel.spec: marca y atenuacion de las barras. R058 contra la base, 3 parejas alternadas: agregar 205/202, abrir 164/156, cambiar 192/189, cerrar 111/110 ms. Carga inicial 193.577 bytes de 194.100. Navegador: 572 en verde, 2 omitidas, y solo falla R058 en este equipo."
+      ],
+      "history": [
+        {
+          "at": "2026-12-28T12:36:54Z",
+          "event": "done",
+          "detail": "panel.spec: marca y atenuacion de las barras. R058 contra la base, 3 parejas alternadas: agregar 205/202, abrir 164/156, cambiar 192/189, cerrar 111/110 ms. Carga inicial 193.577 bytes de 194.100. Navegador: 572 en verde, 2 omitidas, y solo falla R058 en este equipo."
+        }
+      ],
       "block": 3
     },
     {

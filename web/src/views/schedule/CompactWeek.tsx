@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import type { CalendarItem } from '../../format/items.ts';
 import { initials } from '../../format/initials.ts';
 import type { Week } from '../../format/week.ts';
+import { classes } from '../../ui/classes.ts';
 import { paint } from '../../ui/paint.ts';
 import { CalendarGrid, type GridActions } from './CalendarGrid.tsx';
 import styles from './CompactWeek.module.css';
@@ -40,7 +41,7 @@ export function CompactWeek({ week, items, label, ghosts, compared, held, action
         short={(item) => legend.find(({ key, title }) => ('entry' in item || 'block' in item ? key === ownerOf(item) : title === item.title))!.short} />
       {legend.length > 0 && (
         <ul className={styles.legend} aria-label="Siglas del calendario">
-          {legend.map(({ key, short, title, color }) => <li key={key}><b style={paint(color)}>{short}</b><span>{title}</span></li>)}
+          {legend.map(({ key, short, title, color }) => <li key={key}><b className={classes(key.startsWith('b') && styles.block)} style={paint(color)}>{short}</b><span>{title}</span></li>)}
         </ul>
       )}
     </>

@@ -13,7 +13,7 @@
 .withColor { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 0 10px; }
 .face > svg { position: absolute; top: 12px; right: 13px; pointer-events: none; color: var(--text-muted); transition: transform var(--time-move) var(--ease); }
 /* Está encima del botón del nombre: por eso deja pasar el clic. Se voltea al pulsar, aunque los grupos todavía no hayan llegado. */
-.data:has(> [aria-expanded='true']) + svg { transform: rotate(180deg); }
+.face > svg[data-unfolded] { transform: rotate(180deg); }
 .data { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .data > * { max-width: 100%; }
 
@@ -99,7 +99,7 @@
 }
 /* En pantallas angostas se toca con el dedo: todo mide 44 px. */
 @media (max-width: 1023px) {
-  .foot:has(button) { margin-block: -6px; }
+  .foot button { margin-block: -6px; }
   .foot button, .rest, .quickToggle { min-height: 44px; }
   .wrong { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; padding-bottom: 0; }
   .wrong button, .release button, .problem button { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; }

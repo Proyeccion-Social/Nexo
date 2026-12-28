@@ -168,7 +168,7 @@ const Reserved = memo(function Reserved({ ghost, column, row, end }: { ghost: Gh
 
 function Shown({ ghost, short, last, column, row, end }: { ghost: Ghost; short?: string; /** Llega hasta la última hora que se ve. */ last: boolean } & Place) {
   return (
-    <div className={classes(styles.item, styles.ghost, ghost.crossed && styles.crossed)} style={{ ...paint(ghost.color), ...cellStyle(column, row, end) }}
+    <div className={classes(styles.item, ghost.personal && styles.block, styles.ghost, ghost.crossed && styles.crossed)} style={{ ...paint(ghost.color), ...cellStyle(column, row, end) }}
       aria-hidden="true" data-preview={ghost.crossed ? 'crossed' : ghost.note ? 'blocked' : 'available'}>
       {ghost.crossed ? <b data-inside={last || undefined}>{short ? 'Cruce' : 'Se cruza'}</b> : short ? <strong>{short}</strong> : <Lines {...ghost} />}
     </div>

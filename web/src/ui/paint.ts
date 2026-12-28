@@ -9,7 +9,8 @@ export function paint(color: string): CSSProperties {
   const { light, dark } = swatch(color);
   return {
     '--item-background': `light-dark(${light.background}, ${dark.background})`,
-    '--item-edge': `light-dark(${light.edge}, ${dark.edge})`,
+    '--item-dot': `light-dark(${light.dot}, ${dark.dot})`,
+    '--item-stripe': `light-dark(${light.stripe}, ${dark.stripe})`,
     '--item-text': `light-dark(${light.text}, ${dark.text})`,
   } as CSSProperties;
 }

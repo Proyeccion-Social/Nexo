@@ -1,4 +1,4 @@
-import { calendarItem, card, cutTexts, expect, expectAnnounced, group, guestData, HEAVY_WEEK, hiddenHeight, MODES, notice, openDetails, openPlanner, openResult, openWeek, openTab, REJECTED, search, settled, test, watchRequests, openPart, partButton } from './support.mjs';
+import { newBlock, calendarItem, card, cutTexts, expect, expectAnnounced, group, guestData, HEAVY_WEEK, hiddenHeight, MODES, notice, openDetails, openPlanner, openResult, openWeek, openTab, REJECTED, search, settled, test, watchRequests, openPart, partButton } from './support.mjs';
 
 const NAME = 'Cálculo Diferencial';
 // 020-81: lunes y miércoles de 7 a 9. 020-82: de 16 a 18. 020-83: de 9 a 11, a la misma hora que Bases de Datos II.
@@ -25,7 +25,7 @@ const frame = (page) => calendar(page).evaluate((element) => {
   return { top: Math.round(top), left, width, height, scrolled: element.scrollTop, page: window.scrollY };
 });
 const ghosts = (page, status = 'available') => page.locator(`[data-preview=${status}]`);
-const look = (page) => calendarItem(page, new RegExp(`^${NAME}`)).first().evaluate((element) => getComputedStyle(element).backgroundColor);
+const look = (page) => calendarItem(page, new RegExp(`^${NAME}`)).first().evaluate((element) => getComputedStyle(element, '::before').backgroundColor);
 
 /** Cambia lo que responde el servidor para el primer grupo de Cálculo Diferencial. */
 async function changeFirstGroup(page, change) {
@@ -178,12 +178,14 @@ test('R081: cada pestaña conserva su lugar y sus materias abiertas, también de
   await openTab(page, 'Buscar materias');
   await at(400);
   await expect(picker(page, 'Ergonomía')).toBeAttached();
-  await page.getByRole('button', { name: 'Bloque personal', exact: true }).click();
+  // El botón está al inicio de «Mis materias»: para llegar a él se sube.
+  await newBlock(page);
   await page.getByRole('form', { name: 'Nuevo bloque personal' }).getByRole('button', { name: 'Cerrar' }).click();
   await expect(page.getByRole('form')).toHaveCount(0);
+  await at(0);
+  await expect(picker(page)).toBeVisible();
+  await openTab(page, 'Buscar materias');
   await at(400);
-  await openTab(page, 'Mis materias (6)');
-  await at(150);
 });
 
 test('R014, R036: una materia propedéutica lo dice con su icono, su texto y una aclaración, en las dos listas', async ({ page, request }) => {
@@ -254,7 +256,7 @@ test('R037: la vista previa sale con el cursor y con el teclado, sin solicitudes
   const requests = watchRequests(page);
   const size = await frame(page);
   const color = await look(page);
-  const faded = () => calendarItem(page, new RegExp(`^${NAME}`)).evaluateAll((items, own) => items.map((item) => getComputedStyle(item).backgroundColor !== own), color);
+  const faded = () => calendarItem(page, new RegExp(`^${NAME}`)).evaluateAll((items, own) => items.map((item) => getComputedStyle(item, '::before').backgroundColor !== own), color);
   await option(page, '020-82').hover();
   await expect(ghosts(page)).toHaveCount(2);
   await expect(ghosts(page).first()).toContainText('Grupo 020-82');
@@ -458,6 +460,18 @@ for (const [width, height] of [[1024, 768], [1280, 800], [1920, 1080]]) {
     expect(classes).toEqual(Array(12).fill({ room: true, whole: true }));
   });
 }
+
+test('R036: si los grupos tardan en llegar, la lista baja hasta ellos cuando llegan', async ({ page, request }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openPlanner(page, request, 'invitado', SIX);
+  let send;
+  const wait = new Promise((resolve) => { send = resolve; });
+  await page.route('**/planner/options', async (route) => { await wait; await route.continue(); });
+  await face(page, NAME).click();
+  await expect(page.getByText('Cargando grupos…')).toBeInViewport({ ratio: 1 });
+  send();
+  await expect(option(page, '020-81')).toBeInViewport({ ratio: 1 });
+});
 
 test('en una tableta la materia se abre en su puesto, con sus grupos a la vista, y el calendario queda en su parte', async ({ page, request }) => {
   await page.setViewportSize({ width: 768, height: 1024 });

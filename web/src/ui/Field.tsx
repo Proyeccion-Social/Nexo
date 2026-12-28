@@ -41,8 +41,9 @@ export function Select(props: ComponentProps<'select'>) {
   return <select className={styles.input} {...props} />;
 }
 
-export function Checkbox({ children, ...props }: ComponentProps<'input'>) {
-  return <label className={styles.check}><input type="checkbox" {...props} /><span>{children}</span></label>;
+/** `round` la dibuja circular. Es la misma casilla del navegador, con otro aspecto. */
+export function Checkbox({ children, round, ...props }: ComponentProps<'input'> & { round?: boolean }) {
+  return <label className={classes(styles.check, round && styles.round)}><input type="checkbox" {...props} /><span>{children}</span></label>;
 }
 
 /** Una de varias opciones; las que comparten `name` van dentro de un `fieldset` con su `legend`. */

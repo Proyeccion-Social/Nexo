@@ -15,6 +15,8 @@ export interface Ghost extends SlotTime, ItemText {
   key: string;
   color: string;
   crossed: boolean;
+  /** Es de un bloque personal que se está armando. */
+  personal?: boolean;
   /** Aclaración que no sale del cruce, como «No se puede». */
   note?: string;
 }

@@ -45,7 +45,7 @@ for (const mode of MODES) {
 
     test('R037, R038: quitar no pide confirmación, y al deshacer vuelve con su grupo, su color y su puesto', async ({ page, request }) => {
       await openPlanner(page, request, mode, GROUPS);
-      const shade = () => calendarItem(page, /^Cálculo/).first().evaluate((element) => getComputedStyle(element).backgroundColor);
+      const shade = () => calendarItem(page, /^Cálculo/).first().evaluate((element) => getComputedStyle(element, '::before').backgroundColor);
       const color = await shade();
       await openDetails(page, NAME);
       await action(page, 'Quitar materia').click();
@@ -63,7 +63,7 @@ for (const mode of MODES) {
 test('R037: los colores se prueban en el calendario antes de aplicarlos, y al cerrar no queda ninguno', async ({ page, request }) => {
   await openPlanner(page, request, 'cuenta', GROUPS);
   const requests = watchRequests(page);
-  const look = () => calendarItem(page, /^Cálculo/).last().evaluate((element) => getComputedStyle(element).backgroundColor);
+  const look = () => calendarItem(page, /^Cálculo/).last().evaluate((element) => getComputedStyle(element, '::before').backgroundColor);
   const before = await look();
   await openDetails(page, NAME);
   await action(page, 'Color').click();

@@ -164,6 +164,14 @@ export const openTab = (page, name) => page.getByRole('tab', { name }).click();
 export const partButton = (page, name) => page.getByRole('navigation', { name: 'Partes del planificador' }).getByRole('button', { name: new RegExp(`^${name}`) });
 export const openPart = (page, name) => partButton(page, name).click();
 
+/** Botón que crea un bloque personal, al inicio de «Mis materias» (R162). */
+export const blockButton = (page) => page.getByRole('button', { name: 'Agregar bloque personal', exact: true });
+/** Muestra «Mis materias», que según el ancho es una pestaña o una parte de la página, y pide un bloque nuevo. */
+export async function newBlock(page) {
+  if (!(await blockButton(page).isVisible())) await page.getByRole('tab', { name: /^Mis materias/ }).or(partButton(page, 'Mis materias')).click();
+  await blockButton(page).click();
+}
+
 /** Muestra la búsqueda, que según el ancho es una pestaña o una parte de la página, y devuelve su campo. */
 export async function openSearch(page) {
   const box = page.getByRole('searchbox', { name: 'Buscar materias' });

@@ -54,6 +54,11 @@ export function filtersOf({ q, campusIds, studyPlanIds, fits, days, bands, types
  * cada letra que se escribe. Mientras una no se conozca, no está.
  */
 export const ownCounts = createStore<{ counts: ReadonlyMap<number, GroupCount> }>({ counts: new Map() });
+/**
+ * Los de una materia del horario. Una recién agregada trae ya los de la búsqueda: se dicen desde el primer momento, sin dibujar la
+ * lista otra vez, y la respuesta los pone al día.
+ */
+export const ownCount = (id: number): GroupCount | null => ownCounts.get().counts.get(id) ?? search.get().results.find((subject) => subject.id === id)?.counts ?? null;
 const ownIds = (): number[] => {
   const { schedule } = planner.get();
   return schedule ? [...schedule.entries, ...schedule.ungrouped].map(({ subject }) => subject.id) : [];
@@ -153,9 +158,7 @@ export async function followSchedule(): Promise<void> {
     if (status === 'loading') return runSearch();
     return status === 'failed' ? undefined : reload(results.length);
   }
-  // Una materia recién agregada ya trae cuántos grupos tiene: se dice desde ya, y la respuesta lo pone al día.
   const own = ownIds();
-  ownCounts.set({ counts: new Map([...results.flatMap(({ id, counts }): [number, GroupCount][] => (counts ? [[id, counts]] : [])), ...ownCounts.get().counts]) });
   const turn = asked;
   const key = scheduleKey();
   // Las del horario van de primeras en la misma petición (D253).

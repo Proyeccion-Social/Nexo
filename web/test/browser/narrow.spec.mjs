@@ -315,7 +315,7 @@ test.describe('semana en el celular', () => {
           // Se ve la sigla, y se anuncia el nombre completo con su día y su hora.
           expect(await item.innerText()).toBe(one);
           await expect(item).toHaveAccessibleName(new RegExp(`^${name}, .*(Lunes|Martes|Miércoles|Jueves|Viernes|Sábado|Domingo) de \\d+:00 a \\d+:00, ${one}$`));
-          expect(await item.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe(legendColor);
+          expect(await item.evaluate((element) => getComputedStyle(element, '::before').backgroundColor)).toBe(legendColor);
         }
       }
       expect(await page.evaluate(findProblems)).toEqual([]);

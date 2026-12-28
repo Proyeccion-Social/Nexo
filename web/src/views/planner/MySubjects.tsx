@@ -1,4 +1,4 @@
-import { Search } from 'lucide-react';
+import { Plus, Search } from 'lucide-react';
 import { memo, useLayoutEffect, useMemo, useRef, type RefObject } from 'react';
 import type { Schedule, SlotTime } from '../../api/types.ts';
 import { activities } from '../../format/activity.ts';
@@ -8,7 +8,7 @@ import { scheduleSubjects, type ScheduleSubject } from '../../format/subjects.ts
 import { usedColors } from '../../format/swatch.ts';
 import { scheduleSlots } from '../../format/week.ts';
 import { MAX_SCHEDULES } from '../../guest/limits.ts';
-import { ownCounts } from '../../state/search.ts';
+import { ownCount, ownCounts } from '../../state/search.ts';
 import { useStore } from '../../state/store.ts';
 import { Button } from '../../ui/Button.tsx';
 import { Moving } from '../../ui/Moving.tsx';
@@ -31,11 +31,12 @@ interface MySubjectsProps {
   /** Desde 1024 px va en la columna. En pantallas más angostas es una sección de la página. */
   column: boolean;
   onSearch: () => void;
+  /** Abre el formulario de un bloque personal nuevo. */
+  onBuild: () => void;
 }
 
 /** Materias y actividades del horario, con sus notas. */
-export const MySubjects = memo(function MySubjects({ schedule, open, options, called, column, onSearch }: MySubjectsProps) {
-  const pointer = useMedia('(hover: hover)');
+export const MySubjects = memo(function MySubjects({ schedule, open, options, called, column, onSearch, onBuild }: MySubjectsProps) {
   const tablet = useMedia('(min-width: 768px)') && !column;
   const used = useMemo(() => (schedule ? usedColors(schedule) : new Map()), [schedule]);
   const own = useMemo(() => (schedule ? activities(schedule.blocks) : []), [schedule]);
@@ -46,7 +47,7 @@ export const MySubjects = memo(function MySubjects({ schedule, open, options, ca
   // Los mismos objetos mientras no cambie el horario, para que las fichas no se dibujen otra vez.
   const subjects = useMemo((): ScheduleSubject[] => (schedule ? scheduleSubjects(schedule) : []), [schedule]);
   const told = useMemo(() => homonyms(subjects.map(({ subject, group }) => ({ ...subject, projects: [group?.project] }))), [subjects]);
-  const { counts } = useStore(ownCounts);
+  useStore(ownCounts);
   const count = subjects.length + own.length;
   useKeptFocus(list, count);
 
@@ -55,25 +56,27 @@ export const MySubjects = memo(function MySubjects({ schedule, open, options, ca
   const ordered = tablet ? [...subjects].sort((a, b) => Number(open.includes(b.subject.id)) - Number(open.includes(a.subject.id))) : subjects;
   const content = (
     <div className={styles.cards} ref={list} tabIndex={-1}>
+      <div className={styles.personal} data-motion="box">
+        <h2>Bloques personales</h2><b>{own.length}</b>
+        <Button aria-label="Agregar bloque personal" title="Agregar bloque personal" onClick={onBuild}><Plus size={18} aria-hidden="true" /></Button>
+      </div>
+      {own.map((activity) => <ActivityCard key={activity.key} activity={activity} used={used} />)}
       {!column && <h2 data-motion="box">Mis materias ({subjects.length})</h2>}
       {subjects.length === 0 && (
         <div className={styles.empty} data-motion="card">
-          <p>
-            Aún no tienes materias. Busca una y agrégala; el grupo lo puedes elegir después.
-            {pointer && ' Para apartar tus horas de trabajo o estudio, usa «Bloque personal» o haz doble clic en el calendario.'}
-          </p>
+          <p>Aún no tienes materias. Busca una y agrégala; el grupo lo puedes elegir después.</p>
           <Button variant="primary" onClick={onSearch}><Search size={18} aria-hidden="true" />Buscar materias</Button>
         </div>
       )}
       {ordered.map((item) => {
         const { id } = item.subject;
         const opened = open.includes(id);
+        const counts = ownCount(id);
         return (
-          <MineCard key={id} item={item} groups={counts.get(id)?.total} fit={counts.has(id) ? fitText(counts.get(id)!) : null} told={told.get(id)} open={opened} options={(opened && options.get(id)) || WAITING} taken={taken.get(id) ?? NOTHING} used={used}
+          <MineCard key={id} item={item} groups={counts?.total} fit={counts && fitText(counts)} told={told.get(id)} open={opened} options={(opened && options.get(id)) || WAITING} taken={taken.get(id) ?? NOTHING} used={used}
             called={called?.subjectId === id ? called : null} />
         );
       })}
-      {own.map((activity) => <ActivityCard key={activity.key} activity={activity} used={used} />)}
       <Notes key={schedule.id} schedule={schedule} />
       {schedule.id === 'guest' && <p className={styles.muted}>Con una cuenta puedes tener hasta {MAX_SCHEDULES} horarios y pasar de uno a otro.</p>}
     </div>

@@ -193,3 +193,48 @@ test('R122: sin sesión, lo que se iba a reportar sigue ahí después de ingresa
   await expect(dialog).toContainText('Cálculo Diferencial');
   await expect(dialog.getByLabel('Descripción')).toBeVisible();
 });
+
+test('R183: el alto que se calcula para una clase es el que le da el navegador, con cada letra, y con nombres y salones largos', async ({ page }) => {
+  // Aquí los módulos se pueden pedir uno por uno. Se dibuja cada texto con las medidas de `measure.ts` y se comparan los dos altos.
+  const differences = await page.evaluate(async () => {
+    const { dotWidth, heightFor, innerWidth, looksFor, TITLE_MORE, wordFits } = await import('/src/views/schedule/measure.ts');
+    const { default: styles } = await import('/src/views/schedule/Calendar.module.css');
+    await document.fonts.load('650 20px "Archivo Variable"');
+    await document.fonts.ready;
+    const texts = [
+      { title: 'Cálculo Diferencial', detail: 'Grupo\u00a0020-81 · Calle\u00a040', rooms: ['SABIO CALDAS LABORATORIO DE FOTOGRAMETRIA DIGITAL'] },
+      { title: 'Transmisión y distribución de energía', detail: 'Grupo\u00a0020-82 · Macarena\u00a0A', rooms: ['AULA\u00a0804', 'SALA DE INFORMATICA\u00a0503'] },
+      { title: 'Electromagnetismo', detail: 'Grupo\u00a0015-83 · Ciudadela Universitaria Bosa Porvenir', rooms: ['AULA DE CLASE\u00a0906'] },
+      { title: 'Internacionalización institucional', detail: 'Grupo\u00a0020-81', rooms: [] },
+      { title: 'Acompañamiento extracurricular', detail: 'Bloque personal', rooms: [], block: true },
+    ];
+    const grid = document.createElement('div');
+    grid.dataset.fit = '';
+    document.body.append(grid);
+    const found = [];
+    for (const column of [70, 96, 121, 140, 157, 230]) {
+      for (const look of looksFor(column, 0)) {
+        const px = (values) => values.map((value) => `${value}px`).join(' ');
+        for (const [name, value] of Object.entries({
+          size: px([look.size]), title: px([look.size + TITLE_MORE]), line: px([look.line]), stretch: `${look.stretch}%`, margin: px(look.margin), padding: px(look.padding),
+          text: look.flow ? 'block' : 'flex', 'title-line': look.flow ? '0' : `${look.line}px`, dot: look.flow ? '"· "' : 'none',
+        })) grid.style.setProperty(`--fit-${name}`, value);
+        for (const { title, detail, rooms, block = false } of texts) {
+          const words = (text, bold, first) => text.split(' ').map((word, index) => {
+            const width = innerWidth(column, look, 0) - (first && index === 0 ? dotWidth(look, block) : 0);
+            const narrow = !wordFits(word, bold, look.size + (bold ? TITLE_MORE : 0), look.stretch, width);
+            return `<span class="${styles.word}"${narrow ? ' data-narrow' : ''}>${word}</span>`;
+          }).join(' ');
+          grid.innerHTML = `<div class="${styles.item} ${block ? styles.block : ''}" style="width: ${column - 2 * look.margin[1]}px"><span class="${styles.text}"><strong>${words(title, true, true)}</strong> <span>${words(detail, false)}</span>${
+            rooms.map((room) => ` <span class="${rooms.length > 1 ? styles.change : ''}">${words(room, false)}</span>`).join('')}</span></div>`;
+          const real = grid.firstChild.getBoundingClientRect().height + 2 * look.margin[0];
+          const counted = heightFor({ title, detail, rooms }, column, look, 0, block);
+          if (Math.abs(real - counted) > 1) found.push(`${title}, columna de ${column}, letra ${look.size}${look.flow ? ' seguida' : ''}: ${counted} y mide ${real}`);
+        }
+      }
+    }
+    grid.remove();
+    return found;
+  });
+  expect(differences).toEqual([]);
+});

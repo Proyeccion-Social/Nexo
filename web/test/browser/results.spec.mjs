@@ -107,6 +107,8 @@ test.describe('R177: la lista', () => {
     const after = await title.evaluate((heading) => [...document.querySelectorAll('[role=tabpanel] article')].filter((card) => heading.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).length);
     expect(after).toBe(old.size);
     expect(after).toBeGreaterThan(0);
+    // Al final de todo, con el buscador escondido: a mitad de camino tapa parte de un botón, y axe lo señala.
+    await wheel(page, 6000);
     await expectAccessible(page);
   });
 

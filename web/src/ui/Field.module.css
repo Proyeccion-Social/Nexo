@@ -17,5 +17,19 @@ textarea.input { resize: vertical; }
 .check { display: flex; align-items: center; gap: 12px; width: fit-content; min-height: 44px; font-size: var(--size-text); line-height: 20px; }
 .check input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--primary); }
 .check input:disabled + span { color: var(--text-muted); }
+/* El relleno crece desde el centro y el visto se descubre de izquierda a derecha. */
+@media not (forced-colors: active) {
+  .round input { position: relative; border: 2px solid var(--border); border-radius: 50%; background: var(--surface); appearance: none; }
+  .round input::before {
+    content: ''; position: absolute; inset: -2px; border-radius: 50%; background: var(--primary); transform: scale(0);
+    transition: transform var(--time-fade) var(--ease);
+  }
+  .round input::after {
+    content: ''; position: absolute; inset: 0; background: var(--on-primary); clip-path: polygon(18% 52%, 18% 52%, 18% 52%, 18% 52%, 18% 52%, 18% 52%);
+    transition: clip-path var(--time-move) var(--ease);
+  }
+  .round input:checked::before { transform: none; }
+  .round input:checked::after { clip-path: polygon(16% 52%, 28% 40%, 43% 55%, 73% 23%, 85% 35%, 43% 79%); }
+}
 .error { display: flex; align-items: flex-start; gap: 6px; color: var(--danger); font-size: var(--size-text); line-height: 20px; }
 .error svg { margin-top: 2px; }

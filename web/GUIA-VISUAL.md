@@ -13,7 +13,7 @@ Los estilos usan siempre un rol, con `var(--rol)`, y nunca un color suelto. Cada
 | Rol | Claro | Oscuro | Para qué |
 | --- | --- | --- | --- |
 | `--background` | `#ffffff` | `#121214` | Fondo de la página |
-| `--sunken` | `#f8f7fb` | `#1a1a1a` | Zona de apoyo: la columna del planificador, un campo que no se puede editar |
+| `--sunken` | `#f8f7fb` | `#1a1a1a` | Zona de apoyo: la portada, el pie de un formulario, un campo que no se puede editar |
 | `--surface` | `#ffffff` | `#1a1a1a` | Fichas, campos, diálogos y calendario |
 | `--text` | `#1a1a1a` | `#f4f4f4` | Texto principal |
 | `--text-soft` | `#3c3c3c` | `#dcdcdc` | Texto de apoyo |
@@ -33,11 +33,15 @@ Los estilos usan siempre un rol, con `var(--rol)`, y nunca un color suelto. Cada
 | `--on-highlight` | `#1a1a1a` | `#1a1a1a` | Texto sobre `--highlight` |
 | `--inverse` | `#1a1a1a` | `#f4f4f4` | Fondo de los avisos que aparecen y se van |
 | `--on-inverse` | `#ffffff` | `#1a1a1a` | Texto sobre `--inverse` |
+| `--scroll-thumb` | `#c9c3d6` | `#4a4a55` | Barra de desplazamiento quieta |
+| `--scroll-track` | `#ffffff00` | `#ffffff00` | Su carril, que quieta no se ve |
+| `--scroll-thumb-on` | `#8a7fa3` | `#8d8d9c` | La barra mientras se usa |
+| `--scroll-track-on` | `#f3edff` | `#26262c` | Su carril mientras se usa |
 
 - Un color nunca es la única señal: lo acompaña un texto o un icono. Un grupo que no se puede elegir dice «Se cruza» y con qué, o «No se puede» y por qué. De rojo va solo la marca, no la tarjeta.
 - El morado principal va una sola vez por zona. Si dos botones compiten, uno es normal.
 - Para fijar el modo de una parte de la página se le pone `data-mode="light"` o `data-mode="dark"`.
-- Los colores de las materias y los bloques salen de `src/format/swatch.ts`, que calcula fondo, borde y texto para cada modo con contraste suficiente.
+- Los colores de las materias y los bloques salen de `src/format/swatch.ts`, que calcula fondo, punto, rayas y texto para cada modo con contraste suficiente. En oscuro los de la paleta están escogidos a mano, para que no se vean todos grises. El color guardado no cambia.
 
 ## Letra
 
@@ -76,6 +80,8 @@ El ancho de la letra depende de lo que mida la columna de un día:
 | De 95 a 139 px | `75%` | `75%` |
 | Menos de 95 px | `62.5%` | `62.5%` |
 
+La hoja de estilo le pone a cada clase las medidas de `measure.ts`, y ese archivo calcula el alto que ocupará. Una prueba los compara, así que un cambio en el bloque se hace en los dos.
+
 - Una palabra que no cabe sola en su columna usa el ancho de 62,5 %. Si ni así cabe, se separa por sílabas.
 - Una palabra que sí cabe pasa entera a la línea siguiente. Los salones usan `Words` para eso, también en las tarjetas de grupo: `hyphens: auto` en todo un texto parte las que caben.
 - La vista previa de un grupo puede usar una letra más pequeña que la del resto, pero nunca menos de 9 px.
@@ -89,12 +95,12 @@ Los espacios van de 4 en 4 px: 4 y 8 dentro de un componente, 12 y 16 entre comp
 
 | Borde | Valor | Dónde |
 | --- | --- | --- |
-| `--radius` | `10px` | Fichas, paneles, diálogos y el calendario |
+| `--radius` | `10px` | Fichas, paneles, diálogos y las clases del calendario |
 | `--radius-small` | `6px` | Botones, campos y etiquetas |
 | `--radius-tiny` | `4px` | Etiquetas pequeñas, casillas y barras |
-| `--radius-sheet` | `14px` | Las esquinas de arriba de una hoja en el celular |
+| `--radius-sheet` | `14px` | Las esquinas de arriba de una hoja en el celular, y el panel del calendario |
 
-Solo flota con sombra lo que va encima de la página: menús, diálogos y avisos. Las fichas se separan con su borde.
+Solo flota con sombra lo que va encima de la página: menús, diálogos y avisos. Las fichas se separan con su borde. La excepción es el panel del calendario, desde 1024 px: lleva `--shadow-soft` porque es la hoja de trabajo. No se usa en nada más.
 
 ## Componentes
 
@@ -116,7 +122,7 @@ Etiqueta que informa y no se oprime. Tonos: `neutral`, `highlight` (compatible, 
 
 ### Field
 
-Campos de formulario. `Field` pone la etiqueta y la ayuda alrededor de `Input`, `Textarea` o `Select`. `Checkbox` y `Radio` llevan su texto al lado. `FormError` anuncia el error y se queda vacío mientras no hay. Estados: normal, con el foco, deshabilitado y con error.
+Campos de formulario. `Field` pone la etiqueta y la ayuda alrededor de `Input`, `Textarea` o `Select`. `Checkbox` y `Radio` llevan su texto al lado. `Checkbox` con `round` es un círculo que se rellena y muestra un visto; es para un filtro que se prende solo, como «Que quepan en mi horario», y sigue siendo una casilla. `FormError` anuncia el error y se queda vacío mientras no hay. Estados: normal, con el foco, deshabilitado y con error.
 
 ### Combobox
 
@@ -184,11 +190,13 @@ Se arman con los componentes de arriba. Si otra vista muestra una materia, un gr
 | Filtros | `src/views/planner/Filters.tsx` | Los tres primeros, y los demás en «Más filtros», que se abre solo si uno de ellos está puesto. Si no caben se desplazan por dentro, con los botones de abajo siempre a la vista. Cada filtro puesto es una etiqueta bajo el campo; con tres opciones o más del mismo, una sola |
 | «¿Qué estudias?» | `src/views/planner/CareerQuestion.tsx` | Solo en la primera visita y si no se conoce la carrera. Desaparece al responder o con «Ahora no» |
 | Final de los resultados | `src/views/planner/MoreResults.tsx` | «Mostrar más», cargando, si falla y «Eso es todo» |
-| Bloque del calendario | `src/views/schedule/CalendarGrid.tsx` | Clase, con borde continuo; bloque personal, con borde punteado; atenuada, si se está comparando otro grupo de esa materia; con borde y un texto, si es distinta en el otro horario; y resaltada en rojo segundo y medio, si se cruza con lo que se quiso elegir |
+| Bloque del calendario | `src/views/schedule/CalendarGrid.tsx` | Clase, de esquinas redondas, sin borde y con un punto de su color antes del nombre; bloque personal, con rayas, borde punteado y sin punto; atenuada, si se está comparando otro grupo de esa materia; con borde y un texto, si es distinta en el otro horario; y resaltada en rojo segundo y medio, si se cruza con lo que se quiso elegir |
 | Vista previa de un grupo | `src/views/schedule/CalendarGrid.tsx` | Punteada donde cabe, y rayada en rojo con «Se cruza» en las horas que choca |
 | Semana de un celular | `src/views/schedule/CompactWeek.tsx` | Color y sigla de cada clase, y debajo una lista con sus nombres. Dos materias nunca tienen la misma sigla |
 | Ventana de una clase | `src/views/schedule/ClassDetails.tsx` | Con acciones, eligiendo un color y de consulta en un horario de solo lectura. Va al lado de la clase desde 1024 px, y es una hoja por debajo |
-| Pestañas de los horarios | `src/views/planner/ScheduleTabs.tsx` | Abierta, con el cursor y con el foco. Un nombre largo termina en «…», y si no caben todas la tira se desplaza por dentro. Por debajo de 1024 px son un menú |
+| Pestañas de los horarios | `src/views/planner/ScheduleTabs.tsx` | Abierta, unida al panel del calendario y con sus opciones adentro; con el cursor y con el foco. Un nombre largo termina en «…», y si no caben todas la tira se desplaza por dentro. Al lado, «Nuevo horario». Por debajo de 1024 px son un menú |
+| Deshacer y rehacer | `src/views/planner/HistoryButtons.tsx` | Solo el icono. Con el cursor o el foco sale su nombre encima de lo de al lado, sin moverlo |
+| Bloques personales | `src/views/planner/MySubjects.tsx` | Primera fila de «Mis materias», con cuántos hay y el botón para agregar otro. También en cero |
 | Barra de las partes | `src/views/planner/PartsBar.tsx` | Solo por debajo de 1024 px: «Buscar», «Horario» y «Mis materias», con la actual marcada, y encima los créditos. Mientras se ve un grupo en el horario, en su lugar van «Volver» y «Elegir este grupo» |
 | Comparar horarios | `src/views/planner/ComparePage.tsx` | Dos calendarios de consulta con los mismos días y horas, y la lista de diferencias; o que no hay ninguna |
 | Contador de créditos | `src/views/schedule/CreditMeter.tsx` | Los de la tabla de abajo, y sin estado si no hay conexión |
@@ -230,6 +238,7 @@ El movimiento explica qué cambió. No adorna.
 | `PAUSE_MS` | `800ms` | Pausa al escribir una nota antes de guardarla |
 | `NOTICE_MS` | `6000ms` | Lo que dura entero un aviso, sea cual sea |
 | `FADE_MS` | `600ms` | Lo que tarda en desvanecerse después. Con movimiento reducido se quita de una vez |
+| `SCROLL_MS` | `900ms` | Lo que una barra de desplazamiento sigue marcada después de usarla |
 | `LEAST_MS` | `2000ms` | Lo mínimo que le queda al retirar el cursor o el foco. Mientras están encima no avanza |
 
 ## Redacción
@@ -263,6 +272,7 @@ El movimiento explica qué cambió. No adorna.
 - Si el nombre dice más de lo que se ve, empieza por lo que se ve: el botón «Lun» se llama «Lun, lunes». Así también se puede manejar con la voz.
 - Lo que cambia sin que la persona lo haya pedido ahí se anuncia: `role="status"` si informa y `role="alert"` si es un problema.
 - Lo que se arrastra también se puede hacer sin arrastrar.
+- El desplazamiento es siempre el del navegador. Solo se cambian sus colores y su grosor, con `scrollbar-color` y `scrollbar-width`. No se dibuja una barra propia.
 
 ## No se hace
 

@@ -207,11 +207,12 @@ test('R028: con todos los bloques que se admiten sigue en otra hoja, sin partir 
   const blocks = Array.from({ length: 30 }, (_, index) => ({ label: `Actividad extracurricular número ${index + 1}`, day: index < 15 ? 6 : 7,
     startHour: 6 + (index % 15), endHour: 7 + (index % 15) }));
   await openPlanner(page, request, 'invitado', GROUPS, blocks);
-  expect(await printed(page)).toEqual({ pages: 2, size: [792, 612] });
   await sheetEdges(page, 'light');
   const rows = page.getByRole('region', { name: 'Hoja para imprimir' }).getByRole('table').locator('tbody tr');
   await expect(rows).toHaveCount(32);
   expect(new Set(await rows.evaluateAll((all) => all.map((row) => getComputedStyle(row).breakInside)))).toEqual(new Set(['avoid']));
+  // Al final, con la hoja ya puesta: la primera vez se descarga, y sin esperarla se mediría la página.
+  expect(await printed(page)).toEqual({ pages: 2, size: [792, 612] });
 });
 
 test('R028: «Imprimir» propone siempre el claro; el oscuro avisa que gasta tinta y no se recuerda', async ({ page, request }) => {

@@ -62,7 +62,7 @@ export function MultiSelect({ label, options, value, onChange, open, onOpenChang
     button.current?.focus({ preventScroll: true });
   }
   return (
-    <div className={styles.choice} data-motion="box">
+    <div className={styles.choice} data-motion="box" data-unfolded={open || undefined}>
       <button ref={button} type="button" className={styles.row} aria-expanded={open} aria-controls={open ? `${id}-list` : undefined} onClick={() => onOpenChange(!open)}>
         <span className={styles.label}>{label}</span>
         <span className={classes(styles.summary, chosen.length > 0 && styles.set)}>{summary || words.any}</span>

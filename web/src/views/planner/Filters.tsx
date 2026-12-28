@@ -58,7 +58,7 @@ export function FilterPanel({ id, list, onList, onClose }: { id: string; list: O
           notice={dropped.length ? droppedNote(dropped.map(({ name }) => name), offered.chosen) : undefined} about={campusNote(offered, semester?.code ?? '')}
           {...choice('campus')} />
         <div className={styles.check} data-motion="box">
-          <Checkbox checked={fits} onChange={(event) => filterBy({ fits: event.target.checked })}>Que quepan en mi horario</Checkbox>
+          <Checkbox round checked={fits} onChange={(event) => filterBy({ fits: event.target.checked })}>Que quepan en mi horario</Checkbox>
         </div>
         <button type="button" className={styles.more} aria-expanded={more} aria-controls={more ? moreId : undefined} data-motion="box"
           onClick={() => { setMore(!more); if (list === 'faculty') onList(null); }}>

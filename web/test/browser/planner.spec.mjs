@@ -11,7 +11,7 @@ const swatch = (page, name) => page.getByRole('button', { name: `Cambiar color d
 const shade = (locator) => locator.evaluate((element) => getComputedStyle(element).backgroundColor);
 /** Color con el que se ven en el calendario todas las clases de una materia. Falla si no es el mismo en todas. */
 const look = async (page, name) => {
-  const shades = new Set(await calendarItem(page, new RegExp(`^${name}`)).evaluateAll((items) => items.map((item) => getComputedStyle(item).backgroundColor)));
+  const shades = new Set(await calendarItem(page, new RegExp(`^${name}`)).evaluateAll((items) => items.map((item) => getComputedStyle(item, '::before').backgroundColor)));
   expect(shades.size).toBe(1);
   return [...shades][0];
 };

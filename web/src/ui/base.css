@@ -31,6 +31,12 @@ h1:focus, main:focus { outline: none; }
 ::view-transition-group(anterior) { animation: none; clip-path: inset(var(--photo-cut, 0) 0 0); }
 ::view-transition-old(anterior) { animation-duration: var(--time-move); animation-timing-function: var(--ease); }
 
+/* Barras con los colores de Nexo donde el navegador lo admite. Se marcan con el cursor encima o al desplazar (scrollbars.ts). */
+* { scrollbar-width: thin; }
+:root { scrollbar-color: var(--scroll-thumb) var(--scroll-track); }
+[data-scroller]:hover, [data-calendar]:hover, [role='dialog']:hover, [role='listbox']:hover, textarea:hover, [data-scrolling] { scrollbar-color: var(--scroll-thumb-on) var(--scroll-track-on); }
+@media (forced-colors: active) { :root, :root * { scrollbar-color: auto; } }
+
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -40,7 +46,4 @@ h1:focus, main:focus { outline: none; }
 @page { size: letter landscape; margin: 10mm; }
 @media print {
   * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-  /* Al imprimir un horario sale solo su hoja (PrintSheet), y su modo es el de toda la página: así el fondo la cubre completa. */
-  body:has(> [data-print]) > :not([data-print]) { display: none !important; }
-  :root:has(> body > [data-print][data-mode='dark']) { color-scheme: dark; }
 }

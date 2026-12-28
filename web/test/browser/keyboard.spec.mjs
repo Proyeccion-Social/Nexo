@@ -1,4 +1,4 @@
-import { calendarItem, card, cutTexts, emailedToken, expect, group, newPerson, notice, planCsv, test } from './support.mjs';
+import { blockButton, calendarItem, card, cutTexts, emailedToken, expect, group, newPerson, notice, planCsv, test } from './support.mjs';
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
@@ -31,18 +31,18 @@ test('R057: el recorrido principal completo, solo con teclado y con movimiento r
   await press(group(page.getByRole('article'), '020-81'));
   await expect(notice(page, 'Cálculo Diferencial agregada.')).toBeVisible();
 
-  await press(page.getByRole('button', { name: 'Bloque personal', exact: true }));
+  // Está al inicio de «Mis materias». Las pestañas se recorren con las flechas.
+  await press(page.getByRole('tab', { name: 'Buscar materias' }), 'ArrowRight');
+  await expect(page.getByRole('tab', { name: 'Mis materias (1)' })).toBeFocused();
+  await press(blockButton(page));
   await expect(page.getByLabel('Nombre')).toBeFocused();
   await page.keyboard.type('Trabajo');
   await page.keyboard.press('Enter');
   await expect(page.getByRole('form')).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Bloque personal', exact: true })).toBeFocused();
+  await expect(blockButton(page)).toBeFocused();
   await press(calendarItem(page, /^Trabajo/), 'ArrowDown');
   await expect(notice(page, 'Trabajo: Lunes de 15:00 a 17:00.')).toBeVisible();
 
-  // Las pestañas se recorren con las flechas.
-  await press(page.getByRole('tab', { selected: true }), 'ArrowRight');
-  await expect(page.getByRole('tab', { name: 'Mis materias (1)' })).toBeFocused();
   await expect(card(page, 'Trabajo')).toContainText('Lun 15:00 a 17:00');
   await press(page.getByRole('button', { name: 'Cálculo Diferencial', exact: true }));
   const options = page.getByRole('group', { name: 'Grupos de Cálculo Diferencial' });

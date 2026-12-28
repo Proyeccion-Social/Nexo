@@ -1,6 +1,9 @@
 .legend { display: flex; flex-direction: column; gap: 6px; font-size: var(--size-text); line-height: 20px; }
 .legend li { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 10px; overflow-wrap: anywhere; }
 .legend b {
-  padding: 3px 4px; border-left: 3px solid var(--item-edge); border-radius: var(--radius-tiny); background: var(--item-background); color: var(--item-text);
+  display: flex; align-items: center; justify-content: center; gap: 5px; padding: 3px 4px; border-radius: var(--radius-small); background: var(--item-background); color: var(--item-text);
   font-size: var(--size-small); line-height: 18px; font-weight: 650; text-align: center;
 }
+/* Como en el calendario: el punto es de las materias, y las rayas, de los bloques personales. */
+.legend b:not(.block)::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--item-dot); }
+.legend .block { border: 1px dashed var(--item-dot); background: repeating-linear-gradient(135deg, var(--item-stripe) 0 4px, var(--item-background) 4px 10px); }

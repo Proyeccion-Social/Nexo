@@ -23,16 +23,16 @@ Proyección de `sdd/wip/18-planner-refinement/tasks/tasks.json`; el JSON es la f
 
 ## 3. Planificador
 
-- [ ] 3.1 T014, Colores del modo oscuro (D261): Tabla de colores oscuros y función para los propios en swatch.ts. Suma dot. Actualizar la guía visual. Requisitos: R183.
-- [ ] 3.2 T015, Bloque Nodo en el calendario (D260): Forma nueva en Calendar.module.css, sin borde lateral, con el punto antes del nombre. Bloque personal con trama y borde punteado. measure.ts con las medidas nuevas. Requisitos: R183.
-- [ ] 3.3 T016, El mismo bloque en las demás vistas (D260): Semana compacta, comparación, horario de solo lectura, muestra del inicio, hoja impresa e imagen. Requisitos: R183.
-- [ ] 3.4 T017, El horario como panel (D259): Panel con márgenes, columna sin fondo ni borde, y barra del buscador que solo tiene fondo cuando hay fichas debajo. Requisitos: R184.
-- [ ] 3.5 T018, Pestañas fundidas y opciones aparte (D262): Pestaña abierta unida al panel. Botón de opciones ubicado sobre ella y fuera de Tabs.List. «Nuevo horario» con su nombre. «Buscar» y «Mis materias» como control de dos partes. Requisitos: R039.
-- [ ] 3.6 T019, Deshacer y rehacer compactos (D263): Botones de 40 px con su nombre como etiqueta que se extiende por encima. Requisitos: R038.
-- [ ] 3.7 T020, Bloques personales en «Mis materias» (D264): Franja con título, cantidad y «+» al inicio de «Mis materias». Quitar el botón de la barra. Requisitos: R162.
-- [ ] 3.8 T021, El planificador en el celular (D262, D263): Menú del horario con «Nuevo horario», cuántos hay de cinco y las opciones. Deshacer y rehacer con su nombre a la vista. Requisitos: R038, R039, R162, R184.
-- [ ] 3.9 T022, Casilla circular (D265): Casilla propia para «Que quepan en mi horario». Comprobar que los nueve filtros y su botón siguen junto a la búsqueda. Requisitos: R163.
-- [ ] 3.10 T023, Barras de desplazamiento (D266): Colores de Nexo con el estándar, y atenuadas al dejar de usarlas. Requisitos: R185.
+- [x] 3.1 T014, Colores del modo oscuro (D261): Tabla de colores oscuros y función para los propios en swatch.ts. Suma dot. Actualizar la guía visual. Requisitos: R183.
+- [x] 3.2 T015, Bloque Nodo en el calendario (D260): Forma nueva en Calendar.module.css, sin borde lateral, con el punto antes del nombre. Bloque personal con trama y borde punteado. measure.ts con las medidas nuevas. Requisitos: R183.
+- [x] 3.3 T016, El mismo bloque en las demás vistas (D260): Semana compacta, comparación, horario de solo lectura, muestra del inicio, hoja impresa e imagen. Requisitos: R183.
+- [x] 3.4 T017, El horario como panel (D259): Panel con márgenes, columna sin fondo ni borde, y barra del buscador que solo tiene fondo cuando hay fichas debajo. Requisitos: R184.
+- [x] 3.5 T018, Pestañas fundidas y opciones aparte (D262): Pestaña abierta unida al panel. Botón de opciones ubicado sobre ella y fuera de Tabs.List. «Nuevo horario» con su nombre. «Buscar» y «Mis materias» como control de dos partes. Requisitos: R039.
+- [x] 3.6 T019, Deshacer y rehacer compactos (D263): Botones de 40 px con su nombre como etiqueta que se extiende por encima. Requisitos: R038.
+- [x] 3.7 T020, Bloques personales en «Mis materias» (D264): Franja con título, cantidad y «+» al inicio de «Mis materias». Quitar el botón de la barra. Requisitos: R162.
+- [x] 3.8 T021, El planificador en el celular (D262, D263): Menú del horario con «Nuevo horario», cuántos hay de cinco y las opciones. Deshacer y rehacer con su nombre a la vista. Requisitos: R038, R039, R162, R184.
+- [x] 3.9 T022, Casilla circular (D265): Casilla propia para «Que quepan en mi horario». Comprobar que los nueve filtros y su botón siguen junto a la búsqueda. Requisitos: R163.
+- [x] 3.10 T023, Barras de desplazamiento (D266): Colores de Nexo con el estándar, y atenuadas al dejar de usarlas. Requisitos: R185.
 
 ## 4. Movimiento y fondo
 

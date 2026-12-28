@@ -210,7 +210,7 @@ function Planner({ onSchedule }: { /** Abre otro horario de la cuenta. */ onSche
     else openForm({ activity: null, slots: [suggestedSlot(latest.current.schedule!, matchMedia('(max-width: 767px)').matches ? day : 1)] });
   }, [building, day, openForm, closeForm]);
 
-  const mySubjects = <MySubjects schedule={schedule} open={openMine} options={options} called={called} column={wide} onSearch={openSearch} />;
+  const mySubjects = <MySubjects schedule={schedule} open={openMine} options={options} called={called} column={wide} onSearch={openSearch} onBuild={onBuild} />;
   const searchPane = <SearchPane schedule={schedule} open={openFound} options={options} called={wide ? asked : null} />;
   const blockForm = form && schedule && (
     <BlockForm key={form.key} target={form.target} schedule={schedule} column={wide} onClose={(saved) => {
@@ -226,7 +226,7 @@ function Planner({ onSchedule }: { /** Abre otro horario de la cuenta. */ onSche
           <Column tab={tab} count={subjects.length} search={searchPane} mine={mySubjects} form={blockForm}
             onTab={(next, focus) => { show(next); if (focus) setAsked({}); }} />
         )}
-        <CalendarPane visible={wide || part === 'schedule'} held={held !== null && !wide} schedule={schedule} guest={schedule?.id === 'guest'} day={day} offered={offered} building={building} onBuild={onBuild} {...actions} />
+        <CalendarPane visible={wide || part === 'schedule'} held={held !== null && !wide} schedule={schedule} guest={schedule?.id === 'guest'} day={day} offered={offered} {...actions} />
         {!wide && (
           <>
             <section className={styles.found} aria-label="Buscar materias" hidden={part !== 'search'}>{searchPane}</section>
