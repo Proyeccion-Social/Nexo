@@ -36,7 +36,7 @@ function differences(text, css, source, names) {
   }
   // Los demás no son para usarse directamente: la paleta de la que salen los roles, la letra, la curva y las sombras.
   for (const name of values.keys()) {
-    if (/^--(background|sunken|surface|text|line|border|primary|on|link|tint|danger|highlight|inverse|size|radius|time)(-|$)/.test(name) && !listed.has(name)) problems.push(`falta ${name} en la guía`);
+    if (/^--(background|sunken|surface|text|line|border|primary|on|link|tint|danger|highlight|inverse|size|radius|time|sky|scroll)(-|$)/.test(name) && !listed.has(name)) problems.push(`falta ${name} en la guía`);
   }
   const headings = [...text.matchAll(/^### (.+)$/gm)].flatMap(([, title]) => title.split(' y '));
   for (const name of names) if (!headings.includes(name)) problems.push(`falta el componente ${name} en la guía`);

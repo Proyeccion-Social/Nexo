@@ -10,6 +10,15 @@ html.bar { overflow-y: scroll; }
 body { margin: 0; padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); background: var(--background); color: var(--text); font: 400 var(--size-field)/24px var(--font); }
 /* Lo que mide lo que la ventana pasa por debajo de la barra de desplazamiento, sin ensanchar la página. */
 #root { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; overflow-x: clip; }
+/* La Aurora (useSky.ts): una capa quieta detrás de todo, que se pinta una vez. `main` la lleva mientras se fotografía (crossfade.ts). */
+@media screen and (forced-colors: none) {
+  body[data-sky]::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+  body[data-sky]::before, body[data-sky] main[data-photo] {
+    background: radial-gradient(70vw 70vh at 4% 0, var(--sky-1), transparent), radial-gradient(60vw 60vh at 98% 8%, var(--sky-3), transparent),
+      radial-gradient(90vw 70vh at 60% 100%, var(--sky-2), transparent), var(--background);
+  }
+  body[data-sky] main[data-photo] { background-attachment: fixed; }
+}
 h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 h1 { font-size: var(--size-title); line-height: 34px; font-weight: 700; font-stretch: 112%; letter-spacing: -0.02em; overflow-wrap: anywhere; }
@@ -17,6 +26,8 @@ h2 { font-size: var(--size-section); line-height: 26px; font-weight: 700; font-s
 h3 { font-size: var(--size-field); line-height: 22px; font-weight: 600; overflow-wrap: anywhere; }
 a { color: var(--link); }
 a:hover { color: var(--primary); }
+/* Sobre la Aurora ese morado no contrasta lo suficiente. */
+:where(body[data-sky]) a:hover { color: var(--link); }
 button, input, textarea, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 svg { flex: none; }
@@ -28,6 +39,8 @@ h1:focus, main:focus { outline: none; }
 /* Al cambiar de vista o de horario, la foto de lo anterior se desvanece encima de lo nuevo (crossfade.ts). Lo demás no se fotografía. */
 :root { view-transition-name: none; }
 ::view-transition { pointer-events: none; }
+/* Sin fondo, los dos textos se verían montados. */
+main[data-photo] { background: var(--background); }
 ::view-transition-group(anterior) { animation: none; clip-path: inset(var(--photo-cut, 0) 0 0); }
 ::view-transition-old(anterior) { animation-duration: var(--time-move); animation-timing-function: var(--ease); }
 

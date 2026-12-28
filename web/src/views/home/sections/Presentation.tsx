@@ -16,7 +16,7 @@ export function Presentation() {
   const { user } = useSession();
   const narrow = useMedia('(max-width: 767px)');
   return (
-    <section className={styles.hero}>
+    <section>
       <div className={`${styles.wrap} ${styles.presentation}`}>
         <div className={styles.intro}>
           <Heading title="Inicio">Arma tu horario antes de inscribirlo</Heading>

@@ -11,10 +11,10 @@
   },
   "number": 18,
   "number_note": "El 17 está reservado para la salida a producción. Falta el issue de reserva que pide el README.",
-  "revision": 30,
+  "revision": 32,
   "status": "implementing",
   "created_at": "2026-12-27T16:30:34Z",
-  "updated_at": "2026-12-28T12:36:54Z",
+  "updated_at": "2026-12-28T14:40:33Z",
   "openspec": {
     "root": "openspec",
     "change_name": "sdd-18-planner-refinement",
@@ -184,8 +184,8 @@
     "tasks": {
       "path": "tasks/tasks.json",
       "path_scope": "feature",
-      "revision": 24,
-      "sha256": "c938a45d701dace64c80b3fa32841f455c000e49d3cff9af2fd6f970584fdb95",
+      "revision": 26,
+      "sha256": "4ffd2b4accb941319cfe69d35f2fb356e521f02ee65a4077d09adf3c30aa5a8f",
       "inputs": {
         "functional": "25556c6424de80de56923e3ea35ebd183ea9632082666b30a017eb1fb7aba62b",
         "technical": "7234a9a1abf8dd3b80131a12a3efe9276081016cec4f6f915e8dc6f62dfc28f3"
@@ -225,10 +225,10 @@
     "tasks_md": {
       "path": "openspec/changes/sdd-18-planner-refinement/tasks.md",
       "path_scope": "project",
-      "revision": 24,
-      "sha256": "322bace138ab275e53a13bbdd321b6c43a815b8c649229765a9385649057d777",
+      "revision": 26,
+      "sha256": "05ab5f1cc0a5792bdd874c48d2b9c0fe7ac82ef7fbfcbd14ea0db748940c5471",
       "inputs": {
-        "tasks": "c938a45d701dace64c80b3fa32841f455c000e49d3cff9af2fd6f970584fdb95"
+        "tasks": "4ffd2b4accb941319cfe69d35f2fb356e521f02ee65a4077d09adf3c30aa5a8f"
       },
       "valid": true
     }

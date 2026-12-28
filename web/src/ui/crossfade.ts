@@ -25,11 +25,10 @@ export function crossfade(change: () => void): Promise<void> {
   root.classList.add('bar');
   if (innerWidth > root.clientWidth) root.classList.remove('bar');
   view.style.viewTransitionName = PHOTO;
-  // Sin fondo, los dos textos se verían montados.
-  view.style.background = 'var(--background)';
+  view.dataset.photo = '';
   const transition = document.startViewTransition(() => {
     view.style.viewTransitionName = '';
-    view.style.background = '';
+    delete view.dataset.photo;
     atOnce(() => flushSync(change));
     // Si se había bajado, la foto llega más arriba que el contenido nuevo: ahí taparía la cabecera.
     root.style.setProperty('--photo-cut', `${Math.max(0, view.getBoundingClientRect().top - top)}px`);

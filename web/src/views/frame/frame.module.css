@@ -13,6 +13,7 @@
   display: flex; align-items: center; gap: 40px; min-height: 64px; padding: 0 32px;
   border-bottom: 1px solid var(--line); background: var(--background);
 }
+body[data-sky] .header { background: none; }
 .brand {
   display: inline-flex; align-items: center; gap: 10px; min-height: 44px;
   color: var(--text); font-size: var(--size-section); font-weight: 700; letter-spacing: -0.02em; text-decoration: none;

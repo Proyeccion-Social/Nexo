@@ -17,6 +17,7 @@ import { flushSync } from 'react-dom';
 import { dismissAction, toast } from '../../ui/Toast.tsx';
 import { useLate } from '../../ui/useLate.ts';
 import { useMedia } from '../../ui/useMedia.ts';
+import { useSky } from '../../ui/useSky.ts';
 import { Heading } from '../frame/Heading.tsx';
 import frame from '../frame/frame.module.css';
 import { BlockForm, formTitle, suggestedSlot, type FormTarget } from './BlockForm.tsx';
@@ -32,6 +33,7 @@ import { SearchPane } from './SearchPane.tsx';
 import { shown, showNothing } from './shown.ts';
 import { useAddress, useWantedSchedule } from './useAddress.ts';
 import { useGroupOptions } from './useGroupOptions.ts';
+import { useLit } from './useLit.ts';
 import { useSearchAddress, useWriteAddress } from './useSearchAddress.ts';
 import { useUndoKeys } from './useUndoKeys.ts';
 
@@ -39,6 +41,7 @@ import { useUndoKeys } from './useUndoKeys.ts';
  * Planificador. Aquí se resuelven la espera, los errores y la falta de semestre; lo demás está en `Planner`.
  */
 export function PlannerPage() {
+  useSky();
   const { status, semester } = useOffer();
   const { ready, user } = useSession();
   const { status: loaded, error, schedule } = usePlanner();
@@ -121,6 +124,7 @@ function Planner({ onSchedule }: { /** Abre otro horario de la cuenta. */ onSche
   const { form, openForm, closeForm } = useForm();
   useSearchOnChange();
   useRoom(root);
+  useLit(root);
   useUndoKeys();
   useEffect(() => showNothing, []);
   // «Deshacer» es del horario en que se hizo el cambio.

@@ -1,7 +1,7 @@
 import { Fragment, memo, useId, useLayoutEffect, useRef, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import { flushSync } from 'react-dom';
 import type { Block, SlotTime } from '../../api/types.ts';
-import type { CalendarItem, ItemText } from '../../format/items.ts';
+import { blockOwner, subjectKey, type CalendarItem, type ItemText } from '../../format/items.ts';
 import { DAYS, hour, shortDay, slotSpoken } from '../../format/text.ts';
 import type { Week } from '../../format/week.ts';
 import { classes } from '../../ui/classes.ts';
@@ -198,7 +198,7 @@ const Item = memo(function Item({ item, column, row, end, single, short, dimmed,
     actions!.onNudge!(movable, ...step);
   }
   return (
-    <button type="button" {...look} {...(movable && drag.handlers)} onKeyDown={onKeyDown} data-motion="class" data-movable={movable && ''}
+    <button type="button" {...look} {...(movable && drag.handlers)} onKeyDown={onKeyDown} data-motion="class" data-movable={movable && ''} data-subject={block ? blockOwner(block) : subjectKey(item.entry!.subject.id)}
       onClick={({ currentTarget }) => { if (!drag.justDragged()) actions.onOpen(item, currentTarget); }}
       // Lo que se lee en pantalla va seguido: así también se puede pedir por voz.
       aria-label={[title, detail, ...rooms, ...(short ? [slotSpoken(item), short, note] : [note, slotSpoken(item)])].filter(Boolean).join(', ')} aria-describedby={movable && hintId}>

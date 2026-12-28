@@ -3,6 +3,7 @@ import { memo, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import type { OfferedSubject, SlotTime } from '../../api/types.ts';
 import type { Activity } from '../../format/activity.ts';
 import { hoursSummary, teachersOf } from '../../format/groupCard.ts';
+import { blockOwner, subjectKey } from '../../format/items.ts';
 import { fitText } from '../../format/search.ts';
 import type { ScheduleSubject } from '../../format/subjects.ts';
 import { useSearch } from '../../state/context.ts';
@@ -17,10 +18,12 @@ import styles from './cards.module.css';
 import { GroupCards } from './GroupCards.tsx';
 import { usePlanning } from './planning.ts';
 import { revealCard } from './reveal.ts';
-import { shown, subjectKey } from './shown.ts';
+import { shown } from './shown.ts';
 import type { Options } from './useGroupOptions.ts';
 
 interface CardProps {
+  /** `subjectKey` de la materia: la une con sus clases al pasar el cursor (`useLit`). */
+  owner: string;
   name: ReactNode;
   open: boolean;
   onToggle: () => void;
@@ -39,7 +42,7 @@ interface CardProps {
  * Ficha de una materia, la misma en «Mis materias» y en la búsqueda. Se abre al pulsar en cualquier parte: el botón de su
  * nombre se extiende sobre toda ella, y los demás controles van por encima.
  */
-function Card({ name, open, onToggle, status, called, color, children, groups, light }: CardProps) {
+function Card({ owner, name, open, onToggle, status, called, color, children, groups, light }: CardProps) {
   const card = useRef<HTMLElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const unfolded = open && status !== 'loading';
@@ -47,7 +50,7 @@ function Card({ name, open, onToggle, status, called, color, children, groups, l
   // Si tardan, se abre con «Cargando grupos…» y crece cuando llegan: entonces se vuelve a mostrar.
   useLayoutEffect(() => { if (unfolded) revealCard(card.current!); }, [unfolded, status === 'late', called]);
   return (
-    <article ref={card} className={classes(styles.card, unfolded && styles.open, light && !open && styles.light)} data-motion="card">
+    <article ref={card} className={classes(styles.card, unfolded && styles.open, light && !open && styles.light)} data-motion="card" data-subject={owner}>
       <div className={classes(styles.face, color !== undefined && styles.withColor)}>
         {color}
         <div className={styles.data}>
@@ -108,7 +111,7 @@ export const MineCard = memo(function MineCard({ item, groups, fit, told, open, 
   const { toggleMine, removeSubject, recolorSubject, releaseGroup } = usePlanning();
   const { subject, color, group } = item;
   return (
-    <Card name={subject.name} open={open} onToggle={() => toggleMine(subject.id)} status={options.status} called={called}
+    <Card owner={subjectKey(subject.id)} name={subject.name} open={open} onToggle={() => toggleMine(subject.id)} status={options.status} called={called}
       color={<ColorButton name={subject.name} color={color} used={used} onTry={tryColor(subjectKey(subject.id))} onPick={(next) => recolorSubject(subject, next)} />}
       groups={() => <GroupCards subject={subject} options={options} chosenId={group?.id ?? null} taken={taken} />}>
       <Facts told={told} credits={subject.credits} groups={groups}>
@@ -153,7 +156,7 @@ export const FoundCard = memo(function FoundCard({ subject, told, mine, query, o
   // Se piden al abrir, a la vez que los grupos, para que lleguen juntos y la ficha no cambie de alto después.
   useEffect(() => { if (open) prerequisitesOf(subject.id, studyPlanIds).catch(() => {}); }, [open, subject.id, studyPlanIds]);
   return (
-    <Card name={<Highlighted text={subject.name} query={query} />} open={open} onToggle={() => toggleFound(subject.id)}
+    <Card owner={subjectKey(subject.id)} name={<Highlighted text={subject.name} query={query} />} open={open} onToggle={() => toggleFound(subject.id)}
       status={options.status} light
       groups={() => (
         <GroupCards subject={subject} known={subject.groups} idle={idle} found={{ round, ids: folding ? subject.groups.map(({ id }) => id) : null }} options={options} chosenId={mine?.group?.id ?? null} taken={taken} query={query}
@@ -175,7 +178,7 @@ export const ActivityCard = memo(function ActivityCard({ activity, used }: { act
   const { editActivity, recolorActivity } = usePlanning();
   const { key, label, color, blocks } = activity;
   return (
-    <article className={styles.card} data-motion="card">
+    <article className={styles.card} data-motion="card" data-subject={blockOwner(activity)}>
       <div className={classes(styles.face, styles.withColor)}>
         <ColorButton name={label} color={color} used={used} onTry={tryColor(key)} onPick={(next) => recolorActivity(activity, next)} />
         <div className={styles.data}>

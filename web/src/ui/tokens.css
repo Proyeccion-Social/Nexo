@@ -70,6 +70,10 @@
   --backdrop: light-dark(rgb(26 26 26 / 45%), rgb(0 0 0 / 65%));
   --shadow: 0 12px 32px light-dark(rgb(26 26 26 / 18%), rgb(0 0 0 / 50%));
   --shadow-soft: 0 2px 10px light-dark(rgb(26 26 26 / 7%), rgb(0 0 0 / 35%));
+  /* La Aurora: sus tres tonos. colors.test.mjs comprueba lo que se lee encima de cada uno, puro. */
+  --sky-1: light-dark(#e7dcff, #3a2768);
+  --sky-2: light-dark(#f3edff, #241c3a);
+  --sky-3: light-dark(#e2f7c6, #22341a);
   /* Barras de desplazamiento, quietas y mientras se usan. */
   --scroll-thumb: light-dark(#c9c3d6, #4a4a55);
   --scroll-track: light-dark(#ffffff00, #ffffff00);

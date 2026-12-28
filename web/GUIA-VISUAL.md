@@ -13,7 +13,7 @@ Los estilos usan siempre un rol, con `var(--rol)`, y nunca un color suelto. Cada
 | Rol | Claro | Oscuro | Para qué |
 | --- | --- | --- | --- |
 | `--background` | `#ffffff` | `#121214` | Fondo de la página |
-| `--sunken` | `#f8f7fb` | `#1a1a1a` | Zona de apoyo: la portada, el pie de un formulario, un campo que no se puede editar |
+| `--sunken` | `#f8f7fb` | `#1a1a1a` | Zona de apoyo: el pie de un formulario, un campo que no se puede editar |
 | `--surface` | `#ffffff` | `#1a1a1a` | Fichas, campos, diálogos y calendario |
 | `--text` | `#1a1a1a` | `#f4f4f4` | Texto principal |
 | `--text-soft` | `#3c3c3c` | `#dcdcdc` | Texto de apoyo |
@@ -33,6 +33,9 @@ Los estilos usan siempre un rol, con `var(--rol)`, y nunca un color suelto. Cada
 | `--on-highlight` | `#1a1a1a` | `#1a1a1a` | Texto sobre `--highlight` |
 | `--inverse` | `#1a1a1a` | `#f4f4f4` | Fondo de los avisos que aparecen y se van |
 | `--on-inverse` | `#ffffff` | `#1a1a1a` | Texto sobre `--inverse` |
+| `--sky-1` | `#e7dcff` | `#3a2768` | La Aurora, arriba a la izquierda. Solo como fondo del inicio y del planificador |
+| `--sky-2` | `#f3edff` | `#241c3a` | La Aurora, abajo |
+| `--sky-3` | `#e2f7c6` | `#22341a` | La Aurora, arriba a la derecha |
 | `--scroll-thumb` | `#c9c3d6` | `#4a4a55` | Barra de desplazamiento quieta |
 | `--scroll-track` | `#ffffff00` | `#ffffff00` | Su carril, que quieta no se ve |
 | `--scroll-thumb-on` | `#8a7fa3` | `#8d8d9c` | La barra mientras se usa |
@@ -100,7 +103,18 @@ Los espacios van de 4 en 4 px: 4 y 8 dentro de un componente, 12 y 16 entre comp
 | `--radius-tiny` | `4px` | Etiquetas pequeñas, casillas y barras |
 | `--radius-sheet` | `14px` | Las esquinas de arriba de una hoja en el celular, y el panel del calendario |
 
-Solo flota con sombra lo que va encima de la página: menús, diálogos y avisos. Las fichas se separan con su borde. La excepción es el panel del calendario, desde 1024 px: lleva `--shadow-soft` porque es la hoja de trabajo. No se usa en nada más.
+Solo flota con sombra lo que va encima de la página: menús, diálogos y avisos. Las fichas se separan con su borde. La excepción es el panel del calendario, desde 1024 px: lleva `--shadow-soft` porque es la hoja de trabajo. No se usa en nada más, salvo la clase que se alza al pasar el cursor.
+
+## La Aurora
+
+El degradado de fondo del inicio y del planificador. Es el único fondo con degradado de la aplicación, y tiene estos límites:
+
+- La pone `useSky`, de `src/ui/useSky.ts`, y solo la usan esas dos vistas. En las demás el fondo es liso.
+- Va detrás de todo. Una ficha, un botón, una clase o un texto nunca llevan degradado.
+- Está quieta: sin animación, sin `filter`, sin desenfoque y sin imágenes, para que el navegador la pinte una vez.
+- Lo que se lea directamente encima contrasta 4,5 a 1 con cada uno de sus tres tonos, y no solo con el que le toca. Lo comprueba `test/unit/colors.test.mjs`.
+- Un campo o un botón con borde que vaya encima lleva fondo `--surface`. Un enlace no se aclara con el cursor.
+- No sale al imprimir, en la imagen exportada ni con los colores forzados del sistema.
 
 ## Componentes
 
@@ -216,7 +230,7 @@ Se arman con los componentes de arriba. Si otra vista muestra una materia, un gr
 
 ## Movimiento
 
-El movimiento explica qué cambió. No adorna.
+El movimiento explica qué cambió. La excepción es la respuesta al cursor o al foco, de una materia o de un control: es corta, no mueve lo demás y no se repite sola.
 
 | Duración | Valor | Para qué |
 | --- | --- | --- |
@@ -226,6 +240,7 @@ El movimiento explica qué cambió. No adorna.
 
 - Todas usan la misma curva, `--ease`.
 - Solo se animan `transform`, `opacity` y `clip-path`. Animar el alto o el margen obliga a recalcular la página en cada cuadro.
+- Al pasar por la ficha de una materia o por una de sus clases responden las dos, con `useLit`, de `src/views/planner/useLit.ts`: la ficha toma `--tint` y la clase se alza 2 px con `--shadow-soft`. Se mueve la cara de la clase y no su botón, que es lo que se mide. Con el dedo no pasa nada.
 - Al pasar a otra vista o a otro horario, lo anterior se desvanece encima de lo nuevo con `crossfade`, de `src/ui/crossfade.ts`. Lo nuevo ya se puede usar, y la cabecera no se mueve.
 - Un diálogo no puede quitar ni poner la barra de desplazamiento de la página: después de un fundido, WebKit se cierra. `Dialog` detiene la rueda y el dedo sobre lo de atrás. Si haces otra ventana modal, usa `Dialog`.
 - Lo que no se puede hacer tiembla 3 px a cada lado con `shake`, de `src/ui/motion.ts`, y siempre lo dice también un texto.
@@ -279,7 +294,7 @@ El movimiento explica qué cambió. No adorna.
 - Colores, tamaños de letra o duraciones escritos a mano en un estilo.
 - Escudo, nombre registrado o colores institucionales de la universidad. Nexo no es oficial.
 - «By: Proyección Social» en la cabecera.
-- Píldoras flotantes, collages, texturas de papel, degradados de adorno o letras decorativas.
+- Píldoras flotantes, collages, texturas de papel, degradados fuera de [la Aurora](#la-aurora) o letras decorativas.
 - Texto dentro de una imagen, ni un icono solo para algo que no se entiende sin su nombre.
 - Datos del servidor puestos con `innerHTML`.
 

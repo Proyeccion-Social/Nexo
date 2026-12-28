@@ -46,6 +46,3 @@ export function strikeCrossings(crossings: Conflict[]): void {
 
 /** Al salir del planificador no queda nada a medias. */
 export const showNothing = (): void => shown.set(NOTHING);
-
-/** Identifica una materia entre lo que se dibuja en el calendario; las actividades tienen su propia clave. */
-export const subjectKey = (subjectId: number): string => `s${subjectId}`;

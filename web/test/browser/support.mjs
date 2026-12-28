@@ -141,10 +141,12 @@ export const test = base.extend({
 /** Respuestas de error que la API da a propósito; el navegador las anota en la consola. */
 export const REJECTED = /status of (400|401|403|404|409)/;
 
-/** Espera a que no se mueva nada. Un movimiento puede dar paso a otro, así que se vuelve a mirar cuando termina. */
+/**
+ * Espera a que no se mueva nada. Mira en cada cuadro y no espera `finished`: si un pseudoelemento desaparece a mitad de su
+ * transición, Chromium no lo cumple nunca.
+ */
 export const settled = (page) => page.evaluate(async () => {
-  const moving = () => document.getAnimations().filter(({ playState }) => playState === 'running');
-  while (moving().length) await Promise.allSettled(moving().map(({ finished }) => finished));
+  while (document.getAnimations().some(({ playState }) => playState === 'running')) await new Promise((resolve) => { requestAnimationFrame(resolve); });
 });
 
 /**

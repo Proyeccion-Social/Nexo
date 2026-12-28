@@ -45,6 +45,19 @@ function oklab(hex) {
 const apart = (a, b) => Math.hypot(...oklab(a).map((value, index) => value - oklab(b)[index]));
 const vivid = (hex) => Math.hypot(...oklab(hex).slice(1));
 
+test('R188: sobre cada tono de la Aurora, puro, se lee todo lo que puede ir encima y se nota el foco', () => {
+  for (const mode of ['claro', 'oscuro']) {
+    for (const tone of ['sky-1', 'sky-2', 'sky-3']) {
+      for (const [names, minimum] of [[['text', 'text-soft', 'text-muted', 'link', 'danger'], 4.5], [['primary'], 3]]) {
+        for (const name of names) {
+          const ratio = contrast(color(mode, name), color(mode, tone));
+          assert.ok(ratio >= minimum, `${name} sobre ${tone} en ${mode}: ${ratio.toFixed(2)}`);
+        }
+      }
+    }
+  }
+});
+
 test('R183: el punto se distingue de su fondo y el texto se lee también sobre las rayas de un bloque personal', () => {
   for (const value of SAVED) {
     for (const [mode, { background, dot, stripe, text }] of Object.entries(swatch(value))) {

@@ -176,6 +176,9 @@ test.describe('R176: la dirección', () => {
     await search(page, 'calculo');
     await expect.poll(() => params(page)).toMatchObject({ q: 'calculo', dias: '1,3' });
     await expect(summary(page)).toHaveText(/^\d+ materias? en la oferta/);
+    // La lista anterior se desvanece: las fichas que se comparan son las que quedan.
+    await expect(results(page).filter({ hasNotText: /c[aá]lculo/i })).toHaveCount(0);
+    await settled(page);
     const names = await results(page).allInnerTexts();
     const address = page.url();
     await page.reload();

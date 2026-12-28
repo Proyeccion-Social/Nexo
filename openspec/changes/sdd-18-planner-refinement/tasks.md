@@ -36,8 +36,8 @@ Proyección de `sdd/wip/18-planner-refinement/tasks/tasks.json`; el JSON es la f
 
 ## 4. Movimiento y fondo
 
-- [ ] 4.1 T024, Respuesta al pasar el cursor (D267): data-lit desde un solo oyente en el planificador. El bloque se alza y la ficha cambia de tinte. Actualizar la guía visual. Requisitos: R058.
-- [ ] 4.2 T025, La Aurora (D268): Capa fija en el inicio y el planificador, con sus tonos en tokens.css. Cambiar las dos reglas de la guía visual, con los límites. Requisitos: R188.
+- [x] 4.1 T024, Respuesta al pasar el cursor (D267): data-lit desde un solo oyente en el planificador. El bloque se alza y la ficha cambia de tinte. Actualizar la guía visual. Requisitos: R058.
+- [x] 4.2 T025, La Aurora (D268): Capa fija en el inicio y el planificador, con sus tonos en tokens.css. Cambiar las dos reglas de la guía visual, con los límites. Requisitos: R188.
 
 ## 5. Cierre
 

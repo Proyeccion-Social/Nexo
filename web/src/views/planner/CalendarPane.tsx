@@ -5,7 +5,7 @@ import { flushSync } from 'react-dom';
 import { useNavigate } from 'react-router';
 import type { Block, Group, Schedule, SlotTime, Subject } from '../../api/types.ts';
 import { activities } from '../../format/activity.ts';
-import type { CalendarItem } from '../../format/items.ts';
+import { subjectKey, type CalendarItem } from '../../format/items.ts';
 import { scheduleSubjects } from '../../format/subjects.ts';
 import { suggestedColor, usedColors } from '../../format/swatch.ts';
 import { slotSpoken } from '../../format/text.ts';
@@ -30,7 +30,7 @@ import { usePlanning } from './planning.ts';
 import { run } from './run.ts';
 import { dialogPiece } from '../../ui/piece.tsx';
 import { ScheduleMenu, ScheduleTabs } from './ScheduleTabs.tsx';
-import { shown, subjectKey } from './shown.ts';
+import { shown } from './shown.ts';
 
 const CreateDialog = dialogPiece(() => import('./ScheduleDialogs.tsx').then((module) => module.CreateDialog));
 const OnlyOneDialog = dialogPiece(() => import('./ScheduleDialogs.tsx').then((module) => module.OnlyOneDialog));

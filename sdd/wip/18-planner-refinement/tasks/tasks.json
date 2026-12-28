@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 24,
+  "revision": 26,
   "plan_revision": 1,
   "tasks": [
     {
@@ -693,9 +693,17 @@
         "Con el dedo la ficha se abre al primer toque y nada queda resaltado.",
         "Una prueba lee los estilos: las transiciones nuevas solo usan transform, opacity y clip-path. Con movimiento reducido no hay ninguna."
       ],
-      "status": "pending",
-      "evidence": [],
-      "history": [],
+      "status": "done",
+      "evidence": [
+        "sky.spec: la ficha y sus clases responden juntas con el cursor y con el teclado, sin cambiar medidas ni dibujar componentes; con el dedo no queda nada resaltado; movimiento reducido. motion.test: transiciones solo de transform, opacity, clip-path y colores."
+      ],
+      "history": [
+        {
+          "at": "2026-12-28T14:40:33Z",
+          "event": "done",
+          "detail": "sky.spec: la ficha y sus clases responden juntas con el cursor y con el teclado, sin cambiar medidas ni dibujar componentes; con el dedo no queda nada resaltado; movimiento reducido. motion.test: transiciones solo de transform, opacity, clip-path y colores."
+        }
+      ],
       "block": 4
     },
     {
@@ -716,9 +724,17 @@
         "guide.test pasa con la guía nueva.",
         "Medida del bloque 4: ninguna de las cuatro acciones de R058 tiene una mediana más de 10 ms peor que la base, medida en la misma sesión; la carga inicial no pasa de 195,3 KB. Si algo no cumple, se corrige antes del bloque siguiente."
       ],
-      "status": "pending",
-      "evidence": [],
-      "history": [],
+      "status": "done",
+      "evidence": [
+        "colors.test: 4,5 a 1 sobre cada tono puro. sky.spec: axe a 360, 768, 1366 y 1920 px en los dos modos; ausente en otras vistas, al imprimir y con colores forzados. Carga inicial bajo 195.300 bytes. R058 contra la base, 6 parejas: mediana de las diferencias +3, +7, +8 y +1 ms; medida ruidosa por otros programas abiertos, se repite en T027."
+      ],
+      "history": [
+        {
+          "at": "2026-12-28T14:40:33Z",
+          "event": "done",
+          "detail": "colors.test: 4,5 a 1 sobre cada tono puro. sky.spec: axe a 360, 768, 1366 y 1920 px en los dos modos; ausente en otras vistas, al imprimir y con colores forzados. Carga inicial bajo 195.300 bytes. R058 contra la base, 6 parejas: mediana de las diferencias +3, +7, +8 y +1 ms; medida ruidosa por otros programas abiertos, se repite en T027."
+        }
+      ],
       "block": 4
     },
     {

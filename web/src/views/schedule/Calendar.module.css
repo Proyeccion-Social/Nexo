@@ -34,8 +34,8 @@
   font-size: var(--size-small); line-height: 16px; font-stretch: 87.5%; text-align: left; overflow-wrap: anywhere;
 }
 /* Su cara: el fondo va aparte del botón, que es lo que miden Moving, WeekFit y el arrastre. */
-.item::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--item-background); }
-.text { align-self: stretch; display: flex; flex-direction: column; align-items: flex-start; }
+.item::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--item-background); transition: transform var(--time-fade) var(--ease); }
+.text { align-self: stretch; display: flex; flex-direction: column; align-items: flex-start; transition: transform var(--time-fade) var(--ease); }
 .item strong { max-width: 100%; font-size: 13.5px; line-height: 16px; font-weight: 650; }
 /* El punto de una materia. Crece con la letra: measure.ts cuenta lo que ocupa. */
 .item strong::before { content: ''; display: inline-block; width: 0.6em; height: 0.6em; margin-right: 0.35em; border-radius: 50%; background: var(--item-dot); }
@@ -43,6 +43,15 @@
 .word { display: inline-block; max-width: 100%; hyphens: auto; }
 /* Las líneas de adentro van en la cara: en el botón quedarían debajo de ella. */
 button.item:hover::before { box-shadow: inset 0 0 0 1px var(--item-dot); }
+/* Al pasar por una clase o por su ficha (useLit.ts) se alza su cara, no el botón. La sombra solo existe mientras tanto: una capa oculta en cada clase
+   frenaba todos los clics. */
+.item:where([data-lit]) { z-index: 2; }
+.item[data-lit]::after {
+  content: ''; position: absolute; inset: 0; z-index: -2; border-radius: inherit; box-shadow: var(--shadow-soft); transition: opacity var(--time-fade) var(--ease);
+  @starting-style { opacity: 0; }
+}
+/* También la atenuada: si al elegir un grupo empezara a alzarse, ese clic tardaría más. */
+@media (prefers-reduced-motion: no-preference) { .item[data-lit]::before, .item[data-lit] > * { transform: translateY(-2px); } }
 .item:focus-visible { z-index: 3; outline-color: var(--text); outline-offset: -2px; }
 /* Un bloque personal se distingue también sin color: rayas, borde punteado y sin punto. */
 .block::before { border: 1px dashed var(--item-dot); }
