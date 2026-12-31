@@ -22,6 +22,33 @@ const openComparison = async (page, ids) => {
 /** Días y horas que se leen en el borde de un calendario. */
 const axes = (calendar) => calendar.locator('[data-column], [data-line]').allTextContents();
 
+/** Color que se ve en un punto de un elemento, en píxeles desde su esquina. Lo que tiene un estilo puede estar tapado. */
+async function seen(page, element, x, y) {
+  const image = (await element.screenshot()).toString('base64');
+  const sheet = await page.context().newPage();
+  const color = await sheet.evaluate(async ([data, left, top]) => {
+    const picture = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
+    const canvas = new OffscreenCanvas(picture.width, picture.height).getContext('2d');
+    canvas.drawImage(picture, 0, 0);
+    return [...canvas.getImageData(left, top, 1, 1).data.slice(0, 3)];
+  }, [image, x, y]);
+  await sheet.close();
+  return color;
+}
+
+test('R180: lo distinto lleva un borde que se ve, y no solo un texto', async ({ page, request }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  const { ids } = await openBoth(page, request);
+  await openComparison(page, ids);
+  await settled(page);
+  const lesson = (name) => board(page, 'Principal').getByRole('button', { name }).first();
+  const height = (element) => element.evaluate((one) => Math.round(one.offsetHeight / 2));
+  const different = lesson(/^Análisis de Sistemas/);
+  const same = lesson(/^Bases de Datos I/);
+  expect(Math.max(...await seen(page, different, 1, await height(different)))).toBeLessThan(90);
+  expect(Math.min(...await seen(page, same, 1, await height(same)))).toBeGreaterThan(150);
+});
+
 for (const width of [1024, 1366]) {
   test(`R180: se ven los dos calendarios completos, con los mismos días y horas y sus diferencias, a ${width} px`, async ({ page, request }) => {
     await page.setViewportSize({ width, height: 768 });

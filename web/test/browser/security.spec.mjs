@@ -1,7 +1,7 @@
 // R141: la política de producción (vercel.json) no estorba en ninguna vista y sí bloquea lo ajeno, en los tres motores.
 // `page` falla si algo se bloquea: el navegador lo anota en la consola.
 import vercel from '../../vercel.json' with { type: 'json' };
-import { calendarItem, card, createAccount, expect, notice, openResult, openSearch, openTab, planCsv, reviewPlans, settled, test, openPart } from './support.mjs';
+import { blockButton, calendarItem, card, createAccount, expect, notice, openResult, openSearch, openTab, planCsv, reviewPlans, settled, test, openPart } from './support.mjs';
 
 const dialog = (page) => page.getByRole('dialog');
 /** Ni React ni Radix pueden haber insertado una hoja de estilo: la política la bloquearía. */
@@ -76,7 +76,7 @@ test('con cuenta de administrador: planificador, exportaciones, horarios, cuenta
   await openFilterLists(page);
   // La posición y el color salen de estilos que React pone uno a uno; con la política siguen aplicándose.
   const item = calendarItem(page, /^Cálculo Diferencial/).first();
-  expect(await item.evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
+  expect(await item.evaluate((element) => getComputedStyle(element, '::before').backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
   await openTab(page, 'Mis materias (1)');
   await page.getByRole('button', { name: 'Cambiar color de Cálculo Diferencial' }).click();
   await page.getByRole('button', { name: /^Amarillo/ }).click();
@@ -93,7 +93,7 @@ test('con cuenta de administrador: planificador, exportaciones, horarios, cuenta
   await page.getByRole('dialog', { name: 'Cálculo Diferencial' }).getByRole('button', { name: 'Cambiar de grupo' }).click();
   await expect(card(page, 'Cálculo Diferencial').getByRole('group', { name: 'Grupos de Cálculo Diferencial' })).toBeVisible();
   await closeForm(page, calendarItem(page, /^Trabajo/), 'Editar bloque personal');
-  await closeForm(page, page.getByRole('button', { name: 'Bloque personal', exact: true }), 'Nuevo bloque personal');
+  await closeForm(page, blockButton(page), 'Nuevo bloque personal');
   const schedules = page.getByRole('button', { name: 'Opciones de «Principal»' });
   for (const action of ['Renombrar', 'Eliminar']) {
     await schedules.click();
@@ -154,7 +154,8 @@ test('en el celular: las tres partes, la semana y el bloque personal en una hoja
   await openPart(page, 'Mis materias');
   await openPart(page, 'Horario');
   await page.getByRole('radio', { name: 'Semana' }).click();
-  await openAndClose(page, page.getByRole('button', { name: 'Bloque personal', exact: true }), 'Nuevo bloque personal');
+  await openPart(page, 'Mis materias');
+  await openAndClose(page, blockButton(page), 'Nuevo bloque personal');
   await expectNoStyleSheets(page);
 });
 

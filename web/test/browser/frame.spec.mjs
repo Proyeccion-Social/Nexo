@@ -3,7 +3,7 @@ import { expect, openPlanner, test } from './support.mjs';
 const VIEWS = [
   ['/', 'Arma tu horario antes de inscribirlo', 'Inicio'], ['/planificador', 'Horario de invitado', 'Planificador'],
   ['/horarios', 'Mis horarios', 'Mis horarios'], ['/cuenta', 'Mi cuenta', 'Mi cuenta'], ['/mis-reportes', 'Mis reportes', 'Mis reportes'],
-  ['/guia', 'Guía de inscripción en el SGA', 'Guía de inscripción en el SGA'],
+  ['/guia', 'Guía de inscripción', 'Guía de inscripción'],
   ['/terminos', 'Términos y condiciones', 'Términos y condiciones'], ['/no-existe', 'Esta página no existe', 'Esta página no existe'],
 ];
 const heading = (page) => page.getByRole('heading', { level: 1 });
@@ -27,16 +27,16 @@ for (const [path, text, title] of VIEWS) {
 
 test('R027: al navegar, el foco va al encabezado y Atrás vuelve a la vista anterior', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('navigation').getByRole('link', { name: 'Guía SGA' }).click();
-  await expect(heading(page)).toHaveText('Guía de inscripción en el SGA');
+  await page.getByRole('navigation').getByRole('link', { name: 'Guía de inscripción' }).click();
+  await expect(heading(page)).toHaveText('Guía de inscripción');
   await expect(heading(page)).toBeFocused();
-  await expect(page.getByRole('link', { name: 'Guía SGA' }).first()).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('link', { name: 'Guía de inscripción' }).first()).toHaveAttribute('aria-current', 'page');
   await page.getByRole('contentinfo').getByRole('link').click();
   await expect(heading(page)).toHaveText('Términos y condiciones');
   await expect(heading(page)).toBeFocused();
   await page.goBack();
   await expect(page).toHaveURL(/\/guia$/);
-  await expect(heading(page)).toHaveText('Guía de inscripción en el SGA');
+  await expect(heading(page)).toHaveText('Guía de inscripción');
 });
 
 test('R057: el primer Tab ofrece saltar al contenido', async ({ page }) => {
@@ -105,12 +105,12 @@ test('en el celular la navegación está en el menú', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto('/');
   await page.getByRole('button', { name: 'Abrir menú' }).click();
-  await expect(page.getByRole('menuitem')).toHaveText(['Planificador', 'Mis horarios', 'Guía SGA', 'Ingresar', 'Crear cuenta', 'Reportar un problema']);
+  await expect(page.getByRole('menuitem')).toHaveText(['Planificador', 'Mis horarios', 'Guía de inscripción', 'Ingresar', 'Crear cuenta', 'Reportar un problema']);
   await page.getByRole('menuitem', { name: 'Ingresar' }).click();
   await expect(page.getByRole('dialog', { name: 'Ingresar' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('button', { name: 'Abrir menú' })).toBeFocused();
   await page.keyboard.press('Enter');
-  await page.getByRole('menuitem', { name: 'Guía SGA' }).click();
-  await expect(heading(page)).toHaveText('Guía de inscripción en el SGA');
+  await page.getByRole('menuitem', { name: 'Guía de inscripción' }).click();
+  await expect(heading(page)).toHaveText('Guía de inscripción');
 });

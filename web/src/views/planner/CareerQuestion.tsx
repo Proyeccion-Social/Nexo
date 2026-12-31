@@ -36,7 +36,7 @@ export function CareerQuestion({ onDone }: { onDone: () => void }) {
         <label id={`${id}-label`} htmlFor={id}>¿Qué estudias?</label>
         <TextButton onClick={() => { skipCareer(); onDone(); }}>Ahora no</TextButton>
       </div>
-      <Combobox id={id} options={options} value={null} placeholder="Escribe tu carrera" onChange={(next) => { void answer(next); }} />
+      <Combobox id={id} className={styles.career} options={options} value={null} placeholder="Escribe tu carrera" onChange={(next) => { void answer(next); }} />
       <p>Verás solo las materias de tu carrera. Puedes cambiarlo en los filtros.</p>
     </section>
   );

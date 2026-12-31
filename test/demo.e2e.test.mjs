@@ -2,12 +2,13 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { networkInterfaces, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { INVENTED, NEW_SUBJECTS } from '../scripts/lib/demo-catalog.mjs';
 import { PALETTE } from '../web/src/format/swatch.ts';
 import { call } from './support/cookies.mjs';
 
@@ -90,6 +91,43 @@ test('trae oferta, un horario armado y reportes en cada estado; al volver a empe
     assert.equal((await call(base, '/auth/login', { body: { email: 'nueva.demo@udistrital.edu.co', password: 'ClaveSegura123' } })).status, 401);
   });
   assert.equal(attempts, 0, 'la demo intentó conectarse a la base configurada');
+});
+
+/** Filas de un plan de data/study-plans/, tal como están en el archivo. */
+const plansFolder = new URL('../data/study-plans/', import.meta.url);
+const rows = (file) => readFileSync(new URL(file, plansFolder), 'utf8').trim().split(/\r?\n/).slice(1)
+  .map((line) => line.match(/("[^"]*"|[^,]*)(,|$)/g).map((cell) => cell.replace(/,$/, '').replace(/^"(.*)"$/, '$1')));
+
+test('cada semestre de Sistemas es el del plan 335 del repositorio, y lo de planes anteriores se busca aparte', async () => {
+  await withDemo(async ({ base }) => {
+    const get = async (path) => { const { status, body } = await call(base, path, { method: 'GET' }); assert.equal(status, 200, path); return body; };
+    const plans = (await get('/catalog/study-plans')).filter(({ code }) => code === '020');
+    assert.deepEqual(plans.filter(({ current }) => current).map(({ number }) => number), [335]);
+    assert.deepEqual(plans.map(({ number }) => number).filter(Boolean).toSorted(), [205, 325, 335]);
+    const career = plans.find(({ number }) => number === null).id;
+    const all = [];
+    for (let cursor = ''; cursor !== null;) {
+      const page = await get(`/catalog/subjects?limit=50&studyPlanId=${career}${cursor && `&cursor=${encodeURIComponent(cursor)}`}`);
+      all.push(...page.items);
+      cursor = page.nextCursor;
+    }
+    const seen = all.filter(({ section }) => section !== 'UNPLACED');
+    const place = (type, level) => (['INTRINSECA', 'EXTRINSECA'].includes(type) ? 'ELECTIVES' : Number(level));
+    assert.deepEqual(new Set(seen.map(({ internalCode, name, credits, electiveType, level, section }) => JSON.stringify([internalCode, name, credits, electiveType, level, section]))),
+      new Set(rows('plan-020-335.csv').map(([code, name, , credits, level, type]) => JSON.stringify([code, name, Number(credits), type, Number(level), place(type, level)]))));
+
+    const current = new Set(rows('plan-020-335.csv').map(([code]) => code));
+    const previous = new Set(['plan-020-205.csv', 'plan-020-325.csv'].flatMap((file) => rows(file).map(([code]) => code)));
+    const outside = all.filter(({ outsidePlan }) => outsidePlan);
+    assert.ok(outside.length >= 10 && outside.every(({ internalCode }) => previous.has(internalCode) && !current.has(internalCode)));
+    const [logic] = (await get(`/catalog/subjects?q=logica&studyPlanId=${career}`)).items.filter(({ name }) => name === 'Lógica');
+    assert.deepEqual([logic.section, logic.outsidePlan], ['UNPLACED', true]);
+    // Las que llegaron en los horarios y no están en ningún plan no son de planes anteriores.
+    assert.deepEqual(all.filter(({ section, outsidePlan }) => section === 'UNPLACED' && !outsidePlan).map(({ internalCode }) => internalCode).toSorted(), NEW_SUBJECTS.map(([code]) => code));
+    for (const { groups } of all) for (const { teacher, sessions } of groups) assert.ok(/^Docente demo/.test(teacher) && sessions.every(({ room }) => /^Salón demo/.test(room)));
+  });
+  const real = new Set(readdirSync(plansFolder).filter((name) => name.startsWith('plan-')).flatMap((file) => rows(file).map(([code]) => code)));
+  assert.deepEqual([...INVENTED, ...NEW_SUBJECTS].filter(([code]) => real.has(code)), []);
 });
 
 test('con el puerto ocupado lo explica y termina, sin cerrar el otro programa', async () => {

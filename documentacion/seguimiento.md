@@ -1,6 +1,6 @@
 # Nexo: seguimiento del proyecto
 
-Última actualización: 27 de diciembre de 2026. Rama de referencia: `develop`.
+Última actualización: 28 de diciembre de 2026. Rama de referencia: `develop`.
 
 Este archivo es el punto de entrada para quien herede el proyecto. El detalle de requerimientos y arquitectura está en [`nexo-1.0.md`](nexo-1.0.md), y la instalación en el [`README.md`](../README.md).
 
@@ -9,7 +9,7 @@ Este archivo es el punto de entrada para quien herede el proyecto. El detalle de
 - Nexo es un planificador de horarios para estudiantes de la Universidad Distrital. No es un sistema oficial.
 - Funciona en local. **No está desplegado.**
 - `develop` tiene lo último. `main` conserva la versión anterior.
-- De las 12 features planeadas para la 1.0 (6 a 17) hay 11 terminadas. Falta la 17. La 12 llega a `develop` al fusionar su PR.
+- De las 12 features planeadas para la 1.0 (6 a 17) hay 11 terminadas. Falta la 17. La 18, que se agregó después, está terminada en su rama y espera revisión.
 
 ## Features
 
@@ -28,6 +28,7 @@ Este archivo es el punto de entrada para quien herede el proyecto. El detalle de
 | 15 | `release-readiness` | Cabeceras de seguridad, respaldo, flujos críticos, demo y guías, todo en local | En `develop` |
 | 16 | `calendar-visible-days` | Calendario y búsqueda rediseñados, planes de estudio oficiales y horario de invitado que se conserva | En `develop` |
 | 17 | `production-release` | Despliegue, lectura de PDF en producción, respaldo diario y revisión final | **Pendiente** |
+| 18 | `planner-refinement` | Ajustes tras ver la demo de la 12: errores, tarjetas sin códigos, planificador como panel, colores en modo oscuro, y movimiento y fondo con límites | En su rama, sin PR |
 
 El funcional, el técnico, las tareas y la verificación de cada feature archivada están en `sdd/features/`; su propuesta y sus cambios a las especificaciones, en `openspec/changes/archive/`.
 
@@ -35,6 +36,7 @@ El funcional, el técnico, las tareas y la verificación de cada feature archiva
 
 **Desarrollo**
 
+- Revisar la feature 18, archivarla y abrir su PR, en ese orden. No trae migraciones ni variables nuevas.
 - Aplicar a mano la migración `0005` en Neon, con respaldo (ver «Datos»).
 - Feature 17: la función que lee los PDF en producción, las reglas de `web/vercel.json`, el respaldo diario, el despliegue y la revisión final de accesibilidad.
 
@@ -49,7 +51,7 @@ El funcional, el técnico, las tareas y la verificación de cada feature archiva
 - Restaurar un respaldo en Neon. El respaldo desde Neon se hizo el 26-dic-2026; restaurar solo se ha probado en PostgreSQL local.
 - Envío real de correos (SQS y SES).
 - Cookie segura sobre HTTPS.
-- Safari real, un celular o una tableta de verdad, y lector de pantalla.
+- Safari real, un celular o una tableta de verdad, y lector de pantalla. En la 18 importa sobre todo para las barras de desplazamiento y las pestañas de horarios.
 - La migración `0005` en Neon. En PostgreSQL local, con cuentas y horarios ficticios, conservó todo.
 - Despliegue en Vercel, incluidas las cabeceras de seguridad de `web/vercel.json`.
 
@@ -73,6 +75,7 @@ Se agrega una línea por cada feature o decisión importante, la más reciente a
 
 | Fecha | Qué pasó |
 | --- | --- |
+| 28-dic-2026 | Feature 18 terminada en su rama: los 17 hallazgos de la demo. La guía visual admite ahora un degradado de fondo en el inicio y el planificador, y la respuesta al cursor, con límites. |
 | 27-dic-2026 | Feature 12 aprobada tras ver la demo y archivada. Lo que se encontró al verla va en una feature nueva. La `0005` queda por aplicar a mano en Neon. |
 | 26-dic-2026 | Feature 12 terminada en su rama: planificador rediseñado para computador, tableta y celular. Agrega la migración `0005`, que se puede aplicar después de la `0009`. |
 | 26-dic-2026 | La 15 incorpora lo de la 16: su migración pasa a ser la `0009` y el despliegue, la feature 17. |

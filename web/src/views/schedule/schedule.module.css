@@ -36,7 +36,7 @@
 
 .modes { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; border: 0; }
 .mode { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius); font-size: var(--size-text); line-height: 20px; cursor: pointer; }
-.mode:has(:checked) { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+.mode[data-chosen] { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
 .mode input { flex: none; width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--primary); }
 .mode b { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 24px; font-weight: 600; }
 
@@ -61,12 +61,12 @@
 .meter progress::-moz-progress-bar { background: var(--state, var(--primary)); }
 .warning { display: inline-flex; align-items: flex-start; gap: 6px; color: var(--text-soft); }
 .warning svg { margin-top: 2px; }
-/* La cuadrícula es la de planner.module.css. El aviso va debajo de la fila, y dentro de ella cuando cabe. */
-@media (min-width: 1024px) and (max-width: 1279px) { .bar { grid-area: 2 / 1 / auto / -1; } }
+/* La cuadrícula es la de planner.module.css. El aviso va encima de la fila, para no separar las pestañas del panel, y dentro de ella cuando cabe. */
+@media (min-width: 1024px) and (max-width: 1279px) { .bar { grid-area: 1 / 1 / auto / -1; margin-bottom: 6px; } }
 @media (min-width: 1280px) {
   .bar { display: contents; }
-  .bar .count { position: relative; flex-direction: column; align-items: stretch; gap: 2px; min-width: 150px; font-size: var(--size-small); line-height: 15px; }
+  .bar .count { grid-area: 2 / 2; position: relative; flex-direction: column; align-items: stretch; gap: 2px; min-width: 150px; font-size: var(--size-small); line-height: 15px; }
   .bar progress { flex: none; width: 100%; height: 6px; }
-  .bar .notes { grid-area: 2 / 1 / auto / -1; font-size: var(--size-text); line-height: 20px; }
+  .bar .notes { grid-area: 1 / 1 / auto / -1; margin-bottom: 6px; font-size: var(--size-text); line-height: 20px; }
 }
-@media (min-width: 1800px) { .bar .notes { grid-area: 1 / 3; flex-direction: column; } }
+@media (min-width: 1800px) { .bar .notes { grid-area: 2 / 3; flex-direction: column; margin: 0; } }

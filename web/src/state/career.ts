@@ -24,6 +24,8 @@ export function readCareer(): Career {
   }
 }
 
+export const forgetCareer = (): void => localStorage.removeItem(CAREER_KEY);
+
 export function rememberCareer(changes: Partial<Career>): void {
   localStorage.setItem(CAREER_KEY, JSON.stringify({ ...readCareer(), ...changes }));
 }

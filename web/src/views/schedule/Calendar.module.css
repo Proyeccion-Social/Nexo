@@ -26,42 +26,57 @@
 }
 .cell { border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
 
+/* Sin `overflow: hidden`: su fila crece hasta que cabe el texto, y recortar cada esquina redonda se nota al mover la semana. */
 .item {
   z-index: 1; display: flex; flex-direction: column; align-items: flex-start;
-  min-width: 0; min-height: 0; margin: 2px; padding: 3px 6px 4px; overflow: hidden;
-  border: 0; border-left: 3px solid var(--item-edge); border-radius: var(--radius-small);
-  background: var(--item-background); color: var(--item-text);
+  position: relative; min-width: 0; min-height: 0; margin: 2px; padding: 3px 7px 4px;
+  border: 0; border-radius: var(--radius); background: none; color: var(--item-text);
   font-size: var(--size-small); line-height: 16px; font-stretch: 87.5%; text-align: left; overflow-wrap: anywhere;
 }
-.text { align-self: stretch; display: flex; flex-direction: column; align-items: flex-start; }
+/* Su cara: el fondo va aparte del botón, que es lo que miden Moving, WeekFit y el arrastre. */
+.item::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--item-background); transition: transform var(--time-fade) var(--ease); }
+.text { align-self: stretch; display: flex; flex-direction: column; align-items: flex-start; transition: transform var(--time-fade) var(--ease); }
 .item strong { max-width: 100%; font-size: 13.5px; line-height: 16px; font-weight: 650; }
+/* El punto de una materia. Crece con la letra: measure.ts cuenta lo que ocupa. */
+.item strong::before { content: ''; display: inline-block; width: 0.6em; height: 0.6em; margin-right: 0.35em; border-radius: 50%; background: var(--item-dot); }
 .item .long { font-stretch: 62.5%; letter-spacing: -0.01em; }
 .word { display: inline-block; max-width: 100%; hyphens: auto; }
-button.item:hover { box-shadow: inset 0 0 0 1px var(--item-edge); }
+/* Las líneas de adentro van en la cara: en el botón quedarían debajo de ella. */
+button.item:hover::before { box-shadow: inset 0 0 0 1px var(--item-dot); }
+/* Al pasar por una clase o por su ficha (useLit.ts) se alza su cara, no el botón. La sombra solo existe mientras tanto: una capa oculta en cada clase
+   frenaba todos los clics. */
+.item:where([data-lit]) { z-index: 2; }
+.item[data-lit]::after {
+  content: ''; position: absolute; inset: 0; z-index: -2; border-radius: inherit; box-shadow: var(--shadow-soft); transition: opacity var(--time-fade) var(--ease);
+  @starting-style { opacity: 0; }
+}
+/* También la atenuada: si al elegir un grupo empezara a alzarse, ese clic tardaría más. */
+@media (prefers-reduced-motion: no-preference) { .item[data-lit]::before, .item[data-lit] > * { transform: translateY(-2px); } }
 .item:focus-visible { z-index: 3; outline-color: var(--text); outline-offset: -2px; }
-.block { border: 1px dashed var(--item-edge); border-left: 3px dashed var(--item-edge); }
+/* Un bloque personal se distingue también sin color: rayas, borde punteado y sin punto. */
+.block::before { border: 1px dashed var(--item-dot); }
+.block::before, .ghost.block { background: repeating-linear-gradient(135deg, var(--item-stripe) 0 4px, var(--item-background) 4px 10px); }
+.block strong::before, .compact strong::before { display: none; }
 .movable { cursor: grab; touch-action: none; }
 .item[data-dragging] { z-index: 6; opacity: 0.85; box-shadow: var(--shadow); cursor: grabbing; }
 /* Las clases del grupo de ahora se aclaran con el fondo, no con el texto, que se sigue leyendo. */
-.dimmed {
-  background: color-mix(in srgb, var(--item-background) 30%, var(--surface)); color: var(--text-soft);
-  border-left-color: color-mix(in srgb, var(--item-edge) 45%, var(--surface));
-}
+.dimmed { color: var(--text-soft); }
+.dimmed::before { background: color-mix(in srgb, var(--item-background) 30%, var(--surface)); }
+.dimmed strong::before { opacity: 0.45; }
 /* No está igual en el otro horario: lo dicen el borde y su texto. */
-.marked, button.marked:hover { box-shadow: inset 0 0 0 2px var(--text); }
+.marked::before, button.marked:hover::before { box-shadow: inset 0 0 0 2px var(--text); }
 .marked b { font-weight: 650; }
 /* Con lo que se cruza el grupo que se quiso elegir. */
 .struck { z-index: 3; outline: 3px solid var(--danger); outline-offset: 0; }
 
 /* «contain: size» evita que la vista previa cambie el alto de las filas. */
-.ghost { z-index: 4; contain: size; border: 2px dashed var(--item-edge); pointer-events: none; animation: ghost var(--time-fade) var(--ease); }
+/* Su fondo va en ella misma, para que llegue hasta debajo de las rayitas. */
+.ghost::before { content: none; }
+.ghost { z-index: 4; overflow: hidden; background: var(--item-background); contain: size; border: 2px dashed var(--item-dot); pointer-events: none; animation: ghost var(--time-fade) var(--ease); }
 .ghost b { font-weight: 650; }
 .kept { display: contents; }
 .reserved { contain: none; visibility: hidden; animation: none; }
-.crossed {
-  position: relative; overflow: visible; border-color: var(--danger);
-  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--danger) 26%, transparent) 0 3px, transparent 3px 10px);
-}
+.crossed { overflow: visible; border-color: var(--danger); background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--danger) 26%, transparent) 0 3px, transparent 3px 10px); }
 /* Va sobre el borde de abajo, para no tapar el salón de la clase que hay detrás. En la última hora no cabe afuera. */
 .crossed b { position: absolute; right: 4px; bottom: -9px; padding: 0 6px; border-radius: var(--radius-tiny); background: var(--danger); color: var(--surface); font-size: var(--size-tiny); line-height: 14px; font-weight: 600; }
 .crossed b[data-inside] { bottom: 1px; }
@@ -71,6 +86,7 @@ button.item:hover { box-shadow: inset 0 0 0 1px var(--item-edge); }
 .compact { grid-template-columns: 30px repeat(var(--days), minmax(0, 1fr)); grid-template-rows: var(--head) repeat(var(--hours), var(--row)); }
 .compact .hour { padding-right: 3px; font-size: 11px; letter-spacing: -0.03em; }
 .compact .day { font-size: var(--size-small); }
+.compact .item:not(.crossed) { overflow: hidden; }
 .compact .item { align-items: center; justify-content: center; margin: 1px; padding: 1px; font-stretch: 75%; text-align: center; }
 .compact .item strong { font-size: var(--size-small); line-height: 16px; }
 /* «Otro grupo» va en dos renglones: con siete días no cabe en uno. */
@@ -89,9 +105,11 @@ button.item:hover { box-shadow: inset 0 0 0 1px var(--item-edge); }
 .single .item { margin: 3px; padding: 8px 12px; font-size: var(--size-text); line-height: 20px; font-stretch: 100%; }
 .single .item strong { font-size: var(--size-field); line-height: 20px; }
 
-.seven .item { padding-inline: 5px 3px; font-stretch: 75%; }
+.seven .item { padding-inline: 5px; font-stretch: 75%; }
 @media (min-width: 768px) and (max-width: 1023px) {
   .grid:not(.sample, .sheet) .item { padding: 4px 5px; font-stretch: 75%; }
+  /* Con siete días, «INFORMATICA 503» no cabe con la otra. */
+  .grid.seven:not(.sample, .sheet) .item { padding-inline: 4px; font-stretch: 62.5%; }
 }
 @media (min-width: 1024px) {
   .fill { flex: 1; min-height: 0; overflow-y: auto; }
@@ -105,12 +123,15 @@ button.item:hover { box-shadow: inset 0 0 0 1px var(--item-edge); }
   .fill .grid { grid-template-columns: 38px repeat(var(--days), minmax(0, 1fr)); }
   .fill .hour { padding-right: 4px; }
 }
-/* Semana que cabe en la pantalla: WeekFit elige la letra y sus medidas, y las pone en la cuadrícula o en una vista previa. */
+/* Semana que cabe en la pantalla: WeekFit elige la letra y sus medidas, y las pone en la cuadrícula o en una vista previa.
+   En un párrafo seguido, el alto del renglón lo da el cuadro: con el suyo, el nombre lo agrandaría por ser de otro tamaño. Por eso
+   sus palabras van alineadas arriba, y no en la línea de base. */
 :is([data-fit] .item, .item[data-fit]) {
   margin: var(--fit-margin); padding: var(--fit-padding);
   font-size: var(--fit-size); line-height: var(--fit-line); font-stretch: var(--fit-stretch);
 }
-:is([data-fit] .item, .item[data-fit]) strong { font-size: var(--fit-title); line-height: var(--fit-line); }
+:is([data-fit] .item, .item[data-fit]) strong { font-size: var(--fit-title); line-height: var(--fit-title-line); }
+:is([data-fit] .item, .item[data-fit]) strong .word { line-height: var(--fit-line); vertical-align: top; }
 :is([data-fit] .item, .item[data-fit]) .long { font-stretch: inherit; letter-spacing: normal; }
 :is([data-fit] .item, .item[data-fit]) .text { display: var(--fit-text); }
 /* En un párrafo seguido, el punto separa los salones de cada hora. measure.ts lo cuenta. */
@@ -121,7 +142,7 @@ button.item:hover { box-shadow: inset 0 0 0 1px var(--item-edge); }
 .sheet { --head: 26px; --row: 20px; }
 .sheet .day { position: static; font-size: var(--size-tiny); line-height: 16px; }
 .sheet .hour { padding-top: 2px; font-size: 10px; line-height: 12px; }
-.sheet .item { margin: 1px; padding: 2px 5px; font-size: 10px; line-height: 12px; }
+.sheet .item { margin: 1px; padding: 2px 6px; font-size: 10px; line-height: 12px; }
 .sheet .item strong { font-size: 10.5px; line-height: 12px; }
 @media (max-width: 767px) {
   .sample .item { margin: 1px; padding: 4px; font-size: var(--size-tiny); line-height: 14px; }

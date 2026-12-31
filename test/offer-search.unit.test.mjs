@@ -43,7 +43,7 @@ test('R034: la carga distingue Macarena A de B y no adivina un «MACARENA» sin 
 });
 
 test('R177: cada lugar del plan es un semestre, las electivas o las que no tienen semestre', () => {
-  assert.deepEqual([0, 1, 10, 100, 200, 300].map(sectionOf), [null, 1, 10, 'ELECTIVES', 'UNPLACED', 'UNPLACED']);
+  assert.deepEqual([0, 1, 10, 100, 200, 250, 300].map(sectionOf), [null, 1, 10, 'ELECTIVES', 'UNPLACED', 'UNPLACED', 'UNPLACED']);
 });
 
 test('R029: el cursor se lee con los mismos filtros y se rechaza con otros o mal formado', () => {

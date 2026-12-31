@@ -23,10 +23,11 @@ interface ComboboxProps<T> {
   value: T;
   onChange: (value: T) => void;
   placeholder?: string;
+  className?: string;
 }
 
 /** Lista con filtro: el foco se queda en el campo y las flechas recorren las opciones (patrón ARIA combobox). */
-export function Combobox<T>({ id, options, value, onChange, placeholder }: ComboboxProps<T>) {
+export function Combobox<T>({ id, options, value, onChange, placeholder, className }: ComboboxProps<T>) {
   const listId = useId();
   const layer = useLayer();
   const input = useRef<HTMLInputElement>(null);
@@ -80,7 +81,7 @@ export function Combobox<T>({ id, options, value, onChange, placeholder }: Combo
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Anchor asChild>
-        <div className={styles.box}>
+        <div className={classes(styles.box, className)}>
           <input ref={input} id={id} className={classes(inputClass, styles.input)} role="combobox" autoComplete="off" spellCheck={false} placeholder={placeholder}
             aria-expanded={open} aria-controls={open ? listId : undefined} aria-autocomplete="list"
             aria-activedescendant={open && shown.length ? optionId(active) : undefined}

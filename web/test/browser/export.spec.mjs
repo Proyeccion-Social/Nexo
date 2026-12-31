@@ -132,6 +132,7 @@ test('R028, R081: en la imagen y en la hoja, dos clases seguidas son un solo cua
   const drawn = (await page.evaluate(() => window.written.join(' '))).replace(/\s+/g, ' ');
   expect(drawn).toContain('FISICA NEWTONIANA Grupo 007-749 · Calle 34 14:00 AULA 202 15:00 POR ASIGNAR');
   expect(drawn.match(/FISICA NEWTONIANA/g)).toHaveLength(1);
+  expect(drawn).toContain('Confirma la información en el Sistema de Gestión Académica (SGA).');
   await page.evaluate(() => dispatchEvent(new Event('beforeprint')));
   const sheet = page.locator('[data-print]');
   // En el calendario va una vez, y en la tabla otra, que sigue con una línea por clase.
@@ -185,13 +186,15 @@ for (const [size, mode, background] of [[{ width: 1280, height: 800 }, 'dark', D
     // Solo el horario: el calendario arriba y la tabla debajo, con los códigos completos.
     const sheet = page.getByRole('region', { name: 'Hoja para imprimir' });
     await expect(sheet.getByRole('heading', { level: 1 })).toHaveText('Horario de invitado');
-    await expect(sheet).toContainText('Nexo no es un sistema oficial. Confirma en el SGA.');
+    await expect(sheet).toContainText('Nexo no es un sistema oficial. Confirma en el Sistema de Gestión Académica (SGA).');
     for (const part of [page.getByRole('banner'), page.getByRole('contentinfo'), page.getByRole('searchbox'), page.getByLabel('Notas'),
       page.getByRole('button', { name: 'Exportar' })]) await expect(part.first()).toBeHidden();
     const [board, table] = [await sheet.locator('div:has(> [data-column])').boundingBox(), await sheet.getByRole('table').boundingBox()];
     expect(table.y).toBeGreaterThanOrEqual(board.y + board.height);
     expect(table.y + table.height).toBeLessThanOrEqual(816);
     for (const [name, code] of GROUPS) await expect(sheet.getByRole('row').filter({ hasText: name })).toContainText(code);
+    await expect(sheet.getByRole('columnheader', { name: 'Códigos' })).toBeVisible();
+    for (const [name] of GROUPS) await expect(sheet.getByRole('row').filter({ hasText: name })).toContainText(/\d+ \/ 9000\d+/);
     await expect(sheet.getByRole('row').filter({ hasText: 'Voluntariado' })).toBeVisible();
     // Ningún texto recortado, salvo los que son solo para el lector de pantalla, que miden 1 px a propósito.
     expect(await sheet.evaluate((element) => [...element.querySelectorAll('*')].filter((child) => child.clientWidth > 1).filter((child) => getComputedStyle(child).textOverflow === 'ellipsis'
@@ -204,11 +207,12 @@ test('R028: con todos los bloques que se admiten sigue en otra hoja, sin partir 
   const blocks = Array.from({ length: 30 }, (_, index) => ({ label: `Actividad extracurricular número ${index + 1}`, day: index < 15 ? 6 : 7,
     startHour: 6 + (index % 15), endHour: 7 + (index % 15) }));
   await openPlanner(page, request, 'invitado', GROUPS, blocks);
-  expect(await printed(page)).toEqual({ pages: 2, size: [792, 612] });
   await sheetEdges(page, 'light');
   const rows = page.getByRole('region', { name: 'Hoja para imprimir' }).getByRole('table').locator('tbody tr');
   await expect(rows).toHaveCount(32);
   expect(new Set(await rows.evaluateAll((all) => all.map((row) => getComputedStyle(row).breakInside)))).toEqual(new Set(['avoid']));
+  // Al final, con la hoja ya puesta: la primera vez se descarga, y sin esperarla se mediría la página.
+  expect(await printed(page)).toEqual({ pages: 2, size: [792, 612] });
 });
 
 test('R028: «Imprimir» propone siempre el claro; el oscuro avisa que gasta tinta y no se recuerda', async ({ page, request }) => {

@@ -176,6 +176,9 @@ test.describe('R176: la dirección', () => {
     await search(page, 'calculo');
     await expect.poll(() => params(page)).toMatchObject({ q: 'calculo', dias: '1,3' });
     await expect(summary(page)).toHaveText(/^\d+ materias? en la oferta/);
+    // La lista anterior se desvanece: las fichas que se comparan son las que quedan.
+    await expect(results(page).filter({ hasNotText: /c[aá]lculo/i })).toHaveCount(0);
+    await settled(page);
     const names = await results(page).allInnerTexts();
     const address = page.url();
     await page.reload();
@@ -215,7 +218,7 @@ test.describe('R176: la dirección', () => {
     await asked(page, () => dayButton(filters(page), 'Sábado').click());
     await expect.poll(() => params(page)).toEqual({ dias: '5,6' });
     expect(await page.evaluate(() => history.length)).toBe(steps);
-    await page.getByRole('link', { name: 'Guía SGA' }).click();
+    await page.getByRole('link', { name: 'Guía de inscripción' }).click();
     await expect(page).toHaveURL(/\/guia$/);
     await page.goBack();
     await expect(page).toHaveURL(/dias=5,6/);
@@ -268,6 +271,8 @@ test.describe('R182: «¿Qué estudias?»', () => {
       await page.goto('/planificador');
       await openSearch(page);
       await expect(tag(page, `020 · ${SYSTEMS}`)).toBeVisible();
+      // La búsqueda de la llegada tiene que haber terminado, para no confundirla con la de quitar el plan.
+      await expect(summary(page)).toHaveText(/en la oferta/);
       await asked(page, () => tag(page, `020 · ${SYSTEMS}`).click());
       await page.goto('/planificador');
       await openSearch(page);

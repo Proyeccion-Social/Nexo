@@ -2,28 +2,38 @@
 .planner { flex: none; display: grid; grid-template-columns: 344px minmax(0, 1fr); height: var(--room); }
 .column {
   position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0;
-  border-right: 1px solid var(--line); background: var(--sunken);
 }
 .tabs { flex: 1; display: flex; flex-direction: column; min-height: 0; }
-.tabList { flex: none; display: flex; padding: 0 20px; border-bottom: 1px solid var(--line); }
+/* Un control de dos partes, para que no se parezca a las pestañas de los horarios. */
+.tabList { flex: none; display: flex; gap: 2px; margin: 8px 16px 0; padding: 3px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
 .tab {
-  flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 0;
-  border: 0; border-block: 2px solid transparent; background: none; color: var(--text-muted); font-size: var(--size-text); font-weight: 500; white-space: nowrap;
+  flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 0;
+  border: 0; border-radius: var(--radius-small); background: none; color: var(--text-muted); font-size: var(--size-text); font-weight: 500; white-space: nowrap;
 }
-.tab:hover { color: var(--text); }
-.tab:focus-visible { outline-offset: -4px; }
-.tab[data-state='active'] { border-bottom-color: var(--primary); color: var(--text); font-weight: 600; }
+.tab:hover { background: var(--tint); color: var(--text); }
+.tab:focus-visible { outline-offset: -2px; }
+.tab[data-state='active'] { background: var(--tint-strong); color: var(--text); font-weight: 600; }
 .panels { position: relative; flex: 1; min-height: 0; }
 .panel, .form { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; overflow-anchor: none; }
 .panel:focus-visible { outline-offset: -3px; }
 /* La que no se ve sigue ocupando su lugar: así conserva su desplazamiento. */
 .panel[data-state='inactive'] { visibility: hidden; }
-.form { z-index: 3; background: var(--sunken); }
+.form { z-index: 3; background: var(--background); }
 .zone { padding: 12px 16px 20px; }
 .cards { display: flex; flex-direction: column; gap: 10px; }
 .cards:focus { outline: none; }
 
 .work { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; padding: 12px 16px; }
+/* Con un horario abierto, la fila de arriba se une al panel. */
+@media (min-width: 1024px) {
+  .joined { gap: 0; padding: 8px 16px 10px 8px; }
+  .joined .head { position: relative; z-index: 6; gap: 0 20px; margin-bottom: -1px; }
+  .board { padding: 6px; border: 1px solid var(--line); border-radius: var(--radius-sheet); background: var(--surface); }
+  .joined .title { grid-area: 2 / 1; }
+  .tools { align-self: start; }
+  /* Sin pestañas, el nombre va encima del panel. */
+  .joined .guest { min-height: 46px; padding-left: 6px; }
+}
 /* El nombre se acorta con «…» si no cabe junto a los botones. El lector de pantalla lo lee completo. */
 .head { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px 20px; }
 .title { display: flex; align-items: center; gap: 4px 12px; min-width: 0; }
@@ -31,28 +41,62 @@
 .title h1 { max-width: 100%; overflow: hidden; font-size: var(--size-section); line-height: 24px; text-overflow: ellipsis; white-space: nowrap; }
 .title > button { flex: none; }
 /* Pestañas de los horarios. Si no caben, la tira se desplaza por dentro; los botones de al lado no se mueven. */
-.schedules { display: flex; align-items: center; gap: 2px; min-width: 0; }
-.schedules button { flex: none; }
-.schedules > button { width: 32px; height: 40px; }
-/* La barra para desplazarla, donde el sistema la muestra, le quita alto a las pestañas y no a la fila. */
-.strip { position: relative; display: flex; height: 40px; min-width: 0; overflow: auto hidden; overscroll-behavior: contain; scrollbar-width: thin; }
+.schedules { position: relative; display: flex; align-items: flex-end; gap: 4px; min-width: 0; margin-left: 12px; }
+/* La barra para desplazarla va arriba, y no entre la pestaña y el panel: la tira se voltea y cada pestaña se vuelve a voltear. */
+.strip {
+  position: relative; display: flex; align-items: flex-start; height: 46px; min-width: 0; padding-inline: 10px; overflow: auto hidden;
+  overscroll-behavior: contain; transform: scaleY(-1);
+}
 .schedule {
-  max-width: 200px; height: 100%; padding: 0 12px; border: 0; border-block: 2px solid transparent; border-radius: 0; background: none;
-  color: var(--text-muted); font-size: var(--size-text); font-weight: 500;
+  position: relative; flex: 0 1 auto; min-width: 72px; max-width: 200px; height: 34px; margin-top: 6px; padding: 0 12px; border: 0; border-radius: var(--radius-small);
+  background: none; color: var(--text-muted); font-size: var(--size-text); font-weight: 500; transform: scaleY(-1);
 }
 .schedule span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.schedule:hover { color: var(--text); }
+.schedule:hover { background: var(--tint); color: var(--text); }
 .schedule:focus-visible { outline-offset: -3px; }
-.schedule[data-state='active'] { border-bottom-color: var(--primary); color: var(--text); font-weight: 600; }
+/* La abierta es del mismo color que el panel y le tapa el borde: son una sola pieza. A la derecha le guarda el lugar a sus opciones. */
+.schedule[data-state='active'] {
+  flex: none; max-width: 220px; height: 100%; max-height: 40px; margin-top: 0; padding-right: 38px; border: 1px solid var(--line); border-bottom: 0;
+  border-radius: var(--radius) var(--radius) 0 0; background: var(--surface); color: var(--text); font-weight: 600;
+}
+/* Sus dos curvas hacia afuera. */
+.schedule[data-state='active']::before, .schedule[data-state='active']::after {
+  content: ''; position: absolute; right: 100%; bottom: 0; width: 10px; height: 10px;
+  background: radial-gradient(circle at 0 0, transparent 9px, var(--line) 9px 10px, var(--surface) 10px);
+}
+.schedule[data-state='active']::after { right: auto; left: 100%; background: radial-gradient(circle at 100% 0, transparent 9px, var(--line) 9px 10px, var(--surface) 10px); }
+/* Se ve dentro de la pestaña abierta, pero va después de la lista: ahí solo pueden ir pestañas. ScheduleTabs.tsx dice dónde. */
+.options.options { position: absolute; bottom: 4px; left: 0; width: 32px; min-height: 32px; padding: 0; border: 0; background: none; transform: translateX(var(--at, 0)); }
+.options.options:hover { background: var(--tint-strong); }
+.schedules[data-away] .options:not(:focus-visible, [aria-expanded='true']) { opacity: 0; pointer-events: none; }
+.create { flex: none; min-height: 34px; margin-bottom: 6px; padding: 0 12px; border-color: transparent; background: var(--tint-strong); }
+/* Nombre de un botón que es solo un icono. Sale encima de lo demás, sin correrlo y dejando pulsar lo que tapa. */
+.tip {
+  position: absolute; top: calc(100% + 4px); left: 0; z-index: 6; padding: 4px 10px; border-radius: var(--radius-small); background: var(--inverse); color: var(--on-inverse);
+  font-size: var(--size-small); line-height: 20px; font-weight: 500; visibility: hidden; opacity: 0; clip-path: inset(0 0 100%); pointer-events: none;
+  max-width: 320px; overflow: hidden; text-overflow: ellipsis;
+  transition: opacity var(--time-fade) var(--ease), clip-path var(--time-fade) var(--ease);
+}
+.options, .create, .step { position: relative; }
+:is(.options, .create, .step):is(:hover, :focus-visible):not([aria-expanded='true']) > .tip { visibility: visible; opacity: 1; clip-path: inset(0); }
+@media (min-width: 1280px) {
+  .create .tip { position: static; padding: 0; background: none; color: inherit; font: inherit; visibility: visible; opacity: 1; clip-path: none; }
+}
 .stage { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .stage:focus { outline: none; }
 .where { color: var(--text-muted); font-size: var(--size-tiny); line-height: 16px; }
-.tools { grid-row: 1; grid-column: -2; display: flex; align-items: center; gap: 8px; }
-/* Donde no caben son solo el icono: el nombre lo dice el cursor y lo lee un lector de pantalla. */
-@media (max-width: 1799px) {
-  .step { width: 40px; padding: 0; }
-  .step span { display: none; }
+.tools { grid-row: 2; grid-column: -2; display: flex; align-items: center; gap: 8px; }
+.step { width: 40px; padding: 0; }
+/* Se extiende hacia la izquierda, como si el botón creciera. */
+@media (min-width: 1024px) {
+  .step .tip {
+    inset: -1px 100% -1px auto; display: flex; align-items: center; gap: 6px; border: inherit; border-right: 0; border-radius: var(--radius-small) 0 0 var(--radius-small);
+    background: inherit; color: inherit; font-size: var(--size-text); font-weight: 600; clip-path: inset(0 0 0 100%);
+  }
+  .tip[data-keys]::after { content: attr(data-keys); font-size: var(--size-tiny); font-weight: 400; }
+  .step:is(:hover, :focus-visible) { border-radius: 0 var(--radius-small) var(--radius-small) 0; }
 }
+/* Donde no caben son solo el icono: el nombre lo dice el cursor y lo lee un lector de pantalla. */
 @media (min-width: 768px) and (max-width: 1279px) {
   .export { width: 40px; padding: 0; }
   .export span { display: none; }
@@ -62,7 +106,11 @@
   .compare { width: 40px; padding: 0; }
   .compare span { display: none; }
 }
-.build[aria-expanded='true'] { border-color: var(--primary); background: var(--tint); }
+/* «Bloques personales», al inicio de «Mis materias». */
+.personal { display: flex; align-items: center; gap: 8px; padding-left: 4px; font-size: var(--size-text); line-height: 20px; }
+.personal h2 { font: inherit; font-weight: 600; letter-spacing: normal; }
+.personal b { min-width: 24px; padding: 2px 6px; border-radius: var(--radius-small); background: var(--tint-strong); font-size: var(--size-small); font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
+.personal button { width: 36px; padding: 0; margin-left: auto; }
 .muted { color: var(--text-muted); font-size: var(--size-text); line-height: 20px; }
 .notes { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 8px; }
 .notes > :first-child { width: 100%; }
@@ -74,16 +122,18 @@
 
 @media (min-width: 1440px) {
   .planner { grid-template-columns: 408px minmax(0, 1fr); }
-  .work { padding: 12px 24px; }
+  .joined { padding: 8px 24px 10px 8px; }
 }
 /* Con este ancho cabe también, en la misma fila, el aviso de las materias sin créditos. */
 @media (min-width: 1800px) { .head { grid-template-columns: minmax(0, 1fr) auto auto auto; } }
 @media (min-width: 1024px) and (max-width: 1279px) {
   .planner { grid-template-columns: 320px minmax(0, 1fr); }
-  .work { gap: 8px; padding: 10px 12px; }
-  .head { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; }
-  .tabList { padding-inline: 16px; }
-  .schedule { max-width: 160px; }
+  .joined { padding: 6px 12px 8px 4px; }
+  .joined .head { grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; }
+  .board { padding: 4px; }
+  .tabList { margin-inline: 12px; }
+  .schedule { max-width: 140px; }
+  .schedule[data-state='active'] { max-width: 190px; }
   .zone { padding-inline: 12px; }
 }
 @media (max-width: 1023px) {
@@ -97,16 +147,17 @@
   /* Los créditos van debajo de los botones. */
   .head > :nth-child(2) { order: 1; flex-basis: 100%; margin-top: 6px; }
   .below { padding: 16px 32px 32px; }
-  .build svg { display: none; }
-  .step, .export { width: 44px; }
+  .export { width: 44px; }
+  /* Con el dedo no hay cursor: el nombre está siempre. */
+  .step { flex-direction: column; gap: 0; width: auto; min-width: 64px; min-height: 48px; padding: 0 8px; }
+  .step .tip { position: static; padding: 0; background: none; color: inherit; font-size: var(--size-tiny); line-height: 16px; font-weight: 600; visibility: visible; opacity: 1; clip-path: none; }
+  .personal button { width: 44px; }
 }
 @media (max-width: 767px) {
   .work { padding: 16px 16px 0; }
   .below { padding: 16px 16px 20px; }
   .tools { width: 100%; }
   .tools > * { flex: 1; padding: 0 8px; }
-  /* Sin sus iconos, los cuatro botones caben en una fila a 360 px. */
   .export { width: auto; }
   .export svg { display: none; }
-  .step { flex: none; }
 }

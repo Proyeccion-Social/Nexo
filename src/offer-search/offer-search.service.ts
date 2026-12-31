@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { AccessTokenService } from '../auth/access-token.service.js';
 import { CatalogRepository, searchTerms } from '../catalog/catalog.repository.js';
 import type { ElectiveType, SemesterView } from '../catalog/catalog.types.js';
+import { LAST_POSITION } from '../catalog/plan-members.js';
 import type { Schedule } from '../planner/domain/schedule.js';
 import { PlannerService } from '../planner/planner.service.js';
 import { bandRanges, busySlots, groupTerm, parseBlock, sectionOf } from './offer-search-rules.js';
@@ -75,7 +76,7 @@ export class OfferSearchService {
       totals: page.totals,
       nextCursor: page.hasMore && last ? encodeCursor(print, last.position) : null,
       items: page.subjects.map(({ subject, position, groups }) => (
-        { ...subject, section: sectionOf(position.rank), groups, counts: counted?.get(subject.id) ?? null })),
+        { ...subject, section: sectionOf(position.rank), outsidePlan: position.rank === LAST_POSITION, groups, counts: counted?.get(subject.id) ?? null })),
     };
   }
 

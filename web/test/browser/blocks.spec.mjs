@@ -1,11 +1,10 @@
-import { calendarItem, card, dayButton, expect, MODES, notice, openPlanner, openTab, REJECTED, test, watchRequests, openPart } from './support.mjs';
+import { blockButton, newBlock, calendarItem, card, dayButton, expect, MODES, notice, openPlanner, openTab, REJECTED, test, watchRequests, openPart } from './support.mjs';
 
 const CALCULUS = ['Cálculo Diferencial', '020-81']; // Lunes y miércoles de 7 a 9.
 const LATE_CALCULUS = ['Cálculo Diferencial', '020-82']; // Lunes y miércoles de 16 a 18.
 const gym = (day, startHour, endHour, changes = {}) => ({ label: 'Gym', day, startHour, endHour, ...changes });
 const GYM = [gym(1, 6, 8), gym(2, 20, 22), gym(3, 14, 16)];
 
-const create = (page) => page.getByRole('button', { name: 'Bloque personal', exact: true }).click();
 const form = (page, name = 'Nuevo bloque personal') => page.getByRole('form', { name });
 const editing = (page) => form(page, 'Editar bloque personal');
 /** Marca o desmarca un día. */
@@ -21,7 +20,7 @@ for (const mode of MODES) {
   test.describe(`R162 (${mode})`, () => {
     test('un bloque en varios días con horas distintas es una sola ficha', async ({ page, request }) => {
       await openPlanner(page, request, mode);
-      await create(page);
+      await newBlock(page);
       const place = form(page);
       await expect(place.getByLabel('Nombre')).toBeFocused();
       await page.keyboard.type('Gym');
@@ -43,7 +42,7 @@ for (const mode of MODES) {
       for (const slot of ['Lunes de 6:00 a 8:00', 'Martes de 20:00 a 22:00', 'Miércoles de 14:00 a 16:00']) {
         await expect(calendarItem(page, new RegExp(`^Gym.*${slot}`))).toBeVisible();
       }
-      expect(new Set(await calendarItem(page, /^Gym/).evaluateAll((items) => items.map((item) => getComputedStyle(item).backgroundColor))).size).toBe(1);
+      expect(new Set(await calendarItem(page, /^Gym/).evaluateAll((items) => items.map((item) => getComputedStyle(item, '::before').backgroundColor))).size).toBe(1);
       await openTab(page, /^Mis materias/);
       await expect(page.getByRole('article')).toHaveCount(1);
       for (const line of ['Lun 6:00 a 8:00', 'Mar 20:00 a 22:00', 'Mié 14:00 a 16:00']) await expect(card(page, 'Gym')).toContainText(line);
@@ -51,7 +50,7 @@ for (const mode of MODES) {
 
     test('con el nombre basta: queda un solo bloque en el día propuesto', async ({ page, request }) => {
       await openPlanner(page, request, mode, [], [gym(1, 13, 15)]);
-      await create(page);
+      await newBlock(page);
       const place = form(page);
       await place.getByRole('button', { name: 'Agregar' }).click();
       await expect(place.getByRole('alert')).toHaveText('Escribe un nombre.');
@@ -103,7 +102,7 @@ for (const mode of MODES) {
     test('si una hora se cruza no se agrega ninguna, se dice con qué y lo escrito se conserva', async ({ page, request }) => {
       await openPlanner(page, request, mode, [CALCULUS]);
       const requests = watchRequests(page);
-      await create(page);
+      await newBlock(page);
       const place = form(page);
       await place.getByLabel('Nombre').fill('Gym');
       await start(place, 'lunes', 10);
@@ -132,7 +131,7 @@ for (const mode of MODES) {
 
 test('R162: las mismas horas en todos los días con un clic, y otra hora el mismo día', async ({ page, request }) => {
   await openPlanner(page, request, 'invitado');
-  await create(page);
+  await newBlock(page);
   const place = form(page);
   await place.getByLabel('Nombre').fill('Gym');
   await start(place, 'lunes', 6);
@@ -157,7 +156,7 @@ test('R162: las mismas horas en todos los días con un clic, y otra hora el mism
 test('R162: mientras se arma se ve en el calendario, también en un día oculto, y al cancelar todo vuelve', async ({ page, request }) => {
   await openPlanner(page, request, 'invitado', [CALCULUS]);
   await expect(days(page)).toHaveText(['Lunes', 'Martes', 'Miércoles']);
-  await create(page);
+  await newBlock(page);
   const place = form(page);
   await mark(place, 'Lunes');
   await mark(place, 'Domingo');
@@ -169,7 +168,7 @@ test('R162: mientras se arma se ve en el calendario, también en un día oculto,
   await expect(drafts(page)).toContainText('Voluntariado');
   await page.keyboard.press('Escape');
   await expect(place).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Bloque personal', exact: true })).toBeFocused();
+  await expect(blockButton(page)).toBeFocused();
   await expect(drafts(page)).toHaveCount(0);
   await expect(days(page)).toHaveText(['Lunes', 'Martes', 'Miércoles']);
 });
@@ -181,7 +180,7 @@ test.describe('R162: fallas al guardar', () => {
     const account = await openPlanner(page, request, 'cuenta');
     const requests = watchRequests(page);
     await page.route(/\/contents$/, (route) => route.fulfill(failure));
-    await create(page);
+    await newBlock(page);
     const place = form(page);
     await place.getByLabel('Nombre').fill('Gym');
     for (const day of ['Martes', 'Miércoles']) await mark(place, day);
@@ -200,7 +199,8 @@ test.describe('en el celular', () => {
   test('R162: se crea un bloque en varios días sin desplazamiento horizontal', async ({ page, request }) => {
     await openPlanner(page, request, 'invitado', [], [gym(2, 6, 8), gym(4, 6, 8)]);
     await page.getByRole('radio', { name: 'Miércoles' }).check({ force: true });
-    await page.getByRole('button', { name: 'Bloque personal', exact: true }).tap();
+    await openPart(page, 'Mis materias');
+    await blockButton(page).tap();
     const sheet = page.getByRole('dialog', { name: 'Nuevo bloque personal' });
     // R042: se propone el día que se está viendo.
     const day = (name) => dayButton(sheet, name);
@@ -212,7 +212,8 @@ test.describe('en el celular', () => {
     for (const part of [page.locator('html'), sheet]) expect(await part.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
     await sheet.getByRole('button', { name: 'Agregar' }).tap();
     await expect(sheet).toHaveCount(0);
-    // Se ve el primer día de lo que se guardó.
+    // En el horario se ve el primer día de lo que se guardó.
+    await openPart(page, 'Horario');
     await expect(calendarItem(page, /^Trabajo.*Lunes/)).toBeVisible();
     await openPart(page, 'Mis materias');
     await expect(card(page, 'Trabajo')).toContainText('Lun, Mar, Mié, Jue, Vie y Sáb 14:00 a 16:00');

@@ -1,4 +1,5 @@
 import type { Schedule } from '../../api/types.ts';
+import { SGA } from '../../format/sga.ts';
 import { calendarItems, type CalendarItem } from '../../format/items.ts';
 import { swatch } from '../../format/swatch.ts';
 import { DAYS, hour, hourRange } from '../../format/text.ts';
@@ -23,9 +24,11 @@ const ROW = 60;
 const BOTTOM = 60;
 /** Espacio entre una clase y los bordes de su casilla, y entre el texto y los bordes de la clase. */
 const GAP = 3;
-const PAD_LEFT = 14;
-const PAD_RIGHT = 8;
+const PAD_X = 10;
 const PAD_Y = 8;
+/** Diámetro del punto que va antes del nombre de una materia, y su espacio. */
+const DOT = 10;
+const DOT_SPACE = 6;
 
 type Role = 'background' | 'text' | 'text-muted' | 'line';
 
@@ -50,17 +53,18 @@ interface Line { text: string; font: string; height: number }
 /** Todo lo que dice una clase, partido en las líneas que hagan falta para que quepa a lo ancho. Nunca se corta. */
 function linesOf(context: CanvasRenderingContext2D, item: CalendarItem, width: number): Line[] {
   context.font = TITLE;
-  const long = item.title.split(' ').some((word) => context.measureText(word).width > width);
-  const part = (text: string, font: string, height: number): Line[] =>
-    (text ? wrapped(context, text, font, width).map((line) => ({ text: line, font, height })) : []);
-  return [...part(item.title, long ? NARROW : TITLE, 20), ...part(item.detail, TEXT, 18), ...item.rooms.flatMap((room) => part(room, TEXT, 18)), ...part(hourRange(item), TEXT, 18)];
+  const lead = item.block ? 0 : DOT + DOT_SPACE;
+  const long = item.title.split(' ').some((word) => context.measureText(word).width > width - lead);
+  const part = (text: string, font: string, height: number, first = 0): Line[] =>
+    (text ? wrapped(context, text, font, width, first).map((line) => ({ text: line, font, height })) : []);
+  return [...part(item.title, long ? NARROW : TITLE, 20, lead), ...part(item.detail, TEXT, 18), ...item.rooms.flatMap((room) => part(room, TEXT, 18)), ...part(hourRange(item), TEXT, 18)];
 }
 
-/** Parte un texto en líneas que quepan en `width`. Una palabra más ancha que la línea se parte donde alcance. */
-function wrapped(context: CanvasRenderingContext2D, text: string, font: string, width: number): string[] {
+/** Parte un texto en líneas que quepan en `width`, y la primera en `lead` píxeles menos. Una palabra más ancha que la línea se parte donde alcance. */
+function wrapped(context: CanvasRenderingContext2D, text: string, font: string, width: number, lead: number): string[] {
   context.font = font;
-  const fits = (line: string): boolean => context.measureText(line).width <= width;
   const lines: string[] = [];
+  const fits = (line: string): boolean => context.measureText(line).width <= width - (lines.length > 1 ? 0 : lead);
   // Solo el espacio normal separa líneas: el que no se parte une «Grupo» con su código.
   for (const word of text.split(' ')) {
     if (lines.length && fits(`${lines.at(-1)} ${word}`)) {
@@ -85,7 +89,7 @@ export function drawSchedule(schedule: Schedule, mode: Theme): HTMLCanvasElement
   const column = (WIDTH - LEFT - RIGHT) / days.length;
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('2d')!;
-  const items = calendarItems(schedule).map((item) => ({ item, lines: linesOf(context, item, column - 2 * GAP - PAD_LEFT - PAD_RIGHT) }));
+  const items = calendarItems(schedule).map((item) => ({ item, lines: linesOf(context, item, column - 2 * GAP - 2 * PAD_X) }));
   const row = Math.max(ROW, ...items.map(({ item, lines }) => Math.ceil((heightOf(lines) + 2 * (GAP + PAD_Y)) / (item.endHour - item.startHour))));
   const end = TOP + (toHour - fromHour) * row;
   // Cambiar el tamaño borra el canvas y su letra: va antes de dibujar.
@@ -119,27 +123,41 @@ export function drawSchedule(schedule: Schedule, mode: Theme): HTMLCanvasElement
   for (let index = 0; index <= days.length; index++) line(LEFT + index * column, TOP, LEFT + index * column, end);
 
   for (const { item, lines } of items) {
-    const { background, edge, text } = swatch(item.color)[mode];
+    const { background, dot, stripe, text } = swatch(item.color)[mode];
     const x = LEFT + days.indexOf(item.day) * column + GAP;
     let y = TOP + (item.startHour - fromHour) * row + GAP;
     const height = (item.endHour - item.startHour) * row - 2 * GAP;
     context.save();
-    context.beginPath();
-    context.roundRect(x, y, column - 2 * GAP, height, 8);
-    context.clip();
+    const wide = column - 2 * GAP;
+    const face = new Path2D();
+    face.roundRect(x, y, wide, height, 12);
     context.fillStyle = background;
-    context.fillRect(x, y, column, height);
-    context.fillStyle = edge;
-    context.fillRect(x, y, 5, height);
+    context.fill(face);
+    context.clip(face);
+    if (item.block) {
+      // Las mismas rayas y el mismo borde punteado del calendario.
+      context.strokeStyle = stripe;
+      context.lineWidth = 6;
+      for (let from = x - height; from < x + wide; from += 15) line(from, y + height, from + height, y);
+      context.strokeStyle = dot;
+      context.lineWidth = 3;
+      context.setLineDash([5, 4]);
+      context.stroke(face);
+    } else {
+      context.fillStyle = dot;
+      context.beginPath();
+      context.arc(x + PAD_X + DOT / 2, y + PAD_Y + DOT, DOT / 2, 0, 2 * Math.PI);
+      context.fill();
+    }
     y += PAD_Y;
-    for (const { text: words, font, height: tall } of lines) {
-      // El texto se escribe sobre su línea base, a tres cuartos de su alto.
-      write(words, x + PAD_LEFT, y + tall * 0.75, font, text);
+    for (const [index, { text: words, font, height: tall }] of lines.entries()) {
+      // El texto se escribe sobre su línea base, a tres cuartos de su alto. El del nombre empieza después del punto.
+      write(words, x + PAD_X + (index || item.block ? 0 : DOT + DOT_SPACE), y + tall * 0.75, font, text);
       y += tall;
     }
     context.restore();
   }
-  write('Nexo no es un sistema oficial. Confirma la información en el SGA.', 20, end + 38, TEXT, roles['text-muted']);
+  write(`Nexo no es un sistema oficial. Confirma la información en el ${SGA}.`, 20, end + 38, TEXT, roles['text-muted']);
   return canvas;
 }
 

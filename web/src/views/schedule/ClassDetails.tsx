@@ -78,8 +78,11 @@ function Details({ entry, actions, onColor }: { entry: Entry; actions?: ClassAct
       {actions && (
         <div className={styles.actions}>
           <Button onClick={actions.onChangeGroup}><ArrowLeftRight size={18} aria-hidden="true" />Cambiar de grupo</Button>
-          <Button aria-describedby="sacar" onClick={actions.onRelease}><CalendarX size={18} aria-hidden="true" />Sacar del calendario</Button>
-          <p id="sacar" className={styles.muted}>La materia sigue en «Mis materias», sin grupo.</p>
+          {/* La explicación va adentro, y su nombre sigue siendo solo «Sacar del calendario», que es como se pide por voz. */}
+          <Button className={styles.release} aria-describedby="sacar" onClick={actions.onRelease}>
+            <CalendarX size={18} aria-hidden="true" />
+            <span>Sacar del calendario<small id="sacar" aria-hidden="true">La materia sigue en «Mis materias», sin grupo.</small></span>
+          </Button>
           <Button onClick={onColor}><Palette size={18} aria-hidden="true" />Color</Button>
           <Button variant="danger" onClick={actions.onRemove}><Trash2 size={18} aria-hidden="true" />Quitar materia</Button>
           <Button variant="quiet" onClick={actions.onReport}><Flag size={18} aria-hidden="true" />¿Algo está mal?</Button>

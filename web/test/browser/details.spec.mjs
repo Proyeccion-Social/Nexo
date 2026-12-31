@@ -45,7 +45,7 @@ for (const mode of MODES) {
 
     test('R037, R038: quitar no pide confirmación, y al deshacer vuelve con su grupo, su color y su puesto', async ({ page, request }) => {
       await openPlanner(page, request, mode, GROUPS);
-      const shade = () => calendarItem(page, /^Cálculo/).first().evaluate((element) => getComputedStyle(element).backgroundColor);
+      const shade = () => calendarItem(page, /^Cálculo/).first().evaluate((element) => getComputedStyle(element, '::before').backgroundColor);
       const color = await shade();
       await openDetails(page, NAME);
       await action(page, 'Quitar materia').click();
@@ -63,7 +63,7 @@ for (const mode of MODES) {
 test('R037: los colores se prueban en el calendario antes de aplicarlos, y al cerrar no queda ninguno', async ({ page, request }) => {
   await openPlanner(page, request, 'cuenta', GROUPS);
   const requests = watchRequests(page);
-  const look = () => calendarItem(page, /^Cálculo/).last().evaluate((element) => getComputedStyle(element).backgroundColor);
+  const look = () => calendarItem(page, /^Cálculo/).last().evaluate((element) => getComputedStyle(element, '::before').backgroundColor);
   const before = await look();
   await openDetails(page, NAME);
   await action(page, 'Color').click();
@@ -127,7 +127,7 @@ test('R179: los prerrequisitos salen con un plan elegido, dicen de cuál son, y 
   await page.keyboard.press('Escape');
   await openDetails(page, NAME);
   await expect(details(page).getByRole('heading', { name: 'Prerrequisitos' })).toBeVisible();
-  await expect(details(page)).toContainText('1002 · Programación Básica');
+  await expect(details(page)).toContainText('Programación Básica');
   await expect(details(page)).toContainText('020 · Carrera de prueba, plan 300');
   await expect(details(page)).toContainText('Nexo no comprueba si ya los aprobaste.');
 });

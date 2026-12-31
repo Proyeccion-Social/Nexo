@@ -8,17 +8,17 @@ import { goBack, goForward } from './run.ts';
 
 /**
  * Deshacer y rehacer (R038). Sin nada que deshacer se ven inactivos, pero se pueden enfocar: si dejaran de poderse al usar el
- * último paso, el foco se perdería.
+ * último paso, el foco se perdería. Su nombre sale con el cursor o el foco sin correr lo de al lado, y en el celular está siempre.
  */
 export function HistoryButtons({ schedule }: { schedule: Schedule }) {
   const { undo, redo } = stepsOf(useStore(history), schedule);
   return (
     <>
-      <Button className={styles.step} aria-label="Deshacer" title="Deshacer (Ctrl+Z)" aria-disabled={!undo.length} onClick={() => { void goBack(); }}>
-        <Undo2 size={18} aria-hidden="true" /><span>Deshacer</span>
+      <Button className={styles.step} aria-label="Deshacer" aria-disabled={!undo.length} onClick={() => { void goBack(); }}>
+        <Undo2 size={18} aria-hidden="true" /><span className={styles.tip} data-keys="Ctrl+Z">Deshacer</span>
       </Button>
-      <Button className={styles.step} aria-label="Rehacer" title="Rehacer (Ctrl+Shift+Z)" aria-disabled={!redo.length} onClick={() => { void goForward(); }}>
-        <Redo2 size={18} aria-hidden="true" /><span>Rehacer</span>
+      <Button className={styles.step} aria-label="Rehacer" aria-disabled={!redo.length} onClick={() => { void goForward(); }}>
+        <Redo2 size={18} aria-hidden="true" /><span className={styles.tip} data-keys="Ctrl+Shift+Z">Rehacer</span>
       </Button>
     </>
   );

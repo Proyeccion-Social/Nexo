@@ -1,5 +1,6 @@
 import { X } from 'lucide-react';
 import { useState } from 'react';
+import { SGA } from '../../format/sga.ts';
 import { IconButton } from '../../ui/Button.tsx';
 import styles from './frame.module.css';
 
@@ -11,7 +12,7 @@ export function Notice() {
   if (!open) return null;
   return (
     <aside className={styles.notice} aria-label="Aviso">
-      <p>Nexo es una herramienta estudiantil, no un sistema oficial. Confirma siempre en el SGA.</p>
+      <p>Nexo es una herramienta estudiantil, no un sistema oficial. Confirma siempre en el {SGA}.</p>
       <IconButton label="Cerrar aviso" onClick={() => {
         localStorage.setItem(NOTICE_KEY, 'closed');
         setOpen(false);

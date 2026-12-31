@@ -96,3 +96,8 @@ export function calendarItems({ entries, blocks }: Pick<Schedule, 'entries' | 'b
     })),
   ];
 }
+
+/** Identifica una materia entre lo que se dibuja en el calendario; las actividades tienen su propia clave. */
+export const subjectKey = (subjectId: number): string => `s${subjectId}`;
+/** Lo mismo de un bloque personal: todos los de una actividad tienen el nombre y el color iguales. */
+export const blockOwner = ({ label, color }: Pick<Block, 'label' | 'color'>): string => `b${color} ${label}`;

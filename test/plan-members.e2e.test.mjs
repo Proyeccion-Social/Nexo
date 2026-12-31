@@ -62,8 +62,8 @@ test('R165: un plan por su número trae solo lo suyo, por semestre', async () =>
 test('R165: una carrera con un solo plan vigente toma sus datos, y lo que no está en él va al final', async () => {
   await setCurrent(10);
   const expected = [['A', 'NINGUNA', 1, ''], ['C', 'NINGUNA', 2, 'A'], ['B', 'INTRINSECA', 3, ''],
-    // De aquí en adelante solo cuenta el plan 20: la fila de la carrera no dice tipo ni semestre.
-    ['D', 'EXTRINSECA', null, 'AB'], ['E', null, null, ''], ['F', 'PROPEDEUTICA', 7, '']];
+    // La E solo la trae la fila de la carrera, que no dice tipo ni semestre. Lo del plan 20, que no es el vigente, va después (R033).
+    ['E', null, null, ''], ['D', 'EXTRINSECA', null, 'AB'], ['F', 'PROPEDEUTICA', 7, '']];
   assert.deepEqual(await subjects('901-'), expected);
   assert.deepEqual(await search(['901-']), withoutPrerequisites(expected));
 });

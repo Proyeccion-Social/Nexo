@@ -1,6 +1,6 @@
 // R058: cambiar de vista o de horario funde lo anterior con lo nuevo, y no estorba. Corre en los tres motores: cada uno trae su propia transición.
 import { gzipSync } from 'node:zlib';
-import { board, expect, openPlanner, openTab, scheduleTab, settled, test } from './support.mjs';
+import { newBlock, board, expect, openPlanner, openTab, scheduleTab, settled, test } from './support.mjs';
 
 const ONE = [['Cálculo Diferencial', '020-81'], ['Bases de Datos I', '020-82']];
 const TWO = [['Análisis de Sistemas', '020-82']];
@@ -99,13 +99,16 @@ test('R058: con una barra de desplazamiento que ocupa espacio, la cabecera tampo
   await page.setViewportSize({ width: 1280, height: 768 });
   await page.addInitScript(() => {
     const bar = new CSSStyleSheet();
-    bar.replaceSync('::-webkit-scrollbar { width: 15px; }');
+    // Con las propiedades estándar, que son las de Nexo, WebKit no mira esa regla: se quitan para poder dibujar la barra ancha.
+    bar.replaceSync(':root { scrollbar-width: auto !important; scrollbar-color: auto !important; } ::-webkit-scrollbar { width: 15px; }');
     document.adoptedStyleSheets = [bar];
   });
   await openBoth(page, request);
   const room = () => page.evaluate(() => innerWidth - document.documentElement.clientWidth);
   expect(await room()).toBe(15);
   await link(page, 'Mis horarios').click();
+  // En el planificador también hay dos fichas.
+  await expect(page.getByRole('heading', { level: 1, name: 'Mis horarios' })).toBeVisible();
   await expect(page.getByRole('article')).toHaveCount(2);
   expect(await room()).toBe(0);
   expect(new Set((await fades(page, 1))[0].header).size).toBe(1);
@@ -119,12 +122,12 @@ test('R058: durante el fundido se puede usar lo nuevo y la cabecera', async ({ p
   const fading = () => page.evaluate(() => window.__fades.filter(({ done }) => !done).length);
   await scheduleTab(page, 'Tarde').click();
   await expect(board(page, 'Tarde')).toBeVisible();
-  await page.getByRole('button', { name: 'Bloque personal' }).click();
+  await newBlock(page);
   expect(await fading()).toBe(1);
   await expect(page.getByRole('form', { name: 'Nuevo bloque personal' })).toBeVisible();
   // Otro cambio a mitad del fundido: gana el último.
   await scheduleTab(page, 'Principal').click();
-  await link(page, 'Guía SGA').click();
+  await link(page, 'Guía de inscripción').click();
   await expect(page).toHaveURL('/guia');
   await expect(page.getByRole('heading', { level: 1 })).not.toHaveText('Principal');
   await link(page, 'Planificador').click();
@@ -135,8 +138,8 @@ test('R058: durante el fundido se puede usar lo nuevo y la cabecera', async ({ p
 test('R058: después de un fundido, con un diálogo abierto la página de atrás no se desplaza, y al cerrarlo sí', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 400 });
   await page.goto('/planificador');
-  await link(page, 'Guía SGA').click();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('SGA');
+  await link(page, 'Guía de inscripción').click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Guía de inscripción');
   await settled(page);
   const top = () => page.evaluate(() => scrollY);
   await page.getByRole('banner').getByRole('button', { name: 'Ingresar' }).click();
@@ -182,11 +185,11 @@ test('R161: si una vista tarda, se dice que está cargando; si no llega, se expl
   const slow = new Promise((resolve) => { arrive = resolve; });
   await page.route(/GuidePage.*\.js/, async (route) => { await slow; await route.continue(); });
   await page.goto('/planificador');
-  await link(page, 'Guía SGA').click();
+  await link(page, 'Guía de inscripción').click();
   await expect(page.getByRole('main').getByText('Cargando…')).toBeVisible();
   arrive();
   await expect(page.getByRole('main').getByText('Cargando…')).toHaveCount(0);
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('SGA');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Guía de inscripción');
   await page.route(/LoginDialog.*\.js/, (route) => route.abort());
   await page.getByRole('banner').getByRole('button', { name: 'Ingresar' }).click();
   await expect(page.getByRole('region', { name: /^Avisos/ })).toContainText('No se pudo abrir. Revisa tu conexión e inténtalo de nuevo.');

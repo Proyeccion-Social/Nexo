@@ -1,4 +1,4 @@
-import { createAccount, dayButton, expect, expectAccessible, findProblems, groupId, guestData, hiddenHeight, openPlanner, openSearch, openTab, openWeek, planCsv, REAL_WEEK, scheduleTab, settled, test } from './support.mjs';
+import { newBlock, createAccount, dayButton, expect, expectAccessible, findProblems, groupId, guestData, hiddenHeight, openPlanner, openSearch, openTab, openWeek, planCsv, REAL_WEEK, scheduleTab, settled, test } from './support.mjs';
 
 const WIDTHS = [360, 390, 768, 1024, 1200, 1280, 1440, 1920];
 // Nombres largos, un domingo y una franja llena: el caso más apretado de la oferta de prueba.
@@ -36,7 +36,7 @@ async function accessible(page) {
 }
 
 for (const [path, heading] of [['/', 'Arma tu horario antes de inscribirlo'], ['/horarios', 'Mis horarios'], ['/cuenta', 'Mi cuenta'],
-  ['/mis-reportes', 'Mis reportes'], ['/guia', 'Guía de inscripción en el SGA'],
+  ['/mis-reportes', 'Mis reportes'], ['/guia', 'Guía de inscripción'],
   ['/terminos', 'Términos y condiciones'], ['/no-existe', 'Esta página no existe'], ['/planificador', 'Horario de invitado']]) {
   test(`R057, R081: ${path} sin sesión`, async ({ page }) => {
     await page.goto(path);
@@ -121,7 +121,7 @@ for (const mode of ['invitado', 'cuenta']) {
       const main = page.getByRole('main');
       // Con cuenta, el nombre está en su pestaña (R039); el título queda para los lectores de pantalla.
       const title = mode === 'cuenta' ? main.getByRole('tablist', { name: 'Horarios' }) : main.getByRole('heading', { level: 1 });
-      const buttons = ['Deshacer', 'Rehacer', 'Bloque personal', 'Exportar', mode === 'cuenta' ? 'Nuevo horario' : 'Guardar horario']
+      const buttons = ['Deshacer', 'Rehacer', 'Exportar', mode === 'cuenta' ? 'Nuevo horario' : 'Guardar horario']
         .map((name) => main.getByRole('button', { name, exact: true }));
       // Todo con el centro a la misma altura, sin montarse y sin salirse de la ventana.
       const sameRow = async () => {
@@ -134,7 +134,8 @@ for (const mode of ['invitado', 'cuenta']) {
         }
         const credits = await main.getByText(/de 21 créditos$/).boundingBox();
         if (width >= 1280) expect(credits.y).toBeLessThan(name.y + name.height);
-        else expect(credits.y).toBeGreaterThanOrEqual(rest[0].y + rest[0].height);
+        // Encima, para no separar las pestañas del panel (R184).
+        else expect(credits.y + credits.height).toBeLessThanOrEqual(rest[0].y);
       };
       await sameRow();
       if (mode !== 'cuenta') return;
@@ -155,7 +156,7 @@ for (const width of [1024, 1280, 1440, 1920]) {
   test(`R072, R081: a ${width} px, el aviso de materias sin créditos se lee completo y el calendario le deja su lugar`, async ({ page, request }) => {
     await page.setViewportSize({ width, height: 800 });
     await openWeek(page, request, REAL_WEEK.map(([name, code, sessions]) => [name, code, sessions]), { credits: 0 });
-    const warning = page.getByRole('main').getByText('6 materias sin créditos registrados: confirma el límite en el SGA.');
+    const warning = page.getByRole('main').getByText('6 materias sin créditos registrados: confirma el límite en el Sistema de Gestión Académica (SGA).');
     await expect(warning).toBeVisible();
     const [text, board] = [await warning.boundingBox(), await page.locator('[data-calendar]').boundingBox()];
     expect(await warning.evaluate((element) => element.scrollWidth <= element.clientWidth && element.scrollHeight <= element.clientHeight)).toBe(true);
@@ -230,7 +231,7 @@ for (const [name, open] of Object.entries(DIALOGS)) {
 
 test('R057, R081, R162: formulario de bloque personal con varios días', async ({ page, request }) => {
   await openPlanner(page, request, 'invitado', GROUPS, BLOCKS);
-  await page.getByRole('button', { name: 'Bloque personal', exact: true }).click();
+  await newBlock(page);
   const form = page.getByRole('form', { name: 'Nuevo bloque personal' });
   await form.getByLabel('Nombre').fill('Acompañamiento extracurricular');
   for (const day of ['Miércoles', 'Viernes', 'Domingo']) await dayButton(form, day).click();

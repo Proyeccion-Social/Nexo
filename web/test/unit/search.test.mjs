@@ -3,11 +3,11 @@ import { test } from 'node:test';
 import { fakeApi } from './browser-globals.mjs';
 import { api } from '../../src/api/client.ts';
 import { orderGroups } from '../../src/format/groupOrder.ts';
-import { cleanGroup, countText, filterCount, readSearch, sectionTitle, writeSearch } from '../../src/format/search.ts';
+import { cleanGroup, fitText, filterCount, plansToChoose, readSearch, sectionTitle, writeSearch } from '../../src/format/search.ts';
 import { readCareer, rememberCareer } from '../../src/state/career.ts';
 import { offer } from '../../src/state/offer.ts';
 import { planner } from '../../src/state/planner.ts';
-import { answerCareer, applySearch, countingKey, filterBy, filterByPlan, filtersGroups, followSchedule, loadMore, NO_FILTERS, placeCareer, runSearch, search, skipCareer } from '../../src/state/search.ts';
+import { answerCareer, applySearch, countingKey, filterBy, filterByPlan, filtersGroups, followSchedule, loadMore, ownCounts, NO_FILTERS, placeCareer, runSearch, search, skipCareer } from '../../src/state/search.ts';
 import { session } from '../../src/state/session.ts';
 
 const plan = (id, code, number, faculty = 'Facultad de Ingeniería', campusIds = []) => ({ id, code, number, name: `Carrera ${code}`, faculty, campusIds, current: false, incompleteTo: null });
@@ -54,14 +54,18 @@ test('R163: cuántos filtros hay puestos y cuáles descartan grupos', () => {
 });
 
 test('R177 y R178: títulos y cuántos grupos sirven', () => {
-  assert.deepEqual([3, 'ELECTIVES', 'UNPLACED'].map(sectionTitle), ['Semestre 3', 'Electivas', 'Sin semestre registrado']);
-  const text = (total, selectable, blockedBy = null, empty = false) => countText({ total, selectable, blockedBy }, empty);
-  assert.equal(text(12, 3), '3 de 12 grupos te sirven');
-  assert.equal(text(2, 1), '1 de 2 grupos te sirve');
-  assert.equal(text(12, 12, null, true), '12 grupos');
-  assert.equal(text(5, 0, 'SCHEDULE_CONFLICT'), 'Ninguno de 5 grupos te sirve: se cruzan con tu horario');
-  assert.equal(text(5, 0, 'CREDIT_LIMIT_EXCEEDED'), 'Ninguno de 5 grupos te sirve: pasarías de 21 créditos');
-  assert.equal(text(5, 0, 'OTRA'), 'Ninguno de 5 grupos te sirve');
+  assert.deepEqual([3, 'ELECTIVES', 'UNPLACED', null].map((section) => sectionTitle({ section })), ['Semestre 3', 'Electivas', 'Sin semestre registrado', null]);
+  assert.equal(sectionTitle({ section: 'UNPLACED', outsidePlan: true }), 'De planes anteriores');
+  const text = (total, selectable, blockedBy = null, empty = false) => fitText({ total, selectable, blockedBy }, empty);
+  assert.equal(text(12, 3), '3 te sirven');
+  assert.equal(text(2, 1), '1 te sirve');
+  assert.equal(text(12, 12), 'Todos te sirven');
+  assert.equal(text(1, 1), '1 te sirve');
+  assert.equal(text(12, 12, null, true), null);
+  assert.equal(text(1, 0, 'SCHEDULE_CONFLICT'), 'No te sirve: se cruza con tu horario');
+  assert.equal(text(5, 0, 'SCHEDULE_CONFLICT'), 'Ninguno te sirve: se cruzan con tu horario');
+  assert.equal(text(5, 0, 'CREDIT_LIMIT_EXCEEDED'), 'Ninguno te sirve: pasarías de 21 créditos');
+  assert.equal(text(5, 0, 'OTRA'), 'Ninguno te sirve');
 });
 
 test('R181 y R036: el elegido, los que se pueden y los que no; el elegido nunca se pliega', () => {
@@ -79,7 +83,7 @@ const ids = () => search.get().results.map(({ id }) => id);
 test.beforeEach(() => {
   localStorage.clear();
   offer.set({ status: 'ready', ...lists });
-  session.set({ user: null });
+  session.set({ user: { id: '1' } }); // Un horario con número es de una cuenta.
   planner.set({ schedule: schedule(1) });
   search.set({ ...NO_FILTERS, status: 'loading', results: [], next: null, more: 'idle', dropped: [], droppedTypes: false, asking: false });
 });
@@ -136,7 +140,8 @@ test('R178: al cambiar el horario se piden solo las cantidades, y la lista sigue
   const { round, results: [first] } = search.get();
   planner.set({ schedule: schedule(2) });
   await followSchedule();
-  assert.deepEqual([calls.length, calls[1].url, calls[1].body], [2, '/api/v1/schedules/7/selectable', { candidateIds: [1, 2] }]);
+  assert.deepEqual([calls.length, calls[1].url, calls[1].body], [2, '/api/v1/schedules/7/selectable', { candidateIds: [50, 1, 2] }]);
+  assert.equal(ownCounts.get().counts.get(50).total, 1, 'la del horario va en la misma petición');
   assert.equal(search.get().round, round);
   assert.equal(search.get().results[0], first, 'la que no cambió es el mismo objeto');
   assert.deepEqual(search.get().results[1].counts, { total: 1, selectable: 0, blockedBy: 'SCHEDULE_CONFLICT' });
@@ -170,6 +175,7 @@ test('R163: con «que quepan», un cambio del horario vuelve a pedir lo cargado 
   await loadMore();
   const { round } = search.get();
   planner.set({ schedule: schedule(2) });
+  ownCounts.set({ counts: new Map([[50, { total: 1, selectable: 1, blockedBy: null }]]) });
   await followSchedule();
   assert.deepEqual([ids(), search.get().round, search.get().status], [[1, 3, 4], round, 'ready']);
   assert.ok(calls.slice(2).every(({ url }) => url.includes('limit=50') && url.includes('onlyCompatible=true')));
@@ -224,4 +230,11 @@ test('R176: la carrera recordada se pone, pero manda la dirección', async () =>
   assert.deepEqual(await arrive('b', '?plan=015'), [12]);
   assert.deepEqual(await arrive('c', '?q=redes'), []);
   assert.equal(search.get().asking, false);
+});
+
+test('R177: hay que elegir plan solo con una carrera completa que tiene varios vigentes', () => {
+  const plan = (id, code, number, current = false) => ({ id, code, number, current });
+  const plans = [plan(1, '098', null), plan(2, '098', 315, true), plan(3, '098', 313, true), plan(4, '098', 200), plan(5, '020', null), plan(6, '020', 335, true), plan(7, '020', 205), plan(8, '105', null)];
+  assert.deepEqual(plansToChoose(plans, [1]).map(({ number }) => number), [313, 315]);
+  for (const ids of [[], [2], [5], [8], [1, 5], [99]]) assert.deepEqual(plansToChoose(plans, ids), [], String(ids));
 });

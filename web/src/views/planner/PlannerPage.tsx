@@ -7,8 +7,9 @@ import { useOffer, usePlanner, useSearch, useSession } from '../../state/context
 import { loadOffer } from '../../state/offer.ts';
 import { guestImport, openPlanner } from '../../state/guest-import.ts';
 import { addSubject } from '../../state/planner.ts';
-import { countingKey, followSchedule, runSearch } from '../../state/search.ts';
+import { countingKey, countOwn, followSchedule, runSearch } from '../../state/search.ts';
 import { useStore } from '../../state/store.ts';
+import { visit } from '../../state/visit.ts';
 import { Button } from '../../ui/Button.tsx';
 import { Dialog } from '../../ui/Dialog.tsx';
 import { Moving } from '../../ui/Moving.tsx';
@@ -16,6 +17,7 @@ import { flushSync } from 'react-dom';
 import { dismissAction, toast } from '../../ui/Toast.tsx';
 import { useLate } from '../../ui/useLate.ts';
 import { useMedia } from '../../ui/useMedia.ts';
+import { useSky } from '../../ui/useSky.ts';
 import { Heading } from '../frame/Heading.tsx';
 import frame from '../frame/frame.module.css';
 import { BlockForm, formTitle, suggestedSlot, type FormTarget } from './BlockForm.tsx';
@@ -31,6 +33,7 @@ import { SearchPane } from './SearchPane.tsx';
 import { shown, showNothing } from './shown.ts';
 import { useAddress, useWantedSchedule } from './useAddress.ts';
 import { useGroupOptions } from './useGroupOptions.ts';
+import { useLit } from './useLit.ts';
 import { useSearchAddress, useWriteAddress } from './useSearchAddress.ts';
 import { useUndoKeys } from './useUndoKeys.ts';
 
@@ -38,11 +41,13 @@ import { useUndoKeys } from './useUndoKeys.ts';
  * Planificador. Aquí se resuelven la espera, los errores y la falta de semestre; lo demás está en `Planner`.
  */
 export function PlannerPage() {
+  useSky();
   const { status, semester } = useOffer();
   const { ready, user } = useSession();
   const { status: loaded, error, schedule } = usePlanner();
   const wanted = useWantedSchedule();
   const [opened, setOpened] = useState(false);
+  const { turn } = useStore(visit);
   const saving = useStore(guestImport).status === 'saving';
   // Al llegar con otro horario en la dirección, no se muestra antes el que estaba abierto.
   const other = !opened && wanted !== undefined && schedule?.id !== wanted;
@@ -87,7 +92,8 @@ export function PlannerPage() {
       </div>
     );
   }
-  return <Planner onSchedule={openSchedule} />;
+  // Las materias abiertas y lo que se estaba escribiendo son de quien terminó su visita.
+  return <Planner key={turn} onSchedule={openSchedule} />;
 }
 
 /** Abre o cierra una materia. `shown` son las que se ven abiertas, que en pantallas angostas es solo una. La última queda al final. */
@@ -118,6 +124,7 @@ function Planner({ onSchedule }: { /** Abre otro horario de la cuenta. */ onSche
   const { form, openForm, closeForm } = useForm();
   useSearchOnChange();
   useRoom(root);
+  useLit(root);
   useUndoKeys();
   useEffect(() => showNothing, []);
   // «Deshacer» es del horario en que se hizo el cambio.
@@ -207,7 +214,7 @@ function Planner({ onSchedule }: { /** Abre otro horario de la cuenta. */ onSche
     else openForm({ activity: null, slots: [suggestedSlot(latest.current.schedule!, matchMedia('(max-width: 767px)').matches ? day : 1)] });
   }, [building, day, openForm, closeForm]);
 
-  const mySubjects = <MySubjects schedule={schedule} open={openMine} options={options} called={called} column={wide} onSearch={openSearch} />;
+  const mySubjects = <MySubjects schedule={schedule} open={openMine} options={options} called={called} column={wide} onSearch={openSearch} onBuild={onBuild} />;
   const searchPane = <SearchPane schedule={schedule} open={openFound} options={options} called={wide ? asked : null} />;
   const blockForm = form && schedule && (
     <BlockForm key={form.key} target={form.target} schedule={schedule} column={wide} onClose={(saved) => {
@@ -223,7 +230,7 @@ function Planner({ onSchedule }: { /** Abre otro horario de la cuenta. */ onSche
           <Column tab={tab} count={subjects.length} search={searchPane} mine={mySubjects} form={blockForm}
             onTab={(next, focus) => { show(next); if (focus) setAsked({}); }} />
         )}
-        <CalendarPane visible={wide || part === 'schedule'} held={held !== null && !wide} schedule={schedule} guest={schedule?.id === 'guest'} day={day} offered={offered} building={building} onBuild={onBuild} {...actions} />
+        <CalendarPane visible={wide || part === 'schedule'} held={held !== null && !wide} schedule={schedule} guest={schedule?.id === 'guest'} day={day} offered={offered} {...actions} />
         {!wide && (
           <>
             <section className={styles.found} aria-label="Buscar materias" hidden={part !== 'search'}>{searchPane}</section>
@@ -326,9 +333,11 @@ function useSearchOnChange(): void {
   const first = useRef(true);
   const counting = useMemo(() => countingKey(schedule), [schedule]);
   useEffect(() => {
-    // Al llegar, la búsqueda ya se hace con este horario.
-    if (first.current) first.current = false;
-    else void followSchedule();
+    // Al llegar, la búsqueda ya se hace con este horario: solo faltan sus materias.
+    if (first.current) {
+      first.current = false;
+      void countOwn();
+    } else void followSchedule();
   }, [counting]);
 }
 

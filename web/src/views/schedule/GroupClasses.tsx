@@ -16,7 +16,7 @@ interface GroupClassesProps {
   group: Group;
   /** Se marca en el nombre del docente. */
   query?: string;
-  /** Si una clase se cruza con algo del horario: se ve en rojo. */
+  /** Si una clase se cruza con algo del horario: se señala. */
   crossed?: (slot: SlotTime) => boolean;
   /** Señala las clases que son en una sede distinta de las buscadas (R034). */
   marked?: boolean;

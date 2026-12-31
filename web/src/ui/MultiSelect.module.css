@@ -1,6 +1,6 @@
 .choice { flex: 0 0 auto; display: flex; flex-direction: column; min-height: 0; border-bottom: 1px solid var(--line); font-size: var(--size-text); line-height: 20px; }
 /* Si no cabe todo, se acorta la lista abierta y no los demás renglones. */
-.choice:has(.open) { flex-shrink: 1; }
+.choice[data-unfolded] { flex-shrink: 1; }
 .row {
   flex: none; display: grid; grid-template-columns: minmax(0, 1fr) 18px; align-items: center; gap: 1px 12px; width: 100%; padding: 10px 16px;
   border: 0; background: none; text-align: left;

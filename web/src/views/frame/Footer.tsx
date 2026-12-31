@@ -1,4 +1,5 @@
 import { Link, useLocation } from 'react-router';
+import { SGA } from '../../format/sga.ts';
 import { TextButton } from '../../ui/Button.tsx';
 import { classes } from '../../ui/classes.ts';
 import { useAccount } from '../account/AccountDialogs.tsx';
@@ -13,7 +14,7 @@ export function Footer() {
     <footer className={classes(styles.footer, underBar && styles.underBar)}>
       <p>
         Nexo no es un sistema oficial ni usa símbolos institucionales. La información puede tener errores y no
-        reemplaza al Sistema de Gestión Académica.
+        reemplaza al {SGA}.
       </p>
       <div className={styles.links}>
         <TextButton onClick={() => report()}>Reportar un problema</TextButton>

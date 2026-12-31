@@ -1,5 +1,5 @@
 import { Search, SlidersHorizontal, X } from 'lucide-react';
-import { useId, useRef, type FormEvent, type KeyboardEvent, type RefObject } from 'react';
+import { useId, useRef, useState, type FormEvent, type KeyboardEvent, type RefObject } from 'react';
 import { filterCount, MAX_TEXT } from '../../format/search.ts';
 import { plural } from '../../format/text.ts';
 import { useSearch } from '../../state/context.ts';
@@ -25,6 +25,7 @@ export function SearchBar({ input, open, onOpen, list, onList }: SearchBarProps)
   const { q, round } = search;
   const bar = useRef<HTMLFormElement>(null);
   const button = useRef<HTMLButtonElement>(null);
+  const [typing, setTyping] = useState(false);
   useFollow(bar, { fixed: open, round, onScroll: () => { if (open && list) onList(null); } });
   const count = filterCount(search);
   const label = open ? 'Cerrar los filtros' : 'Filtrar por sede, plan, días y más';
@@ -49,10 +50,11 @@ export function SearchBar({ input, open, onOpen, list, onList }: SearchBarProps)
     <div className={styles.rail}>
       <i aria-hidden="true" />
       <form ref={bar} className={classes(styles.bar, open && styles.fixed)} role="search" data-bar={open ? 'fixed' : ''} onSubmit={submit} onKeyDown={onKeyDown}>
-        <div className={styles.piece}>
+        <div className={styles.piece} data-typing={typing || undefined}>
           <div className={styles.field}>
             <Search size={18} aria-hidden="true" />
             <input ref={input} type="search" aria-label="Buscar materias" placeholder="Nombre, código o SNIES" enterKeyHint="search" maxLength={MAX_TEXT} value={q}
+              onFocus={() => setTyping(true)} onBlur={() => setTyping(false)}
               onChange={(event) => filterBy({ q: event.target.value })} />
             {q && (
               <button type="button" className={styles.inner} aria-label="Borrar la búsqueda" title="Borrar la búsqueda"

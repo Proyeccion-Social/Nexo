@@ -1,5 +1,6 @@
 import { Check, CircleDashed, TriangleAlert } from 'lucide-react';
 import type { CreditStatus, Schedule } from '../../api/types.ts';
+import { SGA } from '../../format/sga.ts';
 import { plural } from '../../format/text.ts';
 import { classes } from '../../ui/classes.ts';
 import { useCount } from '../../ui/useCount.ts';
@@ -47,7 +48,7 @@ export function CreditMeter({ schedule: { totalCredits, maxCredits, credits, ent
           {unknown > 0 && (
             <span className={styles.warning}>
               <TriangleAlert size={16} aria-hidden="true" />
-              {plural(unknown, 'materia')} sin créditos registrados: confirma el límite en el SGA.
+              {plural(unknown, 'materia')} sin créditos registrados: confirma el límite en el {SGA}.
             </span>
           )}
         </div>

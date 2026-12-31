@@ -1,11 +1,11 @@
-import { Columns2, Plus } from 'lucide-react';
+import { Columns2 } from 'lucide-react';
 import { Tabs } from 'radix-ui';
 import { memo, useMemo, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { useNavigate } from 'react-router';
 import type { Block, Group, Schedule, SlotTime, Subject } from '../../api/types.ts';
 import { activities } from '../../format/activity.ts';
-import type { CalendarItem } from '../../format/items.ts';
+import { subjectKey, type CalendarItem } from '../../format/items.ts';
 import { scheduleSubjects } from '../../format/subjects.ts';
 import { suggestedColor, usedColors } from '../../format/swatch.ts';
 import { slotSpoken } from '../../format/text.ts';
@@ -30,7 +30,7 @@ import { usePlanning } from './planning.ts';
 import { run } from './run.ts';
 import { dialogPiece } from '../../ui/piece.tsx';
 import { ScheduleMenu, ScheduleTabs } from './ScheduleTabs.tsx';
-import { shown, subjectKey } from './shown.ts';
+import { shown } from './shown.ts';
 
 const CreateDialog = dialogPiece(() => import('./ScheduleDialogs.tsx').then((module) => module.CreateDialog));
 const OnlyOneDialog = dialogPiece(() => import('./ScheduleDialogs.tsx').then((module) => module.OnlyOneDialog));
@@ -57,16 +57,13 @@ interface CalendarPaneProps {
   onSubject: (subjectId: number) => void;
   onBlock: (block: Block) => void;
   onSlot: (slot: SlotTime) => void;
-  /** Si el formulario de bloque personal está abierto. */
-  building: boolean;
-  onBuild: () => void;
   /** Abre otro horario de la cuenta. */
   onSchedule: (id: number) => void;
 }
 
 /** Horario abierto: su nombre, sus herramientas y el calendario. Si la cuenta aún no tiene horarios, ofrece crear el primero. */
 export const CalendarPane = memo(function CalendarPane(props: CalendarPaneProps) {
-  const { visible, schedule, guest, building, onBuild, onSchedule } = props;
+  const { visible, schedule, guest, onSchedule } = props;
   const tabbed = useMedia('(min-width: 1024px)') && !guest;
   const planner = usePlanner();
   const account = useAccount();
@@ -96,7 +93,7 @@ export const CalendarPane = memo(function CalendarPane(props: CalendarPaneProps)
   }
   const others = { schedule, onOpen: onSchedule, onCreate: () => setCreating(true), onCompare: compare };
   return (
-    <Work tabs={tabbed ? String(schedule.id) : null} onTab={(id) => onSchedule(Number(id))} stage={<div className={styles.stage} hidden={!visible}><Stage {...props} schedule={schedule} /></div>} head={<>
+    <Work tabs={tabbed ? String(schedule.id) : null} onTab={(id) => onSchedule(Number(id))} stage={<div className={classes(styles.stage, styles.board)} hidden={!visible}><Stage {...props} schedule={schedule} /></div>} head={<>
       {/* En el mismo lugar que arriba: es el mismo diálogo, aunque al crear el primero cambie lo que hay detrás. */}
       {dialog}
       {alone && <OnlyOneDialog target={{ id: schedule.id as number, name: schedule.name }} onClose={() => setAlone(false)} />}
@@ -109,7 +106,6 @@ export const CalendarPane = memo(function CalendarPane(props: CalendarPaneProps)
         {visible && <CreditMeter bar schedule={schedule} />}
         <div className={styles.tools} hidden={!visible}>
           <HistoryButtons schedule={schedule} />
-          <Button className={styles.build} aria-expanded={building} onClick={onBuild}><Plus size={16} aria-hidden="true" />Bloque personal</Button>
           {tabbed && <Button className={styles.compare} aria-label="Comparar" title="Comparar con otro horario" onClick={compare}><Columns2 size={18} aria-hidden="true" /><span>Comparar</span></Button>}
           <ExportMenu className={styles.export} schedule={schedule} />
           {guest && <Button variant={schedule.entries.length ? 'primary' : 'default'} onClick={account.login}>Guardar horario</Button>}
@@ -124,9 +120,10 @@ export const CalendarPane = memo(function CalendarPane(props: CalendarPaneProps)
  * los horarios no van en pestañas.
  */
 function Work({ tabs, onTab, head, stage }: { tabs: string | null; onTab: (tab: string) => void; head: ReactNode; stage: ReactNode }) {
-  if (tabs === null) return <div className={styles.work}>{head}{stage}</div>;
+  const className = classes(styles.work, styles.joined);
+  if (tabs === null) return <div className={className}>{head}{stage}</div>;
   return (
-    <Tabs.Root className={styles.work} value={tabs} onValueChange={onTab} activationMode="manual">
+    <Tabs.Root className={className} value={tabs} onValueChange={onTab} activationMode="manual">
       {head}
       {/* Lo de adentro ya se puede enfocar: el panel no necesita su propia parada con Tab. */}
       <Tabs.Content className={styles.stage} value={tabs} tabIndex={undefined}>{stage}</Tabs.Content>
@@ -232,6 +229,6 @@ const without = ({ entries, blocks }: Schedule, subjectId: number): SlotTime[] =
 /** Horas del bloque que se arma. Dos del mismo formulario también se pueden cruzar entre ellas. */
 function draftGhosts({ label, color, slots }: { label: string; color: string; slots: SlotTime[] }, taken: SlotTime[]): Ghost[] {
   return slots.flatMap((slot, index) => stretches(slot, [...taken, ...slots.slice(0, index)]).map(({ day, startHour, endHour, crossed }) => ({
-    key: `n${index}-${startHour}`, day, startHour, endHour, crossed, color, title: label.trim() || 'Bloque nuevo', detail: 'Bloque personal', rooms: [],
+    key: `n${index}-${startHour}`, day, startHour, endHour, crossed, color, title: label.trim() || 'Bloque nuevo', detail: 'Bloque personal', rooms: [], personal: true,
   })));
 }

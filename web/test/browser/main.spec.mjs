@@ -1,4 +1,4 @@
-import { calendarItem, card, emailedToken, expect, group, newPerson, notice, openResult, openTab, test } from './support.mjs';
+import { newBlock, calendarItem, card, emailedToken, expect, group, newPerson, notice, openResult, openTab, test } from './support.mjs';
 
 // El recorrido principal corre en los tres motores (R082).
 test('la aplicación abre sin errores de consola ni bloqueos de la CSP', async ({ page }) => {
@@ -20,7 +20,7 @@ test('R082: buscar, agregar, cambiar de grupo, mover un bloque, exportar, crear 
   await group(found, '020-82').click();
   await expect(calendarItem(page, /^Cálculo Diferencial, Grupo 020-82/)).toHaveCount(2);
 
-  await page.getByRole('button', { name: 'Bloque personal' }).click();
+  await newBlock(page);
   const form = page.getByRole('form', { name: 'Nuevo bloque personal' });
   await form.getByLabel('Nombre').fill('Trabajo');
   await form.getByRole('button', { name: 'Agregar' }).click();

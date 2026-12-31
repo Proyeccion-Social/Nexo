@@ -9,7 +9,7 @@ const place = (page) => page.evaluate(() => document.querySelector('[data-bar]')
 const wheel = async (page, y) => { const box = await page.locator('[role=tabpanel][data-state=active][data-scroller]').boundingBox(); await page.mouse.move(box.x + 100, box.y + box.height - 15); await page.mouse.wheel(0, y); };
 const CALCULUS = 'Cálculo Diferencial';
 const cards = (found) => found.getByRole('group', { name: /^Grupos de/ });
-const codes = (found) => cards(found).getByRole('button', { name: /^Grupo / }).evaluateAll((buttons) => buttons.map((button) => /Grupo (\S+?)(?=Compatible|Elegido|No se|\s|$)/.exec(button.textContent)[1]));
+const codes = (found) => cards(found).getByRole('button', { name: /^Grupo / }).evaluateAll((buttons) => buttons.map((button) => /Grupo (\S+?)(?=Compatible|Elegido|Se cruza|No se|\s|$)/.exec(button.textContent)[1]));
 const option = (page, text) => page.getByRole('option', { name: new RegExp(text) }).first();
 
 test.describe('R177: la lista', () => {
@@ -64,6 +64,8 @@ test.describe('R177: la lista', () => {
   test('otra búsqueda después de cargar más empieza de nuevo', async ({ page, request }) => {
     await openPlanner(page, request, 'invitado');
     await openSearch(page);
+    // Antes de que lleguen, la rueda no tiene qué desplazar.
+    await expect(results(page)).toHaveCount(30);
     await wheel(page, 2300);
     await expect(results(page)).toHaveCount(40);
     await search(page, 'Bases');
@@ -87,6 +89,57 @@ test.describe('R177: la lista', () => {
     await expect(results(page).first()).toBeVisible();
     await expect(page.getByRole('heading', { name: /^(Semestre \d|Electivas|Sin semestre)/ })).toHaveCount(0);
   });
+
+  test('lo que solo está en planes anteriores va aparte, al final, también si llega en otra página', async ({ page }) => {
+    // La oferta de prueba no trae ninguna: se marcan las cinco últimas de la carrera. Con las de verdad lo prueba demo.e2e.test.mjs.
+    const old = new Set();
+    await page.route('**/catalog/subjects?*', async (route) => {
+      const answer = await (await route.fetch()).json();
+      if (!answer.nextCursor) for (const { id } of answer.items.slice(-5)) old.add(id);
+      await route.fulfill({ json: { ...answer, items: answer.items.map((item) => (old.has(item.id) ? { ...item, section: 'UNPLACED', outsidePlan: true } : item)) } });
+    });
+    await page.goto('/planificador?plan=020');
+    await expect(results(page).first()).toBeVisible();
+    await wheel(page, 6000);
+    await expect(page.getByText(/^Eso es todo/)).toBeAttached();
+    const title = page.getByRole('heading', { level: 3, name: /^De planes anteriores/ });
+    await expect(title).toHaveText('De planes anterioresNo están en el plan vigente');
+    const after = await title.evaluate((heading) => [...document.querySelectorAll('[role=tabpanel] article')].filter((card) => heading.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).length);
+    expect(after).toBe(old.size);
+    expect(after).toBeGreaterThan(0);
+    // Al final de todo, con el buscador escondido: a mitad de camino tapa parte de un botón, y axe lo señala.
+    await wheel(page, 6000);
+    await expectAccessible(page);
+  });
+
+  for (const [width, height] of [[360, 740], [1366, 768]]) {
+    test(`a ${width} px, una carrera con varios planes vigentes sale por nombre y ofrece elegir uno`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      let career;
+      await page.route('**/catalog/study-plans', async (route) => {
+        const plans = await (await route.fetch()).json();
+        career = plans.find(({ code, number }) => code === '020' && number === null).id;
+        await route.fulfill({ json: plans.map((plan) => ({ ...plan, current: plan.code === '020' && plan.number !== null })) });
+      });
+      // Con varios vigentes el servidor no separa por semestres: lo prueba offer-search.e2e.test.mjs.
+      await page.route('**/catalog/subjects?*', async (route) => {
+        const answer = await (await route.fetch()).json();
+        const whole = new URL(route.request().url()).searchParams.get('studyPlanId') === String(career);
+        await route.fulfill({ json: whole ? { ...answer, items: answer.items.map((item) => ({ ...item, section: null })) } : answer });
+      });
+      await page.goto('/planificador?plan=020');
+      const notice = page.getByRole('group', { name: 'Planes vigentes' });
+      await openSearch(page);
+      await expect(notice).toContainText('Esta carrera tiene 2 planes vigentes. Elige el tuyo');
+      await expect(notice.getByRole('button')).toHaveText(['Plan 205', 'Plan 335']);
+      await expect(page.getByRole('heading', { name: /^Semestre \d/ })).toHaveCount(0);
+      await expectAccessible(page);
+      await notice.getByRole('button', { name: 'Plan 335' }).click();
+      await expect(notice).toHaveCount(0);
+      await expect(page.getByRole('heading', { name: 'Semestre 1', exact: true })).toBeVisible();
+      await expect(page.getByRole('searchbox', { name: 'Buscar materias' })).toBeFocused();
+    });
+  }
 
   test('acercarse al final carga una página, no varias; con seiscientas cargadas, abrir una responde en 200 ms o menos', async ({ page, request }) => {
     // La primera página del servidor, repetida veinte veces con otros ids. Las cantidades de cada materia no cambian.
@@ -132,13 +185,13 @@ for (const mode of MODES) {
     await openPlanner(page, request, mode, [['Bases de Datos II', '020-81']]);
     // Bases II ocupa lunes y miércoles de 9 a 11, como el tercer grupo de Cálculo.
     const found = await openResult(page, CALCULUS);
-    await expect(found).toContainText('2 de 3 grupos te sirven');
+    await expect(found).toContainText(/3 grupos.*2 te sirven/);
     await expect(cards(found).getByText('Compatible')).toHaveCount(2);
-    await expect(cards(found).getByText('No se puede')).toHaveCount(1);
+    await expect(cards(found).getByText('Se cruza', { exact: true })).toHaveCount(1);
     await search(page, 'a');
     await expect(summary(page)).toHaveText(/Se muestran|\./);
     const seminar = results(page).filter({ has: page.getByRole('button', { name: 'Bases de Datos I', exact: true }) });
-    await expect(seminar).toContainText('2 de 2 grupos te sirven');
+    await expect(seminar).toContainText('Todos te sirven');
   });
 }
 
@@ -156,7 +209,7 @@ test('R178: con el horario vacío solo dice cuántos grupos hay; si ninguno sirv
   await page.reload();
   // La búsqueda sigue en la dirección, y al recargar se hace sola (R176).
   await openSearch(page);
-  await expect(results(page).first()).toContainText('Ninguno de 3 grupos te sirve: se cruzan con tu horario');
+  await expect(results(page).first()).toContainText('Ninguno te sirve: se cruzan con tu horario');
 });
 
 test('R178: agregar algo pide solo las cantidades y no mueve la lista', async ({ page, request }) => {
@@ -181,11 +234,11 @@ test('R178: al elegir un grupo, las fichas de las materias que se cruzan con él
   await openPlanner(page, request, 'invitado', [['Bases de Datos I', '020-82']]);
   await openSearch(page);
   const calculus = results(page).filter({ has: page.getByRole('button', { name: CALCULUS, exact: true }) });
-  await expect(calculus).toContainText('3 de 3 grupos te sirven');
+  await expect(calculus).toContainText('Todos te sirven');
   const second = results(page).filter({ has: page.getByRole('button', { name: 'Bases de Datos II', exact: true }) });
   await second.getByRole('button', { name: 'Bases de Datos II', exact: true }).click();
   await group(second, '020-81').click();
-  await expect(calculus).toContainText('2 de 3 grupos te sirven');
+  await expect(calculus).toContainText(/3 grupos.*2 te sirven/);
 });
 
 test('R036: con filtros, los que cumplen van primero y los demás se despliegan y se eligen igual', async ({ page }) => {
@@ -235,8 +288,8 @@ test('R181: elegido, disponibles y bloqueados; el orden no cambia hasta volver a
   await expect(cards(found)).toBeVisible();
   const order = await codes(found);
   expect(order[0]).toBe('020-83');
-  const states = async () => cards(found).getByText(/^(Elegido|Compatible|No se puede)$/).allTextContents();
-  const rank = ['Elegido', 'Compatible', 'No se puede'];
+  const states = async () => cards(found).getByText(/^(Elegido|Compatible|Se cruza)$/).allTextContents();
+  const rank = ['Elegido', 'Compatible', 'Se cruza'];
   const seen = await states();
   expect(seen).toEqual([...seen].sort((a, b) => rank.indexOf(a) - rank.indexOf(b)));
   const free = cards(found).getByRole('button', { name: /Compatible/ }).first();
@@ -318,6 +371,8 @@ test('R179: un grupo con un reporte abierto lo dice y se puede elegir', async ({
   await expect(found.getByText('Hay un reporte en revisión')).toHaveCount(1);
   await group(found, '020-82').click();
   await expect(group(found, '020-82')).toHaveAttribute('aria-pressed', 'true');
+  // Al elegir se vuelven a pedir: la prueba termina sin esperar esa respuesta.
+  await page.unrouteAll({ behavior: 'ignoreErrors' });
 });
 
 test('R179: al abrirla se ven los prerrequisitos del plan elegido; sin plan no se dice nada', async ({ page }) => {
@@ -329,7 +384,7 @@ test('R179: al abrirla se ven los prerrequisitos del plan elegido; sin plan no s
   const found = results(page).first();
   await found.getByRole('button', { name: 'Bases de Datos II', exact: true }).click();
   await expect(found.getByRole('heading', { name: 'Prerrequisitos' })).toBeVisible();
-  await expect(found).toContainText('1002 · Programación Básica');
+  await expect(found).toContainText('PrerrequisitosProgramación Básica');
   await expect(found).toContainText('Nexo no comprueba si ya los aprobaste.');
   await page.getByRole('button', { name: /^Quitar el filtro 020/ }).click();
   await expect(found.getByRole('heading', { name: 'Prerrequisitos' })).toHaveCount(0);

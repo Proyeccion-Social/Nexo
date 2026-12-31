@@ -4,10 +4,8 @@ import { changeGuest, guestOptions, guestSchedule, planOf } from '../guest/guest
 import { changedBlocks, type ActivityChange, type Content, type Operation } from '../guest/operations.ts';
 import { forgetHistory, history, record, stepsOf } from './history.ts';
 import { offer } from './offer.ts';
-import { session } from './session.ts';
+import { CURRENT_KEY, session } from './session.ts';
 import { createStore } from './store.ts';
-
-const CURRENT_KEY = 'nexo.currentSchedule';
 
 interface Planner {
   status: 'loading' | 'ready' | 'failed';
@@ -45,9 +43,13 @@ export function loadPlanner(wanted?: number): Promise<void> {
       const options = saved.filter(({ readOnly }) => !readOnly);
       const last = Number(localStorage.getItem(CURRENT_KEY));
       const current = options.find(({ id }) => id === wanted) ?? options.find(({ id }) => id === last) ?? options[0];
-      planner.set({ status: 'ready', error: null, saved, schedule: current ? await api.schedule(current.id) : null });
+      const schedule = current ? await api.schedule(current.id) : null;
+      // Si salió mientras llegaba, no puede quedar guardado cuál tenía: `endSession` ya limpió (R186).
+      if (session.get().user?.id !== user.id) return;
+      planner.set({ status: 'ready', error: null, saved, schedule });
       if (current) rememberSchedule(current.id);
     } catch (error) {
+      if (session.get().user?.id !== user?.id) return;
       planner.set({ status: 'failed', error });
     }
   });
@@ -77,8 +79,11 @@ export function rememberSchedule(id: number): void {
  */
 export function openSchedule(id: number, apply: (change: () => void) => void | Promise<void> = (change) => change()): Promise<void> {
   // Un cambio pendiente es del horario que se deja: se guarda antes de abrir el otro.
+  const owner = session.get().user?.id;
   return enqueue(async () => {
     const schedule = await api.schedule(id);
+    // Como en `loadPlanner`: pudo salir mientras llegaba.
+    if (session.get().user?.id !== owner) return;
     await apply(() => planner.set({ schedule }));
     rememberSchedule(id);
   });
@@ -210,11 +215,12 @@ export function groupOptions(subjectId: number, campusIds: number[] = []): Promi
   return schedule.id === 'guest' ? guestOptions(schedule.semester, subjectId, campusIds) : api.options(schedule.id, subjectId, campusIds);
 }
 
-/** Horario con el que se compara la oferta. */
+/** Horario con el que se compara la oferta. El de una cuenta sigue abierto un momento después de salir, y ya no se puede consultar. */
 export function comparedPlan(): Compared {
   const { schedule } = planner.get();
   if (!schedule) return EMPTY;
-  return typeof schedule.id === 'number' ? schedule.id : planOf(schedule);
+  if (typeof schedule.id === 'number') return session.get().user ? schedule.id : EMPTY;
+  return planOf(schedule);
 }
 
 /** Un grupo del horario con su carrera y si tiene un reporte abierto. El invitado no guarda lo segundo, porque cambia: se pregunta. */

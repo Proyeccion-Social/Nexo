@@ -27,7 +27,7 @@ export function PrintDialog({ onClose }: { onClose: () => void }) {
         <fieldset className={styles.modes}>
           <legend className="sr-only">Colores</legend>
           {MODES.map(({ mode: value, name, note }) => (
-            <label key={value} className={styles.mode}>
+            <label key={value} className={styles.mode} data-chosen={mode === value || undefined}>
               <input type="radio" name="mode" value={value} checked={mode === value} onChange={() => setMode(value)} data-autofocus={value === 'light' || undefined} />
               <span><b>{name}{value === 'light' && <Chip small tone="highlight">Recomendado</Chip>}</b>{note}</span>
             </label>

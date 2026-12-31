@@ -29,14 +29,15 @@ export interface Look {
  */
 export function looksFor(column: number, smallest: number): Look[] {
   const stretch: Stretch = column >= 140 ? 87.5 : column >= 95 ? 75 : 62.5;
-  const [side, padding] = column >= 120 ? [2, 5] : [1, 3];
+  // A la derecha, menos: ahí solo llega un renglón lleno, y con el punto un nombre cabría peor que antes y la letra bajaría.
+  const [side, left, right] = column >= 120 ? [2, 5, 3] : [1, 4, 4];
   // Lo que se baja de un renglón a otro. Si la letra no puede ser tan pequeña como se pide, los renglones se acercan sin montarse.
   const lineOf = (asked: number): number => Math.max(Math.round(asked * 2.34), Math.ceil(Math.max(asked, smallest) * 2.2)) / 2;
   const small = (asked: number, flow: boolean): Look => ({
-    size: Math.max(asked, smallest), flow, line: lineOf(asked), stretch: flow && stretch > 75 ? 75 : stretch, margin: [1, side], padding: [2, padding, 2, padding],
+    size: Math.max(asked, smallest), flow, line: lineOf(asked), stretch: flow && stretch > 75 ? 75 : stretch, margin: [1, side], padding: [2, right, 2, left],
   });
   return [
-    { size: Math.max(13, smallest), flow: false, line: Math.max(16, lineOf(13)), stretch, margin: [2, side], padding: [3, padding, 4, padding + 1] },
+    { size: Math.max(13, smallest), flow: false, line: Math.max(16, lineOf(13)), stretch, margin: [2, side], padding: [3, right, 4, left] },
     small(12.5, false), small(12, false),
     ...[12, 11.5, 11, 10.5, 10, 9.5, 9].map((size) => small(size, true)),
   ];
@@ -46,8 +47,8 @@ export const FIRST_FLOW = 3;
 /** Lugar de la de 10,5 px: con ella se calcula el lugar que se le guarda a una vista previa (D197). */
 export const RESERVED = 6;
 
-/** Lo que ocupan a lo ancho los bordes de un bloque o de una vista previa. Los de una clase son un píxel menos: se cuenta igual. */
-const SIDE_BORDERS = 4;
+/** Lo que ocupa el punto que va antes del nombre, con su espacio, por cada píxel de la letra del nombre. */
+const DOT = 0.95;
 /** Cuánto más grande va el nombre. */
 export const TITLE_MORE = 0.5;
 /** El de `.item strong` en la hoja de estilo. */
@@ -74,8 +75,8 @@ function widthOf(word: string, bold: boolean, stretch: Stretch): number {
   return width;
 }
 
-/** Texto seguido, con su letra. */
-interface Run { text: string; bold: boolean; size: number }
+/** Texto seguido, con su letra. `lead` es lo que ocupa el punto antes de la primera palabra. */
+interface Run { text: string; bold: boolean; size: number; lead?: number }
 
 /** Si la palabra cabe sola con el ancho de letra del cuadro. Si no, usa la más angosta (D198). */
 export const wordFits = (word: string, bold: boolean, size: number, stretch: Stretch, width: number): boolean =>
@@ -85,13 +86,15 @@ export const wordFits = (word: string, bold: boolean, size: number, stretch: Str
 function linesOf(runs: Run[], width: number, stretch: Stretch): number {
   let lines = 1;
   let used = 0;
-  for (const { text, bold, size } of runs) {
+  for (const { text, bold, size, lead = 0 } of runs) {
     const space = widthOf(' ', bold, stretch) * size;
-    for (const word of text.split(' ')) {
+    used += lead;
+    for (const [index, word] of text.split(' ').entries()) {
+      const first = index === 0 ? lead : 0;
       let long = widthOf(word, bold, stretch) * size;
-      if (long > width) long = widthOf(word, bold, NARROWEST) * size;
-      // Media décima cubre el redondeo del navegador.
-      if (used > 0 && used + space + long > width - 0.05) {
+      if (first + long > width) long = widthOf(word, bold, NARROWEST) * size;
+      // Media décima cubre el redondeo del navegador. La primera ya se comparó así al elegir su letra.
+      if (used > 0 && (first ? first + long > width : used + space + long > width - 0.05)) {
         lines++;
         used = 0;
       }
@@ -99,26 +102,29 @@ function linesOf(runs: Run[], width: number, stretch: Stretch): number {
         lines += Math.ceil(long / width) - 1;
         used = width;
       } else {
-        used += (used > 0 ? space : 0) + long;
+        used += (used > 0 && !first ? space : 0) + long;
       }
     }
   }
   return lines;
 }
 
-/** Ancho que le queda al texto dentro de una columna. */
-export const innerWidth = (column: number, { margin, padding }: Look): number => column - 2 * margin[1] - padding[1] - padding[3] - SIDE_BORDERS;
+/** Lo que ocupa el punto de una materia antes de su nombre. Un bloque personal no lleva. */
+export const dotWidth = (look: Look, block: boolean): number => (block ? 0 : DOT * (look.size + TITLE_MORE));
+/** Ancho que le queda al texto dentro de una columna. `borders` son los dos de los lados. */
+export const innerWidth = (column: number, { margin, padding }: Look, borders: number): number => column - 2 * margin[1] - padding[1] - padding[3] - borders;
 
 /**
  * Alto que necesita una clase para leerse completa en una columna de ese ancho, con sus márgenes.
  *
- * @param borders lo que ocupan a lo alto sus bordes.
+ * @param borders lo que ocupan sus dos bordes, a lo alto o a lo ancho. Solo los tiene una vista previa.
+ * @param block si es un bloque personal, que no lleva punto.
  */
-export function heightFor({ title, detail, rooms, note }: ItemText & { note?: string }, column: number, look: Look, borders: number): number {
+export function heightFor({ title, detail, rooms, note }: ItemText & { note?: string }, column: number, look: Look, borders: number, block: boolean): number {
   const { size, line, stretch, flow, margin, padding } = look;
-  const width = innerWidth(column, look);
+  const width = innerWidth(column, look, borders);
   const runs: Run[] = [
-    { text: title, bold: true, size: size + TITLE_MORE },
+    { text: title, bold: true, size: size + TITLE_MORE, lead: dotWidth(look, block) },
     ...[detail, ...rooms.map((room) => (flow && rooms.length > 1 ? `· ${room}` : room))].filter(Boolean).map((text) => ({ text, bold: false, size })),
     ...(note ? [{ text: note, bold: true, size }] : []),
   ];

@@ -1,5 +1,5 @@
 import {
-  calendarItem, card, cutTexts, dayButton, expect, expectAnnounced, findProblems, HEAVY_WEEK, hiddenHeight, letter, MODES, notice, openPlanner, openWeek, REAL_WEEK, REJECTED,
+  newBlock, calendarItem, card, cutTexts, dayButton, expect, expectAnnounced, findProblems, HEAVY_WEEK, hiddenHeight, letter, MODES, notice, openPlanner, openWeek, REAL_WEEK, REJECTED,
   settled, test, watchRequests, openPart } from './support.mjs';
 
 test.use({ allowed: [REJECTED] });
@@ -33,7 +33,7 @@ test('R042: con clases de lunes a sábado se ven seis días, y las horas llegan 
 test('R042: el domingo aparece al ocuparlo y desaparece al dejarlo libre', async ({ page, request }) => {
   await openPlanner(page, request, 'invitado', [], [block(5, 8, 10)]);
   await expect(days(page)).toHaveText(['Viernes']);
-  await page.getByRole('button', { name: 'Bloque personal', exact: true }).click();
+  await newBlock(page);
   const form = page.getByRole('form', { name: 'Nuevo bloque personal' });
   await form.getByLabel('Nombre').fill('Voluntariado');
   await dayButton(form, 'Lunes').click();
@@ -117,7 +117,7 @@ for (const mode of MODES) {
 
 /**
  * Arrastra un bloque hasta un día. Los siete días aparecen al empezar, así que el destino se busca con el bloque ya tomado.
- * Sin `hour` solo se mueve de lado.
+ * Sin `hour` solo se mueve de lado. Con siete días las horas pueden medir otra cosa: se lleva desde donde quedó el bloque.
  */
 async function drag(page, item, dayName, hour) {
   await settled(page);
@@ -128,7 +128,7 @@ async function drag(page, item, dayName, hour) {
   await page.mouse.move(start.x + 10, start.y, { steps: 3 });
   await expect(days(page)).toHaveText(WEEK);
   const column = await day(page, dayName).boundingBox();
-  const y = hour === undefined ? start.y : (await line(page, hour).boundingBox()).y + 8;
+  const y = hour === undefined ? start.y : start.y + (await line(page, hour).boundingBox()).y - (await item.boundingBox()).y;
   await page.mouse.move(column.x + column.width / 2, y, { steps: 8 });
   return () => page.mouse.up();
 }
@@ -214,6 +214,8 @@ test('R042: a 360 px, mover un bloque a otro día lleva la vista a ese día, aun
 
 /** Todo se ve: la semana entera, cada texto completo y ninguna palabra partida si cabe en su columna. */
 async function expectWhole(page, about = '') {
+  // Al llegar la letra de Nexo, las clases se deslizan a su lugar.
+  await settled(page);
   expect(await hiddenHeight(page), about).toBeLessThanOrEqual(0);
   expect(await cutTexts(page), about).toEqual([]);
   expect(await page.evaluate(findProblems), about).toEqual([]);

@@ -58,14 +58,20 @@ function createFollow(bar: HTMLElement, onScroll: () => void) {
   function place(y: number): void {
     base = Math.max(0, y - start());
     spacer.style.height = `${base}px`;
+    mark();
+  }
+  /** Anota si pasan fichas por debajo: solo entonces lleva fondo. */
+  function mark(): void {
+    bar.toggleAttribute('data-over', scroller.scrollTop > start() + 1);
   }
   return {
     target: box ?? window,
     measure: (): void => { if (!away()) content.style.setProperty('--bar', `${bar.offsetHeight}px`); },
-    show(): void {
+    show({ target }: Event): void {
       if (away()) return;
-      // Si el campo estaba escondido, el navegador ya corrió la lista para mostrarlo: se deja donde iba.
-      scroller.scrollTop = last;
+      // Si el campo estaba escondido, el navegador ya corrió la lista para mostrarlo: se deja donde iba. Con un clic no la corre, y
+      // moverla entonces haría que se soltara sobre otra cosa.
+      if ((target as Element).matches(':focus-visible')) scroller.scrollTop = last;
       if (!fixed && hidden(last) < 0) place(last);
     },
     fix(next: boolean): void {
@@ -74,12 +80,14 @@ function createFollow(bar: HTMLElement, onScroll: () => void) {
       place(fixed ? 0 : scroller.scrollTop);
       // Lo que haya encima, como «¿Qué estudias?», empujaría los botones de los filtros fuera de la vista.
       if (fixed && scroller.scrollTop < start()) last = scroller.scrollTop = start();
+      mark();
     },
     restart(): void {
       if (away()) return;
       scroller.scrollTop = Math.min(scroller.scrollTop, Math.max(0, start()));
       last = scroller.scrollTop;
       if (!fixed) place(last);
+      mark();
     },
     moved(): void {
       if (away()) return;
@@ -89,6 +97,7 @@ function createFollow(bar: HTMLElement, onScroll: () => void) {
       if (next !== direction && !fixed) place(last + hidden(last));
       direction = next;
       last = y;
+      mark();
       // Si la lista se acortó y el navegador la subió hasta su nuevo final, nadie la recorrió.
       const pushed = next < 0 && y >= scroller.scrollHeight - scroller.clientHeight - 1;
       if (!pushed) onScroll();

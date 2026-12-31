@@ -4,6 +4,7 @@ import type { Schedule } from '../../api/types.ts';
 import { Button } from '../../ui/Button.tsx';
 import { CreditLine } from '../schedule/CreditMeter.tsx';
 import type { Tryout } from './planning.ts';
+import { Crossings } from './Crossings.tsx';
 import styles from './parts.module.css';
 
 /** Lo que se ve por debajo de 1024 px, una cosa a la vez (R043). */
@@ -59,7 +60,7 @@ export function PartsBar({ part, onPart, schedule, count, held, onChoose, onBack
 }
 
 /** Lo que se puede hacer con un grupo mientras se ve punteado en el horario (D243). */
-function HeldPanel({ held: { subject, group, reason }, onChoose, onBack }: { held: Tryout; onChoose: () => void; onBack: () => void }) {
+function HeldPanel({ held: { subject, group, reason, conflicts }, onChoose, onBack }: { held: Tryout; onChoose: () => void; onBack: () => void }) {
   const id = useId();
   const text = useRef<HTMLDivElement>(null);
   const back = useRef(onBack);
@@ -74,7 +75,8 @@ function HeldPanel({ held: { subject, group, reason }, onChoose, onBack }: { hel
     <section className={styles.held} aria-labelledby={id}>
       <div ref={text} className={styles.what} tabIndex={-1}>
         <h2 id={id}>{subject.name}, grupo {group.code}</h2>
-        {reason === null ? <p>Así quedaría en tu horario.</p> : <p className={styles.reason}><TriangleAlert size={16} aria-hidden="true" />{reason}</p>}
+        {reason === null ? <p>Así quedaría en tu horario.</p> : <p className={styles.reason}><TriangleAlert size={16} aria-hidden="true" />{conflicts.length ? 'Se cruza' : reason}</p>}
+        {conflicts.length > 0 && <Crossings conflicts={conflicts} groupId={group.id} />}
       </div>
       <div className={styles.buttons}>
         <Button onClick={onBack}>Volver</Button>

@@ -48,15 +48,23 @@ export const token = {
     accessToken = null;
     localStorage.removeItem(SESSION_KEY);
   },
+  /** Lo olvida solo en esta pestaña: la marca es de todas. */
+  drop: (): void => { accessToken = null; },
   /** Este navegador inició una sesión y no la ha cerrado. */
   saved: (): boolean => localStorage.getItem(SESSION_KEY) !== null,
 };
 
-let onUnauthorized = (): void => {};
+let onUnauthorized: (replaced?: boolean) => void = () => {};
+let onRenewed = (): void => {};
 
-/** Define qué hacer cuando el servidor deja de aceptar la sesión. Al llamarla, el token ya está borrado. */
-export function handleUnauthorized(callback: () => void): void {
+/**
+ * Define qué hacer cuando el servidor deja de aceptar la sesión. Al llamarla, el token ya está borrado. `replaced` es cierto si la
+ * cookie ya es de otra persona, que ingresó en otra pestaña: esa sesión sigue valiendo. `renewed` se llama cuando la cookie sigue siendo de la
+ * misma persona.
+ */
+export function handleUnauthorized(callback: (replaced?: boolean) => void, renewed = (): void => {}): void {
   onUnauthorized = callback;
+  onRenewed = renewed;
 }
 
 /** Avisa que la sesión que había en este navegador ya no sirve. */
@@ -90,7 +98,10 @@ async function send(method: string, path: string, body: unknown, bearer: string 
   return { status: response.status, ok: response.ok, data: parse(await response.text()) };
 }
 
-/** Las pestañas de un navegador comparten la cookie: la usan de una en una. */
+/**
+ * Las pestañas de un navegador comparten la cookie: la usan de una en una. Así la respuesta tardía de una sesión que ya venció no borra
+ * la cookie de la que se acaba de iniciar.
+ */
 function withSessionLock<T>(work: () => Promise<T>): Promise<T> {
   return navigator.locks ? navigator.locks.request(SESSION_KEY, work) as Promise<T> : work();
 }
@@ -121,18 +132,24 @@ export function renew(): Promise<boolean> {
       onUnauthorized();
       return false;
     }
-    if (!answer.ok) throw new ApiError(answer.status, answer.data as ErrorBody | null);
-    const next = (answer.data as { accessToken: string }).accessToken;
+    const { accessToken: next } = dataOf<{ accessToken: string }>(answer);
     if (previous && ownerOf(previous) !== ownerOf(next)) {
       // En otra pestaña ingresó otra persona: esta no sigue con su cuenta sin decirlo.
       accessToken = null;
-      onUnauthorized();
+      onUnauthorized(true);
       return false;
     }
     token.set(next);
+    onRenewed();
     return true;
   }).finally(() => { renewal = null; });
   return renewal;
+}
+
+/** El cuerpo de la respuesta. Lanza ApiError si el servidor no aceptó lo que se envió. */
+function dataOf<T>({ ok, status, data }: Awaited<ReturnType<typeof send>>): T {
+  if (!ok) throw new ApiError(status, data as ErrorBody | null);
+  return data as T;
 }
 
 /**
@@ -147,8 +164,15 @@ async function request<T>(method: string, path: string, body?: unknown, keepaliv
     if (accessToken === sent) await renew();
     if (accessToken && accessToken !== sent) answer = await send(method, path, body, accessToken);
   }
-  if (!answer.ok) throw new ApiError(answer.status, answer.data as ErrorBody | null);
-  return answer.data as T;
+  return dataOf(answer);
+}
+
+/**
+ * Para las rutas que cambian la cookie de la sesión: esperan su turno entre las pestañas. Un 401 es de lo que se envió, y no se renueva:
+ * la renovación espera el mismo turno.
+ */
+function requestInTurn<T>(path: string, body: unknown, method = 'POST', bearer: string | null = null): Promise<T> {
+  return withSessionLock(async () => dataOf<T>(await send(method, path, body, bearer)));
 }
 
 export type Band = 'MANANA' | 'TARDE' | 'NOCHE';
@@ -262,19 +286,23 @@ function plansForm(uploads: PlanUpload[], choices: PlanChoices, extra: Record<st
 /** Una función por cada ruta de la API. Todas lanzan ApiError. */
 export const api = {
   login: (email: string, password: string) =>
-    request<{ accessToken: string }>('POST', '/auth/login', { email, password }),
+    requestInTurn<{ accessToken: string }>('/auth/login', { email, password }),
   register: (input: { email: string; nickname: string; studentCode: string; password: string }) =>
     request<unknown>('POST', '/auth/register', input),
   me: () => request<User>('GET', '/auth/me'),
-  logout: () => withSessionLock(() => request<null>('POST', '/auth/logout', {})),
+  logout: () => requestInTurn<null>('/auth/logout', {}),
   /** Devuelve la sesión si la cuenta era nueva, o null si ya existía antes de la verificación. */
   verify: (link: string, password?: string) =>
-    request<{ accessToken: string } | null>('POST', '/auth/verify', { token: link, password }),
+    requestInTurn<{ accessToken: string } | null>('/auth/verify', { token: link, password }),
   resendVerification: (email: string) => request<null>('POST', '/auth/verification', { email }),
   forgotPassword: (email: string) => request<null>('POST', '/auth/password/forgot', { email }),
   resetPassword: (link: string, password: string) =>
-    request<null>('POST', '/auth/password/reset', { token: link, password }),
-  deleteAccount: (password: string) => request<null>('DELETE', '/auth/me', { password }),
+    requestInTurn<null>('/auth/password/reset', { token: link, password }),
+  /** La respuesta borra la cookie: antes se renueva, para saber que todavía es de esta persona y no de quien ingresó en otra pestaña. */
+  deleteAccount: async (password: string) => {
+    if (!await renew()) throw new ApiError(401, { message: 'Tu sesión venció. Ingresa de nuevo.' });
+    await requestInTurn<null>('/auth/me', { password }, 'DELETE', accessToken);
+  },
   myStudyPlan: () => request<{ studyPlan: StudyPlan | null }>('GET', '/me/study-plan'),
   /** Quita las materias aprobadas que no sean de ese plan. */
   chooseStudyPlan: (studyPlanId: number) => request<unknown>('PUT', '/me/study-plan', { studyPlanId }),

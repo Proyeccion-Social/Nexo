@@ -25,7 +25,7 @@ export function Prerequisites({ subjectId }: { subjectId: number }) {
         <div key={studyPlan.id}>
           {/* Con varios planes elegidos hay que decir de cuál es, aunque solo uno los tenga. */}
           {studyPlanIds.length > 1 && <p className={styles.muted}>{planName(studyPlan)}</p>}
-          <ul>{prerequisites.map(({ id, internalCode, name }) => <li key={id}>{internalCode} · {name}</li>)}</ul>
+          <ul>{prerequisites.map(({ id, name }) => <li key={id}>{name}</li>)}</ul>
         </div>
       ))}
       <p className={styles.muted}>Nexo no comprueba si ya los aprobaste.</p>

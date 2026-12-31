@@ -11,7 +11,7 @@ const swatch = (page, name) => page.getByRole('button', { name: `Cambiar color d
 const shade = (locator) => locator.evaluate((element) => getComputedStyle(element).backgroundColor);
 /** Color con el que se ven en el calendario todas las clases de una materia. Falla si no es el mismo en todas. */
 const look = async (page, name) => {
-  const shades = new Set(await calendarItem(page, new RegExp(`^${name}`)).evaluateAll((items) => items.map((item) => getComputedStyle(item).backgroundColor)));
+  const shades = new Set(await calendarItem(page, new RegExp(`^${name}`)).evaluateAll((items) => items.map((item) => getComputedStyle(item, '::before').backgroundColor)));
   expect(shades.size).toBe(1);
   return [...shades][0];
 };
@@ -30,6 +30,9 @@ test('busca por nombre, código y SNIES, con resaltado', async ({ page, request 
     await box.fill(query);
     await expect(found).toHaveCount(1);
     await expect(found).toContainText(subject);
+    // Los códigos sirven para encontrarla, pero la ficha no los muestra (R036).
+    await expect(found).toContainText(/\d créditos?·\d+ grupos?/);
+    await expect(found).not.toContainText(/Cód|SNIES|1001|90001/);
     if (mark) await expect(found.first().locator('mark').first()).toHaveText(mark);
   }
   await box.fill('zzzz');
@@ -79,8 +82,9 @@ for (const mode of MODES) {
         for (const [subject, code, reason] of [['Ergonomía', '015-83', 'El horario suma 23 créditos y el máximo por semestre es 21'],
           ['Cálculo Integral', '020-83', /Cálculo Integral \(9-11 h\) se cruza con .* el lunes|El horario suma/]]) {
           const button = group(await openResult(page, subject), code);
-          await expect(button).toContainText('No se puede');
-          await expect(button).toContainText(reason);
+          // Con qué se cruza va en renglones, y no en el texto del botón.
+          if (await button.getByText('Se cruza', { exact: true }).count()) await expect(button).toHaveAccessibleDescription(/^Se cruza con:/);
+          else for (const text of ['No se puede', reason]) await expect(button).toContainText(text);
           await expect(button).toHaveAttribute('aria-disabled', 'true');
           // `force` no espera a que la ficha termine de abrirse.
           await settled(page);
@@ -123,7 +127,7 @@ test('R072: una materia sin créditos avisa que hay que confirmar el límite', a
   await openPlanner(page, request, 'invitado');
   await expect(page.getByRole('article').first()).toContainText('Créditos sin registrar');
   await addSubject(page, ...CALCULUS);
-  await expect(page.getByText('1 materia sin créditos registrados: confirma el límite en el SGA.')).toBeVisible();
+  await expect(page.getByText('1 materia sin créditos registrados: confirma el límite en el Sistema de Gestión Académica (SGA).')).toBeVisible();
   await openTab(page, 'Mis materias (1)');
   await expect(card(page, 'Cálculo Diferencial')).toContainText('Créditos sin registrar');
 });
@@ -297,9 +301,9 @@ test.describe('R161: esperas, errores y notas', () => {
       await new Promise((resolve) => { setTimeout(resolve, 1200); });
       await route.continue();
     });
-    await page.getByRole('navigation').getByRole('link', { name: 'Guía SGA' }).click();
+    await page.getByRole('navigation').getByRole('link', { name: 'Guía de inscripción' }).click();
     await expect(page.getByText('Cargando…')).toBeVisible();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Guía de inscripción en el SGA');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Guía de inscripción');
     await expect(page.getByText('Cargando…')).toHaveCount(0);
   });
 
@@ -307,8 +311,8 @@ test.describe('R161: esperas, errores y notas', () => {
     test(`una nota se guarda al cambiar de vista y sigue ahí al volver (${mode})`, async ({ page, request }) => {
       await openPlanner(page, request, mode, [CALCULUS]);
       await page.getByLabel('Notas').pressSequentially('Hablar con la coordinación');
-      await page.getByRole('navigation').getByRole('link', { name: 'Guía SGA' }).click();
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Guía de inscripción en el SGA');
+      await page.getByRole('navigation').getByRole('link', { name: 'Guía de inscripción' }).click();
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Guía de inscripción');
       await page.getByRole('navigation').getByRole('link', { name: 'Planificador' }).click();
       await expect(page.getByLabel('Notas')).toHaveValue('Hablar con la coordinación');
       await page.reload();

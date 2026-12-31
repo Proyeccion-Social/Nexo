@@ -6,5 +6,7 @@
 .classes { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; font-size: var(--size-small); line-height: 18px; }
 .actions { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
 .actions button { justify-content: flex-start; }
-.actions p { margin: -4px 0 2px 40px; }
+.release { padding-block: 8px; text-align: left; white-space: normal; }
+.release svg { flex: none; }
+.release small { display: block; color: var(--text-muted); font-size: var(--size-small); line-height: 18px; font-weight: 400; }
 .back { margin-left: -14px; }

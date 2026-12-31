@@ -29,9 +29,9 @@ export function plural(count: number, one: string, many = `${one}s`): string {
   return `${count} ${count === 1 ? one : many}`;
 }
 
-/** «Lun», «Lun y Mié», «Lun, Mié y Vie». */
+/** «Lun», «Lun y Mié», «Lun, Mié y Vie», «Química e Ingeniería». */
 export const joined = (words: string[]): string =>
-  words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} y ${words.at(-1)}`;
+  words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} ${/^h?i(?!e)/.test(fold(words.at(-1)!)) ? 'e' : 'y'} ${words.at(-1)}`;
 
 /** 0 créditos significa que la oferta no los trae (R072). */
 export function creditsText(credits: number): string {

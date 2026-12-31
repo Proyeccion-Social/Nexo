@@ -1,5 +1,6 @@
 .panel {
-  z-index: 20; min-width: 200px; max-width: calc(100vw - 16px); max-height: var(--radix-popper-available-height); padding: 6px; overflow-y: auto;
+  /* Por encima de los avisos: lo abrió la persona, y un aviso puede llegar al mismo lugar. */
+  z-index: 60; min-width: 200px; max-width: calc(100vw - 16px); max-height: var(--radix-popper-available-height); padding: 6px; overflow-y: auto;
   border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--text);
   box-shadow: var(--shadow); animation: open var(--time-fade) var(--ease);
 }

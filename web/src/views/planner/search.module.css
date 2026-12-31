@@ -1,18 +1,20 @@
 /* `--bar` es el alto del buscador, que va por encima: useFollow.ts lo mide. `--edge` es el margen de quien lo contiene. */
-.search { --edge: 16px; --back: var(--sunken); position: relative; display: flex; flex-direction: column; gap: 10px; padding: calc(var(--bar, 65px) + 12px) var(--edge) 20px; }
+.search { --edge: 16px; position: relative; display: flex; flex-direction: column; gap: 10px; padding: calc(var(--bar, 65px) + 12px) var(--edge) 20px; }
 
 /* Riel: tan alto como la lista. El espacio de adentro fija a qué altura queda el buscador; de ahí en adelante, el navegador lo mueve. */
 .rail { position: absolute; inset: 0; z-index: 3; overflow: clip; pointer-events: none; }
 .rail > i { display: block; }
 .bar {
   position: sticky; top: calc(-1 * var(--bar, 65px)); bottom: calc(100% - var(--bar, 65px)); padding: 10px var(--edge);
-  border-bottom: 1px solid var(--line); background: var(--back); pointer-events: auto;
+  border-bottom: 1px solid transparent; pointer-events: auto;
 }
+/* Con fichas debajo necesita un fondo: sin él se leerían a través. useFollow.ts lo sabe. */
+.bar[data-over] { border-bottom-color: var(--line); background: var(--background); }
 .fixed { top: 0; bottom: auto; }
 
 /* El campo y los filtros son una sola pieza. */
 .piece { overflow: clip; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
-.piece:has(input[type='search']:focus-visible) { outline: 2px solid var(--primary); outline-offset: 1px; }
+.piece[data-typing] { outline: 2px solid var(--primary); outline-offset: 1px; }
 .field { display: flex; align-items: center; height: 42px; padding: 0 3px 0 11px; }
 .field > svg { color: var(--text-muted); }
 .field input {
@@ -33,10 +35,11 @@
 
 /* Miden lo mismo con diez opciones que con sesenta: la que se acorta es la lista abierta. `--space` es el alto de quien los contiene. */
 .filters { display: flex; flex-direction: column; max-height: max(330px, calc(var(--space) - 180px)); border-top: 1px solid var(--line); }
-.search { --space: calc(var(--room, 100dvh) - 49px); }
+.search { --space: calc(var(--room, 100dvh) - 50px); }
 /* Si no caben todos, se desplazan aquí adentro y los botones de abajo siguen a la vista. */
 .options { position: relative; display: flex; flex: 0 1 auto; flex-direction: column; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
-.options > :has([role='combobox']), .faculty > :has([role='combobox']) { min-height: 260px; }
+/* Con un atributo y no con `:has()`: esas reglas se calculan para toda la página en cada clic, y eran la mitad del costo. */
+.options > [data-unfolded], .faculty > [data-unfolded] { min-height: 260px; }
 .check { flex: none; padding: 0 16px; border-bottom: 1px solid var(--line); }
 .more {
   flex: none; display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 8px 16px; border: 0; border-bottom: 1px solid var(--line);
@@ -62,13 +65,18 @@
 .tag:hover { background: var(--tint); color: var(--link); }
 .dropped:empty { display: none; }
 .section { margin-top: 10px; font-size: var(--size-text); line-height: 20px; }
+.section small { display: block; color: var(--text-muted); font-size: var(--size-small); line-height: 18px; font-weight: 400; }
 .end { display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--text-muted); font-size: var(--size-small); line-height: 18px; }
 .end:empty { display: none; }
 
 /* «¿Qué estudias?» va antes del buscador, por fuera de lo que lo acompaña al desplazar. */
-.question { display: flex; flex-direction: column; gap: 6px; margin: 12px 16px 0; padding: 12px; border-radius: var(--radius); background: var(--tint-strong); font-size: var(--size-small); line-height: 18px; }
+.question, .several { display: flex; flex-flow: column; gap: 6px; margin: 12px 16px 0; padding: 12px; border-radius: var(--radius); background: var(--tint-strong); font-size: var(--size-small); line-height: 18px; }
+.several { flex-flow: wrap; gap: 8px; margin: 0; }
+.several p { flex: 1 0 100%; }
 .question > div:first-child { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .question label { font-size: var(--size-name); line-height: 20px; font-weight: 600; }
+/* Cerrada se elige de una lista; al abrirla, se escribe. */
+.career input[aria-expanded='false'] { cursor: pointer; }
 .muted { color: var(--text-muted); font-size: var(--size-text); line-height: 20px; }
 .empty {
   display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding: 20px; border: 1px dashed var(--border); border-radius: var(--radius);
@@ -80,7 +88,7 @@
 /* La letra de 16 px evita que el celular acerque la página al tocar el campo. */
 @media (max-width: 1023px) {
   /* Lo que se desplaza es la página, y la barra de las partes tapa su borde inferior. */
-  .search { --edge: 32px; --back: var(--background); --space: calc(100dvh - var(--parts, 0px)); }
+  .search { --edge: 32px; --space: calc(100dvh - var(--parts, 0px)); }
   .question { margin: 12px 32px 0; }
   .field { height: 50px; }
   .field input { font-size: var(--size-field); }

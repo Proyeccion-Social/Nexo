@@ -5,6 +5,7 @@ import { offer } from './offer.ts';
 import { comparedPlan, planner } from './planner.ts';
 import { session } from './session.ts';
 import { createStore } from './store.ts';
+import { visit } from './visit.ts';
 
 /** Una búsqueda sin texto ni filtros. */
 export const NO_FILTERS: Search = { q: '', campusIds: [], studyPlanIds: [], fits: false, days: [], bands: [], types: [], teacher: '', group: '', faculties: [] };
@@ -48,6 +49,21 @@ export function filtersOf({ q, campusIds, studyPlanIds, fits, days, bands, types
   return { q, campusIds, studyPlanIds, fits, days, bands, types, teacher, group, faculties };
 }
 
+/**
+ * Cuántos grupos tiene cada materia del horario y cuántos sirven. Va aparte de `search` para que «Mis materias» no se dibuje otra vez con
+ * cada letra que se escribe. Mientras una no se conozca, no está.
+ */
+export const ownCounts = createStore<{ counts: ReadonlyMap<number, GroupCount> }>({ counts: new Map() });
+/**
+ * Los de una materia del horario. Una recién agregada trae ya los de la búsqueda: se dicen desde el primer momento, sin dibujar la
+ * lista otra vez, y la respuesta los pone al día.
+ */
+export const ownCount = (id: number): GroupCount | null => ownCounts.get().counts.get(id) ?? search.get().results.find((subject) => subject.id === id)?.counts ?? null;
+const ownIds = (): number[] => {
+  const { schedule } = planner.get();
+  return schedule ? [...schedule.entries, ...schedule.ungrouped].map(({ subject }) => subject.id) : [];
+};
+
 // Número de la última búsqueda enviada. Lo que responda una anterior se descarta.
 let asked = 0;
 /**
@@ -71,6 +87,15 @@ async function countGroups(compared: Compared, ids: number[]): Promise<Map<numbe
   const parts = Array.from({ length: Math.ceil(ids.length / MAX_COUNTED) }, (_, index) => ids.slice(index * MAX_COUNTED, (index + 1) * MAX_COUNTED));
   const answers = await Promise.all(parts.map((part) => api.selectable(compared, part)));
   return new Map(answers.flat().map(({ subjectId, total, selectable, blockedBy }) => [subjectId, { total, selectable, blockedBy }]));
+}
+
+/** Cuenta solo las materias del horario, cuando no van en la petición de la lista. No lanza. */
+export async function countOwn(): Promise<void> {
+  const ids = ownIds();
+  if (!ids.length) return;
+  const key = scheduleKey();
+  const counts = await countGroups(comparedPlan(), ids).catch(() => null);
+  if (scheduleKey() === key) ownCounts.set({ counts: counts ?? new Map() });
 }
 
 /** Una página con las cantidades de cada materia. Un horario sin nada no se puede comparar al buscar, así que se cuentan aparte. */
@@ -127,13 +152,20 @@ export async function loadMore(): Promise<void> {
  */
 export async function followSchedule(): Promise<void> {
   const { status, fits, results } = search.get();
-  if (status === 'loading') return runSearch();
-  if (status === 'failed') return;
-  if (fits) return reload(results.length);
+  if (status !== 'ready' || fits) {
+    // Cuántos grupos tiene una materia no depende del horario; cuántos sirven solo se dice de las que no tienen grupo.
+    if (planner.get().schedule?.ungrouped.length || ownIds().some((id) => !ownCounts.get().counts.has(id))) void countOwn();
+    if (status === 'loading') return runSearch();
+    return status === 'failed' ? undefined : reload(results.length);
+  }
+  const own = ownIds();
   const turn = asked;
   const key = scheduleKey();
-  const counts = await countGroups(comparedPlan(), results.map(({ id }) => id)).catch(() => null);
-  if (turn !== asked || scheduleKey() !== key) return;
+  // Las del horario van de primeras en la misma petición (D253).
+  const counts = await countGroups(comparedPlan(), [...new Set([...own, ...results.map(({ id }) => id)])]).catch(() => null);
+  if (scheduleKey() !== key) return;
+  ownCounts.set({ counts: counts ?? new Map() });
+  if (turn !== asked) return;
   search.set({ results: search.get().results.map((subject) => {
     // Las que se cargaron entre tanto ya traen las suyas.
     if (counts && !counts.has(subject.id)) return subject;
@@ -239,6 +271,14 @@ export function applySearch(filters: Search): void {
 
 /** Cuentas a las que ya se les puso su carrera. Si la quitan, no se vuelve a poner hasta que recarguen. */
 const placed = new Set<string>();
+
+// Termina la visita: no queda nada para la siguiente persona, y lo que venga en camino se descarta.
+visit.subscribe(() => {
+  asked++;
+  placed.clear();
+  ownCounts.set({ counts: new Map() });
+  search.set({ ...NO_FILTERS, ...SAID, status: 'loading', results: [], searched: '', total: 0, groups: 0, next: null, more: 'idle', asking: false });
+});
 
 /**
  * Filtra por la carrera que se conoce, la de la cuenta o la que recuerda el navegador, salvo que ya haya otra elegida. Si no se

@@ -42,15 +42,18 @@ export function groupParts({ teacher, sessions }: { teacher: string; sessions: T
   return parts;
 }
 
-/** «Lun y Mié 8:00 a 10:00»: una línea por cada par de horas, con todos sus días. */
-export function hoursSummary(slots: SlotTime[]): string[] {
+/** Los días de cada par de horas, en orden: «Lun y Mié» con «8:00 a 10:00». */
+export function daysByHours(slots: SlotTime[]): { days: string; hours: string }[] {
   const lines = new Map<string, Set<string>>();
   for (const slot of inOrder(slots)) {
     const range = hourRange(slot);
     lines.set(range, (lines.get(range) ?? new Set()).add(shortDay(slot.day)));
   }
-  return [...lines].map(([range, days]) => `${joined([...days])} ${range}`);
+  return [...lines].map(([hours, days]) => ({ days: joined([...days]), hours }));
 }
+
+/** «Lun y Mié 8:00 a 10:00»: una línea por cada par de horas, con todos sus días. */
+export const hoursSummary = (slots: SlotTime[]): string[] => daysByHours(slots).map(({ days, hours }) => `${days} ${hours}`);
 
 /**
  * «Lun y Mié 8:00 a 10:00 · Macarena A, Salón 301»: una línea por cada par de horas y lugar, con todos sus días. Es para

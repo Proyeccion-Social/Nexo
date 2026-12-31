@@ -133,6 +133,8 @@ export interface OfferedSubject extends Subject {
   groups: Group[];
   /** null si la lista no se separa por semestres. */
   section: Section | null;
+  /** Solo está en otros planes de la carrera, y no en el vigente. */
+  outsidePlan: boolean;
   /** null si no se comparó con un horario. */
   counts: GroupCount | null;
 }

@@ -1,4 +1,4 @@
-// Demo local con datos ficticios (R143, D188 de la feature 15): pnpm run demo [--port 4180]. Todo vive en memoria y se pierde al cerrar.
+// Demo local con datos ficticios y los planes reales de Sistemas (R143; D188 de la feature 15 y D252 de la 18): pnpm run demo [--port 4180]. Todo vive en memoria y se pierde al cerrar.
 import { once } from 'node:events';
 import { createServer } from 'node:net';
 import { VARIABLES } from '../dist/config/env.js';
@@ -29,8 +29,11 @@ const { createTestDatabase } = await import('../test/support/database.mjs');
 const { memoryMailer, startApp } = await import('../test/support/app.mjs');
 const { ConsoleMailer } = await import('../dist/mail/console-mailer.js');
 const { createWebServer } = await import('./lib/web-server.mjs');
+const { loadDemoCatalog } = await import('./lib/demo-catalog.mjs');
 
-const { executor: sql } = await createTestDatabase();
+const database = await createTestDatabase({ seed: false });
+await loadDemoCatalog(database);
+const { executor: sql } = database;
 // Mientras se crean los datos, los correos se leen aquí; después salen en la consola.
 const inbox = memoryMailer();
 let mailer = inbox;
@@ -55,19 +58,21 @@ await sql.query("UPDATE users SET role = 'ADMINISTRADOR' WHERE email = $1", [adm
 const groups = {};
 let schedule = await ok(student.api.post('/schedules', { name: 'Mi horario' }));
 // Cada materia lleva un color distinto de la paleta que ofrece Nexo (web/src/format/swatch.ts).
-for (const [name, code, color] of [['Cálculo Diferencial', '020-81', '#CFB9FF'], ['Bases de Datos I', '020-81', '#ABEBC6'],
-  ['Contabilidad General', '015-82', '#FAE9B7'], ['Seminario de Ingeniería', '020-82', '#FCD5D8']]) {
-  const { items } = await ok(student.api.get(`/catalog/subjects?q=${encodeURIComponent(name)}`));
-  groups[name] = items.find((subject) => subject.name === name).groups.find((group) => group.code === code).id;
-  schedule = await ok(student.api.post(`/schedules/${schedule.id}/groups`, { groupId: groups[name], color }));
+// Se buscan por código: hay nombres que se repiten y solo cambian en una mayúscula.
+const [CALCULUS, DATABASES, ACCOUNTING, SEMINAR] = ['25941', '26140', '990004', '25943'];
+for (const [subject, code, color] of [[CALCULUS, '020-82', '#CFB9FF'], [DATABASES, '020-81', '#ABEBC6'],
+  [ACCOUNTING, '015-82', '#FAE9B7'], [SEMINAR, '020-81', '#FCD5D8']]) {
+  const { items } = await ok(student.api.get(`/catalog/subjects?q=${subject}`));
+  groups[subject] = items.find(({ internalCode }) => internalCode === subject).groups.find((group) => group.code === code).id;
+  schedule = await ok(student.api.post(`/schedules/${schedule.id}/groups`, { groupId: groups[subject], color }));
 }
-await ok(student.api.post(`/schedules/${schedule.id}/blocks`, { label: 'Trabajo', day: 5, startHour: 14, endHour: 18, color: '#E8E8E8' }));
+await ok(student.api.post(`/schedules/${schedule.id}/blocks`, { label: 'Trabajo', day: 1, startHour: 14, endHour: 18, color: '#E8E8E8' }));
 
 const context = { path: '/planificador', appVersion: '0.1.0', screen: { width: 1366, height: 768 } };
 for (const [type, description, about, ...changes] of [
   ['SUGERENCIA', 'Sería útil ver un mapa de las sedes.', {}],
-  ['CAMBIO_SALON', 'La clase del lunes pasó a otro salón.', { groupId: groups['Cálculo Diferencial'] }, ['EN_REVISION', 'Lo estamos confirmando con el proyecto curricular.']],
-  ['INFORMACION_INCORRECTA', 'El docente publicado no es el del grupo.', { groupId: groups['Bases de Datos I'] },
+  ['CAMBIO_SALON', 'La clase del lunes pasó a otro salón.', { groupId: groups[CALCULUS] }, ['EN_REVISION', 'Lo estamos confirmando con el proyecto curricular.']],
+  ['INFORMACION_INCORRECTA', 'El docente publicado no es el del grupo.', { groupId: groups[DATABASES] },
     ['EN_REVISION', 'Lo revisamos.'], ['RESUELTO', 'Corregido en la última carga de la oferta.']],
   ['FALLO_APP', 'La página tardó en abrir una vez.', {}, ['DESCARTADO', 'No pudimos reproducirlo. Si vuelve a pasar, cuéntanos.']],
 ]) {
@@ -89,5 +94,5 @@ Demo de Nexo lista en ${url}
   Administrador:  ${admin.email}
   Contraseña:     ${PASSWORD}  (las dos)
 
-Todo es ficticio y se pierde al cerrar. Los correos aparecen aquí. Para terminar: Ctrl+C.`);
+Los planes de Sistemas son reales; lo demás es ficticio. Todo se pierde al cerrar. Los correos aparecen aquí. Para terminar: Ctrl+C.`);
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => process.exit(0));

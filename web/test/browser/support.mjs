@@ -141,10 +141,12 @@ export const test = base.extend({
 /** Respuestas de error que la API da a propósito; el navegador las anota en la consola. */
 export const REJECTED = /status of (400|401|403|404|409)/;
 
-/** Espera a que no se mueva nada. Un movimiento puede dar paso a otro, así que se vuelve a mirar cuando termina. */
+/**
+ * Espera a que no se mueva nada. Mira en cada cuadro y no espera `finished`: si un pseudoelemento desaparece a mitad de su
+ * transición, Chromium no lo cumple nunca.
+ */
 export const settled = (page) => page.evaluate(async () => {
-  const moving = () => document.getAnimations().filter(({ playState }) => playState === 'running');
-  while (moving().length) await Promise.allSettled(moving().map(({ finished }) => finished));
+  while (document.getAnimations().some(({ playState }) => playState === 'running')) await new Promise((resolve) => { requestAnimationFrame(resolve); });
 });
 
 /**
@@ -163,6 +165,14 @@ export const openTab = (page, name) => page.getByRole('tab', { name }).click();
 /** Botón de una parte del planificador, por debajo de 1024 px: «Buscar», «Horario» o «Mis materias». */
 export const partButton = (page, name) => page.getByRole('navigation', { name: 'Partes del planificador' }).getByRole('button', { name: new RegExp(`^${name}`) });
 export const openPart = (page, name) => partButton(page, name).click();
+
+/** Botón que crea un bloque personal, al inicio de «Mis materias» (R162). */
+export const blockButton = (page) => page.getByRole('button', { name: 'Agregar bloque personal', exact: true });
+/** Muestra «Mis materias», que según el ancho es una pestaña o una parte de la página, y pide un bloque nuevo. */
+export async function newBlock(page) {
+  if (!(await blockButton(page).isVisible())) await page.getByRole('tab', { name: /^Mis materias/ }).or(partButton(page, 'Mis materias')).click();
+  await blockButton(page).click();
+}
 
 /** Muestra la búsqueda, que según el ancho es una pestaña o una parte de la página, y devuelve su campo. */
 export async function openSearch(page) {

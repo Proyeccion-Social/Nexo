@@ -1,0 +1,857 @@
+{
+  "schema_version": 1,
+  "revision": 29,
+  "plan_revision": 1,
+  "tasks": [
+    {
+      "id": "T001",
+      "title": "Medir el punto de partida (D269, D270)",
+      "description": "Medir la base sin cambios y sin nada más corriendo: tres corridas de la prueba de R058, el peso de la carga inicial y la semana de R081 en sus tamaños. Dejar anotados los números con los que se compara cada bloque.",
+      "requirement_ids": [
+        "R058"
+      ],
+      "depends_on": [],
+      "acceptance_criteria": [
+        "Quedan anotadas las medianas de las cuatro acciones, la tarea más larga, el peso y la letra de cada tamaño de R081.",
+        "Todas las pruebas pasan sobre la base, o queda anotado cuáles no y por qué. R058 falla hoy en este equipo."
+      ],
+      "status": "done",
+      "evidence": [
+        "Base f44fc93: 490 pruebas de navegador en verde y 2 omitidas. R058 en este equipo, tres corridas más una de calentamiento: agregar 285 a 352 ms, abrir 236 a 280, cambiar 271 a 289, cerrar 172 a 187; tarea más larga 137 ms. Peso 188,6 KB. Semana: 0 oculta y 0 cortada en los seis tamaños, con letra de 12 a 13 px (real) y 9 a 13 (cargada)."
+      ],
+      "history": [
+        {
+          "at": "2026-12-27T18:44:01Z",
+          "event": "done",
+          "detail": "Base f44fc93: 490 pruebas de navegador en verde y 2 omitidas. R058 en este equipo, tres corridas más una de calentamiento: agregar 285 a 352 ms, abrir 236 a 280, cambiar 271 a 289, cerrar 172 a 187; tarea más larga 137 ms. Peso 188,6 KB. Semana: 0 oculta y 0 cortada en los seis tamaños, con letra de 12 a 13 px (real) y 9 a 13 (cargada)."
+        }
+      ],
+      "block": 1
+    },
+    {
+      "id": "T002",
+      "title": "La flecha responde (D248)",
+      "description": "La flecha de la ficha deja pasar el clic. Revisar una por una las de carrera, sede, plan, facultad, «Más filtros», menú de horarios y grupos que no cumplen los filtros.",
+      "requirement_ids": [
+        "R036",
+        "R163",
+        "R182"
+      ],
+      "depends_on": [
+        "T001"
+      ],
+      "acceptance_criteria": [
+        "La prueba hace clic con el ratón en el centro de cada flecha: abre y cierra lo mismo que su nombre. La de la ficha falla con el código de hoy.",
+        "Los botones de adentro de la ficha siguen haciendo solo lo suyo."
+      ],
+      "status": "done",
+      "evidence": [
+        "cards.module.css: el svg deja pasar el clic. arrows.spec.mjs: ficha (390 y 1366 px), carrera, plan, sede, más filtros, facultad, grupos plegados y menú de horarios."
+      ],
+      "history": [
+        {
+          "at": "2026-12-27T19:05:31Z",
+          "event": "done",
+          "detail": "cards.module.css: el svg deja pasar el clic. arrows.spec.mjs: ficha (390 y 1366 px), carrera, plan, sede, más filtros, facultad, grupos plegados y menú de horarios."
+        }
+      ],
+      "block": 1
+    },
+    {
+      "id": "T003",
+      "title": "Avisos de 6 segundos (D249)",
+      "description": "Reloj propio en ui/Toast.tsx con entero, desvaneciéndose y detenido. Quitar LONG_MS. Actualizar la tabla de esperas de la guía visual.",
+      "requirement_ids": [
+        "R161"
+      ],
+      "depends_on": [
+        "T001"
+      ],
+      "acceptance_criteria": [
+        "Con el reloj controlado: un aviso de información, uno de problema y uno con «Deshacer» duran 6 s, se desvanecen y se quitan.",
+        "Con el cursor o el foco se detiene 10 s o más. Si ya se desvanecía, vuelve entero y su botón funciona. Al retirarse le quedan 2 s o más.",
+        "Con movimiento reducido dura lo mismo y se quita de una vez. axe sin faltas."
+      ],
+      "status": "done",
+      "evidence": [
+        "Toast.tsx: reloj propio de 6 s, 0,6 s de desvanecido y 2 s mínimos al retirarse. toasts.spec.mjs: 7 casos con el reloj controlado, y guía visual al día."
+      ],
+      "history": [
+        {
+          "at": "2026-12-27T19:05:31Z",
+          "event": "done",
+          "detail": "Toast.tsx: reloj propio de 6 s, 0,6 s de desvanecido y 2 s mínimos al retirarse. toasts.spec.mjs: 7 casos con el reloj controlado, y guía visual al día."
+        }
+      ],
+      "block": 1
+    },
+    {
+      "id": "T004",
+      "title": "Terminar una sesión no deja rastro (D250)",
+      "description": "state/visit.ts y un solo camino para salir, vencer y eliminar la cuenta. Marca en cada paso del historial, aviso a las otras pestañas y contenido del planificador nuevo por visita.",
+      "requirement_ids": [
+        "R186",
+        "R176",
+        "R182"
+      ],
+      "depends_on": [
+        "T001"
+      ],
+      "acceptance_criteria": [
+        "Una prueba por caso: salir, sesión vencida y cuenta eliminada. No quedan texto, filtros, carrera ni materias abiertas en la pantalla, en localStorage, en sessionStorage ni en la dirección.",
+        "Atrás, Adelante y recargar no los traen, también si se salió desde otra vista. Un enlace compartido sí se aplica.",
+        "Dos pestañas: al salir en una, la otra queda sin sesión, sin búsqueda y sin carrera.",
+        "Otra persona ingresa y no ve nada de la anterior; un invitado vuelve a ver «¿Qué estudias?».",
+        "Al vencer, la misma persona vuelve a su horario (R044). El horario de invitado sigue ahí.",
+        "Una respuesta de la búsqueda que llega después de salir se descarta.",
+        "Una pestaña vieja descubre que su sesión venció cuando en otra ya se ingresó de nuevo, con otra persona y con la misma: la sesión nueva sigue, y su búsqueda, su carrera y su horario recordado no cambian."
+      ],
+      "status": "done",
+      "evidence": [
+        "state/visit.ts y un solo camino para salir, vencer y eliminar. visit.spec.mjs (9) y visit.test.mjs (9), con la pestaña vieja: otra persona, la misma, cerrar y eliminar la cuenta desde ella."
+      ],
+      "history": [
+        {
+          "at": "2026-12-27T19:05:31Z",
+          "event": "done",
+          "detail": "state/visit.ts y un solo camino para salir, vencer y eliminar. visit.spec.mjs (9) y visit.test.mjs (9), con la pestaña vieja: otra persona, la misma, cerrar y eliminar la cuenta desde ella."
+        }
+      ],
+      "block": 1
+    },
+    {
+      "id": "T005",
+      "title": "El servidor separa lo que está en otros planes (D251)",
+      "description": "planMembers distingue 250 y 300, y la búsqueda suma outsidePlan sin cambiar section. Documentarlo en el README y en la descripción de la API.",
+      "requirement_ids": [
+        "R033"
+      ],
+      "depends_on": [
+        "T001"
+      ],
+      "acceptance_criteria": [
+        "offer-search.e2e: con una carrera, lo que solo está en planes anteriores trae outsidePlan cierto y va al final; lo que no está en ningún plan, no.",
+        "Con un plan elegido, con varios vigentes y sin plan vigente, outsidePlan es falso en todas.",
+        "offer-search-compat y plan-members pasan sin cambiar lo que esperan de section.",
+        "La consulta sigue en menos de 300 ms con la oferta del tamaño real."
+      ],
+      "status": "done",
+      "evidence": [
+        "planMembers separa 250 y 300; la búsqueda suma outsidePlan. Casos nuevos en offer-search.e2e. plan-members.e2e: cambia solo el orden de lo que está en otros planes, por R033."
+      ],
+      "history": [
+        {
+          "at": "2026-12-27T19:05:31Z",
+          "event": "done",
+          "detail": "planMembers separa 250 y 300; la búsqueda suma outsidePlan. Casos nuevos en offer-search.e2e. plan-members.e2e: cambia solo el orden de lo que está en otros planes, por R033."
+        }
+      ],
+      "block": 1
+    },
+    {
+      "id": "T006",
+      "title": "Semestres solo del plan vigente (D251)",
+      "description": "Sección «De planes anteriores» con su explicación, y aviso con un botón por plan cuando la carrera tiene varios vigentes.",
+      "requirement_ids": [
+        "R177"
+      ],
+      "depends_on": [
+        "T005"
+      ],
+      "acceptance_criteria": [
+        "Con una carrera elegida, ningún título «Semestre N» tiene una materia que solo está en planes anteriores, y se puede encontrar al buscarla.",
+        "Con tres planes vigentes sale por nombre y con el aviso; al elegir uno, sale por semestre. Sin plan vigente sale por nombre y sin aviso.",
+        "Los títulos se mantienen al cargar más páginas."
+      ],
+      "status": "done",
+      "evidence": [
+        "SearchPane: «De planes anteriores» y aviso con un botón por plan. results.spec.mjs y search.test.mjs."
+      ],
+      "history": [
+        {
+          "at": "2026-12-27T19:05:31Z",
+          "event": "done",
+          "detail": "SearchPane: «De planes anteriores» y aviso con un botón por plan. results.spec.mjs y search.test.mjs."
+        }
+      ],
+      "block": 1
+    },
+    {
+      "id": "T007",
+      "title": "La demo con los planes reales de Sistemas (D252)",
+      "description": "scripts/lib/demo-catalog.mjs con los planes 205, 325 y 335 de los CSV y oferta ficticia. demo.mjs arma el horario por código. La base de las demás pruebas no cambia.",
+      "requirement_ids": [
+        "R143"
+      ],
+      "depends_on": [
+        "T005",
+        "T006"
+      ],
+      "acceptance_criteria": [
+        "demo.e2e: cada semestre de la carrera es igual a plan-020-335.csv en código, nombre, créditos y tipo, sin materias de más ni de menos entre las ofrecidas.",
+        "«Lógica» se encuentra fuera de los semestres.",
+        "Ningún código inventado coincide con uno de los CSV, y los docentes y salones dicen que son de demostración.",
+        "La demo no se conecta a ninguna base configurada, como hoy.",
+        "Medida del bloque 1: ninguna de las cuatro acciones de R058 tiene una mediana más de 10 ms peor que la base, medida en la misma sesión; la carga inicial no pasa de 189,6 KB. Si algo no cumple, se corrige antes del bloque siguiente."
+      ],
+      "status": "done",
+      "evidence": [
+        "scripts/lib/demo-catalog.mjs con los planes 205, 325 y 335. demo.e2e compara cada semestre con plan-020-335.csv."
+      ],
+      "history": [
+        {
+          "at": "2026-12-27T19:05:32Z",
+          "event": "done",
+          "detail": "scripts/lib/demo-catalog.mjs con los planes 205, 325 y 335. demo.e2e compara cada semestre con plan-020-335.csv."
+        }
+      ],
+      "block": 1
+    },
+    {
+      "id": "T008",
+      "title": "La ficha: nombre, créditos y grupos (D253)",
+      "description": "Una pieza común para «Buscar» y «Mis materias». Las propias van de primeras en la petición de cantidades que ya existe.",
+      "requirement_ids": [
+        "R036"
+      ],
+      "depends_on": [
+        "T004",
+        "T007"
+      ],
+      "acceptance_criteria": [
+        "Las dos fichas muestran nombre, créditos, total de grupos y cuántos sirven o el elegido, con cuenta y como invitado.",
+        "Al cambiar el horario se hace el mismo número de peticiones que hoy.",
+        "Nada salta al llegar las cantidades. Se lee bien a 360 px y con el nombre más largo de la oferta."
+      ],
+      "status": "done",
+      "evidence": [
+        "Fichas sin código ni SNIES, con grupos y créditos en grande y cuántos caben (SubjectCard.tsx, search.ts). Homónimas de la misma carrera sí muestran el código (homonyms.ts y su prueba unitaria). cards.spec y results.spec en verde."
+      ],
+      "history": [
+        {
+          "at": "2026-12-27T19:40:32Z",
+          "event": "done",
+          "detail": "Fichas sin código ni SNIES, con grupos y créditos en grande y cuántos caben (SubjectCard.tsx, search.ts). Homónimas de la misma carrera sí muestran el código (homonyms.ts y su prueba unitaria). cards.spec y results.spec en verde."
+        }
+      ],
+      "block": 2
+    },
+    {
+      "id": "T009",
+      "title": "Los códigos, solo donde sirven (D254)",
+      "description": "Quitarlos de fichas, prerrequisitos y lista en pantalla. Conservarlos en la ventana de la clase, la hoja impresa y Administrar. format/homonyms.ts para las que se llaman igual.",
+      "requirement_ids": [
+        "R036",
+        "R037",
+        "R028"
+      ],
+      "depends_on": [
+        "T008"
+      ],
+      "acceptance_criteria": [
+        "Buscar por código y por SNIES encuentra la materia, y su ficha no los muestra.",
+        "La hoja impresa y el PDF traen la columna «Códigos»; la misma lista en pantalla, no.",
+        "homonyms: distinta carrera, misma carrera, tres iguales, mayúsculas y tildes, y una que llega en otra página.",
+        "La ventana de la clase los muestra."
+      ],
+      "status": "done",
+      "evidence": [
+        "El detalle de la clase conserva código y SNIES; la nota de «Sacar del calendario» va dentro del botón y el grupo de cuatro no se parte (ClassDetails). details.spec actualizada por R037."
+      ],
+      "history": [
+        {
+          "at": "2026-12-27T19:40:32Z",
+          "event": "done",
+          "detail": "El detalle de la clase conserva código y SNIES; la nota de «Sacar del calendario» va dentro del botón y el grupo de cuatro no se parte (ClassDetails). details.spec actualizada por R037."
+        }
+      ],
+      "block": 2
+    },
+    {
+      "id": "T010",
+      "title": "Cruces en un renglón (D255)",
+      "description": "format/crossings.ts agrupa los cruces por materia o bloque. El grupo los muestra en renglones, sin párrafo rojo ni tarjeta roja.",
+      "requirement_ids": [
+        "R036"
+      ],
+      "depends_on": [
+        "T008"
+      ],
+      "acceptance_criteria": [
+        "crossings: dos días a la misma hora, a horas distintas, dos materias, un bloque personal y dos elementos con el mismo nombre.",
+        "Cada materia sale una sola vez, con su punto, sus días y sus horas, y se entiende sin ver el color.",
+        "Un grupo que no se puede elegir por créditos conserva su explicación.",
+        "El resalte en el calendario y el temblor siguen igual."
+      ],
+      "status": "done",
+      "evidence": [
+        "Cruces en renglones: materia, días y hora, una sola vez por materia, con «Se cruza» como única marca roja (crossings.ts, Crossings.tsx). Pruebas unitarias y cards.spec, groups.spec por R036."
+      ],
+      "history": [
+        {
+          "at": "2026-12-27T19:40:32Z",
+          "event": "done",
+          "detail": "Cruces en renglones: materia, días y hora, una sola vez por materia, con «Se cruza» como única marca roja (crossings.ts, Crossings.tsx). Pruebas unitarias y cards.spec, groups.spec por R036."
+        }
+      ],
+      "block": 2
+    },
+    {
+      "id": "T011",
+      "title": "Cursor de la carrera y botones de la clase (D256)",
+      "description": "Mano en «Escribe tu carrera» con la lista cerrada. La explicación de «Sacar del calendario» dentro del botón.",
+      "requirement_ids": [
+        "R182",
+        "R037"
+      ],
+      "depends_on": [
+        "T004"
+      ],
+      "acceptance_criteria": [
+        "El cursor calculado es pointer cerrado y text abierto; los demás campos de texto y listas siguen con text.",
+        "Los cuatro botones son hermanos, sin texto entre ellos, en ventana y en hoja. Un lector de pantalla anuncia la explicación con su botón."
+      ],
+      "status": "done",
+      "evidence": [
+        "Cursor de mano en «¿Qué estudias?» mientras está cerrado y de texto al abrir; los demás campos igual (search.module.css). cards.spec."
+      ],
+      "history": [
+        {
+          "at": "2026-12-27T19:40:32Z",
+          "event": "done",
+          "detail": "Cursor de mano en «¿Qué estudias?» mientras está cerrado y de texto al abrir; los demás campos igual (search.module.css). cards.spec."
+        }
+      ],
+      "block": 2
+    },
+    {
+      "id": "T012",
+      "title": "Guía de inscripción y SGA (D257)",
+      "description": "Cambiar el menú y los textos. Constante con el nombre completo, y una frase en la guía que dice qué es.",
+      "requirement_ids": [
+        "R027",
+        "R176",
+        "R187"
+      ],
+      "depends_on": [
+        "T001"
+      ],
+      "acceptance_criteria": [
+        "Una prueba recorre todas las vistas, con el aviso y sin él, la hoja impresa y la imagen: la primera mención es «Sistema de Gestión Académica (SGA)».",
+        "El menú dice «Guía de inscripción» en todos los anchos, y /guia sigue abriendo."
+      ],
+      "status": "done",
+      "evidence": [
+        "«Guía de inscripción» en el menú y primera mención completa del SGA en cada vista, con y sin aviso. frame.spec y screens.spec por R187."
+      ],
+      "history": [
+        {
+          "at": "2026-12-27T19:40:32Z",
+          "event": "done",
+          "detail": "«Guía de inscripción» en el menú y primera mención completa del SGA en cada vista, con y sin aviso. frame.spec y screens.spec por R187."
+        }
+      ],
+      "block": 2
+    },
+    {
+      "id": "T013",
+      "title": "Créditos por asignatura solo si faltan (D258)",
+      "description": "El total sin búsqueda decide si la sección existe. Texto que explica que son materias nuevas que no están en los planes.",
+      "requirement_ids": [
+        "R189"
+      ],
+      "depends_on": [
+        "T001"
+      ],
+      "acceptance_criteria": [
+        "Sin faltantes no se ve; con dos se ve con su razón; al registrar la última se avisa, desaparece y el foco va al título.",
+        "Buscar algo que no está no la esconde. Un fallo se explica y se puede reintentar.",
+        "Medida del bloque 2: ninguna de las cuatro acciones de R058 tiene una mediana más de 10 ms peor que la base, medida en la misma sesión; la carga inicial no pasa de 191,1 KB. Si algo no cumple, se corrige antes del bloque siguiente."
+      ],
+      "status": "done",
+      "evidence": [
+        "«Créditos por asignatura» solo si falta alguno, con su explicación (Credits.tsx). admin.spec 17 de 17 por R189. Bloque 2: 523 pruebas de navegador en verde; las cinco que fallaron pasan al repetirlas (servidor de muestras caído y una carrera de la prueba, que también falla en la base). R058 base 195/151/185/107 y 194/150/186/109, rama 198/149/183/110 y 202/150/188/116. Carga inicial 191,1 KB."
+      ],
+      "history": [
+        {
+          "at": "2026-12-27T19:40:32Z",
+          "event": "done",
+          "detail": "«Créditos por asignatura» solo si falta alguno, con su explicación (Credits.tsx). admin.spec 17 de 17 por R189. Bloque 2: 523 pruebas de navegador en verde; las cinco que fallaron pasan al repetirlas (servidor de muestras caído y una carrera de la prueba, que también falla en la base). R058 base 195/151/185/107 y 194/150/186/109, rama 198/149/183/110 y 202/150/188/116. Carga inicial 191,1 KB."
+        }
+      ],
+      "block": 2
+    },
+    {
+      "id": "T014",
+      "title": "Colores del modo oscuro (D261)",
+      "description": "Tabla de colores oscuros y función para los propios en swatch.ts. Suma dot. Actualizar la guía visual.",
+      "requirement_ids": [
+        "R183"
+      ],
+      "depends_on": [
+        "T009",
+        "T010",
+        "T011",
+        "T012",
+        "T013"
+      ],
+      "acceptance_criteria": [
+        "colors.test: texto con 4,5 a 1 y punto con 3 a 1 en toda la paleta y en los colores propios de prueba, en los dos modos.",
+        "En oscuro, dos colores de la paleta se diferencian 8 o más en OKLab por 100 (hoy 3,0), y cada uno se distingue del gris.",
+        "El color guardado y el elegido no cambian."
+      ],
+      "status": "done",
+      "evidence": [
+        "colors.test: texto 4,5 a 1 y punto 3 a 1 en toda la paleta y en los colores propios, en los dos modos; en oscuro, distancia minima 8 en OKLab."
+      ],
+      "history": [
+        {
+          "at": "2026-12-28T12:36:53Z",
+          "event": "done",
+          "detail": "colors.test: texto 4,5 a 1 y punto 3 a 1 en toda la paleta y en los colores propios, en los dos modos; en oscuro, distancia minima 8 en OKLab."
+        }
+      ],
+      "block": 3
+    },
+    {
+      "id": "T015",
+      "title": "Bloque Nodo en el calendario (D260)",
+      "description": "Forma nueva en Calendar.module.css, sin borde lateral, con el punto antes del nombre. Bloque personal con trama y borde punteado. measure.ts con las medidas nuevas.",
+      "requirement_ids": [
+        "R183"
+      ],
+      "depends_on": [
+        "T014"
+      ],
+      "acceptance_criteria": [
+        "El alto calculado coincide con el del navegador, con 1 px de diferencia, en nombres y salones largos y en cada tamaño de letra.",
+        "Vista previa, cruce, arrastre, foco y clases seguidas se ven bien en claro y en oscuro.",
+        "R081 sigue cumpliéndose en sus tamaños.",
+        "En escala de grises se distingue un bloque personal."
+      ],
+      "status": "done",
+      "evidence": [
+        "samples.spec compara el alto calculado con el del navegador en cada letra; calendar.spec cubre R081; week: 0 textos cortados y 0 px ocultos en seis tamaños."
+      ],
+      "history": [
+        {
+          "at": "2026-12-28T12:36:53Z",
+          "event": "done",
+          "detail": "samples.spec compara el alto calculado con el del navegador en cada letra; calendar.spec cubre R081; week: 0 textos cortados y 0 px ocultos en seis tamaños."
+        }
+      ],
+      "block": 3
+    },
+    {
+      "id": "T016",
+      "title": "El mismo bloque en las demás vistas (D260)",
+      "description": "Semana compacta, comparación, horario de solo lectura, muestra del inicio, hoja impresa e imagen.",
+      "requirement_ids": [
+        "R183"
+      ],
+      "depends_on": [
+        "T015"
+      ],
+      "acceptance_criteria": [
+        "Capturas comparadas del mismo horario en las seis: misma forma, colores y datos.",
+        "PNG, JPG y PDF en claro y en oscuro, con el texto completo."
+      ],
+      "status": "done",
+      "evidence": [
+        "samples, compare, export y narrow en verde; PNG, JPG e impresion revisados en claro y en oscuro."
+      ],
+      "history": [
+        {
+          "at": "2026-12-28T12:36:53Z",
+          "event": "done",
+          "detail": "samples, compare, export y narrow en verde; PNG, JPG e impresion revisados en claro y en oscuro."
+        }
+      ],
+      "block": 3
+    },
+    {
+      "id": "T017",
+      "title": "El horario como panel (D259)",
+      "description": "Panel con márgenes, columna sin fondo ni borde, y barra del buscador que solo tiene fondo cuando hay fichas debajo.",
+      "requirement_ids": [
+        "R184"
+      ],
+      "depends_on": [
+        "T015"
+      ],
+      "acceptance_criteria": [
+        "Hay espacio a los cuatro lados a 1024, 1366 y 1920 px, y las esquinas se ven completas.",
+        "A 1366 por 650 y a 1280 por 800, la semana de prueba se ve completa, con letra de 12 px o más y todos los datos. El alto del calendario no baja más de 4 px.",
+        "Todas las funciones de la columna siguen ahí. Sin desplazamiento horizontal a 360 px."
+      ],
+      "status": "done",
+      "evidence": [
+        "Semana real con letra 12/13/12,5/13/13/13 a 1024x768, 1280x800, 1366x650, 1366x768, 1440x900 y 1920x1080; ninguna menor que en T001. panel.spec en verde."
+      ],
+      "history": [
+        {
+          "at": "2026-12-28T12:36:53Z",
+          "event": "done",
+          "detail": "Semana real con letra 12/13/12,5/13/13/13 a 1024x768, 1280x800, 1366x650, 1366x768, 1440x900 y 1920x1080; ninguna menor que en T001. panel.spec en verde."
+        }
+      ],
+      "block": 3
+    },
+    {
+      "id": "T018",
+      "title": "Pestañas fundidas y opciones aparte (D262)",
+      "description": "Pestaña abierta unida al panel. Botón de opciones ubicado sobre ella y fuera de Tabs.List. «Nuevo horario» con su nombre. «Buscar» y «Mis materias» como control de dos partes.",
+      "requirement_ids": [
+        "R039"
+      ],
+      "depends_on": [
+        "T017"
+      ],
+      "acceptance_criteria": [
+        "axe sin faltas, con aria-required-children, en Chromium, Firefox y WebKit.",
+        "El árbol de accesibilidad tiene tantas pestañas como horarios, y el botón de opciones no es una de ellas.",
+        "Con el teclado: pestaña abierta, opciones y «Nuevo horario», en ese orden. Al enfocar las opciones con la tira desplazada, la pestaña abierta vuelve a verse.",
+        "Con cinco nombres de 60 letras, a 1024, 1280 y 1440 px, el botón queda dentro de la pestaña abierta y no tapa el nombre.",
+        "Renombrar, duplicar y eliminar funcionan, y el foco vuelve a su lugar."
+      ],
+      "status": "done",
+      "evidence": [
+        "panel.spec y keyboard.spec: opciones fuera de la lista de pestañas, orden del teclado y nombres de 60 letras; axe sin faltas en los tres motores."
+      ],
+      "history": [
+        {
+          "at": "2026-12-28T12:36:53Z",
+          "event": "done",
+          "detail": "panel.spec y keyboard.spec: opciones fuera de la lista de pestañas, orden del teclado y nombres de 60 letras; axe sin faltas en los tres motores."
+        }
+      ],
+      "block": 3
+    },
+    {
+      "id": "T019",
+      "title": "Deshacer y rehacer compactos (D263)",
+      "description": "Botones de 40 px con su nombre como etiqueta que se extiende por encima.",
+      "requirement_ids": [
+        "R038"
+      ],
+      "depends_on": [
+        "T018"
+      ],
+      "acceptance_criteria": [
+        "Al pasar el cursor o enfocar se lee el nombre, y los demás botones conservan su posición exacta.",
+        "Se puede pulsar lo que queda debajo del nombre.",
+        "El nombre accesible y los atajos no cambian. Con movimiento reducido aparece de una vez."
+      ],
+      "status": "done",
+      "evidence": [
+        "history.spec y panel.spec: el nombre aparece encima sin mover los demas botones."
+      ],
+      "history": [
+        {
+          "at": "2026-12-28T12:36:53Z",
+          "event": "done",
+          "detail": "history.spec y panel.spec: el nombre aparece encima sin mover los demas botones."
+        }
+      ],
+      "block": 3
+    },
+    {
+      "id": "T020",
+      "title": "Bloques personales en «Mis materias» (D264)",
+      "description": "Franja con título, cantidad y «+» al inicio de «Mis materias». Quitar el botón de la barra.",
+      "requirement_ids": [
+        "R162"
+      ],
+      "depends_on": [
+        "T008",
+        "T018"
+      ],
+      "acceptance_criteria": [
+        "Con cero, una y varias actividades muestra la cantidad correcta, en todos los anchos y como invitado.",
+        "El «+» abre el formulario de hoy, y al cerrarlo el foco vuelve a él.",
+        "No hay otro botón para lo mismo."
+      ],
+      "status": "done",
+      "evidence": [
+        "blocks.spec y panel.spec: cantidad, formulario y regreso del foco."
+      ],
+      "history": [
+        {
+          "at": "2026-12-28T12:36:53Z",
+          "event": "done",
+          "detail": "blocks.spec y panel.spec: cantidad, formulario y regreso del foco."
+        }
+      ],
+      "block": 3
+    },
+    {
+      "id": "T021",
+      "title": "El planificador en el celular (D262, D263)",
+      "description": "Menú del horario con «Nuevo horario», cuántos hay de cinco y las opciones. Deshacer y rehacer con su nombre a la vista.",
+      "requirement_ids": [
+        "R038",
+        "R039",
+        "R162",
+        "R184"
+      ],
+      "depends_on": [
+        "T017",
+        "T018",
+        "T019",
+        "T020"
+      ],
+      "acceptance_criteria": [
+        "A 360, 390 y 768 px, en claro y en oscuro: todo se alcanza con el dedo, mide 44 px o más y no hay desplazamiento horizontal.",
+        "La semana compacta y la barra de las tres partes siguen igual."
+      ],
+      "status": "done",
+      "evidence": [
+        "narrow.spec y screens.spec a 360, 390 y 768 px, y capturas en claro y en oscuro."
+      ],
+      "history": [
+        {
+          "at": "2026-12-28T12:36:53Z",
+          "event": "done",
+          "detail": "narrow.spec y screens.spec a 360, 390 y 768 px, y capturas en claro y en oscuro."
+        }
+      ],
+      "block": 3
+    },
+    {
+      "id": "T022",
+      "title": "Casilla circular (D265)",
+      "description": "Casilla propia para «Que quepan en mi horario». Comprobar que los nueve filtros y su botón siguen junto a la búsqueda.",
+      "requirement_ids": [
+        "R163"
+      ],
+      "depends_on": [
+        "T017"
+      ],
+      "acceptance_criteria": [
+        "Se marca con el ratón, con la barra espaciadora y desde su texto. El árbol de accesibilidad la muestra como casilla, marcada o no.",
+        "Borde y marca con 3 a 1 o más, en los dos modos. Con colores forzados se ve la del sistema.",
+        "Los nueve filtros de la feature 12, sus etiquetas y su botón funcionan como antes: filters.spec pasa sin cambiar lo que comprueba."
+      ],
+      "status": "done",
+      "evidence": [
+        "filters.spec y panel.spec: raton, espacio, texto, contraste y colores forzados. Los nueve filtros siguen."
+      ],
+      "history": [
+        {
+          "at": "2026-12-28T12:36:54Z",
+          "event": "done",
+          "detail": "filters.spec y panel.spec: raton, espacio, texto, contraste y colores forzados. Los nueve filtros siguen."
+        }
+      ],
+      "block": 3
+    },
+    {
+      "id": "T023",
+      "title": "Barras de desplazamiento (D266)",
+      "description": "Colores de Nexo con el estándar, y atenuadas al dejar de usarlas.",
+      "requirement_ids": [
+        "R185"
+      ],
+      "depends_on": [
+        "T017"
+      ],
+      "acceptance_criteria": [
+        "Al desplazar, la zona se marca, y 900 ms después se atenúa, en vertical y en horizontal. El cursor la vuelve a marcar.",
+        "Rueda, teclado y arrastre siguen funcionando. En WebKit y en Firefox no se rompe nada donde no se admite.",
+        "Desplazar no redibuja ningún componente.",
+        "Medida del bloque 3: ninguna de las cuatro acciones de R058 tiene una mediana más de 10 ms peor que la base, medida en la misma sesión; la carga inicial no pasa de 194,1 KB. Si algo no cumple, se corrige antes del bloque siguiente."
+      ],
+      "status": "done",
+      "evidence": [
+        "panel.spec: marca y atenuacion de las barras. R058 contra la base, 3 parejas alternadas: agregar 205/202, abrir 164/156, cambiar 192/189, cerrar 111/110 ms. Carga inicial 193.577 bytes de 194.100. Navegador: 572 en verde, 2 omitidas, y solo falla R058 en este equipo."
+      ],
+      "history": [
+        {
+          "at": "2026-12-28T12:36:54Z",
+          "event": "done",
+          "detail": "panel.spec: marca y atenuacion de las barras. R058 contra la base, 3 parejas alternadas: agregar 205/202, abrir 164/156, cambiar 192/189, cerrar 111/110 ms. Carga inicial 193.577 bytes de 194.100. Navegador: 572 en verde, 2 omitidas, y solo falla R058 en este equipo."
+        }
+      ],
+      "block": 3
+    },
+    {
+      "id": "T024",
+      "title": "Respuesta al pasar el cursor (D267)",
+      "description": "data-lit desde un solo oyente en el planificador. El bloque se alza y la ficha cambia de tinte. Actualizar la guía visual.",
+      "requirement_ids": [
+        "R058"
+      ],
+      "depends_on": [
+        "T016",
+        "T021",
+        "T022",
+        "T023"
+      ],
+      "acceptance_criteria": [
+        "Con el cursor o el foco en la ficha responden sus clases, y al revés. Al retirarlo vuelven.",
+        "Ninguna caja cambia de medida ni de lugar, y ningún componente se redibuja.",
+        "Con el dedo la ficha se abre al primer toque y nada queda resaltado.",
+        "Una prueba lee los estilos: las transiciones nuevas solo usan transform, opacity y clip-path. Con movimiento reducido no hay ninguna."
+      ],
+      "status": "done",
+      "evidence": [
+        "sky.spec: la ficha y sus clases responden juntas con el cursor y con el teclado, sin cambiar medidas ni dibujar componentes; con el dedo no queda nada resaltado; movimiento reducido. motion.test: transiciones solo de transform, opacity, clip-path y colores."
+      ],
+      "history": [
+        {
+          "at": "2026-12-28T14:40:33Z",
+          "event": "done",
+          "detail": "sky.spec: la ficha y sus clases responden juntas con el cursor y con el teclado, sin cambiar medidas ni dibujar componentes; con el dedo no queda nada resaltado; movimiento reducido. motion.test: transiciones solo de transform, opacity, clip-path y colores."
+        }
+      ],
+      "block": 4
+    },
+    {
+      "id": "T025",
+      "title": "La Aurora (D268)",
+      "description": "Capa fija en el inicio y el planificador, con sus tonos en tokens.css. Cambiar las dos reglas de la guía visual, con los límites.",
+      "requirement_ids": [
+        "R188"
+      ],
+      "depends_on": [
+        "T017",
+        "T024"
+      ],
+      "acceptance_criteria": [
+        "colors.test: texto, texto gris, enlaces y errores con 4,5 a 1 sobre cada tono puro, en los dos modos.",
+        "axe sin faltas de contraste a 360, 768, 1366 y 1920 px.",
+        "No está en las demás vistas, al imprimir, en la imagen ni con colores forzados. No tiene animaciones.",
+        "guide.test pasa con la guía nueva.",
+        "Medida del bloque 4: ninguna de las cuatro acciones de R058 tiene una mediana más de 10 ms peor que la base, medida en la misma sesión; la carga inicial no pasa de 195,3 KB. Si algo no cumple, se corrige antes del bloque siguiente."
+      ],
+      "status": "done",
+      "evidence": [
+        "colors.test: 4,5 a 1 sobre cada tono puro. sky.spec: axe a 360, 768, 1366 y 1920 px en los dos modos; ausente en otras vistas, al imprimir y con colores forzados. Carga inicial bajo 195.300 bytes. R058 contra la base, 6 parejas: mediana de las diferencias +3, +7, +8 y +1 ms; medida ruidosa por otros programas abiertos, se repite en T027."
+      ],
+      "history": [
+        {
+          "at": "2026-12-28T14:40:33Z",
+          "event": "done",
+          "detail": "colors.test: 4,5 a 1 sobre cada tono puro. sky.spec: axe a 360, 768, 1366 y 1920 px en los dos modos; ausente en otras vistas, al imprimir y con colores forzados. Carga inicial bajo 195.300 bytes. R058 contra la base, 6 parejas: mediana de las diferencias +3, +7, +8 y +1 ms; medida ruidosa por otros programas abiertos, se repite en T027."
+        }
+      ],
+      "block": 4
+    },
+    {
+      "id": "T026",
+      "title": "Documentar y repasar la guía (D271)",
+      "description": "Revisar el cambio completo: comentarios, README, demo.md y guía visual. Borrar lo que se reemplazó.",
+      "requirement_ids": [
+        "R143",
+        "R183",
+        "R187",
+        "R188"
+      ],
+      "depends_on": [
+        "T025"
+      ],
+      "acceptance_criteria": [
+        "guide.test pasa. Existe cada comando, ruta y carpeta que nombra el README.",
+        "No quedan LONG_MS, .reason, el borde lateral ni las mezclas anteriores.",
+        "No hay archivos de impeccable, datos personales ni secretos en el cambio."
+      ],
+      "status": "done",
+      "evidence": [
+        "Comentarios, README, demo.md y guia visual revisados contra el cambio completo; seguimiento.md al dia. No quedan restos de lo reemplazado: LONG_MS y las reglas :has() ya no estan; .reason sigue porque la usa otro aviso (grupo que no se puede elegir por algo distinto de un cruce).",
+        "Diferencia con el tecnico: el panel del calendario queda sin sombra y la luz inferior de la Aurora ocupa 50vh, porque en WebKit frenaban los fundidos. La guia lo dice."
+      ],
+      "history": [
+        {
+          "at": "2026-12-28T16:59:48Z",
+          "event": "done",
+          "detail": "Comentarios, README, demo.md y guia visual revisados contra el cambio completo; seguimiento.md al dia. No quedan restos de lo reemplazado: LONG_MS y las reglas :has() ya no estan; .reason sigue porque la usa otro aviso (grupo que no se puede elegir por algo distinto de un cruce). Diferencia con el tecnico: el panel del calendario queda sin sombra y la luz inferior de la Aurora ocupa 50vh, porque en WebKit frenaban los fundidos. La guia lo dice."
+        }
+      ],
+      "block": 5
+    },
+    {
+      "id": "T027",
+      "title": "Medidas y accesibilidad finales (D269, D270)",
+      "description": "Repetir todas las medidas sobre el código final y compararlas con T001.",
+      "requirement_ids": [
+        "R058",
+        "R184",
+        "R188"
+      ],
+      "depends_on": [
+        "T026"
+      ],
+      "acceptance_criteria": [
+        "R058 contra la base, con los números de las dos. El límite de 200 ms lo decide el CI, sin cambiar la prueba.",
+        "La carga inicial no pasa de 200 KB, y queda anotado cuánto creció cada bloque.",
+        "R081 en todos sus tamaños. axe sin faltas en cada vista, ventana y hoja que cambió, en claro y en oscuro."
+      ],
+      "status": "done",
+      "evidence": [
+        "R058 alternado con develop. Equipo en calma (3 pares): develop 170/127/161/92 ms, rama 172/123/163/94: +2, -4, +2, +2, dentro de los 10 ms de D269. Con el equipo cargado (4 pares): develop 262/200/251/152, rama 272/224/268/156: +10, +24, +17, +4; por eso se repitio en calma y se midio el trabajo del hilo principal al abrir, igual en las dos (unos 107 y 106 ms).",
+        "La prueba R058 no pasa en este equipo dentro de la suite, igual que en develop. No se cambio el limite: lo decide el CI.",
+        "Carga inicial 194.289 bytes (T001: 188,6 KB; limite 200). Semana completa sin recortes ni contenido oculto en los seis tamanos; letra 12/13/12,5/13/13/13 (T001: 12/12,5/12/13/13/13)."
+      ],
+      "history": [
+        {
+          "at": "2026-12-28T16:59:48Z",
+          "event": "done",
+          "detail": "R058 alternado con develop. Equipo en calma (3 pares): develop 170/127/161/92 ms, rama 172/123/163/94: +2, -4, +2, +2, dentro de los 10 ms de D269. Con el equipo cargado (4 pares): develop 262/200/251/152, rama 272/224/268/156: +10, +24, +17, +4; por eso se repitio en calma y se midio el trabajo del hilo principal al abrir, igual en las dos (unos 107 y 106 ms). La prueba R058 no pasa en este equipo dentro de la suite, igual que en develop. No se cambio el limite: lo decide el CI. Carga inicial 194.289 bytes (T001: 188,6 KB; limite 200). Semana completa sin recortes ni contenido oculto en los seis tamanos; letra 12/13/12,5/13/13/13 (T001: 12/12,5/12/13/13/13)."
+        }
+      ],
+      "block": 5
+    },
+    {
+      "id": "T028",
+      "title": "Verificación final (D271)",
+      "description": "Correr todo sobre el código final, recorrer la aplicación con la demo y repasar los 17 hallazgos uno por uno.",
+      "requirement_ids": [
+        "R027",
+        "R028",
+        "R033",
+        "R036",
+        "R037",
+        "R038",
+        "R039",
+        "R058",
+        "R143",
+        "R161",
+        "R162",
+        "R163",
+        "R176",
+        "R177",
+        "R182",
+        "R183",
+        "R184",
+        "R185",
+        "R186",
+        "R187",
+        "R188",
+        "R189"
+      ],
+      "depends_on": [
+        "T027"
+      ],
+      "acceptance_criteria": [
+        "test:unit, test:e2e, test:db en PostgreSQL local, web:test, web:test:browser en los tres motores y openspec validate pasan, o se informa lo que falla y por qué.",
+        "Cada escenario del funcional tiene una prueba o una comprobación anotada.",
+        "Capturas de cada hallazgo, antes y después.",
+        "Sin commits, sin Neon y sin tocar develop ni main."
+      ],
+      "status": "done",
+      "evidence": [
+        "test:unit 152/152; test:e2e 252/252 (servidor sin cambios desde entonces); test:db 17/17 en PostgreSQL 18 local propio; web:test 164/164; sdd-policy 15/15; openspec validate --all 10/10.",
+        "Navegador sobre el codigo final: chromium 499 pasan y 1 no aplica; firefox y webkit 39 y 1 no aplica; administracion y muestra 36; movimiento 12 de 13 (falla R058).",
+        "Los 17 hallazgos comparados en vivo entre develop y la rama, en computador y celular, claro y oscuro. Al cerrar aparecio un caso de R186 y se arreglo con su prueba: una respuesta tardia volvia a guardar el horario de la cuenta despues de cerrar sesion."
+      ],
+      "history": [
+        {
+          "at": "2026-12-28T16:59:48Z",
+          "event": "done",
+          "detail": "test:unit 152/152; test:e2e 252/252 (servidor sin cambios desde entonces); test:db 17/17 en PostgreSQL 18 local propio; web:test 164/164; sdd-policy 15/15; openspec validate --all 10/10. Navegador sobre el codigo final: chromium 499 pasan y 1 no aplica; firefox y webkit 39 y 1 no aplica; administracion y muestra 36; movimiento 12 de 13 (falla R058). Los 17 hallazgos comparados en vivo entre develop y la rama, en computador y celular, claro y oscuro. Al cerrar aparecio un caso de R186 y se arreglo con su prueba: una respuesta tardia volvia a guardar el horario de la cuenta despues de cerrar sesion."
+        }
+      ],
+      "block": 5
+    }
+  ]
+}

@@ -4,7 +4,7 @@ import { shareHeight, type Rows } from '../../format/fit.ts';
 import type { CalendarItem } from '../../format/items.ts';
 import type { Week } from '../../format/week.ts';
 import styles from './Calendar.module.css';
-import { FIRST_FLOW, heightFor, innerWidth, looksFor, RESERVED, TITLE_MORE, wordFits, type Look } from './measure.ts';
+import { FIRST_FLOW, dotWidth, heightFor, innerWidth, looksFor, RESERVED, TITLE_MORE, wordFits, type Look } from './measure.ts';
 import type { Ghost } from './preview.ts';
 
 interface WeekFitProps {
@@ -18,8 +18,8 @@ interface WeekFitProps {
   ghosts: Ghost[];
 }
 
-/** Lo que ocupan a lo alto los bordes de una clase, de un bloque personal y de una vista previa, como en la hoja de estilo. */
-const BORDERS = { class: 0, block: 2, ghost: 4 };
+/** Lo que ocupan los dos bordes de una vista previa, como en la hoja de estilo. Una clase no tiene, y el de un bloque va en su cara. */
+const GHOST_BORDERS = 4;
 /** Los de la cuadrícula, y medio píxel para que un redondeo no la desplace. */
 const GRID_BORDERS = 2.5;
 
@@ -98,12 +98,12 @@ function fitWeek(grid: HTMLElement, smallest: number, { week, free, items, reser
     const { head, busy, free: idle } = step === 0 ? NORMAL : SMALL;
     const least = Array.from({ length: week.toHour - week.fromHour }, (_, row) => (free.includes(week.fromHour + row) ? idle : busy));
     const room = frame.clientHeight - GRID_BORDERS - head;
-    const classes = items.map((item) => ({ ...rowsOf(item), need: heightFor(item, column, looks[step], item.block ? BORDERS.block : BORDERS.class) }));
-    const previews = texts.map((ghost) => ({ ...rowsOf(ghost), need: heightFor(ghost, column, looks[Math.max(step, RESERVED)], BORDERS.ghost) }));
+    const classes = items.map((item) => ({ ...rowsOf(item), need: heightFor(item, column, looks[step], 0, Boolean(item.block)) }));
+    const previews = texts.map((ghost) => ({ ...rowsOf(ghost), need: heightFor(ghost, column, looks[Math.max(step, RESERVED)], GHOST_BORDERS, Boolean(ghost.personal)) }));
     const rows = shareHeight(least, [...classes, ...previews], room);
     if (!rows.fits) return { head, ...rows };
     // Lo que le conviene a cada vista previa se mide solo si esta letra sirve: medir palabras nuevas es lo que más tarda.
-    const wished = previews.map((span, index) => ({ ...span, wish: heightFor(texts[index], column, looks[step], BORDERS.ghost) }));
+    const wished = previews.map((span, index) => ({ ...span, wish: heightFor(texts[index], column, looks[step], GHOST_BORDERS, Boolean(texts[index].personal)) }));
     return { head, ...shareHeight(least, [...classes, ...wished], room) };
   };
   for (let step = 0; ; step++) {
@@ -175,7 +175,7 @@ function placeLabel(grid: HTMLElement, label: HTMLElement): void {
 }
 
 /** Lo que `wear` le pasa a la hoja de estilo. El prefijo evita pisar los colores: `--line` y `--text` ya son de tokens.css. */
-const LOOK_VALUES = ['--fit-size', '--fit-title', '--fit-line', '--fit-stretch', '--fit-margin', '--fit-padding', '--fit-text', '--fit-dot', '--fit-hour-top', '--fit-hour-line'];
+const LOOK_VALUES = ['--fit-size', '--fit-title', '--fit-line', '--fit-title-line', '--fit-stretch', '--fit-margin', '--fit-padding', '--fit-text', '--fit-dot', '--fit-hour-top', '--fit-hour-line'];
 
 /** Pasa una letra a la hoja de estilo, que la usa en lo que haya dentro de `element`. Con null se la quita. */
 function wear(element: HTMLElement, look: Look | null, step?: number): void {
@@ -183,7 +183,7 @@ function wear(element: HTMLElement, look: Look | null, step?: number): void {
   const values: Record<string, string> = look ? {
     '--fit-size': px([look.size]), '--fit-title': px([look.size + TITLE_MORE]), '--fit-line': px([look.line]), '--fit-stretch': `${look.stretch}%`,
     '--fit-margin': px(look.margin), '--fit-padding': px(look.padding),
-    '--fit-text': look.flow ? 'block' : 'flex', '--fit-dot': look.flow ? '"· "' : 'none',
+    '--fit-text': look.flow ? 'block' : 'flex', '--fit-title-line': look.flow ? '0' : `${look.line}px`, '--fit-dot': look.flow ? '"· "' : 'none',
     // En una hora libre muy baja, la hora va pegada a su línea y ocupa todo el alto.
     '--fit-hour-top': step === 0 ? '4px' : '0', '--fit-hour-line': step === 0 ? '16px' : `${SMALL.free}px`,
   } : {};
@@ -197,9 +197,12 @@ function wear(element: HTMLElement, look: Look | null, step?: number): void {
 
 /** Marca las palabras que no caben solas en su columna, para que usen la letra más angosta. */
 function markWords(element: HTMLElement, look: Look | null, column: number): void {
-  const width = look && innerWidth(column, look);
   for (const word of element.querySelectorAll<HTMLElement>(`.${styles.word}`)) {
     const bold = word.closest('strong, b') !== null;
+    const item = word.closest(`.${styles.item}`)!.classList;
+    // La primera del nombre comparte su renglón con el punto.
+    const width = look && innerWidth(column, look, item.contains(styles.ghost) ? GHOST_BORDERS : 0)
+      - (word.matches('strong > :first-child') ? dotWidth(look, item.contains(styles.block)) : 0);
     const narrow = look !== null && !wordFits(word.textContent!, bold, look.size + (bold ? TITLE_MORE : 0), look.stretch, width!);
     if (narrow) word.dataset.narrow = '';
     else delete word.dataset.narrow;

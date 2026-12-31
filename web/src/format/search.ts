@@ -1,6 +1,6 @@
 import type { Band, Search, SearchType } from '../api/client.ts';
 import type { Campus, GroupCount, Section, StudyPlan } from '../api/types.ts';
-import { fold, plural } from './text.ts';
+import { fold } from './text.ts';
 
 /** Franjas con las horas que cubren. */
 export const BANDS: { value: Band; text: string; hours: string }[] = [
@@ -22,23 +22,42 @@ export const moreCount = ({ days, bands, types, teacher, group, faculties }: Sea
 export const filterCount = (search: Search): number =>
   search.campusIds.length + search.studyPlanIds.length + (search.fits ? 1 : 0) + moreCount(search);
 
-/** «Semestre 3». Lo que no tiene semestre va al final de la lista, con su propio título. */
-export function sectionTitle(section: Section): string {
+export const PREVIOUS_PLANS = 'De planes anteriores';
+
+/**
+ * Título de la parte de la lista donde va una materia: «Semestre 3». Lo que no tiene semestre va al final, y de último lo que ya no está
+ * en el plan vigente (R177). null si la lista no se separa por semestres.
+ */
+export function sectionTitle({ section, outsidePlan }: { section: Section | null; outsidePlan?: boolean }): string | null {
+  if (section === null) return null;
+  if (outsidePlan) return PREVIOUS_PLANS;
   if (section === 'ELECTIVES') return 'Electivas';
   return section === 'UNPLACED' ? 'Sin semestre registrado' : `Semestre ${section}`;
 }
 
 /**
- * «3 de 12 grupos te sirven». Si no sirve ninguno, dice por qué. `empty` es que el horario no tiene nada: entonces sirven todos y
- * basta con decir cuántos son.
+ * Planes vigentes entre los que hay que elegir para ver los semestres (R177). Vacía si no se filtra por una sola carrera, o si esa
+ * carrera no tiene varios.
  */
-export function countText({ total, selectable, blockedBy }: GroupCount, empty: boolean): string {
-  const groups = plural(total, 'grupo');
-  if (empty) return groups;
-  if (selectable > 0) return `${selectable} de ${groups} te ${selectable === 1 ? 'sirve' : 'sirven'}`;
-  if (blockedBy === 'CREDIT_LIMIT_EXCEEDED') return `Ninguno de ${groups} te sirve: pasarías de 21 créditos`;
-  if (blockedBy === 'SCHEDULE_CONFLICT') return `Ninguno de ${groups} te sirve: se cruza${total === 1 ? '' : 'n'} con tu horario`;
-  return `Ninguno de ${groups} te sirve`;
+export function plansToChoose(plans: StudyPlan[], studyPlanIds: number[]): StudyPlan[] {
+  const career = studyPlanIds.length === 1 && plans.find(({ id }) => id === studyPlanIds[0]);
+  if (!career || career.number !== null) return [];
+  const current = plans.filter(({ code, number, current }) => code === career.code && number !== null && current);
+  return current.length > 1 ? current.sort((a, b) => a.number! - b.number!) : [];
+}
+
+/**
+ * «3 te sirven». Va debajo del total, y por eso no lo repite. Si no sirve ninguno, dice por qué. null si el horario no tiene nada
+ * (`empty`): entonces sirven todos y basta con el total.
+ */
+export function fitText({ total, selectable, blockedBy }: GroupCount, empty = false): string | null {
+  if (empty) return null;
+  if (total > 1 && selectable === total) return 'Todos te sirven';
+  if (selectable > 0) return `${selectable} te ${selectable === 1 ? 'sirve' : 'sirven'}`;
+  const none = total === 1 ? 'No te sirve' : 'Ninguno te sirve';
+  if (blockedBy === 'CREDIT_LIMIT_EXCEEDED') return `${none}: pasarías de 21 créditos`;
+  if (blockedBy === 'SCHEDULE_CONFLICT') return `${none}: se cruza${total === 1 ? '' : 'n'} con tu horario`;
+  return none;
 }
 
 /** Listas con las que se entiende una dirección. */

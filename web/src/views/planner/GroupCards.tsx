@@ -12,6 +12,7 @@ import { useAccount } from '../account/AccountDialogs.tsx';
 import { GroupClasses } from '../schedule/GroupClasses.tsx';
 import { Prerequisites } from '../schedule/Prerequisites.tsx';
 import styles from './cards.module.css';
+import { Crossings } from './Crossings.tsx';
 import { FEW_GROUPS, QuickFilter } from './QuickFilter.tsx';
 import { usePlanning } from './planning.ts';
 import { shown, strikeCrossings } from './shown.ts';
@@ -20,7 +21,8 @@ import type { Options } from './useGroupOptions.ts';
 const STATUS = {
   CHOSEN: <Chip small tone="chosen"><Check size={14} aria-hidden="true" />Elegido</Chip>,
   AVAILABLE: <Chip small tone="highlight"><Check size={14} aria-hidden="true" />Compatible</Chip>,
-  BLOCKED: <Chip small tone="danger"><X size={14} aria-hidden="true" />No se puede</Chip>,
+  CROSSED: <Chip small tone="danger"><X size={14} aria-hidden="true" />Se cruza</Chip>,
+  BLOCKED: <Chip small><X size={14} aria-hidden="true" />No se puede</Chip>,
 };
 
 interface GroupCardsProps {
@@ -179,25 +181,29 @@ const GroupCard = memo(function GroupCard({ subject, group, option, chosen, take
   const { report } = useAccount();
   // Mientras no se sabe si un grupo se puede elegir, se ofrece: el servidor lo revisa de todas formas.
   const reason = !chosen && option?.status === 'BLOCKED' ? option.reason : null;
-  const status = chosen ? 'CHOSEN' : reason !== null ? 'BLOCKED' : option && 'AVAILABLE';
-  const viewing = tryOut && !chosen ? (): void => tryOut({ subject, group, reason }) : undefined;
+  const conflicts = (reason !== null && option?.conflicts) || [];
+  const status = chosen ? 'CHOSEN' : conflicts.length ? 'CROSSED' : reason !== null ? 'BLOCKED' : option && 'AVAILABLE';
+  const viewing = tryOut && !chosen ? (): void => tryOut({ subject, group, reason, conflicts }) : undefined;
+  const crossingsId = useId();
   const press = useLongPress(viewing);
   const crossed = (slot: SlotTime): boolean => reason !== null && stretches(slot, taken).some((part) => part.crossed);
   return (
     <div className={classes(styles.option, chosen && styles.chosen, reason !== null && styles.blocked)} {...previewOn(subject, group, reason !== null)} {...press}>
-      <button type="button" className={styles.choose} aria-pressed={chosen} aria-disabled={reason !== null || undefined} onClick={({ currentTarget }) => {
-        if (reason !== null && option?.conflicts.length) {
+      <button type="button" className={styles.choose} aria-pressed={chosen} aria-disabled={reason !== null || undefined}
+        aria-describedby={conflicts.length ? crossingsId : undefined} onClick={({ currentTarget }) => {
+        if (conflicts.length) {
           shake(currentTarget.parentElement!);
-          strikeCrossings(option.conflicts);
+          strikeCrossings(conflicts);
         }
         choose(subject, group, reason);
       }}>
         <span className={styles.optionHead}><b>Grupo {group.code}</b>{status && STATUS[status]}</span>
-        {reason && <span className={styles.reason}>{reason}</span>}
+        {reason && !conflicts.length && <span className={styles.reason}>{reason}</span>}
         <GroupClasses group={group} query={query} crossed={crossed} marked={marked} />
         {group.openReport && <span className={styles.report}><TriangleAlert size={16} aria-hidden="true" />Hay un reporte en revisión</span>}
-        {action && status !== 'CHOSEN' && status !== 'BLOCKED' && <span className={styles.action}><Plus size={16} aria-hidden="true" />{action}</span>}
+        {action && !chosen && reason === null && <span className={styles.action}><Plus size={16} aria-hidden="true" />{action}</span>}
       </button>
+      {conflicts.length > 0 && <Crossings id={crossingsId} conflicts={conflicts} groupId={group.id} />}
       <p className={styles.wrong}>
         {viewing && <TextButton aria-label={`Ver en mi horario el grupo ${group.code}`} onClick={viewing}>Ver en mi horario</TextButton>}
         <TextButton aria-label={`¿Algo está mal? Reportar el grupo ${group.code}`} onClick={() => report({ subject, group })}>¿Algo está mal?</TextButton>
