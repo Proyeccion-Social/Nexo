@@ -120,10 +120,11 @@ test('los errores salen dentro del diálogo, con el mensaje de la API', async ({
   await acceptTerms(page);
   await fill(page, { ...newPerson(), nickname: account.nickname });
   await sendRegistration(page);
-  await expect(dialog(page).getByRole('alert')).toHaveText('Ese apodo ya está en uso');
+  await expect(dialog(page).getByLabel('Apodo')).toHaveAccessibleDescription(/Ese apodo ya está en uso/);
+  await expect(dialog(page).getByLabel('Apodo')).toBeFocused();
   await fill(page, { ...newPerson(), studentCode: '123' });
   await sendRegistration(page);
-  await expect(dialog(page).getByRole('alert')).toContainText('El código debe tener 11 dígitos');
+  await expect(dialog(page).getByLabel('Código estudiantil')).toHaveAccessibleDescription(/El código debe tener 11 dígitos/);
   await page.keyboard.press('Escape');
   await expect(banner(page).getByRole('button', { name: 'Ingresar' })).toBeFocused();
 });

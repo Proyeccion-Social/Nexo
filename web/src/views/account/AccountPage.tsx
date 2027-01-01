@@ -7,7 +7,7 @@ import { deleteAccount } from '../../state/session.ts';
 import { Button, ButtonLink } from '../../ui/Button.tsx';
 import { Dialog } from '../../ui/Dialog.tsx';
 import { EmailText } from '../../ui/EmailText.tsx';
-import { Field, FormError, Input } from '../../ui/Field.tsx';
+import { Field, FormError, PasswordInput } from '../../ui/Field.tsx';
 import { toast } from '../../ui/Toast.tsx';
 import { useSubmit } from '../../ui/useSubmit.ts';
 import { Heading } from '../frame/Heading.tsx';
@@ -80,7 +80,7 @@ function DeleteAccountDialog({ admin, onClose }: { admin: boolean; onClose: () =
         {admin && <p>Los cambios que hiciste en reportes de otras personas se conservan sin tu nombre.</p>}
         <p>Si quieres conservar un horario, expórtalo antes.</p>
         <Field label="Escribe tu contraseña para confirmar">
-          {(control) => <Input {...control} type="password" autoComplete="current-password" required data-autofocus
+          {(control) => <PasswordInput {...control} autoComplete="current-password" required data-autofocus
             value={password} onChange={(event) => setPassword(event.target.value)} />}
         </Field>
         <FormError message={error} />

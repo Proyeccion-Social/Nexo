@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router';
 import { api, ApiError } from '../../api/client.ts';
 import { verifyEmail } from '../../state/session.ts';
 import { Button, ButtonLink } from '../../ui/Button.tsx';
-import { Field, FormError, Input } from '../../ui/Field.tsx';
+import { Field, FormError, PasswordInput } from '../../ui/Field.tsx';
 import { toast } from '../../ui/Toast.tsx';
 import { useSubmit } from '../../ui/useSubmit.ts';
 import { Heading } from '../frame/Heading.tsx';
@@ -73,7 +73,7 @@ function Confirm({ link }: { link: string }) {
         : 'Confirma que este correo es tuyo.'}</p>
       {step === 'password' && (
         <Field label="Contraseña">
-          {(control) => <Input {...control} type="password" autoComplete="current-password" required autoFocus
+          {(control) => <PasswordInput {...control} autoComplete="current-password" required autoFocus
             value={password} onChange={(event) => setPassword(event.target.value)} />}
         </Field>
       )}

@@ -42,13 +42,16 @@ interface ClassDetailsProps {
 export function ClassDetails({ entry, anchor, onClose, actions }: ClassDetailsProps) {
   const wide = useMedia('(min-width: 1024px)');
   const [coloring, setColoring] = useState(false);
+  const [returned, setReturned] = useState(false);
+  /** De la paleta se vuelve con el foco en «Color». */
+  const back = (): void => { setColoring(false); setReturned(true); };
   const { subject, color } = entry;
   const content = coloring && actions ? (
     <>
-      <div><Button variant="quiet" className={styles.back} data-autofocus onClick={() => setColoring(false)}><ArrowLeft size={18} aria-hidden="true" />Volver</Button></div>
-      <Colors name={subject.name} color={color} actions={actions} onDone={() => setColoring(false)} />
+      <div><Button variant="quiet" className={styles.back} data-autofocus autoFocus onClick={back}><ArrowLeft size={18} aria-hidden="true" />Volver</Button></div>
+      <Colors name={subject.name} color={color} actions={actions} onDone={back} />
     </>
-  ) : <Details entry={entry} actions={actions} onColor={() => setColoring(true)} />;
+  ) : <Details entry={entry} actions={actions} returned={returned} onColor={() => setColoring(true)} />;
   return wide
     ? <SidePanel title={subject.name} anchor={anchor} onClose={onClose}>{content}</SidePanel>
     : <Dialog sheet title={subject.name} onClose={onClose}>{content}</Dialog>;
@@ -60,7 +63,7 @@ function Colors({ name, color, actions: { used, onTry, onRecolor }, onDone }: { 
   return <ColorPicker color={color} name={name} used={used} onTry={onTry} onPick={(next) => { onRecolor(next); onDone(); }} />;
 }
 
-function Details({ entry, actions, onColor }: { entry: Entry; actions?: ClassActions; onColor: () => void }) {
+function Details({ entry, actions, returned, onColor }: { entry: Entry; actions?: ClassActions; returned: boolean; onColor: () => void }) {
   const { subject } = entry;
   const { code, project, openReport } = useCurrentGroup(entry);
   const codes = [`Cód. ${subject.internalCode}`, subject.sniesCode && `SNIES ${subject.sniesCode}`, creditsText(subject.credits)];
@@ -83,7 +86,7 @@ function Details({ entry, actions, onColor }: { entry: Entry; actions?: ClassAct
             <CalendarX size={18} aria-hidden="true" />
             <span>Sacar del calendario<small id="sacar" aria-hidden="true">La materia sigue en «Mis materias», sin grupo.</small></span>
           </Button>
-          <Button onClick={onColor}><Palette size={18} aria-hidden="true" />Color</Button>
+          <Button autoFocus={returned} onClick={onColor}><Palette size={18} aria-hidden="true" />Color</Button>
           <Button variant="danger" onClick={actions.onRemove}><Trash2 size={18} aria-hidden="true" />Quitar materia</Button>
           <Button variant="quiet" onClick={actions.onReport}><Flag size={18} aria-hidden="true" />¿Algo está mal?</Button>
         </div>

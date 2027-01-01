@@ -1,6 +1,5 @@
 import { useLayoutEffect, useState, type ComponentType } from 'react';
 import { matchPath, Route, Routes, useLocation, useNavigationType, type Location } from 'react-router';
-import { crossfade } from '../ui/crossfade.ts';
 import { piece } from '../ui/piece.tsx';
 import { ToastRegion } from '../ui/Toast.tsx';
 import { useLate } from '../ui/useLate.ts';
@@ -11,6 +10,7 @@ import { Header } from './frame/Header.tsx';
 import { Notice } from './frame/Notice.tsx';
 import { SkipLink } from './frame/SkipLink.tsx';
 import { VerifyNotice } from './frame/VerifyNotice.tsx';
+import { ViewBoundary } from './frame/ViewBoundary.tsx';
 import styles from './frame/frame.module.css';
 import { PlannerPage } from './planner/PlannerPage.tsx';
 
@@ -45,8 +45,8 @@ const VIEWS = [
 const viewOf = ({ pathname }: Location) => VIEWS.find(([path]) => matchPath(path, pathname))![1];
 
 /**
- * Dirección de la vista que se muestra. Al pasar a otra, la anterior se queda mientras la nueva se descarga, y se funden cuando ya
- * está lista (D244). Si tarda, se quita y se dice que está cargando (R161).
+ * Dirección de la vista que se muestra. Al pasar a otra, la anterior se queda mientras la nueva se descarga, y se cambia de una vez
+ * cuando ya está lista. Si tarda, se quita y se dice que está cargando (R161).
  */
 function useShownLocation(): Location {
   const location = useLocation();
@@ -59,7 +59,8 @@ function useShownLocation(): Location {
       return;
     }
     let current = true;
-    const show = (): void => { void crossfade(() => { if (current) setShown(location); }); };
+    // Sin fundido: entre dos vistas distintas, los textos se ven montados. Solo se funde al cambiar de horario.
+    const show = (): void => { if (current) setShown(location); };
     // Si no se pudo descargar, quien lo dice es la vista.
     if (!('load' in next) || next.ready()) show();
     else next.load().then(show, () => { if (current) setShown(location); });
@@ -76,7 +77,8 @@ export function App() {
   useLayoutEffect(() => {
     // Con Atrás y Adelante, el navegador recupera la posición por su cuenta.
     if (navigation !== 'POP') window.scrollTo(0, 0);
-  }, [shown.pathname, navigation]);
+    // Solo cuando cambia lo que se ve: antes, la vista anterior saltaba arriba.
+  }, [shown.pathname]);
 
   return (
     <AccountDialogs>
@@ -86,9 +88,11 @@ export function App() {
       <GuestNotice />
       <Header />
       <main id="contenido" className={styles.main} tabIndex={-1}>
-        <Routes location={shown}>
-          {VIEWS.map(([path, View]) => <Route key={path} path={path} element={<View />} />)}
-        </Routes>
+        <ViewBoundary path={shown.pathname}>
+          <Routes location={shown}>
+            {VIEWS.map(([path, View]) => <Route key={path} path={path} element={<View />} />)}
+          </Routes>
+        </ViewBoundary>
       </main>
       <Footer />
       <ToastRegion />

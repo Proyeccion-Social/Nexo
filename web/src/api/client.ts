@@ -22,13 +22,17 @@ export class ApiError extends Error {
   /** Identifica el motivo cuando la API lo envía, como SCHEDULE_CONFLICT; si no, null. */
   readonly code: string | null;
   readonly conflicts: Conflict[];
+  /** Cada motivo por separado, para ponerlo junto a su campo. */
+  readonly messages: string[];
 
   constructor(status: number, body: ErrorBody | null) {
-    const message = Array.isArray(body?.message) ? body.message.join('. ') : body?.message;
+    // Dos reglas pueden decir lo mismo: se escribe una vez.
+    const message = Array.isArray(body?.message) ? [...new Set(body.message)].join('. ') : body?.message;
     super(message || 'El servidor no responde. Inténtalo de nuevo.');
     this.status = status;
     this.code = body?.code ?? null;
     this.conflicts = body?.conflicts ?? [];
+    this.messages = [body?.message ?? []].flat();
   }
 }
 

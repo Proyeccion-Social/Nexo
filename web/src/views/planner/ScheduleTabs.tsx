@@ -122,8 +122,9 @@ export function ScheduleMenu(props: ScheduleTabsProps) {
     <>
       <Menu align="start" trigger={<Button>Horarios<ChevronDown size={16} aria-hidden="true" /></Button>}
         options={[
-          ...saved.map(({ id, name, totalCredits }) => ({
-            label: name, note: creditsText(totalCredits), icon: id === schedule.id ? <Check size={18} /> : undefined, onSelect: () => onOpen(id),
+          ...saved.map(({ id, name, totalCredits, groupCount }) => ({
+            // Sin materias, cero es cero y no un dato que falte.
+            label: name, note: groupCount === 0 ? '0 créditos' : creditsText(totalCredits), icon: id === schedule.id ? <Check size={18} /> : undefined, onSelect: () => onOpen(id),
           })),
           {
             label: 'Nuevo horario', note: full ? `Ya tienes ${MAX_SCHEDULES}, que es el máximo` : `Tienes ${saved.length} de ${MAX_SCHEDULES}`,

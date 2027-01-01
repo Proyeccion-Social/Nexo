@@ -1,5 +1,5 @@
 .legend { display: flex; flex-direction: column; gap: 6px; font-size: var(--size-text); line-height: 20px; }
-.legend li { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 10px; overflow-wrap: anywhere; }
+.legend li { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: center; gap: 10px; overflow-wrap: anywhere; }
 .legend b {
   display: flex; align-items: center; justify-content: center; gap: 5px; padding: 3px 4px; border-radius: var(--radius-small); background: var(--item-background); color: var(--item-text);
   font-size: var(--size-small); line-height: 18px; font-weight: 650; text-align: center;

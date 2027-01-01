@@ -8,6 +8,7 @@
   background: var(--tint); color: var(--text-soft); font-size: var(--size-text); line-height: 20px;
 }
 .notice p { padding: 8px 0; }
+.notice button { flex: none; }
 
 .header {
   display: flex; align-items: center; gap: 40px; min-height: 64px; padding: 0 32px;
@@ -59,6 +60,7 @@ body[data-sky] .header { background: none; }
   .header { gap: 20px; padding: 0 20px; }
   .nav { gap: 18px; }
 }
+@media (max-width: 1023px) { .links a, .links button { display: inline-flex; align-items: center; min-height: 44px; } }
 @media (max-width: 1023px) { .underBar { padding-bottom: calc(var(--parts, 88px) + 24px); } }
 @media (max-width: 767px) {
   .notice { padding: 0 8px 0 16px; }

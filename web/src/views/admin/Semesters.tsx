@@ -28,6 +28,7 @@ export function Semesters() {
     <section className={styles.section}>
       <h2>Semestres</h2>
       <FormError message={error} />
+      {error && !semesters && <div><Button onClick={() => { void load(); }}>Reintentar</Button></div>}
       {semesters?.length === 0 && <p className={styles.muted}>Aún no hay semestres.</p>}
       <div className={styles.cards}>
         {semesters?.map((semester) => (

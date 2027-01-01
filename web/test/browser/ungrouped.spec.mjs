@@ -8,7 +8,7 @@ const add = (page, name) => page.getByRole('button', { name: `Agregar ${name}`, 
 const found = (page, name) => page.getByRole('article').filter({ has: page.getByRole('button', { name, exact: true }) });
 const face = (page, name) => card(page, name).getByRole('button', { name, exact: true });
 const shade = (page, name) => page.getByRole('button', { name: `Cambiar color de ${name}` }).evaluate((element) => getComputedStyle(element).backgroundColor);
-const credits = (page, count) => expect(page.getByText(`${count} de 21 créditos`)).toBeVisible();
+const credits = (page, count) => expect(page.getByText(new RegExp(`^${count}( de |/)21 créditos`)).filter({ visible: true })).toBeVisible();
 
 for (const mode of MODES) {
   test.describe(mode, () => {
@@ -133,7 +133,7 @@ for (const [width, height] of [[360, 740], [1024, 768], [1366, 768]]) {
       await page.emulateMedia({ colorScheme });
       await page.setViewportSize({ width, height });
       const account = await openPlanner(page, request, 'cuenta', FULL.slice(0, 5));
-      const meter = page.locator('[data-status]').first();
+      const meter = page.locator('[data-status]').filter({ visible: true }).first();
       const fill = () => meter.evaluate((element) => getComputedStyle(element).getPropertyValue('--state'));
       const look = async (count, text) => {
         await credits(page, count);

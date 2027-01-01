@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useSession } from '../../state/context.ts';
 import { Button } from '../../ui/Button.tsx';
 import { useLate } from '../../ui/useLate.ts';
@@ -6,7 +7,7 @@ import frame from '../frame/frame.module.css';
 import { useAccount } from './AccountDialogs.tsx';
 
 /** Lo que ve una persona sin sesión en una vista de su cuenta. */
-export function LoginRequired({ title, message }: { title: string; message: string }) {
+export function LoginRequired({ title, message, children }: { title: string; message: string; children?: ReactNode }) {
   const { ready } = useSession();
   const account = useAccount();
   const late = useLate(!ready);
@@ -21,6 +22,7 @@ export function LoginRequired({ title, message }: { title: string; message: stri
               <Button variant="primary" onClick={account.login}>Ingresar</Button>
               <Button onClick={account.register}>Crear cuenta</Button>
             </div>
+            {children}
           </div>
         )
         : <p className={frame.muted} role="status">{late && 'Cargando…'}</p>}

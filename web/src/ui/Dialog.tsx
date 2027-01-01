@@ -80,7 +80,11 @@ export function Dialog({ title, sheet = false, onClose, footer, children }: Dial
         onClose();
       }}
       onClose={() => { if (dialog?.isConnected && !dialog.open) onClose(); }}
-      onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+      onMouseDown={(event) => {
+        // Con algo escrito, un toque fuera no lo cierra: se perdería.
+        const written = [...event.currentTarget.querySelectorAll('textarea')].some((field) => field.value.trim());
+        if (event.target === event.currentTarget && !written) onClose();
+      }}>
       <div className={styles.head}>
         <h2 id={titleId}>{title}</h2>
         <IconButton label="Cerrar" onClick={onClose}><X size={18} /></IconButton>

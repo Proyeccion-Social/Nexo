@@ -19,7 +19,7 @@ export function ReportList<T extends { id: number }>({ pages, empty, children }:
   const late = useLate(loading && items.length === 0);
   return (
     <div className={styles.list} aria-busy={loading}>
-      <p className={styles.muted} role="status">
+      <p className={status === 'ready' && total === 0 ? 'sr-only' : styles.muted} role="status">
         {late && 'Cargando…'}
         {items.length > 0 && `${items.length} de ${total} ${total === 1 ? 'reporte' : 'reportes'}`}
         {status === 'ready' && total === 0 && 'Sin reportes'}

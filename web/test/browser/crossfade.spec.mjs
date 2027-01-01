@@ -68,7 +68,7 @@ test('R058: al cambiar de horario, el anterior se funde con el nuevo y la cabece
   expect(duration).toBeLessThanOrEqual(300);
 });
 
-test('R058: al cambiar de vista, la anterior se queda hasta que la nueva está lista, y se funden', async ({ page, request }) => {
+test('R058: al cambiar de vista, la anterior se queda hasta que la nueva está lista, y se cambia sin fundido', async ({ page, request }) => {
   await openBoth(page, request);
   // La nueva tarda en llegar, sin pasar de lo que se considera una espera.
   await page.route(/SchedulesPage.*\.js/, async (route) => {
@@ -85,13 +85,13 @@ test('R058: al cambiar de vista, la anterior se queda hasta que la nueva está l
   });
   await link(page, 'Mis horarios').click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mis horarios');
-  expectFade((await fades(page, 1))[0]);
+  expect(await page.evaluate(() => window.__fades)).toEqual([]);
   // Solo se quita si ya se considera una espera (R161), que en un equipo ocupado puede pasar.
   expect(await page.evaluate(() => window.__empty) ?? Infinity).toBeGreaterThanOrEqual(300);
-  // Ya descargada, al volver se funde igual.
+  // Al volver, el horario tampoco se funde: es un cambio de vista.
   await page.goBack();
   await expect(board(page, 'Principal')).toBeVisible();
-  expectFade((await fades(page, 2))[1]);
+  expect(await page.evaluate(() => window.__fades)).toEqual([]);
 });
 
 test('R058: con una barra de desplazamiento que ocupa espacio, la cabecera tampoco se corre al pasar a una vista más corta', async ({ page, request, browserName }) => {
@@ -111,7 +111,6 @@ test('R058: con una barra de desplazamiento que ocupa espacio, la cabecera tampo
   await expect(page.getByRole('heading', { level: 1, name: 'Mis horarios' })).toBeVisible();
   await expect(page.getByRole('article')).toHaveCount(2);
   expect(await room()).toBe(0);
-  expect(new Set((await fades(page, 1))[0].header).size).toBe(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
 });
 

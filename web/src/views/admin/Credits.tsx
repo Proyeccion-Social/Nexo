@@ -52,7 +52,7 @@ export function Credits() {
     };
   }, [text, all]);
 
-  async function save(items: CreditItem[]): Promise<void> {
+  async function save(items: CreditItem[]): Promise<string[]> {
     const { updated, notFound } = await api.admin.setCredits(items);
     const absent = notFound.length > 0 ? `. No encontradas: ${notFound.slice(0, 5).join(', ')}` : '';
     const left = await load();
@@ -60,6 +60,11 @@ export function Credits() {
     toast(`${plural(updated, 'asignatura actualizada', 'asignaturas actualizadas')}${absent}.${last ? ' Ya no falta ninguna.' : ''}`, { problem: notFound.length > 0 });
     // Con la última desaparece la sección, y con ella el botón que tenía el foco.
     if (last) document.querySelector('h1')?.focus({ preventScroll: true });
+    // Si la fila guardada desaparece, el foco pasa al buscador.
+    else requestAnimationFrame(() => {
+      if (document.activeElement === document.body) document.querySelector<HTMLElement>('[aria-labelledby=sin-creditos] input[type=search]')?.focus();
+    });
+    return notFound;
   }
   if (!all ? !error : all.total === 0) return null;
   const missing = (text && found) || all;
@@ -89,7 +94,7 @@ export function Credits() {
   );
 }
 
-function CreditRow({ internalCode, name, onSave }: { internalCode: string; name: string; onSave: (items: CreditItem[]) => Promise<void> }) {
+function CreditRow({ internalCode, name, onSave }: { internalCode: string; name: string; onSave: (items: CreditItem[]) => Promise<unknown> }) {
   const [value, setValue] = useState('');
   function submit(event: FormEvent): void {
     event.preventDefault();
@@ -106,13 +111,14 @@ function CreditRow({ internalCode, name, onSave }: { internalCode: string; name:
   );
 }
 
-function BulkForm({ onSave }: { onSave: (items: CreditItem[]) => Promise<void> }) {
+function BulkForm({ onSave }: { onSave: (items: CreditItem[]) => Promise<string[]> }) {
   const [text, setText] = useState('');
   const { submit, sending, error } = useSubmit(async () => {
     const items = parseCreditLines(text);
     if (!items) throw new Error('Cada línea debe ser «código,créditos» con créditos de 1 a 30.');
-    await onSave(items);
-    setText('');
+    const absent = await onSave(items);
+    // Las que no se encontraron se quedan para corregirlas.
+    setText(text.split('\n').filter((line) => absent.includes(line.split(/[,;]/)[0].trim())).join('\n'));
   });
   return (
     <form className={styles.section} noValidate onSubmit={submit}>

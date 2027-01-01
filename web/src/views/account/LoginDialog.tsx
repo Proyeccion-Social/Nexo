@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { login } from '../../state/session.ts';
 import { Button, TextButton } from '../../ui/Button.tsx';
 import { Dialog } from '../../ui/Dialog.tsx';
-import { Field, FormError, Input } from '../../ui/Field.tsx';
+import { Field, FormError, Input, PasswordInput } from '../../ui/Field.tsx';
 import { toast } from '../../ui/Toast.tsx';
 import { useSubmit } from '../../ui/useSubmit.ts';
 import styles from './account.module.css';
@@ -33,11 +33,11 @@ export function LoginDialog({ reason, onClose, onRegister }: LoginDialogProps) {
             data-autofocus value={email} onChange={(event) => setEmail(event.target.value)} />}
         </Field>
         <Field label="Contraseña">
-          {(control) => <Input {...control} type="password" autoComplete="current-password" required
+          {(control) => <PasswordInput {...control} autoComplete="current-password" required
             value={password} onChange={(event) => setPassword(event.target.value)} />}
         </Field>
         <FormError message={error} />
-        {error && <p className={styles.small}><Link to="/verificar" onClick={onClose}>Reenviar el enlace de verificación</Link></p>}
+        {error?.includes('sin verificar') && <p className={styles.small}><Link to="/verificar" onClick={onClose}>Reenviar el enlace de verificación</Link></p>}
         <Button type="submit" variant="primary" aria-disabled={sending}>Ingresar</Button>
       </form>
       <p className={styles.small}><Link to="/recuperar" onClick={onClose}>¿Olvidaste tu contraseña?</Link></p>

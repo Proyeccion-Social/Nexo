@@ -136,7 +136,7 @@ Etiqueta que informa y no se oprime. Tonos: `neutral`, `highlight` (compatible, 
 
 ### Field
 
-Campos de formulario. `Field` pone la etiqueta y la ayuda alrededor de `Input`, `Textarea` o `Select`. `Checkbox` y `Radio` llevan su texto al lado. `Checkbox` con `round` es un círculo que se rellena y muestra un visto; es para un filtro que se prende solo, como «Que quepan en mi horario», y sigue siendo una casilla. `FormError` anuncia el error y se queda vacío mientras no hay. Estados: normal, con el foco, deshabilitado y con error.
+Campos de formulario. `Field` pone la etiqueta y la ayuda alrededor de `Input`, `PasswordInput`, `Textarea` o `Select`. `PasswordInput` lleva «Mostrar» y «Ocultar» para revisar la contraseña. `Checkbox` y `Radio` llevan su texto al lado. `Checkbox` con `round` es un círculo que se rellena y muestra un visto; es para un filtro que se prende solo, como «Que quepan en mi horario», y sigue siendo una casilla. `FormError` anuncia el error y se queda vacío mientras no hay. Estados: normal, con el foco, deshabilitado y con error.
 
 ### Combobox
 
@@ -212,7 +212,7 @@ Se arman con los componentes de arriba. Si otra vista muestra una materia, un gr
 | Deshacer y rehacer | `src/views/planner/HistoryButtons.tsx` | Solo el icono. Con el cursor o el foco sale su nombre encima de lo de al lado, sin moverlo |
 | Bloques personales | `src/views/planner/MySubjects.tsx` | Primera fila de «Mis materias», con cuántos hay y el botón para agregar otro. También en cero |
 | Barra de las partes | `src/views/planner/PartsBar.tsx` | Solo por debajo de 1024 px: «Buscar», «Horario» y «Mis materias», con la actual marcada, y encima los créditos. Mientras se ve un grupo en el horario, en su lugar van «Volver» y «Elegir este grupo» |
-| Comparar horarios | `src/views/planner/ComparePage.tsx` | Dos calendarios de consulta con los mismos días y horas, y la lista de diferencias; o que no hay ninguna |
+| Comparar horarios | `src/views/planner/ComparePage.tsx` | Dos calendarios de consulta con los mismos días y horas, cada hora a la misma altura en los dos, y la lista de diferencias; o que no hay ninguna |
 | Contador de créditos | `src/views/schedule/CreditMeter.tsx` | Los de la tabla de abajo, y sin estado si no hay conexión |
 
 | Créditos | Texto | Relleno de la barra |
@@ -241,7 +241,8 @@ El movimiento explica qué cambió. La excepción es la respuesta al cursor o al
 - Todas usan la misma curva, `--ease`.
 - Solo se animan `transform`, `opacity` y `clip-path`. Animar el alto o el margen obliga a recalcular la página en cada cuadro.
 - Al pasar por la ficha de una materia o por una de sus clases responden las dos, con `useLit`, de `src/views/planner/useLit.ts`: la ficha toma `--tint` y la clase se alza 2 px con `--shadow-soft`. Se mueve la cara de la clase y no su botón, que es lo que se mide. Con el dedo no pasa nada.
-- Al pasar a otra vista o a otro horario, lo anterior se desvanece encima de lo nuevo con `crossfade`, de `src/ui/crossfade.ts`. Lo nuevo ya se puede usar, y la cabecera no se mueve.
+- Al pasar a otro horario, lo anterior se desvanece encima de lo nuevo con `crossfade`, de `src/ui/crossfade.ts`. Lo nuevo ya se puede usar, y la cabecera no se mueve.
+- Al pasar a otra vista no hay fundido: dos pantallas distintas encimadas parecen un error.
 - Un diálogo no puede quitar ni poner la barra de desplazamiento de la página: después de un fundido, WebKit se cierra. `Dialog` detiene la rueda y el dedo sobre lo de atrás. Si haces otra ventana modal, usa `Dialog`.
 - Lo que no se puede hacer tiembla 3 px a cada lado con `shake`, de `src/ui/motion.ts`, y siempre lo dice también un texto.
 - Nunca se espera a que termine una animación para poder seguir: un clic en la mitad vale.
@@ -276,6 +277,7 @@ El movimiento explica qué cambió. La excepción es la respuesta al cursor o al
 | Desde 1440 px | Lo mismo, con la columna más ancha |
 
 - El calendario no se mueve al abrir una materia, buscar o cambiar de pestaña.
+- El calendario muestra siempre de lunes a sábado, y el domingo solo si tiene algo.
 - Desde 360 px de ancho nada obliga a desplazarse hacia los lados.
 - Un texto largo pasa a otra línea. No se corta con puntos suspensivos si es el nombre de una materia, un grupo, un docente o un salón. El nombre del horario sí, para que los botones quepan a su lado.
 

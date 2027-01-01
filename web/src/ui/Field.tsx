@@ -1,23 +1,28 @@
 import { TriangleAlert } from 'lucide-react';
-import { useId, type ComponentProps, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import styles from './Field.module.css';
 import { classes } from './classes.ts';
 
 interface FieldProps {
   label: string;
   hint?: string;
+  /** Lo que está mal en este campo, según la respuesta. */
+  error?: string;
   /** Recibe el id y, si hay ayuda, el id del texto que lo describe. */
-  children: (control: { id: string; 'aria-describedby'?: string }) => ReactNode;
+  children: (control: { id: string; 'aria-describedby'?: string; 'aria-invalid'?: true }) => ReactNode;
 }
 
 /** Une una etiqueta y su ayuda con el control, para que un lector de pantalla las anuncie juntas. */
-export function Field({ label, hint, children }: FieldProps) {
+export function Field({ label, hint, error, children }: FieldProps) {
   const id = useId();
   const hintId = `${id}-hint`;
+  const errorId = `${id}-error`;
+  const described = [error && errorId, hint && hintId].filter(Boolean).join(' ') || undefined;
   return (
     <div className={styles.field}>
       <label className={styles.label} htmlFor={id}>{label}</label>
-      {children({ id, 'aria-describedby': hint ? hintId : undefined })}
+      {children({ id, 'aria-describedby': described, 'aria-invalid': error ? true : undefined })}
+      {error && <span className={styles.error} id={errorId}><TriangleAlert size={16} aria-hidden="true" />{error}</span>}
       {hint && <span className={styles.hint} id={hintId}>{hint}</span>}
     </div>
   );
@@ -31,6 +36,27 @@ export const inputClass = styles.input;
  */
 export function Input({ className, ...props }: ComponentProps<'input'>) {
   return <input className={classes(styles.input, className)} {...props} />;
+}
+
+/** Contraseña que se puede mirar antes de enviarla. El botón queda fuera del nombre del campo. */
+export function PasswordInput(props: Omit<ComponentProps<'input'>, 'type'>) {
+  const [shown, setShown] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  // Al enviar se vuelve a ocultar: no queda a la vista si falla.
+  useEffect(() => {
+    const form = input.current?.form;
+    const hide = (): void => setShown(false);
+    form?.addEventListener('submit', hide);
+    return () => form?.removeEventListener('submit', hide);
+  }, []);
+  return (
+    <div className={styles.password}>
+      <input ref={input} className={styles.input} {...props} type={shown ? 'text' : 'password'} autoCapitalize="none" spellCheck={false} />
+      <button type="button" className={styles.reveal} onClick={() => setShown(!shown)}>
+        {shown ? 'Ocultar' : 'Mostrar'}
+      </button>
+    </div>
+  );
 }
 
 export function Textarea(props: ComponentProps<'textarea'>) {

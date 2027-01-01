@@ -41,6 +41,8 @@ function Inbox() {
   function clear(): void {
     setSubject('');
     setFilter(ALL);
+    // El botón se va con el aviso: el foco pasa al primer filtro.
+    document.querySelector<HTMLElement>('[role=search] select')?.focus();
   }
   return (
     <div className={frame.page}>

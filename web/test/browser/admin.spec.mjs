@@ -115,7 +115,7 @@ test.describe('con cuenta de administrador', () => {
     await bulk.fill('1001,4\n777777,3');
     await page.getByRole('button', { name: 'Guardar en bloque' }).click();
     await expect(notice(page, '1 asignatura actualizada. No encontradas: 777777.')).toBeVisible();
-    await expect(bulk).toHaveValue('');
+    await expect(bulk).toHaveValue('777777,3');
     await input.fill('3');
     await save.click();
     await expect(notice(page, '1 asignatura actualizada. Ya no falta ninguna.')).toBeVisible();

@@ -36,12 +36,14 @@ export function AttendDialog({ id, onClose, onChange }: AttendDialogProps) {
       onChange(fresh);
     });
   }
-  useEffect(() => { load().catch((problem: Error) => setError(problem.message)); }, [id]);
+  const show = (): void => { load().catch((problem: Error) => setError(problem.message)); };
+  useEffect(show, [id]);
 
   return (
     <Dialog sheet title={`Reporte ${id}`} onClose={onClose}>
       {late && <p className={reports.muted} role="status">Cargando…</p>}
       <FormError message={error} />
+      {error && !report && <div><Button onClick={show}>Reintentar</Button></div>}
       {report && (
         <>
           <Detail report={report} />

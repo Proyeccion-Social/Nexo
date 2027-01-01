@@ -64,7 +64,8 @@ function Details({ schedule }: { schedule: Schedule }) {
         </div>
         <ExportMenu schedule={schedule} primary />
       </div>
-      <Calendar schedule={schedule} day={day} onDay={setDay} onOpen={(item, element) => setOpened(opened?.element === element ? null : { item, element })} />
+      <Calendar views schedule={schedule} day={day} onDay={setDay} onOpen={(item, element) => setOpened(opened?.element === element ? null : { item, element })} />
+      {entries.length + blocks.length + ungrouped.length === 0 && <p className={frame.muted}>Este horario no tiene materias ni bloques.</p>}
       {entries.length + blocks.length > 0 && <ScheduleTable schedule={schedule} />}
       {ungrouped.length > 0 && (
         <section className={styles.notes}>

@@ -1,4 +1,5 @@
 import { SGA } from '../../format/sga.ts';
+import { ButtonLink } from '../../ui/Button.tsx';
 import { Heading } from '../frame/Heading.tsx';
 import frame from '../frame/frame.module.css';
 import styles from './guide.module.css';
@@ -27,6 +28,7 @@ export default function GuidePage() {
       <ol className={styles.steps}>
         {STEPS.map(([title, text]) => <li key={title}><h2>{title}</h2><p>{text}</p></li>)}
       </ol>
+      <div><ButtonLink variant="primary" to="/planificador">Armar mi horario</ButtonLink></div>
     </div>
   );
 }

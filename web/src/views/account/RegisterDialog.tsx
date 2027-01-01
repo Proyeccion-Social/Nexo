@@ -1,15 +1,35 @@
 import { useEffect, useRef, useState } from 'react';
+import { ApiError } from '../../api/client.ts';
 import { register } from '../../state/session.ts';
 import { Button, TextButton } from '../../ui/Button.tsx';
 import { Dialog } from '../../ui/Dialog.tsx';
 import { EmailText } from '../../ui/EmailText.tsx';
-import { Checkbox, Field, FormError, Input } from '../../ui/Field.tsx';
+import { Checkbox, Field, FormError, Input, PasswordInput } from '../../ui/Field.tsx';
 import { useSubmit } from '../../ui/useSubmit.ts';
 import styles from './account.module.css';
 import { TermsList } from './TermsList.tsx';
 
 interface Values { email: string; nickname: string; studentCode: string; password: string }
 type Step = 'terms' | 'form' | 'confirm' | 'sent';
+/** `sent` cuenta los envíos rechazados: el foco se mueve con cada uno, y no al corregir. */
+interface Problem { fields: Partial<Record<keyof Values, string>>; rest: string | null; sent: number }
+
+const NO_PROBLEM: Problem = { fields: {}, rest: null, sent: 0 };
+/** La API dice en el texto de cuál campo habla. Lo que no se reconozca queda al final del formulario. */
+const ABOUT: [keyof Values, RegExp][] = [['email', /correo|email/i], ['nickname', /apodo|nickname/i], ['studentCode', /código|studentCode/i],
+  ['password', /contraseña|password/i]];
+
+function problemOf(error: Error): Omit<Problem, 'sent'> {
+  const fields: Problem['fields'] = {};
+  const rest: string[] = [];
+  for (const message of error instanceof ApiError && error.messages.length ? error.messages : [error.message]) {
+    const name = ABOUT.find(([, about]) => about.test(message))?.[0];
+    // Con uno por campo basta: los demás suelen decir lo mismo de otra forma.
+    if (name) fields[name] ??= message;
+    else rest.push(message);
+  }
+  return { fields, rest: rest.join('. ') || null };
+}
 
 const TITLES: Record<Step, string> = { terms: 'Antes de crear tu cuenta', form: 'Crear cuenta', confirm: 'Confirma tu correo', sent: 'Revisa tu correo' };
 
@@ -20,16 +40,17 @@ const TITLES: Record<Step, string> = { terms: 'Antes de crear tu cuenta', form: 
 export function RegisterDialog({ onClose, onLogin }: { onClose: () => void; onLogin: () => void }) {
   const [step, setStep] = useState<Step>('terms');
   const [values, setValues] = useState<Values>({ email: '', nickname: '', studentCode: '', password: '' });
-  const [problem, setProblem] = useState<string | null>(null);
+  const [problem, setProblem] = useState<Problem>(NO_PROBLEM);
   const email = values.email.trim();
 
   async function send(): Promise<void> {
-    setProblem(null);
+    const sent = problem.sent + 1;
+    setProblem({ ...NO_PROBLEM, sent: problem.sent });
     try {
       await register(values);
       setStep('sent');
     } catch (error) {
-      setProblem((error as Error).message);
+      setProblem({ ...problemOf(error as Error), sent });
       setStep('form');
     }
   }
@@ -37,9 +58,16 @@ export function RegisterDialog({ onClose, onLogin }: { onClose: () => void; onLo
   return (
     <Dialog key={step} title={TITLES[step]} onClose={onClose}>
       {step === 'terms' && <TermsStep onAccept={() => setStep('form')} />}
-      {step === 'form' && <RegisterForm values={values} onChange={setValues} problem={problem}
+      {step === 'form' && <RegisterForm values={values} problem={problem}
+        onChange={(next) => {
+          // Al corregir un campo se quita su error.
+          const fields = { ...problem.fields };
+          for (const name of Object.keys(next) as (keyof Values)[]) if (next[name] !== values[name]) delete fields[name];
+          setProblem({ ...problem, fields });
+          setValues(next);
+        }}
         onSubmit={() => (email ? Promise.resolve(setStep('confirm')) : send())} />}
-      {step === 'confirm' && <ConfirmStep email={email} onConfirm={send} onBack={() => { setProblem(null); setStep('form'); }} />}
+      {step === 'confirm' && <ConfirmStep email={email} onConfirm={send} onBack={() => { setProblem(NO_PROBLEM); setStep('form'); }} />}
       {step === 'sent' && (
         <>
           <p>Enviamos un mensaje a <strong><EmailText email={email} /></strong>. Ábrelo para continuar; revisa también el correo no deseado.</p>
@@ -93,27 +121,40 @@ function TermsStep({ onAccept }: { onAccept: () => void }) {
 
 /** No revisa los datos por su cuenta: las reglas y sus mensajes son los de la API (D047). */
 function RegisterForm({ values, onChange, onSubmit, problem }:
-  { values: Values; onChange: (values: Values) => void; onSubmit: () => Promise<void>; problem: string | null }) {
+  { values: Values; onChange: (values: Values) => void; onSubmit: () => Promise<void>; problem: Problem }) {
+  // El foco va al primer campo que hay que corregir y, sin errores, al correo.
+  const first = ABOUT.find(([name]) => problem.fields[name])?.[0] ?? 'email';
+  const form = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (!problem.sent) return;
+    // Después de que el diálogo ponga su foco.
+    const frame = requestAnimationFrame(() => {
+      const wrong = form.current?.querySelector<HTMLElement>('[aria-invalid]');
+      if (wrong) wrong.focus();
+      else form.current?.querySelector('[role=alert]')?.scrollIntoView({ block: 'nearest' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [problem.sent]);
   const field = (name: keyof Values) => ({
-    value: values[name], required: true,
+    value: values[name], required: true, 'data-autofocus': name === first || undefined,
     onChange: (event: { target: { value: string } }) => onChange({ ...values, [name]: event.target.value }),
   });
   const { submit, sending } = useSubmit(onSubmit);
   return (
-    <form className={styles.form} noValidate onSubmit={submit}>
-      <Field label="Correo institucional" hint="Solo correos @udistrital.edu.co.">
-        {(control) => <Input {...control} {...field('email')} type="email" autoComplete="username" placeholder="usuario@udistrital.edu.co" data-autofocus />}
+    <form ref={form} className={styles.form} noValidate onSubmit={submit}>
+      <Field error={problem.fields.email} label="Correo institucional" hint="Solo correos @udistrital.edu.co.">
+        {(control) => <Input {...control} {...field('email')} type="email" autoComplete="username" placeholder="usuario@udistrital.edu.co" />}
       </Field>
-      <Field label="Apodo" hint="Empieza con una letra; 3 a 30 letras, números o _.">
+      <Field error={problem.fields.nickname} label="Apodo" hint="Empieza con una letra; 3 a 30 letras, números o _.">
         {(control) => <Input {...control} {...field('nickname')} autoComplete="nickname" />}
       </Field>
-      <Field label="Código estudiantil" hint="11 dígitos.">
+      <Field error={problem.fields.studentCode} label="Código estudiantil" hint="11 dígitos.">
         {(control) => <Input {...control} {...field('studentCode')} inputMode="numeric" autoComplete="off" />}
       </Field>
-      <Field label="Contraseña" hint="Mínimo 8 caracteres.">
-        {(control) => <Input {...control} {...field('password')} type="password" autoComplete="new-password" />}
+      <Field error={problem.fields.password} label="Contraseña" hint="Mínimo 8 caracteres.">
+        {(control) => <PasswordInput {...control} {...field('password')} autoComplete="new-password" />}
       </Field>
-      <FormError message={problem} />
+      <FormError message={problem.rest ?? (Object.keys(problem.fields).length ? 'Revisa los campos marcados.' : null)} />
       <Button type="submit" variant="primary" aria-disabled={sending}>Crear cuenta</Button>
     </form>
   );

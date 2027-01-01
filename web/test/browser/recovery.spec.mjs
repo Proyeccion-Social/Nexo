@@ -50,11 +50,9 @@ test('cambiar la contraseña con la sesión abierta la cierra y lo dice', async 
   await page.goto(`/restablecer#token=${await emailedToken(request, account.email)}`);
   await page.getByLabel('Contraseña nueva').fill('Otra-clave-2');
   await page.getByRole('button', { name: 'Cambiar contraseña' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Ingresar' });
-  await expect(dialog.getByRole('alert').filter({ hasText: 'Tu sesión venció. Ingresa de nuevo para seguir donde estabas.' })).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(dialog).toHaveCount(0);
+  await expect(main(page)).toContainText('Se cerraron todas las sesiones de la cuenta.');
   await expect(banner(page).getByRole('button', { name: 'Ingresar' })).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
 test('un enlace vencido ofrece pedir otro', async ({ page, request }) => {

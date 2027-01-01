@@ -24,7 +24,11 @@ export default function SchedulesPage() {
   useEffect(() => { if (ready && userId && offerStatus !== 'loading') void openPlanner(); }, [ready, userId, offerStatus]);
 
   if (!user) {
-    return <LoginRequired title="Mis horarios" message="Inicia sesión para ver tus horarios guardados y los de semestres anteriores." />;
+    return (
+      <LoginRequired title="Mis horarios" message="Inicia sesión para ver tus horarios guardados y los de semestres anteriores.">
+        <p>Sin cuenta, tu horario se guarda en este navegador. <Link to="/planificador">Ir al planificador</Link></p>
+      </LoginRequired>
+    );
   }
   const codes = [...new Set(saved.map(({ semester }) => semester.code))].sort().reverse();
   return (
@@ -63,7 +67,7 @@ function Card({ schedule }: { schedule: ScheduleSummary }) {
       <p className={frame.muted}>Actualizado el {dateText(updatedAt)}</p>
       <div className={styles.actions}>
         {!readOnly && (
-          <ButtonLink variant="primary" to={`/planificador/${id}`} aria-label={`Abrir ${name} en el planificador`}>Abrir</ButtonLink>
+          <ButtonLink variant="primary" to={`/planificador/${id}`} aria-label={`Editar ${name} en el planificador`}>Editar</ButtonLink>
         )}
         <ButtonLink to={`/horarios/${id}`} aria-label={`Ver ${name}`}>Ver</ButtonLink>
         {!readOnly && (

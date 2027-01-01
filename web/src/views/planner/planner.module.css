@@ -36,6 +36,9 @@
 }
 /* El nombre se acorta con «…» si no cabe junto a los botones. El lector de pantalla lo lee completo. */
 .head { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px 20px; }
+/* Por debajo de 1024 px los créditos van en la barra de abajo: una sola vez. */
+.credits { display: contents; }
+@media (max-width: 1023px) { .credits { display: none; } }
 .title { display: flex; align-items: center; gap: 4px 12px; min-width: 0; }
 .guest { flex-direction: column; align-items: flex-start; gap: 0; }
 .title h1 { max-width: 100%; overflow: hidden; font-size: var(--size-section); line-height: 24px; text-overflow: ellipsis; white-space: nowrap; }
@@ -48,7 +51,7 @@
   overscroll-behavior: contain; transform: scaleY(-1);
 }
 .schedule {
-  position: relative; flex: 0 1 auto; min-width: 72px; max-width: 200px; height: 34px; margin-top: 6px; padding: 0 12px; border: 0; border-radius: var(--radius-small);
+  position: relative; flex: 0 1 auto; min-width: 132px; max-width: 200px; height: 34px; margin-top: 6px; padding: 0 12px; border: 0; border-radius: var(--radius-small);
   background: none; color: var(--text-muted); font-size: var(--size-text); font-weight: 500; transform: scaleY(-1);
 }
 .schedule span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

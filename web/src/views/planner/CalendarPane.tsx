@@ -103,7 +103,7 @@ export const CalendarPane = memo(function CalendarPane(props: CalendarPaneProps)
           {guest && <span className={styles.where}>Guardado solo en este navegador</span>}
           {tabbed ? <ScheduleTabs {...others} /> : !guest && <ScheduleMenu {...others} />}
         </div>
-        {visible && <CreditMeter bar schedule={schedule} />}
+        {visible && <div className={styles.credits}><CreditMeter bar schedule={schedule} /></div>}
         <div className={styles.tools} hidden={!visible}>
           <HistoryButtons schedule={schedule} />
           {tabbed && <Button className={styles.compare} aria-label="Comparar" title="Comparar con otro horario" onClick={compare}><Columns2 size={18} aria-hidden="true" /><span>Comparar</span></Button>}

@@ -5,7 +5,7 @@
 .toast {
   display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 6px 6px 16px;
   border-radius: var(--radius); background: var(--inverse); color: var(--on-inverse); box-shadow: var(--shadow);
-  font-size: var(--size-text); line-height: 20px; animation: rise var(--time-move) var(--ease);
+  font-size: var(--size-text); line-height: 20px; animation: rise var(--time-move) var(--ease); overflow-wrap: anywhere;
 }
 .close {
   display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0;

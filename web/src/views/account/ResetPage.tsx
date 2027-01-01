@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { api, ApiError } from '../../api/client.ts';
+import { expired } from '../../state/expired.ts';
 import { session } from '../../state/session.ts';
 import { Button } from '../../ui/Button.tsx';
-import { Field, FormError, Input } from '../../ui/Field.tsx';
+import { Field, FormError, PasswordInput } from '../../ui/Field.tsx';
 import { useSubmit } from '../../ui/useSubmit.ts';
 import { Heading } from '../frame/Heading.tsx';
 import frame from '../frame/frame.module.css';
@@ -43,7 +44,11 @@ function ResetForm({ link }: { link: string }) {
     }
     setStep('done');
     // Si la sesión abierta era de esa cuenta, ya está cerrada: al comprobarlo, la interfaz lo refleja.
-    if (session.get().user) await api.me().catch(() => null);
+    if (session.get().user) {
+      await api.me().catch(() => null);
+      // La cerró la propia persona al cambiar la contraseña: ya se dice aquí, y no que «venció».
+      expired.set({ reason: null });
+    }
   });
 
   if (step === 'invalid') return <Invalid />;
@@ -58,7 +63,7 @@ function ResetForm({ link }: { link: string }) {
   return (
     <form className={styles.narrow} noValidate onSubmit={submit}>
       <Field label="Contraseña nueva" hint="Mínimo 8 caracteres.">
-        {(control) => <Input {...control} type="password" autoComplete="new-password" required
+        {(control) => <PasswordInput {...control} autoComplete="new-password" required
           value={password} onChange={(event) => setPassword(event.target.value)} />}
       </Field>
       <FormError message={error} />

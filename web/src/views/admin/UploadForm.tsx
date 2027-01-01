@@ -13,7 +13,7 @@ export function UploadForm() {
   const { status, report, error: failure, finishedAt } = useStore(offerImport);
   const files = useRef<HTMLInputElement>(null);
   const [semester, setSemester] = useState('');
-  const [activate, setActivate] = useState(true);
+  const [activate, setActivate] = useState(false);
   const [prune, setPrune] = useState(false);
   const processing = status === 'processing';
   const { submit, sending, error } = useSubmit(async () => {
@@ -38,7 +38,7 @@ export function UploadForm() {
       <h2>Cargar oferta desde PDF</h2>
       <div className={styles.fields}>
         <Field label="Semestre" hint="Formato AAAA-1 o AAAA-3.">
-          {(control) => <Input {...control} required maxLength={6} placeholder="2027-1" autoComplete="off" value={semester}
+          {(control) => <Input {...control} required maxLength={6} placeholder="Ej.: 2027-1" autoComplete="off" value={semester}
             onChange={(event) => setSemester(event.target.value)} />}
         </Field>
         <Field label="PDF de horarios" hint="Hasta 10 archivos de 10 MB.">
