@@ -5,13 +5,13 @@ import { MaxPasswordBytes } from './max-password-bytes.decorator.js';
 export class LoginDto {
   @ApiProperty({ example: 'estudiante@udistrital.edu.co', format: 'email' })
   @IsString()
-  @IsEmail()
-  @Matches(/^[^\s@]+@udistrital\.edu\.co$/i)
+  @IsEmail({}, { message: 'El correo debe pertenecer a @udistrital.edu.co' })
+  @Matches(/^[^\s@]+@udistrital\.edu\.co$/i, { message: 'El correo debe pertenecer a @udistrital.edu.co' })
   email!: string;
 
   @ApiProperty({ writeOnly: true, description: 'Máximo 72 bytes UTF-8.' })
   @IsString()
-  @IsNotEmpty()
+  @IsNotEmpty({ message: 'Escribe tu contraseña' })
   @MaxPasswordBytes()
   password!: string;
 }

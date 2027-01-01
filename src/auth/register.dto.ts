@@ -5,7 +5,7 @@ import { MaxPasswordBytes } from './max-password-bytes.decorator.js';
 export class RegisterDto {
   @ApiProperty({ example: 'estudiante@udistrital.edu.co', format: 'email' })
   @IsString()
-  @IsEmail()
+  @IsEmail({}, { message: 'Escribe un correo válido' })
   @Matches(/^[^\s@]+@udistrital\.edu\.co$/i, { message: 'El correo debe pertenecer a @udistrital.edu.co' })
   email!: string;
 
@@ -17,8 +17,8 @@ export class RegisterDto {
   @ApiProperty({ example: 'UnaClaveSegura123', minLength: 8, writeOnly: true,
     description: 'Mínimo 8 caracteres y máximo 72 bytes UTF-8.' })
   @IsString()
-  @IsNotEmpty()
-  @MinLength(8)
+  @IsNotEmpty({ message: 'Escribe una contraseña' })
+  @MinLength(8, { message: 'La contraseña debe tener al menos 8 caracteres' })
   @MaxPasswordBytes()
   password!: string;
 

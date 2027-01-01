@@ -80,7 +80,7 @@ for (const mode of MODES) {
         await credits(page, 21);
         const requests = watchRequests(page);
         for (const [subject, code, reason] of [['Ergonomía', '015-83', 'El horario suma 23 créditos y el máximo por semestre es 21'],
-          ['Cálculo Integral', '020-83', /Cálculo Integral \(9-11 h\) se cruza con .* el lunes|El horario suma/]]) {
+          ['Cálculo Integral', '020-83', /Cálculo Integral \(9:00 a 11:00\) se cruza con .* el lunes|El horario suma/]]) {
           const button = group(await openResult(page, subject), code);
           // Con qué se cruza va en renglones, y no en el texto del botón.
           if (await button.getByText('Se cruza', { exact: true }).count()) await expect(button).toHaveAccessibleDescription(/^Se cruza con:/);

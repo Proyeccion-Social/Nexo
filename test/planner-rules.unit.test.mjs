@@ -77,8 +77,8 @@ test('reporta todas las violaciones a la vez para la validación pública', () =
   assert.deepEqual(result.violations.map((v) => v.code).sort(), ['CREDIT_LIMIT_EXCEEDED', 'SCHEDULE_CONFLICT']);
   assert.equal(result.conflicts.length, 2);
   assert.equal(result.violations.find((v) => v.code === 'SCHEDULE_CONFLICT').message,
-    'Asignatura 1 (020-1) (7-9 h) se cruza con Asignatura 2 (020-2) (8-10 h) el lunes; '
-    + 'Asignatura 2 (020-2) (8-10 h) se cruza con Bloque null (9-11 h) el lunes');
+    'Asignatura 1 (020-1) (7:00 a 9:00) se cruza con Asignatura 2 (020-2) (8:00 a 10:00) el lunes; '
+    + 'Asignatura 2 (020-2) (8:00 a 10:00) se cruza con Bloque null (9:00 a 11:00) el lunes');
 });
 
 test('no existe regla de prerrequisitos: el horario no recibe ni valida historial académico', () => {

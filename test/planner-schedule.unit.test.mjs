@@ -42,12 +42,12 @@ test('R035: un grupo que se cruza con otra asignatura o con un bloque se rechaza
   rejects(sample(), (s) => s.changeGroup(2, offered(21, 2, [[1, 8, 10]])), (error) => {
     assert.ok(error instanceof RuleViolation);
     assert.equal(error.code, 'SCHEDULE_CONFLICT');
-    assert.equal(error.message, 'Asignatura 1 (G10) (7-9 h) se cruza con Asignatura 2 (G21) (8-10 h) el lunes');
+    assert.equal(error.message, 'Asignatura 1 (G10) (7:00 a 9:00) se cruza con Asignatura 2 (G21) (8:00 a 10:00) el lunes');
     assert.deepEqual([error.conflicts.length, error.conflicts[0].second.id], [1, 21]);
     return true;
   });
   rejects(sample(), (s) => s.changeGroup(2, offered(22, 2, [[3, 17, 19]])), { code: 'SCHEDULE_CONFLICT',
-    message: 'Asignatura 2 (G22) (17-19 h) se cruza con Trabajo (14-18 h) el miércoles' });
+    message: 'Asignatura 2 (G22) (17:00 a 19:00) se cruza con Trabajo (14:00 a 18:00) el miércoles' });
 });
 
 test('R035: asignatura ausente, grupo de otra asignatura, otro semestre y semestre cerrado', () => {
@@ -70,7 +70,7 @@ test('R036: cada grupo dice si está elegido, si se puede elegir o por qué no',
   assert.deepEqual(schedule.optionsFor([offered(20, 2, [[2, 7, 9]]), offered(21, 2, [[2, 8, 10]]), offered(22, 2, [[1, 8, 10]])]), [
     { groupId: 20, status: 'CHOSEN', ...free },
     { groupId: 21, status: 'AVAILABLE', ...free },
-    { groupId: 22, status: 'BLOCKED', reason: 'Asignatura 1 (G10) (7-9 h) se cruza con Asignatura 2 (G22) (8-10 h) el lunes',
+    { groupId: 22, status: 'BLOCKED', reason: 'Asignatura 1 (G10) (7:00 a 9:00) se cruza con Asignatura 2 (G22) (8:00 a 10:00) el lunes',
       blockedBy: 'SCHEDULE_CONFLICT', conflicts: [{ day: 1,
         first: { kind: 'group', id: 10, label: 'Asignatura 1 (G10)', day: 1, startHour: 7, endHour: 9 },
         second: { kind: 'group', id: 22, label: 'Asignatura 2 (G22)', day: 1, startHour: 8, endHour: 10 } }] },
@@ -84,7 +84,7 @@ test('R036: también para una asignatura que no está, con las reglas de agregar
   assert.deepEqual(sample().optionsFor([offered(80, 8, [[5, 7, 9]]), offered(81, 8, [[4, 8, 9]]), offered(82, 8, [[5, 7, 9]], heavy)])
     .map(({ status, reason }) => [status, reason]), [
     ['AVAILABLE', null],
-    ['BLOCKED', 'Asignatura 3 (G30) (7-9 h) se cruza con Asignatura 8 (G81) (8-9 h) el jueves'],
+    ['BLOCKED', 'Asignatura 3 (G30) (7:00 a 9:00) se cruza con Asignatura 8 (G81) (8:00 a 9:00) el jueves'],
     ['BLOCKED', 'El horario suma 22 créditos y el máximo por semestre es 21'],
   ]);
 });

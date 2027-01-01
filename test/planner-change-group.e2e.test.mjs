@@ -88,10 +88,10 @@ test('R035: un cambio que se cruza con una clase o con un bloque da 409 y no toc
   const path = `/schedules/${id}/subjects/${physics.id}/group`;
   const onClass = await unchanged(() => api.put(path, { groupId: physics.groups[1] }), 409);
   assert.equal(onClass.code, 'SCHEDULE_CONFLICT');
-  assert.equal(onClass.message, `${math.name} (G1) (7-9 h) se cruza con ${physics.name} (G2) (8-10 h) el lunes`);
+  assert.equal(onClass.message, `${math.name} (G1) (7:00 a 9:00) se cruza con ${physics.name} (G2) (8:00 a 10:00) el lunes`);
   assert.equal(onClass.conflicts.length, 1);
   const onBlock = await unchanged(() => api.put(path, { groupId: physics.groups[2] }), 409);
-  assert.match(onBlock.message, /se cruza con Trabajo \(14-18 h\) el jueves/);
+  assert.match(onBlock.message, /se cruza con Trabajo \(14:00 a 18:00\) el jueves/);
 });
 
 test('R035: asignatura ausente, grupo de otra asignatura, grupo inexistente y datos inválidos', async () => {
@@ -144,7 +144,7 @@ test('R035 y R036: el estado de cada grupo es el mismo con y sin sesión, y no s
     [['G1', 'CHOSEN'], ['G2', 'AVAILABLE'], ['G3', 'BLOCKED'], ['G4', 'BLOCKED']]);
   assert.deepEqual(own.slice(0, 2).map(({ reason }) => reason), [null, null]);
   assert.match(own[2].reason, new RegExp(`${math.name} .* se cruza con .* el lunes`));
-  assert.match(own[3].reason, /Trabajo \(14-18 h\) el jueves/);
+  assert.match(own[3].reason, /Trabajo \(14:00 a 18:00\) el jueves/);
   assert.deepEqual(Object.keys(own[0]).sort(), ['blockedBy', 'code', 'conflicts', 'id', 'openReport', 'project', 'reason', 'semesterId', 'sessions', 'status', 'teacher']);
   assert.equal(own[0].sessions[0].room, 'Salón 1');
   const rejected = await api.put(`/schedules/${id}/subjects/${physics.id}/group`, { groupId: physics.groups[2] });

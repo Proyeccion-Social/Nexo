@@ -426,8 +426,8 @@ function findConflicts(groups: PlannedGroup[], blocks: PlannedBlock[]): Conflict
 }
 
 function describeConflict({ first, second }: Conflict): string {
-  return `${first.label} (${first.startHour}-${first.endHour} h) se cruza con ${second.label} `
-    + `(${second.startHour}-${second.endHour} h) el ${new TimeSlot(first).dayName}`;
+  return `${first.label} (${first.startHour}:00 a ${first.endHour}:00) se cruza con ${second.label} `
+    + `(${second.startHour}:00 a ${second.endHour}:00) el ${new TimeSlot(first).dayName}`;
 }
 
 /**

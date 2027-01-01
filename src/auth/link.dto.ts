@@ -5,7 +5,7 @@ import { MaxPasswordBytes } from './max-password-bytes.decorator.js';
 export class EmailDto {
   @ApiProperty({ example: 'estudiante@udistrital.edu.co', format: 'email' })
   @IsString()
-  @IsEmail()
+  @IsEmail({}, { message: 'El correo debe pertenecer a @udistrital.edu.co' })
   @Matches(/^[^\s@]+@udistrital\.edu\.co$/i, { message: 'El correo debe pertenecer a @udistrital.edu.co' })
   email!: string;
 }
@@ -20,7 +20,7 @@ export class VerifyDto {
   @ApiPropertyOptional({ writeOnly: true, description: 'Obligatoria para una cuenta nueva.' })
   @IsOptional()
   @IsString()
-  @IsNotEmpty()
+  @IsNotEmpty({ message: 'Escribe tu contraseña' })
   @MaxPasswordBytes()
   password?: string;
 }
@@ -34,8 +34,8 @@ export class ResetPasswordDto {
 
   @ApiProperty({ minLength: 8, writeOnly: true, description: 'Mínimo 8 caracteres y máximo 72 bytes UTF-8.' })
   @IsString()
-  @IsNotEmpty()
-  @MinLength(8)
+  @IsNotEmpty({ message: 'Escribe tu contraseña' })
+  @MinLength(8, { message: 'La contraseña debe tener al menos 8 caracteres' })
   @MaxPasswordBytes()
   password!: string;
 }
@@ -43,7 +43,7 @@ export class ResetPasswordDto {
 export class DeleteAccountDto {
   @ApiProperty({ writeOnly: true, description: 'La contraseña de la cuenta, como confirmación.' })
   @IsString()
-  @IsNotEmpty()
+  @IsNotEmpty({ message: 'Escribe tu contraseña' })
   @MaxPasswordBytes()
   password!: string;
 }

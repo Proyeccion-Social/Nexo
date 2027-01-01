@@ -3,7 +3,7 @@ import { newBlock, calendarItem, card, cutTexts, expect, expectAnnounced, group,
 const NAME = 'Cálculo Diferencial';
 // 020-81: lunes y miércoles de 7 a 9. 020-82: de 16 a 18. 020-83: de 9 a 11, a la misma hora que Bases de Datos II.
 const GROUPS = [[NAME, '020-81'], ['Bases de Datos II', '020-81']];
-const REASON = 'Cálculo Diferencial (020-83) (9-11 h) se cruza con Bases de Datos II (020-81) (9-11 h) el lunes';
+const REASON = 'Cálculo Diferencial (020-83) (9:00 a 11:00) se cruza con Bases de Datos II (020-81) (9:00 a 11:00) el lunes';
 // Seis materias que van de las 7 a las 18 horas. La última es la que se abre.
 const SIX = [['Bases de Datos II', '020-81'], ['Bases de Datos I', '020-81'], ['Análisis de Sistemas', '020-82'], ['Ética y Sociedad', '020-82'],
   ['Cálculo Integral', '020-82'], [NAME, '020-81']];
