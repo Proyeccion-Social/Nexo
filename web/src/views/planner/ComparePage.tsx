@@ -93,7 +93,7 @@ function Pair({ saved, pair }: Loaded) {
             </div>
             <CreditMeter schedule={schedule} />
             <div className={styles.board}>
-              <Calendar fill week={week} notes={notes} schedule={schedule} day={day} onDay={setDay}
+              <Calendar fill week={week} notes={notes} beside={pair[1 - index]} schedule={schedule} day={day} onDay={setDay}
                 onOpen={(item, element) => setOpened(opened?.element === element ? null : { item, element })} />
             </div>
           </section>

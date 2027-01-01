@@ -43,6 +43,8 @@ interface CalendarGridProps {
   compared?: number | null;
   /** Hace caber la semana completa en el alto que haya (`WeekFit`). */
   fill?: boolean;
+  /** Las clases del calendario de al lado, para que las horas midan lo mismo en los dos. */
+  also?: CalendarItem[];
   /** Lo que hay en `ghosts` se pidió ver: por debajo de 1024 px, la página baja hasta mostrarlo. */
   held?: boolean;
   /** Va en la hoja impresa: sin acciones, pero con los nombres completos y la letra pequeña. */
@@ -53,12 +55,13 @@ interface CalendarGridProps {
 
 const NO_GHOSTS: Ghost[] = [];
 const NO_HOURS: number[] = [];
+const NO_ITEMS: CalendarItem[] = [];
 /** Días y horas que mueve cada flecha. */
 const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 
 /** Semana, o un solo día, en una cuadrícula CSS donde cada elemento se ubica por su día y sus horas. */
 export function CalendarGrid({ week, days, items, label, single = false, short, free = NO_HOURS, ghosts = NO_GHOSTS, reserved = NO_GHOSTS, compared = null,
-  fill = false, held = false, sheet = false, actions }: CalendarGridProps) {
+  fill = false, also = NO_ITEMS, held = false, sheet = false, actions }: CalendarGridProps) {
   const hintId = useId();
   const { fromHour, toHour } = week;
   // En la semana, la primera fila es la de los nombres de los días. La primera columna es la de las horas.
@@ -82,7 +85,7 @@ export function CalendarGrid({ week, days, items, label, single = false, short, 
         {visible(reserved).filter(({ crossed }) => !crossed).map((ghost, index) => <Reserved key={index} ghost={ghost} {...place(ghost)} />)}
       </div>
       {visible(ghosts).map((ghost) => <Shown key={ghost.key} ghost={ghost} short={short?.(ghost)} last={ghost.endHour === toHour} {...place(ghost)} />)}
-      {fill && <WeekFit week={week} free={free} items={items} reserved={reserved} ghosts={ghosts} />}
+      {fill && <WeekFit week={week} free={free} items={items} reserved={reserved} ghosts={ghosts} also={also} />}
       {(fill || held) && ghosts.length > 0 && <Reveal ghosts={ghosts} page={held} />}
     </Moving>
   );

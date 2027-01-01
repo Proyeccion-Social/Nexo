@@ -4,7 +4,8 @@
 .back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-size: var(--size-text); line-height: 20px; }
 .problem { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-.side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+/* Las mismas filas en los dos: los calendarios empiezan a la misma altura aunque un encabezado ocupe más. */
+.side { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 10px; min-width: 0; }
 .choice { display: flex; align-items: center; gap: 12px; }
 /* El nombre va al lado de la lista: ese alto lo aprovecha el calendario. */
 .choice > :first-child { flex: 1; flex-direction: row; align-items: center; gap: 10px; min-width: 0; }
@@ -23,6 +24,7 @@
 /* Uno debajo del otro: cada uno mide lo que necesite y se desplaza la página. */
 @media (max-width: 1023px) {
   .pair { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .side { display: flex; flex-direction: column; gap: 10px; grid-row: auto; }
   .board { height: auto; }
 }
 @media (max-width: 479px) {

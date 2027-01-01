@@ -42,6 +42,8 @@ interface CalendarProps {
   crossings?: Conflict[];
   /** Días y horas que se dibujan, si los decide quien lo usa: así dos calendarios se pueden comparar. Siempre muestra la semana. */
   week?: Week;
+  /** El horario que se ve al lado: las horas miden lo mismo en los dos calendarios (R180). */
+  beside?: Schedule;
   /** Texto que lleva cada clase de una materia, con un borde que la distingue. Por id de materia. */
   notes?: ReadonlyMap<number, string>;
 }
@@ -52,7 +54,7 @@ const NONE: Ghost[] = [];
 
 /** Semana completa desde 768 px, y un día a la vez en pantallas más angostas. Con `views` se puede escoger. */
 export function Calendar(props: CalendarProps) {
-  const { schedule, day, onDay, ghosts = NONE, candidates = NONE, compared = null, fill = false, views = false, held = false, notes, crossings } = props;
+  const { schedule, day, onDay, ghosts = NONE, candidates = NONE, compared = null, fill = false, views = false, held = false, notes, crossings, beside } = props;
   const phone = useMedia('(max-width: 767px)');
   const choosing = useMedia('(max-width: 1023px)') && views;
   const [chosen, setChosen] = useState(() => chosenView());
@@ -85,7 +87,8 @@ export function Calendar(props: CalendarProps) {
     const visible = visibleWeek(slots);
     return dragging && !narrow ? { ...visible, days: ALL_DAYS } : visible;
   }, [given, slots, dragging, narrow]);
-  const free = useMemo(() => freeHours(week, slots), [week, slots]);
+  const free = useMemo(() => freeHours(week, beside ? [...slots, ...scheduleSlots(beside)] : slots), [week, slots, beside]);
+  const also = useMemo(() => beside && calendarItems(beside).map((item) => ({ ...item, note: item.entry && notes?.get(item.entry.subject.id) })), [beside, notes]);
   const items = useMemo(() => calendarItems(schedule).map((item) =>
     moving && item.block?.id === moving.id ? { ...item, day: moving.day, startHour: moving.startHour, endHour: moving.endHour } : item)
     .map((item) => ({ ...item, note: item.entry && notes?.get(item.entry.subject.id), struck: crossings?.some((crossing) => isIn(crossing, item)) })),
@@ -98,7 +101,7 @@ export function Calendar(props: CalendarProps) {
   if (!narrow) {
     const grid = (
       <CalendarGrid week={week} days={week.days} items={items} label={label} free={free} ghosts={ghosts} reserved={candidates} compared={compared}
-        fill={fill} held={held} actions={actions} />
+        fill={fill} also={also} held={held} actions={actions} />
     );
     return choosing ? <div className={styles.box}>{switcher()}{grid}</div> : grid;
   }

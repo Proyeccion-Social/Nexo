@@ -82,6 +82,20 @@ interface Run { text: string; bold: boolean; size: number; lead?: number }
 export const wordFits = (word: string, bold: boolean, size: number, stretch: Stretch, width: number): boolean =>
   widthOf(word, bold, stretch) * size <= width;
 
+/** Lo más que se juntan las letras de una palabra, por cada píxel de su letra. */
+const SQUEEZE = 0.06;
+
+/**
+ * Cuánto juntar cada letra, en píxeles, para que una palabra que por muy poco no cabe ni con la letra más angosta no se parta
+ * por cualquier parte, como «INFORMATICA 503». Cero si ya cabe o si le falta demasiado.
+ */
+export function squeezeFor(word: string, bold: boolean, size: number, width: number): number {
+  // Medio píxel cubre el redondeo del navegador.
+  const over = widthOf(word, bold, NARROWEST) * size - width + 0.5;
+  const each = over / word.length;
+  return each > 0 && each <= SQUEEZE * size ? each : 0;
+}
+
 /** Renglones que ocupa un texto, contados como lo hace el navegador: por palabras, y por letras las que no caben solas. */
 function linesOf(runs: Run[], width: number, stretch: Stretch): number {
   let lines = 1;

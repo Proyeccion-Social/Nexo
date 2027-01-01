@@ -50,6 +50,20 @@ test('R180: lo distinto lleva un borde que se ve, y no solo un texto', async ({ 
 });
 
 for (const width of [1024, 1366]) {
+  test(`R180: cada hora queda a la misma altura en los dos calendarios, a ${width} px`, async ({ page, request }) => {
+    await page.setViewportSize({ width, height: 768 });
+    const { ids } = await openBoth(page, request, [WORK]);
+    await openComparison(page, ids);
+    await settled(page);
+    const lines = (name) => board(page, name).locator('[data-line]').evaluateAll((all) => all.map((line) => Math.round(line.getBoundingClientRect().top)));
+    await expect.poll(async () => {
+      const [first, second] = [await lines('Principal'), await lines('Tarde')];
+      return first.length === second.length ? Math.max(...first.map((top, row) => Math.abs(top - second[row]))) : Infinity;
+    }).toBeLessThanOrEqual(1);
+  });
+}
+
+for (const width of [1024, 1366]) {
   test(`R180: se ven los dos calendarios completos, con los mismos días y horas y sus diferencias, a ${width} px`, async ({ page, request }) => {
     await page.setViewportSize({ width, height: 768 });
     await openBoth(page, request, [WORK]);

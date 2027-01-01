@@ -4,7 +4,7 @@ import { shareHeight, type Rows } from '../../format/fit.ts';
 import type { CalendarItem } from '../../format/items.ts';
 import type { Week } from '../../format/week.ts';
 import styles from './Calendar.module.css';
-import { FIRST_FLOW, dotWidth, heightFor, innerWidth, looksFor, RESERVED, TITLE_MORE, wordFits, type Look } from './measure.ts';
+import { FIRST_FLOW, dotWidth, heightFor, innerWidth, looksFor, RESERVED, squeezeFor, TITLE_MORE, wordFits, type Look } from './measure.ts';
 import type { Ghost } from './preview.ts';
 
 interface WeekFitProps {
@@ -16,6 +16,8 @@ interface WeekFitProps {
   reserved: Ghost[];
   /** Lo que se está mostrando encima. */
   ghosts: Ghost[];
+  /** Las clases del calendario de al lado: cuentan para el alto de cada hora, sin dibujarse. */
+  also: CalendarItem[];
 }
 
 /** Lo que ocupan los dos bordes de una vista previa, como en la hoja de estilo. Una clase no tiene, y el de un bloque va en su cara. */
@@ -41,14 +43,14 @@ interface Fitted { looks: Look[]; step: number }
  * 1024 px; en pantallas más angostas las filas crecen con el texto y se desplaza la página. También ajusta la letra de la
  * vista previa para que quepa en sus horas, y busca dónde poner «Se cruza» sin tapar un texto.
  */
-export function WeekFit({ week, free, items, reserved, ghosts }: WeekFitProps) {
+export function WeekFit({ week, free, items, reserved, ghosts, also }: WeekFitProps) {
   const mark = useRef<HTMLSpanElement>(null);
   const fitted = useRef<Fitted | null>(null);
   useLayoutEffect(() => {
     const grid = mark.current!.parentElement!;
     const frame = grid.parentElement!;
     const smallest = smallestFont(mark.current!);
-    const apply = (): void => { fitted.current = fitWeek(grid, smallest, { week, free, items, reserved }); };
+    const apply = (): void => { fitted.current = fitWeek(grid, smallest, { week, free, items, reserved, also }); };
     const again = (): void => {
       apply();
       fitPreview(grid, fitted.current);
@@ -67,11 +69,11 @@ export function WeekFit({ week, free, items, reserved, ghosts }: WeekFitProps) {
       observer.disconnect();
       document.fonts.removeEventListener('loadingdone', again);
     };
-  }, [week, free, items, reserved]);
+  }, [week, free, items, reserved, also]);
   useLayoutEffect(() => {
     const grid = mark.current!.parentElement!;
     fitPreview(grid, fitted.current);
-  }, [week, free, items, reserved, ghosts]);
+  }, [week, free, items, reserved, ghosts, also]);
   return <span ref={mark} hidden />;
 }
 
@@ -82,7 +84,7 @@ function columnOf(grid: HTMLElement): number {
 }
 
 /** Busca la letra de la semana y le da su alto a cada hora. Devuelve null en las pantallas donde se desplaza la página. */
-function fitWeek(grid: HTMLElement, smallest: number, { week, free, items, reserved }: Omit<WeekFitProps, 'ghosts'>): Fitted | null {
+function fitWeek(grid: HTMLElement, smallest: number, { week, free, items, reserved, also }: Omit<WeekFitProps, 'ghosts'>): Fitted | null {
   const frame = grid.parentElement!;
   if (getComputedStyle(frame).overflowY !== 'auto') {
     grid.style.gridTemplateRows = '';
@@ -98,7 +100,7 @@ function fitWeek(grid: HTMLElement, smallest: number, { week, free, items, reser
     const { head, busy, free: idle } = step === 0 ? NORMAL : SMALL;
     const least = Array.from({ length: week.toHour - week.fromHour }, (_, row) => (free.includes(week.fromHour + row) ? idle : busy));
     const room = frame.clientHeight - GRID_BORDERS - head;
-    const classes = items.map((item) => ({ ...rowsOf(item), need: heightFor(item, column, looks[step], 0, Boolean(item.block)) }));
+    const classes = [...items, ...also].map((item) => ({ ...rowsOf(item), need: heightFor(item, column, looks[step], 0, Boolean(item.block)) }));
     const previews = texts.map((ghost) => ({ ...rowsOf(ghost), need: heightFor(ghost, column, looks[Math.max(step, RESERVED)], GHOST_BORDERS, Boolean(ghost.personal)) }));
     const rows = shareHeight(least, [...classes, ...previews], room);
     if (!rows.fits) return { head, ...rows };
@@ -203,7 +205,10 @@ function markWords(element: HTMLElement, look: Look | null, column: number): voi
     // La primera del nombre comparte su renglón con el punto.
     const width = look && innerWidth(column, look, item.contains(styles.ghost) ? GHOST_BORDERS : 0)
       - (word.matches('strong > :first-child') ? dotWidth(look, item.contains(styles.block)) : 0);
-    const narrow = look !== null && !wordFits(word.textContent!, bold, look.size + (bold ? TITLE_MORE : 0), look.stretch, width!);
+    const size = look ? look.size + (bold ? TITLE_MORE : 0) : 0;
+    const narrow = look !== null && !wordFits(word.textContent!, bold, size, look.stretch, width!);
+    const squeeze = narrow ? squeezeFor(word.textContent!, bold, size, width!) : 0;
+    word.style.letterSpacing = squeeze ? `${-squeeze}px` : '';
     if (narrow) word.dataset.narrow = '';
     else delete word.dataset.narrow;
   }
