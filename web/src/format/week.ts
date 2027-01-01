@@ -13,14 +13,12 @@ export interface Week {
 export const ALL_DAYS = [1, 2, 3, 4, 5, 6, 7];
 
 /**
- * Del primer al último día ocupado, con los libres que queden en medio, o de lunes a viernes si no hay nada. Las horas van
- * de 7 a 18 y se amplían a lo ocupado (R042). Quien la llama decide qué cuenta como ocupado.
+ * Siempre de lunes a sábado, para que se vea dónde hay hueco, y el domingo solo si tiene algo. Las horas van de 7 a 18 y se
+ * amplían a lo ocupado (R042). Quien la llama decide qué cuenta como ocupado.
  */
 export function visibleWeek(slots: SlotTime[]): Week {
-  const used = slots.map(({ day }) => day);
-  const [first, last] = used.length ? [Math.min(...used), Math.max(...used)] : [1, 5];
   return {
-    days: ALL_DAYS.slice(first - 1, last),
+    days: ALL_DAYS.slice(0, Math.max(6, ...slots.map(({ day }) => day))),
     fromHour: Math.min(7, ...slots.map(({ startHour }) => startHour)),
     toHour: Math.max(18, ...slots.map(({ endHour }) => endHour)),
   };

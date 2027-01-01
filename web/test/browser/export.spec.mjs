@@ -86,8 +86,8 @@ for (const [mode, background] of [['light', WHITE], ['dark', DARK]]) {
     expect(png.bytes.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
     expect(jpg.bytes.subarray(0, 3).toString('hex')).toBe('ffd8ff');
     const seen = await inspect(page, png.bytes, jpg.bytes);
-    // De lunes a miércoles: tres días y el borde.
-    expect(seen).toMatchObject({ corner: background, columns: 4, other: seen.size });
+    // De lunes a sábado: seis días y el borde.
+    expect(seen).toMatchObject({ corner: background, columns: 7, other: seen.size });
     expect(seen.title).toBeGreaterThanOrEqual(7);
     expect(seen.difference).toBeLessThan(2);
   });
@@ -104,18 +104,18 @@ test('R042: la imagen y la impresión tienen los mismos días que el calendario'
 });
 
 test('R042, R028: con una materia abierta, la imagen y la impresión llevan solo los días y las clases del horario', async ({ page, request }) => {
-  // De martes a jueves; su otro grupo es viernes y sábado.
+  // Entre semana; su otro grupo es viernes y sábado.
   await openPlanner(page, request, 'invitado', [['Análisis de Sistemas', '020-82']]);
   const mine = card(page, 'Análisis de Sistemas');
   await mine.getByRole('button', { name: 'Análisis de Sistemas', exact: true }).click();
   await group(mine, '020-81').hover();
   await expect(page.locator('[data-preview]')).toHaveCount(2);
-  await expect(page.locator('[data-calendar] [data-column]')).toHaveCount(5);
+  await expect(page.locator('[data-calendar] [data-column]')).toHaveCount(6);
   const { bytes } = await exportAs(page, 'PNG');
-  expect((await inspect(page, bytes, bytes)).columns).toBe(4);
+  expect((await inspect(page, bytes, bytes)).columns).toBe(7);
   await page.evaluate(() => dispatchEvent(new Event('beforeprint')));
   const sheet = page.locator('[data-print]');
-  await expect(sheet.locator('[data-column]')).toHaveCount(3);
+  await expect(sheet.locator('[data-column]')).toHaveCount(6);
   await expect(sheet).not.toContainText('020-81');
 });
 

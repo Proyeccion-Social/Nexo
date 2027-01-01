@@ -14,11 +14,11 @@ const line = (page, hour) => page.locator(`[data-calendar] [data-line="${hour}"]
 /** Las que cambian el horario. Contar cuántos grupos caben también va con POST, pero solo pregunta (R178). */
 const changes = (requests) => requests.filter((text) => !/^GET|\/selectable$/.test(text));
 
-test('R042: se ve del primer al último día con algo, con los libres de en medio', async ({ page, request }) => {
+test('R042: se ve de lunes a sábado, tengan algo o no', async ({ page, request }) => {
   await openPlanner(page, request, 'invitado', [TUESDAY_THURSDAY]);
-  await expect(days(page)).toHaveText(['Martes', 'Miércoles', 'Jueves']);
+  await expect(days(page)).toHaveText(WEEK.slice(0, 6));
   await page.getByRole('button', { name: 'Quitar Análisis de Sistemas' }).click();
-  await expect(days(page)).toHaveText(WEEK.slice(0, 5));
+  await expect(days(page)).toHaveText(WEEK.slice(0, 6));
 });
 
 test('R042: con clases de lunes a sábado se ven seis días, y las horas llegan hasta lo ocupado', async ({ page, request }) => {
@@ -32,7 +32,7 @@ test('R042: con clases de lunes a sábado se ven seis días, y las horas llegan 
 
 test('R042: el domingo aparece al ocuparlo y desaparece al dejarlo libre', async ({ page, request }) => {
   await openPlanner(page, request, 'invitado', [], [block(5, 8, 10)]);
-  await expect(days(page)).toHaveText(['Viernes']);
+  await expect(days(page)).toHaveText(WEEK.slice(0, 6));
   await newBlock(page);
   const form = page.getByRole('form', { name: 'Nuevo bloque personal' });
   await form.getByLabel('Nombre').fill('Voluntariado');
@@ -40,17 +40,17 @@ test('R042: el domingo aparece al ocuparlo y desaparece al dejarlo libre', async
   await dayButton(form, 'Domingo').click();
   await form.getByRole('button', { name: 'Agregar' }).click();
   await expect(calendarItem(page, /^Voluntariado.*Domingo/)).toBeVisible();
-  await expect(days(page)).toHaveText(['Viernes', 'Sábado', 'Domingo']);
+  await expect(days(page)).toHaveText(WEEK);
   await calendarItem(page, /^Voluntariado/).click();
   await page.getByRole('button', { name: 'Eliminar' }).click();
-  await expect(days(page)).toHaveText(['Viernes']);
+  await expect(days(page)).toHaveText(WEEK.slice(0, 6));
 });
 
 test('R042: al abrir una materia se ven los días de todos sus grupos, sin cambiar de tamaño entre uno y otro', async ({ page, request }) => {
   await openPlanner(page, request, 'invitado', [TUESDAY_THURSDAY]);
   const name = page.getByRole('button', { name: 'Análisis de Sistemas', exact: true });
   await name.click();
-  await expect(days(page)).toHaveText(WEEK.slice(1, 6));
+  await expect(days(page)).toHaveText(WEEK.slice(0, 6));
   await settled(page);
   const size = () => page.locator('[data-calendar]').evaluate((element) => {
     const { top, left, width, height } = element.getBoundingClientRect();
@@ -68,15 +68,15 @@ test('R042: al abrir una materia se ven los días de todos sus grupos, sin cambi
   await expect(page.locator('[data-preview]')).toHaveCount(0);
   expect(await size()).toEqual(before);
   await name.click();
-  await expect(days(page)).toHaveText(['Martes', 'Miércoles', 'Jueves']);
+  await expect(days(page)).toHaveText(WEEK.slice(0, 6));
 });
 
-test('R042: con las flechas un bloque llega a un día oculto, conserva el foco y puede volver', async ({ page, request }) => {
+test('R042: con las flechas un bloque llega al domingo, que estaba oculto, conserva el foco y puede volver', async ({ page, request }) => {
   await openPlanner(page, request, 'invitado', [CALCULUS], [block(3, 14, 16)]);
-  await expect(days(page)).toHaveText(WEEK.slice(0, 3));
+  await expect(days(page)).toHaveText(WEEK.slice(0, 6));
   const item = calendarItem(page, /^Trabajo/);
   await item.focus();
-  for (const count of [4, 5, 6, 7]) {
+  for (const count of [6, 6, 6, 7]) {
     await page.keyboard.press('ArrowRight');
     await expect(days(page)).toHaveText(WEEK.slice(0, count));
     await expect(item).toBeFocused();
@@ -84,7 +84,7 @@ test('R042: con las flechas un bloque llega a un día oculto, conserva el foco y
   await expect(notice(page, 'Trabajo: Domingo de 14:00 a 16:00.')).toBeVisible();
   for (let index = 0; index < 5; index++) await page.keyboard.press('ArrowLeft');
   await expect(notice(page, 'Trabajo: Martes de 14:00 a 16:00.')).toBeVisible();
-  await expect(days(page)).toHaveText(WEEK.slice(0, 3));
+  await expect(days(page)).toHaveText(WEEK.slice(0, 6));
   await expect(item).toBeFocused();
 });
 
@@ -143,7 +143,7 @@ test('R042: al arrastrar se ven los siete días, y soltar en uno oculto conserva
   await expect(card(page, 'Trabajo')).toContainText('Sáb 14:00 a 16:00');
   await (await drag(page, item, 'Lunes'))();
   await expect(calendarItem(page, /^Trabajo.*Lunes de 14:00 a 16:00/)).toBeVisible();
-  await expect(days(page)).toHaveText(WEEK.slice(0, 3));
+  await expect(days(page)).toHaveText(WEEK.slice(0, 6));
 });
 
 test('R055: con el ratón se arrastra un bloque; soltarlo no abre su formulario', async ({ page, request }) => {
@@ -169,7 +169,7 @@ test('un grupo no se mueve, ni con el ratón ni con el teclado', async ({ page, 
   await page.mouse.move(from.x + 20, from.y + 10);
   await page.mouse.down();
   await page.mouse.move(from.x + 300, from.y + 200, { steps: 6 });
-  await expect(days(page)).toHaveText(WEEK.slice(0, 3));
+  await expect(days(page)).toHaveText(WEEK.slice(0, 6));
   await page.mouse.up();
   await expect(calendarItem(page, /^Cálculo Diferencial/)).toHaveCount(2);
   await expect(item).toHaveAccessibleName(/Lunes de 7:00 a 9:00/);
@@ -191,7 +191,7 @@ test('R042, R081: a 360 px se ve un día y se elige entre los del horario', asyn
   await page.setViewportSize({ width: 360, height: 740 });
   await openPlanner(page, request, 'invitado', [TUESDAY_THURSDAY]);
   const shownDays = page.getByLabel('Día', { exact: true }).getByRole('radio');
-  await expect(shownDays).toHaveCount(3);
+  await expect(shownDays).toHaveCount(6);
   for (const [name, count] of [['Miércoles', 0], ['Jueves', 1], ['Martes', 1]]) {
     await page.getByRole('radio', { name }).click();
     await expect(page.getByRole('radio', { name })).toBeChecked();
@@ -203,13 +203,13 @@ test('R042: a 360 px, mover un bloque a otro día lleva la vista a ese día, aun
   await page.setViewportSize({ width: 360, height: 740 });
   await openPlanner(page, request, 'invitado', [CALCULUS], [block(3, 14, 16)]);
   const shownDays = page.getByLabel('Día', { exact: true }).getByRole('radio');
-  await expect(shownDays).toHaveCount(3);
+  await expect(shownDays).toHaveCount(6);
   await page.getByRole('radio', { name: 'Miércoles' }).click();
   await calendarItem(page, /^Trabajo/).focus();
   await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('radio', { name: 'Jueves' })).toBeChecked();
   await expect(calendarItem(page, /^Trabajo.*Jueves/)).toBeFocused();
-  await expect(shownDays).toHaveCount(4);
+  await expect(shownDays).toHaveCount(6);
 });
 
 /** Todo se ve: la semana entera, cada texto completo y ninguna palabra partida si cabe en su columna. */
@@ -291,7 +291,7 @@ for (const [name, week] of [['liviana', REAL_WEEK.slice(0, 2)], ['cargada', HEAV
 }
 
 test('R081: una semana que cabe usa la letra normal, y sus horas miden lo mismo', async ({ page, request }) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.setViewportSize({ width: 1280, height: 900 });
   await openWeek(page, request, REAL_WEEK.slice(1, 3));
   expect(await letter(page)).toBe(13);
   const heights = await page.locator('[data-calendar] [data-line]').evaluateAll((lines) => lines.map((element) => element.getBoundingClientRect().height));

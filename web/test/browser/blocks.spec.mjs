@@ -155,7 +155,7 @@ test('R162: las mismas horas en todos los días con un clic, y otra hora el mism
 
 test('R162: mientras se arma se ve en el calendario, también en un día oculto, y al cancelar todo vuelve', async ({ page, request }) => {
   await openPlanner(page, request, 'invitado', [CALCULUS]);
-  await expect(days(page)).toHaveText(['Lunes', 'Martes', 'Miércoles']);
+  await expect(days(page)).toHaveText(['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado']);
   await newBlock(page);
   const place = form(page);
   await mark(place, 'Lunes');
@@ -170,7 +170,7 @@ test('R162: mientras se arma se ve en el calendario, también en un día oculto,
   await expect(place).toHaveCount(0);
   await expect(blockButton(page)).toBeFocused();
   await expect(drafts(page)).toHaveCount(0);
-  await expect(days(page)).toHaveText(['Lunes', 'Martes', 'Miércoles']);
+  await expect(days(page)).toHaveText(['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado']);
 });
 
 test.describe('R162: fallas al guardar', () => {

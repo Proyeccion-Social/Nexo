@@ -11,15 +11,15 @@ import { freeHours, scheduleSlots, stretches, visibleWeek } from '../../src/form
 
 const slot = (day, startHour, endHour) => ({ day, startHour, endHour });
 
-test('R042: del primer al último día ocupado, sin quitar los libres de en medio', () => {
-  assert.deepEqual(visibleWeek([slot(1, 8, 10), slot(2, 8, 10), slot(5, 8, 10)]).days, [1, 2, 3, 4, 5]);
-  assert.deepEqual(visibleWeek([slot(2, 8, 10), slot(4, 8, 10)]).days, [2, 3, 4]);
-  assert.deepEqual(visibleWeek([slot(6, 8, 10)]).days, [6]);
-  assert.deepEqual(visibleWeek([slot(7, 8, 10), slot(5, 8, 10)]).days, [5, 6, 7]);
+test('R042: siempre de lunes a sábado, y el domingo solo si tiene algo', () => {
+  const week = [1, 2, 3, 4, 5, 6];
+  assert.deepEqual(visibleWeek([slot(2, 8, 10), slot(4, 8, 10)]).days, week);
+  assert.deepEqual(visibleWeek([slot(6, 8, 10)]).days, week);
+  assert.deepEqual(visibleWeek([slot(7, 8, 10)]).days, [...week, 7]);
 });
 
-test('R042: un horario vacío va de lunes a viernes y de 7 a 18', () => {
-  assert.deepEqual(visibleWeek([]), { days: [1, 2, 3, 4, 5], fromHour: 7, toHour: 18 });
+test('R042: un horario vacío va de lunes a sábado y de 7 a 18', () => {
+  assert.deepEqual(visibleWeek([]), { days: [1, 2, 3, 4, 5, 6], fromHour: 7, toHour: 18 });
 });
 
 test('R042: las horas se extienden hasta lo ocupado', () => {
@@ -30,7 +30,7 @@ test('R042: las horas se extienden hasta lo ocupado', () => {
 test('R042: la semana cuenta clases, bloques y los grupos que se van a mostrar', () => {
   const entries = [{ group: { sessions: [slot(2, 6, 8)] } }];
   const slots = scheduleSlots({ entries, blocks: [slot(3, 18, 20)] }, [{ sessions: [slot(5, 9, 11)] }]);
-  assert.deepEqual(visibleWeek(slots), { days: [2, 3, 4, 5], fromHour: 6, toHour: 20 });
+  assert.deepEqual(visibleWeek(slots), { days: [1, 2, 3, 4, 5, 6], fromHour: 6, toHour: 20 });
 });
 
 test('una clase se parte en los tramos que se cruzan y los que no', () => {
