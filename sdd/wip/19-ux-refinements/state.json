@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "feature_id": "19-ux-refinements",
+  "slug": "ux-refinements",
+  "number": 19,
+  "description": "19-ux-refinements: ajustes de la revisión de interfaz, sin cambios de API ni de datos.",
+  "git": { "branch": "feature/19-ux-refinements", "base_branch": "develop", "base_sha": "0d5030342392342d6b521f14e2d6c8ec574b9943" },
+  "status": "pending_functional_review",
+  "note": "Implementado por instrucción directa de la persona usuaria; faltan las aprobaciones SDD, el técnico, las tareas y el cambio OpenSpec."
+}
